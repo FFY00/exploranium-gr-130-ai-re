@@ -16,7 +16,7 @@ def header(b):
     ln,=struct.unpack('<H',b[4:6]); y,mo,d,h,mi,s=(bcd(v) for v in b[7:13])
     t,=struct.unpack('<H',b[14:16]); pk,fw=struct.unpack('<HH',b[18:22])
     gm,ser,ver=struct.unpack('<IHH',b[23:31])
-    return dict(length=ln,type=chr(b[6]),time='%04d-%02d-%02d %02d:%02d:%02d'%(2000+y if y<80 else 1900+y,mo,d,h,mi,s),
+    return dict(length=ln,type=chr(b[6]),time='%04d-%02d-%02d %02d:%02d:%02d'%(2000+y if y<80 else 1900+y,mo,d,h,mi,s) if mo<13 and h<24 else 'clock not valid: '+b[7:13].hex(' '),
         battery=b[13]/10,seconds=t,range='3.0 MeV' if b[16] else '1.5 MeV',gain=b[17],peak=pk/10,fwhm=fw/10,
         unit=UNIT.get(chr(b[22]),'?'),gm=gm,serial=ser,version=ver/100,energy=struct.unpack('<3f',b[32:44]))
 def energy(h,ch):
@@ -28,11 +28,12 @@ def records(data):
     while p>=0 and p+48<=len(data):
         h=header(data[p:p+48]); k=h['type']; n=h['length']
         if k in 'SD' and n<48 and p+n+65536<=len(data) and xor(data[p:p+n+65536])==0: n+=65536   # the length has only 16 bits
-        if k not in 'ASD' or n<48: p=data.find(b'ZZZZ',p+4); continue
+        live=n==0 and k in 'SD'       # output while measuring: no length, and no check byte
+        if k not in 'ASD' or (n<48 and not live): p=data.find(b'ZZZZ',p+4); continue
         e=p+n
-        if n==48 or (k in 'SD' and data[e:e+4] not in (b'',b'ZZZZ')):       # live output: length not known in advance
+        if live or n==48 or (k in 'SD' and data[e:e+4] not in (b'',b'ZZZZ')):
             q=data.find(b'ZZZZ',p+47); e=q if q>=0 else len(data)
-        body=data[p+47:e-1]; ok=e<=len(data) and xor(data[p:e])==0
+        body=data[p+47:e if live else e-1]; ok=None if live else e<=len(data) and xor(data[p:e])==0
         if k=='A':
             live,=struct.unpack('<I',body[:4]); c=dict(live=live/1000,counts=[0,0]+list(struct.unpack('<254H',body[4:512])))
         elif k=='S': c=dict(cps=[struct.unpack('<I',body[i:i+4])[0] for i in range(0,len(body)-3,4)])
@@ -66,7 +67,7 @@ def main(a):
     if len(a)>2: os.makedirs(a[2],exist_ok=True)
     for i,(h,c,ok) in enumerate(records(d)):
         n=dict(A='spectrum',S='survey',D='dose')[h['type']]; v=c.get('counts') or c.get('cps') or c.get('dose') or []
-        print('%3d %-8s %s  serial %d  version %.2f  %d values  %s'%(i+1,n,h['time'],h['serial'],h['version'],len(v),'checksum good' if ok else 'CHECKSUM BAD'))
+        print('%3d %-8s %s  serial %d  version %.2f  %d values  %s'%(i+1,n,h['time'],h['serial'],h['version'],len(v),'live, no checksum' if ok is None else 'checksum good' if ok else 'CHECKSUM BAD'))
         if len(a)>2:
             with open('%s/%03d-%s.csv'%(a[2],i+1,n),'w',newline='') as f:
                 w=csv.writer(f)

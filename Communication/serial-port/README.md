@@ -2,7 +2,7 @@
 
 RS-232, **9600 baud, 8 data bits, no parity, 1 stop bit**, no handshake. The jack and the bottom pins are described in [Hardware](../../Hardware/README.md#connectors).
 
-**How sure is this?** The formats were read in the firmware and agree with the manual's Appendix C. Exploranium's own SpecView 3.2 and 4.0 were then connected to the emulated instrument. They accepted the spectrum and loaded a library through the remote mode. The header also agrees with [Explore 4's own definition](../../Software/README.md#explore-4), and the place of the live time with [printed spectra](../../Research/README.md#real-spectra-from-serial-9955) of a real unit. **The programs here have not been used with a real instrument.**
+**How sure is this?** The formats were read in the firmware and agree with the manual's Appendix C. Exploranium's own SpecView 3.2 and 4.0 were then connected to the emulated instrument. They accepted the spectrum and loaded a library through the remote mode. The header also agrees with [Explore 4's own definition](../../Software/README.md#explore-4), and the place of the live time with [printed spectra](../../Research/README.md#real-spectra-from-serial-9955) of a real unit. **Recordings of [unit 1475 from 2024](../../Research/unit-1475-2024/README.md) have exactly this format**: survey, dose and spectra. The remote mode has not been used with a real instrument.
 
 ## Programs
 
@@ -42,10 +42,10 @@ Every record starts with it. Numbers of two or four bytes have the **low byte fi
 | Byte (from 0) | Type | Meaning |
 |---|---|---|
 | 0 | text | `ZZZZ` |
-| 4 | word | Length of the whole record |
+| 4 | word | Length of the whole record. **0 for live output of survey and dose** |
 | 6 | letter | `A` spectrum, `S` survey, `D` dose |
 | 7 | 6 BCD bytes | Year, month, day, hour, minute, second |
-| 13 | BCD | Battery volts × 10 |
+| 13 | byte | Battery volts × 10, not BCD: 1Ah is 2.6 V |
 | 14 | word | Clock time of the measurement, s |
 | 16 | byte | Range: 0 = 1.5 MeV, 1 = 3 MeV |
 | 17 | byte | Gain |
@@ -63,11 +63,11 @@ Then:
 
 | Type | Contents | End |
 |---|---|---|
-| A | Live time in ms (long), then 254 words for channels 2 to 255 | 1 check byte. 560 bytes in all |
+| A | Live time in ms (long), then 254 words for channels 2 to 255 (the last one collects all above the range) | 1 check byte. 560 bytes in all |
 | S | One long for each sample, cps | 1 check byte |
 | D | One float for each sample, in **nano** units per hour, such as nSv/h | 1 check byte |
 
-All bytes of a record XORed together give 0.
+All bytes of a record XORed together give 0. **Live output of survey and dose has no check byte**: the samples just stop. *E, and seen on the real unit*
 
 **The length has only 16 bits.** A stored survey of more than 16371 samples (4 h 33 min at 1 s) has a length that starts again from 0. gr130_format.py corrects it. Whether SpecView can read such a record was not tested.
 
@@ -99,9 +99,9 @@ The instrument also reports what it does: `*T` menu line (a line was chosen), `*
 
 ## Wrong data: A9 A9 A9 A9
 
-**If a record begins with `A9 A9 A9 A9` instead of `ZZZZ`, the signal is upside down, and nothing is wrong with the instrument.** The adapter then expects logic levels (TTL) and gets RS-232, which has the opposite polarity. A serial receiver that gets `ZZZZ` inverted reads exactly four times A9, and the bytes after that are garbage too. This was calculated bit by bit.
+**If a record begins with `A9 A9 A9 A9` instead of `ZZZZ`, the signal is upside down, and nothing is wrong with the instrument.** The adapter then expects logic levels (TTL) and gets RS-232, which has the opposite polarity. A serial receiver that gets `ZZZZ` inverted reads exactly four times A9, and the bytes after that are garbage too. **This is proven:** with this rule, 87 of 88 readings noted from the display of unit 1475 in 2024 come out exactly.
 
-Unit 1475 gave this in 2024, and it looked like a different protocol in 5.16F. It is not: the [firmware](../../Boards/87020-cpu/GR130-V5V16F/README.md) sends `ZZZZ`.
+It looked like a different protocol in 5.16F, and is not. Old recordings of this kind are not lost: [70 spectra were rebuilt](../../Research/unit-1475-2024/README.md#how-the-upside-down-data-was-read).
 
 Use an adapter with real RS-232 levels. RS-232 on the pins of a TTL adapter can also damage it.
 

@@ -5,9 +5,10 @@
 | Question | How to answer it |
 |---|---|
 | **What does the measuring processor do?** Dead time, pile-up, Geiger counting and the ADC are all inside it | Read the DS87C520 on board 87021, if it is not locked. [How, and the risk](Boards/87021-processor/README.md#reading-the-program) |
-| **Do the serial programs work on a real instrument?** | Plan, step 3 |
+| **Does the remote mode work on a real instrument?** Receiving data does: [recordings from 2024](Research/unit-1475-2024/README.md) | Plan, step 3 |
 | Do the bottom pins and jack match the photo notes? | Plan, step 1 |
-| Is unit 1475's detector still drifting? Its gain ran out in 2024 and was set again with P4 | Plan, step 4 |
+| Is unit 1475 still drifting? In July 2024 it lost [2.2 % in three hours](Research/unit-1475-2024/README.md#the-gain-drifts) | Plan, step 4 |
+| Why were year, month and hour of unit 1475's clock wrong in August 2024? | Look at the clock when it is switched on |
 | What happens on the 87030 board, and what do its trimmers other than P4 do? | Trace it from sharp photos of both sides |
 | Which relay state is which range? | Watch the peak move when the range changes |
 | What was different in the other versions? 3.10, 4.04 and 4.15G are known to have existed | More dumps |
@@ -25,7 +26,7 @@
    1. `capture`, with DATA MEMORY > DUMP or OUTPUT SPECTRUM. Decode it.
    2. `version`, then `get`, in REMOTE. **Keep the saved settings file.**
    3. Only then `library`, if you want another library.
-4. **Stabilize** with the Cs-137 source, and also try the [service mode](Boards/87020-cpu/GR130-V5V16F/2-operation.md#service-mode-for-the-gain) with a PC capturing. Note the gain, peak and width. Compare with 220 and 8.3 % from January 2023, before the repair, and with 6.3 % on the crystal label.
-5. **Analysis with Cs-137**, 60 s, then without a source. This tests the peak search on real data, including whether 5.16F shows a false peak at about 140 to 160 keV.
+4. **Stabilize** with the Cs-137 source, and also try the [service mode](Boards/87020-cpu/GR130-V5V16F/2-operation.md#service-mode-for-the-gain) with a PC capturing. Note the gain, peak and width. Compare with 128 to 134 and 8.7 % from July 2024, and with 6.3 % on the crystal label. Repeat after two hours.
+5. **Analysis with Cs-137**, 60 s, then without a source. Compare the screen with [the 2024 spectra](Research/unit-1475-2024/README.md#peaks-and-names).
 
-Please send the captured files. They would be the first check with data from the instrument itself.
+Please send the captured files.

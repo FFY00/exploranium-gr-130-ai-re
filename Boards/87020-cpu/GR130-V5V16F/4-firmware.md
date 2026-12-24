@@ -25,7 +25,7 @@ In the emulator this always ended within about 90 s for starting gains from 100 
 3. At each candidate, fit a straight background line, and measure position, half height width and net area. *F: 10650*
 4. Keep the peak when the width is within 35 % (below 300 keV) or 25 % (above) of the expected one, **and** the relative error of the area is below 0.2. At most 20 peaks.
 
-5.16F skips the width check below 160 keV, and always accepts peaks from 140 to 160 keV. This looks made for Tc-99m or for U-235, but it also lets false peaks through: with a plain simulated Cs-137 spectrum 5.16F lists an extra "142 keV" peak that 5.15 does not. *E*
+5.16F skips the width check below 160 keV, and always accepts peaks from 140 to 160 keV. This looks made for Tc-99m or for U-235, but it also lets false peaks through: with a plain simulated Cs-137 spectrum 5.16F lists an extra "142 keV" peak that 5.15 does not. *E* The same happens with a [real spectrum of unit 1475](../../../Research/unit-1475-2024/README.md#peaks-and-names).
 
 ## Nuclide identification *F: 2D50*
 
@@ -87,7 +87,7 @@ SpecView 4.0 contains two spectra of serial 9849 from 1998 (3 MeV range).
 - Cobalt is missed by 1 keV: the library line is 125 keV and the window begins at 120.
 - The double line at 911 and 969 keV is too wide for one peak and is not listed. *I*
 
-All this tests the part after the measuring processor. The dose, survey and stabilization functions have not seen real data.
+All this tests the part after the measuring processor. The stabilization has not seen real data. [Recordings of unit 1475](../../../Research/unit-1475-2024/README.md) add 70 spectra with Cs-137, and survey and dose values.
 
 ## Dose *F: 5F56, A730*
 
