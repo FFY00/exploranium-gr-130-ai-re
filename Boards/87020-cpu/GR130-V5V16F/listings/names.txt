@@ -1,0 +1,261 @@
+C:0080 far_call ; R7: 0 peak search, 1 Cs peak for the stabilisation (bank 1)
+C:00B1 far_return
+C:991C isr_serial0
+C:9A5A isr_tick ; timer 0, 50 ms (1 ms while a key is held)
+C:9E68 isr_key ; INT1: button pressed
+C:9E91 isr_watchdog_beep
+C:9EC6 hw_init
+C:9F3D goto_state ; jump to a state record {letter, address, menu, ...}, never returns
+C:A04C goto_address
+C:A057 table_ptr ; pointer from a table of tables, plus R5
+C:A06D table_value ; byte (type 3: word) from a table of tables, plus R5
+C:A092 wait_timer55
+C:A0CB key_put
+C:A0DC key_get
+C:A0F3 key_flush
+C:A106 sound_on
+C:A11C sound_off
+C:A12A beep ; R7: 'W' and 'T' wait until it ends
+C:A185 com_on
+C:A1BE com_off
+C:A1C9 com_wait_tx
+C:A1CD com_get
+C:A206 com_send
+C:A22A slave_link_init
+C:A230 slave_read ; R7:R6 = byte count (low, high) into 2208; R7 0 good, 1 timeout, 2 bad checksum
+C:A27A slave_cmd
+C:A27D bank0_write
+C:A2A0 bank0_read
+C:A2C3 nvram_clear
+C:A2E8 slave_reset
+C:A310 power_bit
+C:A341 battery_measure
+C:A3E6 battery_draw
+C:A4BB battery_bitmap
+C:A582 restart_menu
+C:A5C6 latch1_bit4
+C:A5D8 restore_settings
+C:A62E clock_read
+C:A657 latch1_bit5_pulse
+C:A676 latch1_bit7_pulse
+C:A695 dac_write
+C:A6F0 dose_tick
+C:A730 dose_add
+C:A77F sel_latch0
+C:A784 sel_ram
+C:A789 sel_lcd
+C:A78E sel_latch1
+C:A793 contrast_down
+C:A7AA contrast_up
+C:A7CD contrast_set
+C:A812 lcd_init
+C:A887 lcd_clear_text
+C:A8A2 gfx_clear
+C:A8B5 text_home
+C:A8E7 text_pos ; (column R7, line R5)
+C:A903 gfx_pos
+C:A91E pixel_set
+C:A962 pixel_clear
+C:A9A6 gfx_row
+C:A9D9 gfx_bitmap_ref
+C:A9F9 gfx_bitmap
+C:AA31 print
+C:AA6C print_dec3
+C:AAA9 clock_draw
+C:AB26 seconds_draw
+C:E82A sprintf
+C:F0E7 putchar
+C:F1EC getkey
+D:2A i
+D:29 j
+D:2D latch0_copy
+D:47 latch1_copy
+D:38 key_count
+D:37 key_out
+D:36 key_in
+D:4D battery
+D:55 timer55
+D:4B timer1s
+D:64 beep_left
+B:20.0 remote
+B:23.3 com_active
+B:23.1 tx_busy
+B:23.2 tx_pending
+X:1F47 state_msg
+X:1CD1 menu_no
+X:1F3C next_state
+X:20FD rx_count
+X:3E4A sprintf_dst
+X:FFF8 rtc_control
+X:FFF9 rtc_sec
+X:FFFA rtc_min
+X:FFFB rtc_hour
+X:FFFC rtc_day
+X:FFFD rtc_date
+X:FFFE rtc_month
+X:FFFF rtc_year
+X:1F65 version
+X:1F51 serial_no
+X:2417 text_buf
+C:03D9 menu_run ; state T: show a menu and handle the buttons
+C:0A86 setup_run ; state S: show a settings screen
+C:11BC setup_sync ; find the table index of every setting, or set index 0
+C:1360 setup_mark
+C:13B7 setup_unmark
+C:1406 setup_next
+C:1421 setup_prev
+C:143B setup_draw_item
+C:14DD setup_clear_item
+C:1509 setup_store ; write the chosen value to its parameter
+C:15E1 power_off_countdown
+C:1682 remote_send4 ; send 4 bytes if in remote mode
+C:1690 load_defaults
+C:1959 state_default
+C:1ABE idle ; wait for a button; sleeps (PCON stop) after the backlight time
+C:1B67 state_analysis
+C:1D0A stab_timeout_check
+C:1DC4 analysis_measure
+C:231A analysis_accumulate
+C:2473 analysis_keys
+C:2686 state_see_spectrum
+C:2D50 state_nuclide_ident
+C:3378 state_library_page
+C:35D7 state_peak_analysis
+C:384E state_output_spectrum
+C:3A78 state_store_spectrum
+C:3BD1 state_rois
+C:50F8 state_survey
+C:5F56 state_dose_meter
+C:71D3 state_stabilization
+C:7A7E state_remote
+C:7D35 state_status
+C:7D53 state_dump
+C:804E state_erase
+C:817F state_cal_clock
+C:8EAB state_nicd_cond
+C:9109 state_library
+C:91BC state_spec_scan
+C:E682 memcmp
+C:E76C memcpy
+D:63 y_scale
+D:66 key_step
+D:46 key
+D:41 seconds
+D:44 slave_err
+X:20CB cursor_ch
+X:0500 spectrum
+X:2118 stab_time
+X:21B6 time_now
+X:2185 backlight_s
+X:FE00 p_contrast
+X:FE01 p_ana_time
+X:FE03 p_ana_livetime
+X:FE04 p_range
+X:2208 slave_buf
+X:E000 library
+X:220D pulses_total
+X:220B dead_time
+B:21.2 ana_running
+B:21.3 dose_running
+B:23.5 batt_on
+B:21.6 clock_on
+B:24.0 slave_first_done
+B:22.0 second_flag
+X:2192 msg_buf
+C:315A nuclide_list_page ; fill the result menu at F000, six lines a page
+C:4135 roi_limit_from
+C:419F roi_limit_to
+C:420A draw_info_lines ; ROI, counts, time, or the peak under the cursor
+C:48F7 roi_sums ; counts in each region to 1F53..
+C:49C5 spectrum_clear
+C:49DC gain_adjust ; new gain from the Cs peak channel; 1 = not possible
+C:4AF6 energy_window ; line energy R6:R7 to 1F6B (low) and 1F42 (high)
+C:4BF2 store_times
+C:4C78 time_text
+C:4CDC fwhm_text
+C:4D52 area_text
+C:4DD6 channel_to_energy
+C:7B5F memory_page
+C:8599 screen_title ; clear the screen, draw a title bitmap and the battery
+C:85D8 wait_key ; wait for button code R7
+C:8652 slave_hello ; 'U', answer 2Ah
+C:8676 header_from_store ; 2Fh byte output header from a stored record
+C:87C6 header_build ; 2Fh byte output header from the settings
+C:8B3A header_store ; first 15h bytes of a stored record
+C:8FD0 range_set ; self test 'T', range relay state 'G', switch if needed (R7: 0 = 1.5 MeV, 1 = 3 MeV)
+C:903B clock_seconds ; day, hour, minute, second as seconds
+C:90D6 stab_restore ; put the old gain back after a failed stabilisation
+C:9695 fwhm_average ; mean of the last results
+C:C3AB gfx_show ; copy the graphics buffer 14CC to the display
+C:C3DB spectrum_show
+C:C40A spectrum_frame
+C:C43A survey_frame
+C:C4DE counts_to_y
+C:C4FF spectrum_fold ; 256 channels to 128 columns and the vertical scale
+C:C5A9 end_time
+C:C60B bcd_to_bin
+C:EEFC fabs
+C:F140 abs_int
+C:F152 strcat
+C:100D5 cs_peak_find ; the highest peak, for the stabilisation
+C:101D6 derivative ; seven or more point filter from the table at 1:190F
+C:103B0 smooth
+C:105A3 channel_to_energy_b1
+C:10650 peak_measure ; centre, width and limits of one peak; 1 = rejected
+C:1110F peak_search
+C:120E4 fabs_b1
+X:0003 peak_count
+X:0004 nuclide_count
+X:1205 peak_ch
+X:1255 this_ch
+X:1259 peak_energy
+X:12A9 peak_fwhm
+X:12F9 peak_area
+X:1349 peak_gross
+X:1399 peak_from
+X:13AD peak_to
+X:13C1 peak_used
+X:1421 peak_error
+X:13D9 res_const
+X:13E5 this_fwhm
+X:14CA checksum
+X:1CD3 gain_f
+X:1D05 out_buf
+X:1F35 stab_fwhm
+X:3DEB stab_peak
+X:2113 gain
+X:21B3 rec_count
+X:2412 rec_end
+X:2583 rec_table
+X:3DE5 spec_count
+X:3D1C survey_bytes
+X:3DE3 dose_bytes
+X:1F6B win_low
+X:1F42 win_high
+X:1F53 roi_counts
+X:1F5F cursor_counts
+X:218D cps
+X:20C9 cps_max
+X:FE26 p_survey_period
+X:FE27 p_survey_scale
+X:FE29 p_survey_sound
+X:FE2A p_survey_output
+X:FE2B p_survey_alarm
+X:FE2D p_dose_period
+X:FE2E p_dose_unit
+X:FE2F p_dose_output
+X:FE30 p_dose_average
+X:FE31 p_dose_samples
+X:FE32 p_dose_alarm
+X:FE34 p_nai_dose
+X:FE38 p_dose_factor
+X:FE39 p_gm_c0
+X:FE3D p_gm_c1
+X:FE41 p_gm_c2
+X:FE45 p_gm_c3
+X:FE49 p_nicd
+X:FE1A p_e0
+X:FE1E p_e1
+X:FE22 p_e2
+X:FE0A p_roi_from
+X:FE12 p_roi_to
