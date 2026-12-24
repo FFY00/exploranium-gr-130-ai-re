@@ -4,13 +4,13 @@
 
 [gr130_calibrate.py](gr130_calibrate.py) does the calculations, and reads and writes the instrument. It was tested with spectra of a real unit and with the real firmware in the emulator. **It has never been used on a real instrument.**
 
-Unit 1475 [lost 2.2 % in three hours](../Research/unit-1475-2024/README.md#the-gain-drifts) in 2024, with a good calibration.
+In one hour of recordings in 2024 the Cs-137 peak of unit 1475 [slid by 0.7 %](../Research/unit-1475-2024/README.md#the-cs-137-peak-moves), just after a repair. So check a known source before a measurement that matters.
 
 ## Which one do you need?
 
 | What you see | Do this |
 |---|---|
-| Energies are wrong, or no stabilization in the last 2 hours | [1 Stabilize](#1-stabilize), then [2 Check](#2-check) |
+| Energies are wrong, or no stabilization in the last 4 hours | [1 Stabilize](#1-stabilize), then [2 Check](#2-check) |
 | GAIN ERROR #4, or a gain far from 128 | [3 Coarse gain](#3-coarse-gain-p4) |
 | 662 keV is right after stabilization, but other energies are wrong | [4 Energy](#4-energy) |
 | Dose rate is wrong in a known field | [5 Dose](#5-dose) |

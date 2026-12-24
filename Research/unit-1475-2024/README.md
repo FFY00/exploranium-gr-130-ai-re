@@ -21,20 +21,27 @@ An inverted line gives a fixed result for each number that was sent. So one can 
 
 ## What it shows
 
-### The gain drifts
+### The Cs-137 peak moves
 
-All spectra were taken after one stabilization, at gain 128 and with the peak at channel 109.7.
+All spectra have the values of the same stabilization in their header: gain 128, peak at channel 109.7, width 8.7 %.
 
 | Time, 26 to 27 July | Cs-137 peak shown at |
 |---|---|
-| 26 July, 22:19 | 659.8 keV |
+| 22:19 | 659.8 keV |
 | 00:26 | 661.6 to 663.4 keV |
 | 01:03 | 660.5 keV |
-| 02:16 to 02:28 | 651.3 keV |
-| 02:42 to 02:54 | 649.0 keV |
-| 03:08 to 03:20 | 647.2 keV |
+| 01:04 to 02:16 | **No recordings** |
+| 02:16 to 02:20 | 651.9 keV |
+| 02:41 to 02:45 | 649.7 keV |
+| 03:16 to 03:20 | 647.2 keV |
 
-**After three hours it was 2.2 % low.** At 3 % (641 keV) the program no longer names Cs-137. Before 03:24 the unit was stabilized again, and the gain went from **128 to 134**. Temperature or an aging photomultiplier can do this. *I* So **stabilize every one or two hours**, and always before a measurement that matters.
+- **The slide from 652 to 647 keV is real and gradual**: 65 spectra, one a minute, with no step. That is about 0.7 % an hour, and it was getting slower.
+- **The change of 9 keV between 01:03 and 02:16 is not explained.** The slide at its later speed gives about 5 keV of it. The rest can be a faster slide, or someone turning P4 or moving the source. The header does not show a turn of P4.
+- **P4 was adjusted around that time.** Filipe got the instructions some hours before the first recording, and does not remember if a change here comes from that.
+
+Before 03:24 the unit was stabilized again, and the gain went from 128 to 134.
+
+**So this is one night just after a repair, and does not show how the unit behaves normally.** To find out, stabilize, leave the source and the unit in place, and record for four hours.
 
 ### Resolution
 
