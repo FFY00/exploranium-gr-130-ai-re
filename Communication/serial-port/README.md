@@ -67,6 +67,8 @@ Then:
 
 All bytes of a record XORed together give 0.
 
+**The length has only 16 bits.** A stored survey of more than 16371 samples (4 h 33 min at 1 s) has a length that starts again from 0. gr130_format.py corrects it. Whether SpecView can read such a record was not tested.
+
 ## Remote mode
 
 The manual only mentions it. It makes the instrument obey a PC.

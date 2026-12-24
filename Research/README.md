@@ -30,7 +30,17 @@ Source: [HPA-RPD-044](https://assets.publishing.service.gov.uk/government/upload
 
 ## Real spectra from serial 9955
 
-[NRC ML050330404](https://www.nrc.gov/docs/ML0503/ML050330404.pdf) prints nine spectra channel by channel: background, Cs-137 in sand, and Cs-137 and Co-60 button sources. "Channel 1" is 9, 18 and 27 for 600, 1200 and 1800 s, which is exactly the high half of the live time in ms. So the live time is where [the record format](../Communication/serial-port/README.md#record-header-47-bytes) says. The full tables have not been used yet.
+[NRC ML050330404](https://www.nrc.gov/docs/ML0503/ML050330404.pdf) prints nine spectra channel by channel: background, Cs-137 in sand, and Cs-137 and Co-60 button sources. "Channel 1" is 9, 18 and 27 for 600, 1200 and 1800 s, which is exactly the high half of the live time in ms. So the live time is where [the record format](../Communication/serial-port/README.md#record-header-47-bytes) says. All values were read from the scan for [the test with the firmware](../Boards/87020-cpu/GR130-V5V16F/4-firmware.md#test-with-real-spectra), and the nine column sums agree exactly with the sums printed in the report.
+
+Sensitivity in that report:
+
+| | |
+|---|---|
+| Cs-137 in soil, about 24 counts per minute for 1 pCi/g | Detection limit 0.83, 0.66 and 0.42 pCi/g in 10, 20 and 30 minutes |
+| Cs-137 button, 0.713 µCi, 12 inches away, 20 minutes | 6440 net counts |
+| Co-60 button, 0.573 µCi, 12 inches away, 20 minutes | 2221 net counts at 1332 keV |
+
+A button source of known activity at 12 inches makes a good health check: compare your counts with these.
 
 ## Versions and serial numbers seen
 

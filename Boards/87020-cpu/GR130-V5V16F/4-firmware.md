@@ -41,7 +41,39 @@ Practical meaning: the instrument answers "which library entries can explain the
 
 ## Test with real spectra
 
-SpecView 4.0 contains two spectra of a real GR-130 from 1998 (3 MeV range). [real_spectra.py](tools/real_spectra.py) gives them to the firmware as if the measuring processor had sent them. All 254 channels arrive in memory unchanged. *E*
+**The program in the emulator gives the same results as a real GR-130 did.** [real_spectra.py](tools/real_spectra.py) hands real spectra to the firmware as if the measuring processor had sent them, and reads the screens. *E*
+
+### Against the display of a real instrument
+
+A [report from 2004](https://www.nrc.gov/docs/ML0503/ML050330404.pdf) prints nine spectra of serial number 9955, and its data sheets say what the instrument showed. Both 5.15 and 5.16F were given the same counts.
+
+| Spectrum | The real screen, 2004 | Firmware in the emulator |
+|---|---|---|
+| Sand, 600 s | 94 N.I. | 93 N.I. |
+| Sand, 1200 s | 92 N.I. | 91 N.I. |
+| Sand, 1800 s | 89 N.I. | 89 N.I. |
+| Cs-137 in sand, 600 s | 92 N.I. | 92 N.I. |
+| | **658 Cs-137, 675 counts, 5.2 %** | **657 Cs-137, 675 counts, 5.2 %** |
+| | 1493 K-40 | Only at a slightly larger expected width, see below |
+| Cs-137 in sand, 1200 s | 93 N.I. | 92 N.I. |
+| | 659 Cs-137, 1467 counts, 6.0 % | 659 Cs-137, 1459 counts, 6.0 % |
+| Cs-137 in sand, 1800 s | 92 N.I. | 91 N.I. |
+| | 659 Cs-137, 2376 counts, 5.7 % | 658 Cs-137, 2147 counts, 5.7 % |
+
+What to keep in mind:
+
+- **The energy calibration of 9955 is not known.** It was set so that the three peaks of the fourth spectrum come out right. So the energies there prove nothing, but the counts, the widths, the other five spectra, and the fact that no extra peaks appear are independent.
+- The 1200 s and 1800 s counts in the report are rounded to 2 and 3 counts, [because of SpecView](../../../Software/README.md#what-specview-does-with-the-data). This can explain the larger differences there. *I*
+- In the fourth spectrum both peaks lie at the edge of the width rule. Cs-137 is kept with an expected width up to 6.96 %, and K-40 from 7.03 %. The sheet says 7.0 %. The real unit showed both, so its program or calibration differs a little. Its version is not known.
+- The printed table has zeros for channels 253 to 255.
+
+With the button sources, the firmware names Cs-137 and Co-60 correctly. The sheets do not say what the real unit showed.
+
+The same sheets show **seven good stabilizations of a healthy unit: peak at channel 109.2 to 110.5, width 6.8 to 7.1 %, gain 119 to 123.** This confirms the target of 110.
+
+### Thorium and cobalt
+
+SpecView 4.0 contains two spectra of serial 9849 from 1998 (3 MeV range).
 
 | Source | Peaks found, keV | Name shown |
 |---|---|---|
@@ -51,10 +83,10 @@ SpecView 4.0 contains two spectra of a real GR-130 from 1998 (3 MeV range). [rea
 ![Screens of 5.16F with the two real spectra](images/real-spectra.png)
 
 - The thorium result is right. The lines at 239, 583, 727, 1588 and 2614 keV are all found, 2614 with a width of 3.4 %. 5.15 finds the same nuclide.
-- Cobalt is missed by 1 keV: the library line is 125 keV and the window begins at 120. The two spectra come from another unit and an older version, so this says little about 5.16F with its own detector.
+- Cobalt is missed by 1 keV: the library line is 125 keV and the window begins at 120.
 - The double line at 911 and 969 keV is too wide for one peak and is not listed. *I*
 
-This tests everything after the measuring processor. The dose, survey and stabilization functions have not seen real data.
+All this tests the part after the measuring processor. The dose, survey and stabilization functions have not seen real data.
 
 ## Dose *F: 5F56, A730*
 
@@ -84,7 +116,7 @@ The result of zero below 9 pulses, and the shares above, are calculated from the
 
 ## Survey *F: 50F8*
 
-Counts ÷ live time, so dead time is corrected. Below 2 counts it shows error 3.
+Counts ÷ live time, so dead time is corrected. Below 2 cps it shows "ERR 3" and keeps measuring, and the message goes away when counts return. *E*
 
 - The bar and the curve show the last 60 values. The scale can be fixed or automatic.
 - **Audio:** the clicks begin when the average of eleven 50 ms counts exceeds a level. With AUDIO "ON" the level is the background of the first period plus two times its square root, and with a number it is that count rate. The pitch rises with the rate. *F: 548B to 5EB1*
@@ -93,7 +125,7 @@ Counts ÷ live time, so dead time is corrected. Below 2 counts it shows error 3.
 
 Each second the measuring processor hands over a block of 256 channels, and the program adds it up. When a channel would pass 65535 the measurement stops with TERMINATED BECAUSE OF OVERFLOW.
 
-**There is one exception, and it can falsify a spectrum.** If the first channel to overflow is one of 9 to 13 in the 1.5 MeV range (5 or 6 in the 3 MeV range), the program notes it and goes on. The channel starts again from about 0, and **from then on no other overflow is noticed either.** These channels are about 45 to 75 keV, where the 60 keV line of Am-241 is. It was probably done on purpose, so that a strong americium source does not end the measurement. *I* A deep hole in the spectrum there is this effect.
+**There is one exception, and it can falsify a spectrum.** If the first channel to overflow is one of 9 to 13 in the 1.5 MeV range (5 or 6 in the 3 MeV range), the program notes it and goes on. The channel starts again from about 0, and **from then on no other overflow is noticed either.** A simulated strong Am-241 source ran to the end without a message, and a Cs-137 source of the same strength was stopped. *E* These channels are about 45 to 75 keV, where the 60 keV line of Am-241 is. It was probably done on purpose, so that a strong americium source does not end the measurement. *I* A deep hole in the spectrum there is this effect.
 
 ## Spectrum record
 
@@ -105,4 +137,5 @@ Channels 0 and 1 are not channels: while a spectrum is stored or sent, this plac
 |---|---|
 | Stabilization warning | 4 h, wrong across a change of month |
 | Channel overflow | 65535 counts stops the measurement |
+| Survey to memory, 1 s samples | Memory is full after about 4 h 33 min. The screen shows "MF" and goes on without storing. *E* |
 | Peaks in one analysis | 20 |

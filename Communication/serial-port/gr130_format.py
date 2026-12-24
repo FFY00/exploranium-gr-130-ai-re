@@ -27,6 +27,7 @@ def records(data):
     p=data.find(b'ZZZZ')
     while p>=0 and p+48<=len(data):
         h=header(data[p:p+48]); k=h['type']; n=h['length']
+        if k in 'SD' and n<48 and p+n+65536<=len(data) and xor(data[p:p+n+65536])==0: n+=65536   # the length has only 16 bits
         if k not in 'ASD' or n<48: p=data.find(b'ZZZZ',p+4); continue
         e=p+n
         if n==48 or (k in 'SD' and data[e:e+4] not in (b'',b'ZZZZ')):       # live output: length not known in advance

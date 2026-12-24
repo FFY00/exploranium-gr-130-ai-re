@@ -36,7 +36,7 @@ SpecView 3.2 needs the file `serpdrv` beside the program, or it stops with "Erro
 
 ## What SpecView does with the data
 
-- **Counts become counts per minute:** counts ÷ live time in s × 60. The spreadsheet export has these values too, one line for each channel, with no energies.
+- **Counts become counts per minute:** counts ÷ live time in s × 60. The spreadsheet export has these values too, one line for each channel, with no energies. **It rounds to 0.1 per minute, so counts are lost in measurements longer than 10 minutes.** [Spectra in a report](../Research/README.md#real-spectra-from-serial-9955) show this: all 1200 s values are even, and all 1800 s values are multiples of 3. Use the raw file and [gr130_format.py](../Communication/serial-port/gr130_format.py) for exact counts.
 - **Energy:** it uses the three constants from the record. If they are all zero, it uses −11.798 + 12.0102·c + 0.00567·c², a fixed guess for the 3 MeV range.
 - **Remote mode:** only `U`, `V`, `L` and `R` of [the commands](../Communication/serial-port/README.md#remote-mode). It never touches the settings.
 - It checks an upload properly: a damaged one gave "Transfer Failed".
