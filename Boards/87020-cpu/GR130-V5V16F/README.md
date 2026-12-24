@@ -23,7 +23,11 @@ The emulator runs the unchanged firmware with a simulated display, joystick, clo
 python3 tools/scenarios.py
 ```
 
-It checks 11 situations, and `tools/claims.py` checks 18 statements of these pages. Both firmware versions pass all of them. `tools/real_spectra.py` runs [eleven real spectra](4-firmware.md#test-with-real-spectra) through the program. `tools/gr130.py` can also be used from Python to press buttons and read the screen.
+It checks 11 situations, and `tools/claims.py` checks 18 statements of these pages. Both firmware versions pass all of them. `tools/real_spectra.py` runs [eleven real spectra](4-firmware.md#test-with-real-spectra) through the program. `tools/random_test.py` presses random buttons with random sources, settings and faults. Twelve runs of 4 minutes found no crash or hang.
+
+**Together these tests have run 96 % of the program**, not counting the compiler's library. The rest is mostly rare variants, such as counts above a million on the screen.
+
+`tools/gr130.py` can also be used from Python to press buttons and read the screen.
 
 ![Screens of 5.16F in the emulator](images/screens.png)
 

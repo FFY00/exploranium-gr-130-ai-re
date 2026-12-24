@@ -11,6 +11,8 @@
 | CANNOT FIND Cs-137 | No suitable peak near the expected place. Remote error 5. *F: 100D5, E* | Put the Cs-137 source on the head and repeat |
 | LOW BATTERY! | Battery reading at the bottom of the scale. *E* | Replace or charge |
 | MEMORY FULL, or "MF" in SURVEY | Records reached the end of the memory. SURVEY goes on without storing | DUMP, then ERASE |
+| OVF in SURVEY | More counts than the fixed chart range. *M 4.9.1.3* | Set CHART RANGE to AUTO |
+| NaI DETECTOR OVERLOAD, OVLD, noGM | The dose rate is too high for the crystal, so the total is not correct. noGM: no Geiger tube value to use instead | **Move away from the source** |
 | TERMINATED BECAUSE OF OVERFLOW | A channel reached 65535 counts. *F: 231A* | Measure for a shorter time |
 | STAB-TIMEOUT exceeded | More than 4 h since the last stabilization, or never done | Stabilize, or press on |
 

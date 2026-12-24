@@ -52,6 +52,7 @@ This looks made for adjusting the P4 trimmer: in the emulator, the last column f
 ![Spectrum screen with nuclide name, 128 channel mode, regions and survey settings](images/spectrum-screens.png)
 
 - UP and DOWN change the vertical scale. Hold LEFT or RIGHT to move the cursor faster.
+- **After PEAK ANALYSIS**, putting the cursor on the exact channel of a peak shows its energy, FW (width), AR (net area) and IN (all counts in the peak, background included). The manual's text does not explain IN. *F: 469C to 47C5, E*
 - **Run NUCLIDE IDENT first**, and the name appears at the top when the cursor is on the peak's exact channel. The regions are then switched off, so RI# stays 0. *E*
 - With 128 channels shown, moving past the edge changes to the next part: channels 0 to 127, 64 to 191, 128 to 255. The small bar beside the clock shows which. *E*
 - In NUCLIDE IDENT, a long press on a name shows its lines. `*` marks a line that was found, `?` one that was not. *E*
