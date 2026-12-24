@@ -32,6 +32,8 @@ The result must be 10 to 250. So the electronics can correct the total gain by a
    5. Turn P4 a little and measure again, until the 662 keV peak is at the cursor.
    6. Stabilize. It should pass now, and the gain shown should be near 128.
 
+   **Possibly easier:** the [hidden service mode](2-operation.md#service-mode-for-the-gain) sends the gain to a PC after each pass, so you can see the effect of P4 without starting over. Not tried on a real instrument.
+
 ## DEFAULT LOADED at every start
 
 The settings, the library and the clock live in the DS1646, which has a lithium cell inside. When it is empty, the check of the memory fails at each start and the program loads its defaults. *F: 01EF to 02AC*

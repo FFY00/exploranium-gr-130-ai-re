@@ -25,7 +25,7 @@
    1. `capture`, with DATA MEMORY > DUMP or OUTPUT SPECTRUM. Decode it.
    2. `version`, then `get`, in REMOTE. **Keep the saved settings file.**
    3. Only then `library`, if you want another library.
-4. **Stabilize** with the Cs-137 source. Note the gain, peak and width. Compare with 220 and 8.3 % from January 2023, before the repair, and with 6.3 % on the crystal label.
+4. **Stabilize** with the Cs-137 source, and also try the [service mode](Boards/87020-cpu/GR130-V5V16F/2-operation.md#service-mode-for-the-gain) with a PC capturing. Note the gain, peak and width. Compare with 220 and 8.3 % from January 2023, before the repair, and with 6.3 % on the crystal label.
 5. **Analysis with Cs-137**, 60 s, then without a source. This tests the peak search on real data, including whether 5.16F shows a false peak at about 140 to 160 keV.
 
 Please send the captured files. They would be the first check with data from the instrument itself.

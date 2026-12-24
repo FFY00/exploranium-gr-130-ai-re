@@ -64,3 +64,4 @@ E4EF sw
 11CE6 toi
 11EF0 neg
 1211B un:sqrt
+11EA5 gwo

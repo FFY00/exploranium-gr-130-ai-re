@@ -8141,24 +8141,20 @@ L10252:
       if (filt_j >= filt_end) {
         break;
       }
-      t2 = {*[filt_dst_p + {HI(filt_i * 4),LO(filt_i * 4)}],*[filt_dst_p + {HI(filt_i * 4),LO(filt_i * 4)} + 1]_p};
-      sub_11EA5(filt_coef_p, {HI(filt_width * 0x001C),LO(filt_width * 0x001C)} + filt_j * 2);
       A = filt_j + (filt_i - 2 - filt_width);
       R0 = 2;
       R6 = HI(filt_j + (filt_i - 2 - filt_width));
       while (1) {
-        t3 = R0 - 1 != 0;
+        t2 = R0 - 1 != 0;
         R0 = R0 - 1;
         R6 = HI(R6A * 2);
         A = A * 2;
-        if (!t3) break;
+        if (!t2) break;
       }
       *({POP(),POP(),POP()})_l = pushed +. pushed *. {*[filt_src_p + R6A],*[filt_src_p + R6A + 1]_p};
       filt_j++;
     }
-    t4 = {*[filt_dst_p + {HI(filt_i * 4),LO(filt_i * 4)}],*[filt_dst_p + {HI(filt_i * 4),LO(filt_i * 4)} + 1]_p};
-    sub_11EA5(filt_coef_p, {HI(filt_width * 0x001C),LO(filt_width * 0x001C)} + filt_end * 2);
-    *(filt_dst_p + {HI(filt_i * 4),LO(filt_i * 4)})_l = t4 /. float(BA);
+    *(filt_dst_p + {HI(filt_i * 4),LO(filt_i * 4)})_l = {*[filt_dst_p + {HI(filt_i * 4),LO(filt_i * 4)}],*[filt_dst_p + {HI(filt_i * 4),LO(filt_i * 4)} + 1]_p} /. float({*[filt_coef_p + {HI(filt_width * 0x001C),LO(filt_width * 0x001C)} + filt_end * 2],*[filt_coef_p + {HI(filt_width * 0x001C),LO(filt_width * 0x001C)} + filt_end * 2 + 1]});
     filt_i++;
   }
 }

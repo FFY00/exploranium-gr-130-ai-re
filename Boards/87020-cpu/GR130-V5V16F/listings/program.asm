@@ -244,7 +244,7 @@ L00D5:
 00175  7d64      MOV    R5, #64h
 00177  ff        MOV    R7, A
 00178  ae02      MOV    R6, 02h
-0017A  12e0f1    LCALL  sub_E0F1
+0017A  12e0f1    LCALL  int_div
 0017D  903e50    MOV    DPTR, #3E50h
 00180  ee        MOV    A, R6
 00181  f0        MOVX   @DPTR, A
@@ -253,7 +253,7 @@ L00D5:
 00184  f0        MOVX   @DPTR, A
 00185  7c00      MOV    R4, #00h
 00187  7d64      MOV    R5, #64h
-00189  12e0dd    LCALL  sub_E0DD
+00189  12e0dd    LCALL  int_mul
 0018C  c3        CLR    C
 0018D  eb        MOV    A, R3
 0018E  9f        SUBB   A, R7
@@ -704,7 +704,7 @@ L047B:
 00484  e0        MOVX   A, @DPTR
 00485  f9        MOV    R1, A
 00486  900003    MOV    DPTR, #peak_count
-00489  12e052    LCALL  sub_E052
+00489  12e052    LCALL  read_byte_generic_offset
 0048C  ff        MOV    R7, A
 0048D  e52a      MOV    A, i
 0048F  c3        CLR    C
@@ -716,7 +716,7 @@ L047B:
 0049B  af5b      MOV    R7, 5Bh
 0049D  7c00      MOV    R4, #00h
 0049F  7d1d      MOV    R5, #1Dh
-004A1  12e0dd    LCALL  sub_E0DD
+004A1  12e0dd    LCALL  int_mul
 004A4  e9        MOV    A, R1
 004A5  2f        ADD    A, R7
 004A6  f9        MOV    R1, A
@@ -733,10 +733,10 @@ L047B:
 004B3  e9        MOV    A, R1
 004B4  f0        MOVX   @DPTR, A
 004B5  900005    MOV    DPTR, #spectrum  ; word[256]
-004B8  12e052    LCALL  sub_E052
+004B8  12e052    LCALL  read_byte_generic_offset
 004BB  f565      MOV    px, A
 004BD  900006    MOV    DPTR, #0006h
-004C0  12e052    LCALL  sub_E052
+004C0  12e052    LCALL  read_byte_generic_offset
 004C3  f567      MOV    py, A
 004C5  af65      MOV    R7, px
 004C7  fd        MOV    R5, A
@@ -768,10 +768,10 @@ L04E2:
 004EB  e0        MOVX   A, @DPTR
 004EC  f9        MOV    R1, A
 004ED  900003    MOV    DPTR, #peak_count
-004F0  12e052    LCALL  sub_E052
+004F0  12e052    LCALL  read_byte_generic_offset
 004F3  14        DEC    A
 004F4  ff        MOV    R7, A
-004F5  12e037    LCALL  sub_E037
+004F5  12e037    LCALL  read_byte_generic
 004F8  fe        MOV    R6, A
 004F9  2446      ADD    A, #46h
 004FB  f582      MOV    DPL, A
@@ -808,7 +808,7 @@ L0509:
 00528  af5b      MOV    R7, 5Bh
 0052A  7c00      MOV    R4, #00h
 0052C  7d1d      MOV    R5, #1Dh
-0052E  12e0dd    LCALL  sub_E0DD
+0052E  12e0dd    LCALL  int_mul
 00531  e9        MOV    A, R1
 00532  2f        ADD    A, R7
 00533  f9        MOV    R1, A
@@ -825,10 +825,10 @@ L0509:
 00540  e9        MOV    A, R1
 00541  f0        MOVX   @DPTR, A
 00542  900005    MOV    DPTR, #spectrum  ; word[256]
-00545  12e052    LCALL  sub_E052
+00545  12e052    LCALL  read_byte_generic_offset
 00548  f565      MOV    px, A
 0054A  900006    MOV    DPTR, #0006h
-0054D  12e052    LCALL  sub_E052
+0054D  12e052    LCALL  read_byte_generic_offset
 00550  f567      MOV    py, A
 00552  e565      MOV    A, px
 00554  14        DEC    A
@@ -849,7 +849,7 @@ L0563:
 0056C  e0        MOVX   A, @DPTR
 0056D  f9        MOV    R1, A
 0056E  900007    MOV    DPTR, #0007h
-00571  12e052    LCALL  sub_E052
+00571  12e052    LCALL  read_byte_generic_offset
 00574  ff        MOV    R7, A
 00575  e529      MOV    A, j
 00577  d3        SETB   C
@@ -885,7 +885,7 @@ L059B:
 005A7  e0        MOVX   A, @DPTR
 005A8  f9        MOV    R1, A
 005A9  900006    MOV    DPTR, #0006h
-005AC  12e052    LCALL  sub_E052
+005AC  12e052    LCALL  read_byte_generic_offset
 005AF  f567      MOV    py, A
 005B1  af65      MOV    R7, px
 005B3  fd        MOV    R5, A
@@ -893,7 +893,7 @@ L059B:
 005B7  12a0dc    LCALL  key_get
 005BA  8f46      MOV    key, R7
 005BC  ef        MOV    A, R7
-005BD  12e4d5    LCALL  sub_E4D5
+005BD  12e4d5    LCALL  switch_char
 005C0  05e512    case 12 -> L05E5
 005C3  05e513    case 13 -> L05E5
 005C6  05fe30    case 30 -> L05FE
@@ -978,7 +978,7 @@ L064E:
 00657  e0        MOVX   A, @DPTR
 00658  f9        MOV    R1, A
 00659  900003    MOV    DPTR, #peak_count
-0065C  12e052    LCALL  sub_E052
+0065C  12e052    LCALL  read_byte_generic_offset
 0065F  14        DEC    A
 00660  ff        MOV    R7, A
 00661  e52a      MOV    A, i
@@ -1007,7 +1007,7 @@ L067B:
 00684  e0        MOVX   A, @DPTR
 00685  f9        MOV    R1, A
 00686  900003    MOV    DPTR, #peak_count
-00689  12e052    LCALL  sub_E052
+00689  12e052    LCALL  read_byte_generic_offset
 0068C  14        DEC    A
 0068D  f52a      MOV    i, A
 0068F  0209ca    LJMP   L09CA
@@ -1022,12 +1022,12 @@ L0692:
 0069B  e0        MOVX   A, @DPTR
 0069C  f9        MOV    R1, A
 0069D  90001d    MOV    DPTR, #001Dh
-006A0  12e052    LCALL  sub_E052
+006A0  12e052    LCALL  read_byte_generic_offset
 006A3  ff        MOV    R7, A
 006A4  f4        CPL    A
 006A5  6011      JZ     L06B8
 006A7  90001e    MOV    DPTR, #001Eh
-006AA  12e052    LCALL  sub_E052
+006AA  12e052    LCALL  read_byte_generic_offset
 006AD  2446      ADD    A, #46h
 006AF  f582      MOV    DPL, A
 006B1  e4        CLR    A
@@ -1037,12 +1037,12 @@ L0692:
 006B7  f0        MOVX   @DPTR, A
 L06B8:
 006B8  90001f    MOV    DPTR, #001Fh
-006BB  12e052    LCALL  sub_E052
+006BB  12e052    LCALL  read_byte_generic_offset
 006BE  ff        MOV    R7, A
 006BF  f4        CPL    A
 006C0  6011      JZ     L06D3
 006C2  900020    MOV    DPTR, #0020h
-006C5  12e052    LCALL  sub_E052
+006C5  12e052    LCALL  read_byte_generic_offset
 006C8  2446      ADD    A, #46h
 006CA  f582      MOV    DPL, A
 006CC  e4        CLR    A
@@ -1052,15 +1052,15 @@ L06B8:
 006D2  f0        MOVX   @DPTR, A
 L06D3:
 006D3  900019    MOV    DPTR, #0019h
-006D6  12e052    LCALL  sub_E052
+006D6  12e052    LCALL  read_byte_generic_offset
 006D9  6454      XRL    A, #54h
 006DB  705f      JNZ    L073C
 006DD  90001b    MOV    DPTR, #001Bh
-006E0  12e052    LCALL  sub_E052
+006E0  12e052    LCALL  read_byte_generic_offset
 006E3  901cd1    MOV    DPTR, #menu_no
 006E6  f0        MOVX   @DPTR, A
 006E7  90001a    MOV    DPTR, #001Ah
-006EA  12e052    LCALL  sub_E052
+006EA  12e052    LCALL  read_byte_generic_offset
 006ED  ff        MOV    R7, A
 006EE  f4        CPL    A
 006EF  600f      JZ     L0700
@@ -1116,10 +1116,10 @@ L073C:
 00745  e0        MOVX   A, @DPTR
 00746  f9        MOV    R1, A
 00747  900019    MOV    DPTR, #0019h
-0074A  12e052    LCALL  sub_E052
+0074A  12e052    LCALL  read_byte_generic_offset
 0074D  b4531b    CJNE   A, #53h, L076B
 00750  90001b    MOV    DPTR, #001Bh
-00753  12e052    LCALL  sub_E052
+00753  12e052    LCALL  read_byte_generic_offset
 00756  901cd1    MOV    DPTR, #menu_no
 00759  f0        MOVX   @DPTR, A
 0075A  90c61c    MOV    DPTR, #C61Ch
@@ -1144,7 +1144,7 @@ L076B:
 00774  e0        MOVX   A, @DPTR
 00775  f9        MOV    R1, A
 00776  900019    MOV    DPTR, #0019h
-00779  12e052    LCALL  sub_E052
+00779  12e052    LCALL  read_byte_generic_offset
 0077C  6445      XRL    A, #45h
 0077E  6003      JZ     L0783
 00780  0209ca    LJMP   L09CA
@@ -1507,7 +1507,7 @@ L09DD:
 009E5  af5b      MOV    R7, 5Bh
 009E7  7c00      MOV    R4, #00h
 009E9  7d1d      MOV    R5, #1Dh
-009EB  12e0dd    LCALL  sub_E0DD
+009EB  12e0dd    LCALL  int_mul
 009EE  901cda    MOV    DPTR, #screen_p
 009F1  e0        MOVX   A, @DPTR
 009F2  fb        MOV    R3, A
@@ -1531,10 +1531,10 @@ L09DD:
 00A06  e9        MOV    A, R1
 00A07  f0        MOVX   @DPTR, A
 00A08  900005    MOV    DPTR, #spectrum  ; word[256]
-00A0B  12e052    LCALL  sub_E052
+00A0B  12e052    LCALL  read_byte_generic_offset
 00A0E  f565      MOV    px, A
 00A10  900006    MOV    DPTR, #0006h
-00A13  12e052    LCALL  sub_E052
+00A13  12e052    LCALL  read_byte_generic_offset
 00A16  f567      MOV    py, A
 00A18  e565      MOV    A, px
 00A1A  14        DEC    A
@@ -1555,7 +1555,7 @@ L0A29:
 00A32  e0        MOVX   A, @DPTR
 00A33  f9        MOV    R1, A
 00A34  900007    MOV    DPTR, #0007h
-00A37  12e052    LCALL  sub_E052
+00A37  12e052    LCALL  read_byte_generic_offset
 00A3A  ff        MOV    R7, A
 00A3B  e529      MOV    A, j
 00A3D  d3        SETB   C
@@ -1685,7 +1685,7 @@ L0A9C:
 00B02  e0        MOVX   A, @DPTR
 00B03  f9        MOV    R1, A
 00B04  900006    MOV    DPTR, #0006h
-00B07  12e052    LCALL  sub_E052
+00B07  12e052    LCALL  read_byte_generic_offset
 00B0A  903e0b    MOV    DPTR, #setup_items2
 00B0D  f0        MOVX   @DPTR, A
 00B0E  901f3f    MOV    DPTR, #setup_items
@@ -1729,7 +1729,7 @@ L0B43:
 00B4B  af5b      MOV    R7, 5Bh
 00B4D  7c00      MOV    R4, #00h
 00B4F  7d26      MOV    R5, #26h
-00B51  12e0dd    LCALL  sub_E0DD
+00B51  12e0dd    LCALL  int_mul
 00B54  901cda    MOV    DPTR, #screen_p
 00B57  e0        MOVX   A, @DPTR
 00B58  fb        MOV    R3, A
@@ -1910,7 +1910,7 @@ L0C57:
 00C61  af5b      MOV    R7, 5Bh
 00C63  fc        MOV    R4, A
 00C64  7d26      MOV    R5, #26h
-00C66  12e0dd    LCALL  sub_E0DD
+00C66  12e0dd    LCALL  int_mul
 00C69  901cda    MOV    DPTR, #screen_p
 00C6C  e0        MOVX   A, @DPTR
 00C6D  fb        MOV    R3, A
@@ -2074,7 +2074,7 @@ L0D50:
 00D59  e0        MOVX   A, @DPTR
 00D5A  f9        MOV    R1, A
 00D5B  900023    MOV    DPTR, #0023h
-00D5E  12e052    LCALL  sub_E052
+00D5E  12e052    LCALL  read_byte_generic_offset
 00D61  14        DEC    A
 00D62  ff        MOV    R7, A
 00D63  741c      MOV    A, #1Ch
@@ -2097,7 +2097,7 @@ L0D73:
 00D7C  e0        MOVX   A, @DPTR
 00D7D  f9        MOV    R1, A
 00D7E  900023    MOV    DPTR, #0023h
-00D81  12e052    LCALL  sub_E052
+00D81  12e052    LCALL  read_byte_generic_offset
 00D84  14        DEC    A
 00D85  ff        MOV    R7, A
 00D86  741c      MOV    A, #1Ch
@@ -2147,7 +2147,7 @@ L0DBF:
 00DC8  e0        MOVX   A, @DPTR
 00DC9  f9        MOV    R1, A
 00DCA  900003    MOV    DPTR, #peak_count
-00DCD  12e052    LCALL  sub_E052
+00DCD  12e052    LCALL  read_byte_generic_offset
 00DD0  6454      XRL    A, #54h
 00DD2  7050      JNZ    L0E24
 00DD4  90fe03    MOV    DPTR, #p_ana_livetime
@@ -2171,12 +2171,12 @@ L0DBF:
 00DF2  f0        MOVX   @DPTR, A
 00DF3  c232      CLR    stored_view
 00DF5  900005    MOV    DPTR, #spectrum  ; word[256]
-00DF8  12e052    LCALL  sub_E052
+00DF8  12e052    LCALL  read_byte_generic_offset
 00DFB  ff        MOV    R7, A
 00DFC  901cd1    MOV    DPTR, #menu_no
 00DFF  f0        MOVX   @DPTR, A
 00E00  900004    MOV    DPTR, #nuclide_count
-00E03  12e052    LCALL  sub_E052
+00E03  12e052    LCALL  read_byte_generic_offset
 00E06  fe        MOV    R6, A
 00E07  7446      MOV    A, #46h
 00E09  2f        ADD    A, R7
@@ -2245,7 +2245,7 @@ L0E6D:
 00E75  af5b      MOV    R7, 5Bh
 00E77  7c00      MOV    R4, #00h
 00E79  7d26      MOV    R5, #26h
-00E7B  12e0dd    LCALL  sub_E0DD
+00E7B  12e0dd    LCALL  int_mul
 00E7E  901cda    MOV    DPTR, #screen_p
 00E81  e0        MOVX   A, @DPTR
 00E82  fb        MOV    R3, A
@@ -2269,10 +2269,10 @@ L0E6D:
 00E96  e9        MOV    A, R1
 00E97  f0        MOVX   @DPTR, A
 00E98  90001d    MOV    DPTR, #001Dh
-00E9B  12e052    LCALL  sub_E052
+00E9B  12e052    LCALL  read_byte_generic_offset
 00E9E  f565      MOV    px, A
 00EA0  90001e    MOV    DPTR, #001Eh
-00EA3  12e052    LCALL  sub_E052
+00EA3  12e052    LCALL  read_byte_generic_offset
 00EA6  f567      MOV    py, A
 00EA8  af65      MOV    R7, px
 00EAA  fd        MOV    R5, A
@@ -2287,7 +2287,7 @@ L0E6D:
 00EB7  e0        MOVX   A, @DPTR
 00EB8  f9        MOV    R1, A
 00EB9  90001f    MOV    DPTR, #001Fh
-00EBC  12e052    LCALL  sub_E052
+00EBC  12e052    LCALL  read_byte_generic_offset
 00EBF  04        INC    A
 00EC0  f562      MOV    n4, A
 00EC2  e9        MOV    A, R1
@@ -2332,7 +2332,7 @@ L0EF8:
 00F02  af5b      MOV    R7, 5Bh
 00F04  7c00      MOV    R4, #00h
 00F06  7d26      MOV    R5, #26h
-00F08  12e0dd    LCALL  sub_E0DD
+00F08  12e0dd    LCALL  int_mul
 00F0B  901cda    MOV    DPTR, #screen_p
 00F0E  e0        MOVX   A, @DPTR
 00F0F  fb        MOV    R3, A
@@ -2561,7 +2561,7 @@ L105B:
 01063  af5b      MOV    R7, 5Bh
 01065  7c00      MOV    R4, #00h
 01067  7d26      MOV    R5, #26h
-01069  12e0dd    LCALL  sub_E0DD
+01069  12e0dd    LCALL  int_mul
 0106C  901cda    MOV    DPTR, #screen_p
 0106F  e0        MOVX   A, @DPTR
 01070  fb        MOV    R3, A
@@ -2602,7 +2602,7 @@ L105B:
 010A2  af5d      MOV    R7, 5Dh
 010A4  7c00      MOV    R4, #00h
 010A6  7d26      MOV    R5, #26h
-010A8  12e0dd    LCALL  sub_E0DD
+010A8  12e0dd    LCALL  int_mul
 010AB  901cda    MOV    DPTR, #screen_p
 010AE  e0        MOVX   A, @DPTR
 010AF  fb        MOV    R3, A
@@ -2639,7 +2639,7 @@ L105B:
 010D7  8f5d      MOV    5Dh, R7
 010D9  7c00      MOV    R4, #00h
 010DB  7d3c      MOV    R5, #3Ch
-010DD  12e0dd    LCALL  sub_E0DD
+010DD  12e0dd    LCALL  int_mul
 010E0  8e5c      MOV    n2, R6
 010E2  8f5d      MOV    5Dh, R7
 010E4  d3        SETB   C
@@ -2662,7 +2662,7 @@ L105B:
 010FE  e0        MOVX   A, @DPTR
 010FF  f9        MOV    R1, A
 01100  900023    MOV    DPTR, #0023h
-01103  12e052    LCALL  sub_E052
+01103  12e052    LCALL  read_byte_generic_offset
 01106  14        DEC    A
 01107  ff        MOV    R7, A
 01108  902122    MOV    DPTR, #2122h
@@ -2717,7 +2717,7 @@ L1147:
 01155  af5b      MOV    R7, 5Bh
 01157  7c00      MOV    R4, #00h
 01159  7d26      MOV    R5, #26h
-0115B  12e0dd    LCALL  sub_E0DD
+0115B  12e0dd    LCALL  int_mul
 0115E  901cda    MOV    DPTR, #screen_p
 01161  e0        MOVX   A, @DPTR
 01162  fb        MOV    R3, A
@@ -2755,7 +2755,7 @@ L1187:
 0118F  af5b      MOV    R7, 5Bh
 01191  7c00      MOV    R4, #00h
 01193  7d26      MOV    R5, #26h
-01195  12e0dd    LCALL  sub_E0DD
+01195  12e0dd    LCALL  int_mul
 01198  901cda    MOV    DPTR, #screen_p
 0119B  e0        MOVX   A, @DPTR
 0119C  fb        MOV    R3, A
@@ -2814,7 +2814,7 @@ L11CF:
 011D8  e0        MOVX   A, @DPTR
 011D9  f9        MOV    R1, A
 011DA  900006    MOV    DPTR, #0006h
-011DD  12e052    LCALL  sub_E052
+011DD  12e052    LCALL  read_byte_generic_offset
 011E0  ff        MOV    R7, A
 011E1  903f2b    MOV    DPTR, #3F2Bh
 011E4  e0        MOVX   A, @DPTR
@@ -2837,7 +2837,7 @@ L11EC:
 011FF  af5b      MOV    R7, 5Bh
 01201  fc        MOV    R4, A
 01202  7d26      MOV    R5, #26h
-01204  12e0dd    LCALL  sub_E0DD
+01204  12e0dd    LCALL  int_mul
 01207  e9        MOV    A, R1
 01208  2f        ADD    A, R7
 01209  f9        MOV    R1, A
@@ -2867,7 +2867,7 @@ L121D:
 01226  e0        MOVX   A, @DPTR
 01227  f9        MOV    R1, A
 01228  900023    MOV    DPTR, #0023h
-0122B  12e052    LCALL  sub_E052
+0122B  12e052    LCALL  read_byte_generic_offset
 0122E  ff        MOV    R7, A
 0122F  903f2c    MOV    DPTR, #3F2Ch
 01232  e0        MOVX   A, @DPTR
@@ -2877,7 +2877,7 @@ L121D:
 01237  021326    LJMP   L1326
 L123A:
 0123A  900027    MOV    DPTR, #0027h
-0123D  12e052    LCALL  sub_E052
+0123D  12e052    LCALL  read_byte_generic_offset
 01240  24fd      ADD    A, #FDh
 01242  606c      JZ     L12B0
 01244  2402      ADD    A, #02h
@@ -2928,7 +2928,7 @@ L124B:
 01282  a3        INC    DPTR
 01283  e0        MOVX   A, @DPTR
 01284  f9        MOV    R1, A
-01285  12e037    LCALL  sub_E037
+01285  12e037    LCALL  read_byte_generic
 01288  fd        MOV    R5, A
 01289  7c00      MOV    R4, #00h
 0128B  6f        XRL    A, R7
@@ -3007,7 +3007,7 @@ L12B0:
 012F2  a3        INC    DPTR
 012F3  e0        MOVX   A, @DPTR
 012F4  f9        MOV    R1, A
-012F5  12e19c    LCALL  sub_E19C
+012F5  12e19c    LCALL  read_int_generic
 012F8  fd        MOV    R5, A
 012F9  acf0      MOV    R4, B
 012FB  6f        XRL    A, R7
@@ -3089,10 +3089,10 @@ setup_mark:
 01369  e9        MOV    A, R1
 0136A  f0        MOVX   @DPTR, A
 0136B  90001d    MOV    DPTR, #001Dh
-0136E  12e052    LCALL  sub_E052
+0136E  12e052    LCALL  read_byte_generic_offset
 01371  f565      MOV    px, A
 01373  90001e    MOV    DPTR, #001Eh
-01376  12e052    LCALL  sub_E052
+01376  12e052    LCALL  read_byte_generic_offset
 01379  f567      MOV    py, A
 0137B  e565      MOV    A, px
 0137D  14        DEC    A
@@ -3115,7 +3115,7 @@ L138F:
 01398  e0        MOVX   A, @DPTR
 01399  f9        MOV    R1, A
 0139A  90001f    MOV    DPTR, #001Fh
-0139D  12e052    LCALL  sub_E052
+0139D  12e052    LCALL  read_byte_generic_offset
 013A0  ff        MOV    R7, A
 013A1  9014b6    MOV    DPTR, #14B6h
 013A4  e0        MOVX   A, @DPTR
@@ -3145,11 +3145,11 @@ setup_unmark:
 013C0  e9        MOV    A, R1
 013C1  f0        MOVX   @DPTR, A
 013C2  90001d    MOV    DPTR, #001Dh
-013C5  12e052    LCALL  sub_E052
+013C5  12e052    LCALL  read_byte_generic_offset
 013C8  14        DEC    A
 013C9  f565      MOV    px, A
 013CB  90001e    MOV    DPTR, #001Eh
-013CE  12e052    LCALL  sub_E052
+013CE  12e052    LCALL  read_byte_generic_offset
 013D1  f567      MOV    py, A
 013D3  af65      MOV    R7, px
 013D5  fd        MOV    R5, A
@@ -3168,7 +3168,7 @@ L13DE:
 013E7  e0        MOVX   A, @DPTR
 013E8  f9        MOV    R1, A
 013E9  90001f    MOV    DPTR, #001Fh
-013EC  12e052    LCALL  sub_E052
+013EC  12e052    LCALL  read_byte_generic_offset
 013EF  ff        MOV    R7, A
 013F0  9014ba    MOV    DPTR, #14BAh
 013F3  e0        MOVX   A, @DPTR
@@ -3244,7 +3244,7 @@ setup_draw_item:
 01448  af5b      MOV    R7, 5Bh
 0144A  7c00      MOV    R4, #00h
 0144C  7d26      MOV    R5, #26h
-0144E  12e0dd    LCALL  sub_E0DD
+0144E  12e0dd    LCALL  int_mul
 01451  e9        MOV    A, R1
 01452  2f        ADD    A, R7
 01453  f9        MOV    R1, A
@@ -3261,10 +3261,10 @@ setup_draw_item:
 0145E  e9        MOV    A, R1
 0145F  f0        MOVX   @DPTR, A
 01460  900009    MOV    DPTR, #0009h
-01463  12e052    LCALL  sub_E052
+01463  12e052    LCALL  read_byte_generic_offset
 01466  f565      MOV    px, A
 01468  90000a    MOV    DPTR, #000Ah
-0146B  12e052    LCALL  sub_E052
+0146B  12e052    LCALL  read_byte_generic_offset
 0146E  f567      MOV    py, A
 01470  af65      MOV    R7, px
 01472  fd        MOV    R5, A
@@ -3293,10 +3293,10 @@ setup_draw_item:
 01492  e0        MOVX   A, @DPTR
 01493  f9        MOV    R1, A
 01494  90001d    MOV    DPTR, #001Dh
-01497  12e052    LCALL  sub_E052
+01497  12e052    LCALL  read_byte_generic_offset
 0149A  f565      MOV    px, A
 0149C  90001e    MOV    DPTR, #001Eh
-0149F  12e052    LCALL  sub_E052
+0149F  12e052    LCALL  read_byte_generic_offset
 014A2  f567      MOV    py, A
 014A4  af65      MOV    R7, px
 014A6  fd        MOV    R5, A
@@ -3311,7 +3311,7 @@ setup_draw_item:
 014B3  e0        MOVX   A, @DPTR
 014B4  f9        MOV    R1, A
 014B5  90001f    MOV    DPTR, #001Fh
-014B8  12e052    LCALL  sub_E052
+014B8  12e052    LCALL  read_byte_generic_offset
 014BB  04        INC    A
 014BC  ff        MOV    R7, A
 014BD  e9        MOV    A, R1
@@ -3342,7 +3342,7 @@ setup_clear_item:
 014DF  7e00      MOV    R6, #00h
 014E1  7c00      MOV    R4, #00h
 014E3  7d26      MOV    R5, #26h
-014E5  12e0dd    LCALL  sub_E0DD
+014E5  12e0dd    LCALL  int_mul
 014E8  e9        MOV    A, R1
 014E9  2f        ADD    A, R7
 014EA  f9        MOV    R1, A
@@ -3352,7 +3352,7 @@ setup_clear_item:
 014EE  e4        CLR    A
 014EF  f565      MOV    px, A
 014F1  90000a    MOV    DPTR, #000Ah
-014F4  12e052    LCALL  sub_E052
+014F4  12e052    LCALL  read_byte_generic_offset
 014F7  f567      MOV    py, A
 014F9  af65      MOV    R7, px
 014FB  fd        MOV    R5, A
@@ -3374,7 +3374,7 @@ setup_store:
 01510  7e00      MOV    R6, #00h
 01512  7c00      MOV    R4, #00h
 01514  7d26      MOV    R5, #26h
-01516  12e0dd    LCALL  sub_E0DD
+01516  12e0dd    LCALL  int_mul
 01519  e9        MOV    A, R1
 0151A  2f        ADD    A, R7
 0151B  f9        MOV    R1, A
@@ -3391,7 +3391,7 @@ setup_store:
 01526  e9        MOV    A, R1
 01527  f0        MOVX   @DPTR, A
 01528  900027    MOV    DPTR, #0027h
-0152B  12e052    LCALL  sub_E052
+0152B  12e052    LCALL  read_byte_generic_offset
 0152E  24fd      ADD    A, #FDh
 01530  6059      JZ     L158B
 01532  2402      ADD    A, #02h
@@ -3456,7 +3456,7 @@ L1539:
 01584  e0        MOVX   A, @DPTR
 01585  f9        MOV    R1, A
 01586  ef        MOV    A, R7
-01587  12e0a5    LCALL  sub_E0A5
+01587  12e0a5    LCALL  write_byte_generic
 0158A  22        RET    
 L158B:
 0158B  903f2e    MOV    DPTR, #3F2Eh
@@ -3519,7 +3519,7 @@ L158B:
 015D9  f9        MOV    R1, A
 015DA  ee        MOV    A, R6
 015DB  8ff0      MOV    B, R7
-015DD  12e203    LCALL  sub_E203
+015DD  12e203    LCALL  write_int_generic
 L15E0:
 015E0  22        RET    
 
@@ -3548,7 +3548,7 @@ L1605:
 0160E  af5f      MOV    R7, 5Fh
 01610  7c00      MOV    R4, #00h
 01612  7d22      MOV    R5, #22h
-01614  12e0dd    LCALL  sub_E0DD
+01614  12e0dd    LCALL  int_mul
 01617  748a      MOV    A, #8Ah
 01619  2f        ADD    A, R7
 0161A  f9        MOV    R1, A
@@ -3730,13 +3730,13 @@ L16B5:
 0173F  7480      MOV    A, #80h
 01741  f0        MOVX   @DPTR, A
 01742  901cd3    MOV    DPTR, #gain_f
-01745  12e3cc    LCALL  sub_E3CC
+01745  12e3cc    LCALL  write_long_constant
 01748  00000043  DB     constant
 0174C  902133    MOV    DPTR, #gain_saved
 0174F  7480      MOV    A, #80h
 01751  f0        MOVX   @DPTR, A
 01752  901d00    MOV    DPTR, #gain_f_saved
-01755  12e3cc    LCALL  sub_E3CC
+01755  12e3cc    LCALL  write_long_constant
 01758  00000043  DB     constant
 0175C  e4        CLR    A
 0175D  9021b3    MOV    DPTR, #rec_count
@@ -3761,7 +3761,7 @@ L16B5:
 01776  f0        MOVX   @DPTR, A
 01777  902583    MOV    DPTR, #rec_table
 0177A  75f003    MOV    B, #03h
-0177D  12e3fd    LCALL  sub_E3FD
+0177D  12e3fd    LCALL  xdata_array_offset
 01780  e4        CLR    A
 01781  75f003    MOV    B, #03h
 01784  a4        MUL    AB
@@ -3774,25 +3774,25 @@ L16B5:
 0178D  a3        INC    DPTR
 0178E  f0        MOVX   @DPTR, A
 0178F  9013e5    MOV    DPTR, #this_fwhm
-01792  12e3cc    LCALL  sub_E3CC
+01792  12e3cc    LCALL  write_long_constant
 01795  00000000  DB     constant
 01799  901f35    MOV    DPTR, #stab_fwhm
-0179C  12e3cc    LCALL  sub_E3CC
+0179C  12e3cc    LCALL  write_long_constant
 0179F  00000000  DB     constant
 017A3  903e14    MOV    DPTR, #fwhm_ring  ; float[5]
-017A6  12e3cc    LCALL  sub_E3CC
+017A6  12e3cc    LCALL  write_long_constant
 017A9  00000000  DB     constant
 017AD  903e18    MOV    DPTR, #3E18h
-017B0  12e3cc    LCALL  sub_E3CC
+017B0  12e3cc    LCALL  write_long_constant
 017B3  00000000  DB     constant
 017B7  903e1c    MOV    DPTR, #3E1Ch
-017BA  12e3cc    LCALL  sub_E3CC
+017BA  12e3cc    LCALL  write_long_constant
 017BD  00000000  DB     constant
 017C1  903e20    MOV    DPTR, #3E20h
-017C4  12e3cc    LCALL  sub_E3CC
+017C4  12e3cc    LCALL  write_long_constant
 017C7  00000000  DB     constant
 017CB  903e24    MOV    DPTR, #3E24h
-017CE  12e3cc    LCALL  sub_E3CC
+017CE  12e3cc    LCALL  write_long_constant
 017D1  00000000  DB     constant
 017D5  e4        CLR    A
 017D6  901f8e    MOV    DPTR, #fwhm_n
@@ -3804,16 +3804,16 @@ L16B5:
 017E0  a3        INC    DPTR
 017E1  f0        MOVX   @DPTR, A
 017E2  901255    MOV    DPTR, #this_ch
-017E5  12e3cc    LCALL  sub_E3CC
+017E5  12e3cc    LCALL  write_long_constant
 017E8  00000000  DB     constant
 017EC  901255    MOV    DPTR, #this_ch
-017EF  12e3a4    LCALL  sub_E3A4
+017EF  12e3a4    LCALL  read_long_xdata
 017F2  903deb    MOV    DPTR, #stab_peak
-017F5  12e3c0    LCALL  sub_E3C0
+017F5  12e3c0    LCALL  write_long_xdata
 017F8  9013e5    MOV    DPTR, #this_fwhm
-017FB  12e3a4    LCALL  sub_E3A4
+017FB  12e3a4    LCALL  read_long_xdata
 017FE  901f35    MOV    DPTR, #stab_fwhm
-01801  12e3c0    LCALL  sub_E3C0
+01801  12e3c0    LCALL  write_long_xdata
 01804  90fe00    MOV    DPTR, #p_contrast
 01807  7420      MOV    A, #20h
 01809  f0        MOVX   @DPTR, A
@@ -3824,42 +3824,42 @@ L16B5:
 01811  e4        CLR    A
 01812  f0        MOVX   @DPTR, A
 01813  90ff78    MOV    DPTR, #FF78h
-01816  12e3b0    LCALL  sub_E3B0
+01816  12e3b0    LCALL  read_long_code
 01819  90fe22    MOV    DPTR, #p_e2
-0181C  12e3c0    LCALL  sub_E3C0
+0181C  12e3c0    LCALL  write_long_xdata
 0181F  90ff74    MOV    DPTR, #FF74h
-01822  12e3b0    LCALL  sub_E3B0
+01822  12e3b0    LCALL  read_long_code
 01825  90fe1e    MOV    DPTR, #p_e1
-01828  12e3c0    LCALL  sub_E3C0
+01828  12e3c0    LCALL  write_long_xdata
 0182B  90ff70    MOV    DPTR, #FF70h
-0182E  12e3b0    LCALL  sub_E3B0
+0182E  12e3b0    LCALL  read_long_code
 01831  90fe1a    MOV    DPTR, #p_e0
-01834  12e3c0    LCALL  sub_E3C0
+01834  12e3c0    LCALL  write_long_xdata
 01837  90ff7c    MOV    DPTR, #FF7Ch
-0183A  12e3b0    LCALL  sub_E3B0
+0183A  12e3b0    LCALL  read_long_code
 0183D  90fe34    MOV    DPTR, #p_nai_dose
-01840  12e3c0    LCALL  sub_E3C0
+01840  12e3c0    LCALL  write_long_xdata
 01843  90ff80    MOV    DPTR, #FF80h
-01846  12e3b0    LCALL  sub_E3B0
+01846  12e3b0    LCALL  read_long_code
 01849  90fe39    MOV    DPTR, #p_gm_c0
-0184C  12e3c0    LCALL  sub_E3C0
+0184C  12e3c0    LCALL  write_long_xdata
 0184F  90ff84    MOV    DPTR, #FF84h
-01852  12e3b0    LCALL  sub_E3B0
+01852  12e3b0    LCALL  read_long_code
 01855  90fe3d    MOV    DPTR, #p_gm_c1
-01858  12e3c0    LCALL  sub_E3C0
+01858  12e3c0    LCALL  write_long_xdata
 0185B  90ff88    MOV    DPTR, #FF88h
-0185E  12e3b0    LCALL  sub_E3B0
+0185E  12e3b0    LCALL  read_long_code
 01861  90fe41    MOV    DPTR, #p_gm_c2
-01864  12e3c0    LCALL  sub_E3C0
+01864  12e3c0    LCALL  write_long_xdata
 01867  90ff8c    MOV    DPTR, #FF8Ch
-0186A  12e3b0    LCALL  sub_E3B0
+0186A  12e3b0    LCALL  read_long_code
 0186D  90fe45    MOV    DPTR, #p_gm_c3
-01870  12e3c0    LCALL  sub_E3C0
+01870  12e3c0    LCALL  write_long_xdata
 01873  9013d9    MOV    DPTR, #res_const
-01876  12e3cc    LCALL  sub_E3CC
+01876  12e3cc    LCALL  write_long_constant
 01879  66e63343  DB     constant
 0187D  9013dd    MOV    DPTR, #res_const_3mev
-01880  12e3cc    LCALL  sub_E3CC
+01880  12e3cc    LCALL  write_long_constant
 01883  66e63343  DB     constant
 01887  e4        CLR    A
 01888  f55a      MOV    n1, A
@@ -3988,7 +3988,7 @@ L1910:
 01949  7950      MOV    R1, #50h
 0194B  12ec8c    LCALL  sscanf
 0194E  90212c    MOV    DPTR, #unused_l
-01951  12e3cc    LCALL  sub_E3CC
+01951  12e3cc    LCALL  write_long_constant
 01954  00000000  DB     constant
 01958  22        RET    
 
@@ -4260,7 +4260,7 @@ state_analysis:
 01B67  c232      CLR    stored_view
 01B69  12903b    LCALL  clock_seconds
 01B6C  9021b6    MOV    DPTR, #time_now
-01B6F  12e3c0    LCALL  sub_E3C0
+01B6F  12e3c0    LCALL  write_long_xdata
 01B72  90fe06    MOV    DPTR, #p_ana_repeat
 01B75  e0        MOVX   A, @DPTR
 01B76  7003      JNZ    L1B7B
@@ -4274,9 +4274,9 @@ L1B7B:
 01B85  c20e      CLR    clock_on
 01B87  c21d      CLR    batt_on
 01B89  902118    MOV    DPTR, #stab_time
-01B8C  12e3a4    LCALL  sub_E3A4
+01B8C  12e3a4    LCALL  read_long_xdata
 01B8F  9021b6    MOV    DPTR, #time_now
-01B92  12e3c0    LCALL  sub_E3C0
+01B92  12e3c0    LCALL  write_long_xdata
 01B95  e546      MOV    A, key
 01B97  64b2      XRL    A, #B2h
 01B99  7003      JNZ    L1B9E
@@ -4484,14 +4484,14 @@ stab_timeout_check:
 01D0F  7e38      MOV    R6, #38h
 01D11  7d00      MOV    R5, #00h
 01D13  7c00      MOV    R4, #00h
-01D15  12e449    LCALL  sub_E449
+01D15  12e449    LCALL  long_push
 01D18  902118    MOV    DPTR, #stab_time
-01D1B  12e3a4    LCALL  sub_E3A4
-01D1E  12e449    LCALL  sub_E449
+01D1B  12e3a4    LCALL  read_long_xdata
+01D1E  12e449    LCALL  long_push
 01D21  9021b6    MOV    DPTR, #time_now
-01D24  12e3a4    LCALL  sub_E3A4
-01D27  12e237    LCALL  sub_E237
-01D2A  12e341    LCALL  sub_E341
+01D24  12e3a4    LCALL  read_long_xdata
+01D27  12e237    LCALL  long_sub
+01D2A  12e341    LCALL  long_compare
 01D2D  6002      JZ     L1D31
 01D2F  5003      JNC    L1D34
 L1D31:
@@ -4925,14 +4925,14 @@ L2034:
 02045  74e8      MOV    A, #E8h
 02047  f0        MOVX   @DPTR, A
 02048  903e06    MOV    DPTR, #dead_sum
-0204B  12e3cc    LCALL  sub_E3CC
+0204B  12e3cc    LCALL  write_long_constant
 0204E  00000000  DB     constant
 02052  90220d    MOV    DPTR, #pulses_total
-02055  12e3a4    LCALL  sub_E3A4
+02055  12e3a4    LCALL  read_long_xdata
 02058  903e02    MOV    DPTR, #pulses_base
-0205B  12e3c0    LCALL  sub_E3C0
+0205B  12e3c0    LCALL  write_long_xdata
 0205E  901f99    MOV    DPTR, #pulses_block
-02061  12e3cc    LCALL  sub_E3CC
+02061  12e3cc    LCALL  write_long_constant
 02064  00000000  DB     constant
 02068  8003      SJMP   L206D
 L206A:
@@ -5003,21 +5003,21 @@ L20CD:
 020E4  ad3e      MOV    R5, 3Eh
 020E6  ac3d      MOV    R4, dead_ms
 020E8  e4        CLR    A
-020E9  12dc8a    LCALL  sub_DC8A
-020EC  12e449    LCALL  sub_E449
+020E9  12dc8a    LCALL  long_to_float
+020EC  12e449    LCALL  long_push
 020EF  7f44      MOV    R7, #44h
 020F1  7e7a      MOV    R6, #7Ah
 020F3  7d00      MOV    R5, #00h
 020F5  7c00      MOV    R4, #00h
-020F7  12da03    LCALL  sub_DA03
-020FA  12e449    LCALL  sub_E449
+020F7  12da03    LCALL  float_sub
+020FA  12e449    LCALL  long_push
 020FD  7f41      MOV    R7, #41h
 020FF  7e20      MOV    R6, #20h
 02101  7d00      MOV    R5, #00h
 02103  7c00      MOV    R4, #00h
-02105  12db8a    LCALL  sub_DB8A
+02105  12db8a    LCALL  float_div
 02108  9021ee    MOV    DPTR, #f4
-0210B  12e3c0    LCALL  sub_E3C0
+0210B  12e3c0    LCALL  write_long_xdata
 0210E  804c      SJMP   L215C
 L2110:
 02110  af40      MOV    R7, 40h
@@ -5025,55 +5025,55 @@ L2110:
 02114  ad3e      MOV    R5, 3Eh
 02116  ac3d      MOV    R4, dead_ms
 02118  e4        CLR    A
-02119  12dc8a    LCALL  sub_DC8A
-0211C  12e449    LCALL  sub_E449
+02119  12dc8a    LCALL  long_to_float
+0211C  12e449    LCALL  long_push
 0211F  7fc4      MOV    R7, #C4h
 02121  7e7a      MOV    R6, #7Ah
 02123  7d00      MOV    R5, #00h
 02125  7c00      MOV    R4, #00h
-02127  12da07    LCALL  sub_DA07
-0212A  12e449    LCALL  sub_E449
+02127  12da07    LCALL  float_add
+0212A  12e449    LCALL  long_push
 0212D  7f42      MOV    R7, #42h
 0212F  7ec8      MOV    R6, #C8h
 02131  7d00      MOV    R5, #00h
 02133  7c00      MOV    R4, #00h
-02135  12db12    LCALL  sub_DB12
+02135  12db12    LCALL  float_mul
 02138  9021ee    MOV    DPTR, #f4
-0213B  12e3c0    LCALL  sub_E3C0
+0213B  12e3c0    LCALL  write_long_xdata
 0213E  9021ee    MOV    DPTR, #f4
-02141  12e3a4    LCALL  sub_E3A4
-02144  12e449    LCALL  sub_E449
+02141  12e3a4    LCALL  read_long_xdata
+02144  12e449    LCALL  long_push
 02147  af40      MOV    R7, 40h
 02149  ae3f      MOV    R6, 3Fh
 0214B  ad3e      MOV    R5, 3Eh
 0214D  ac3d      MOV    R4, dead_ms
 0214F  e4        CLR    A
-02150  12dc8a    LCALL  sub_DC8A
-02153  12db8a    LCALL  sub_DB8A
+02150  12dc8a    LCALL  long_to_float
+02153  12db8a    LCALL  float_div
 02156  9021ee    MOV    DPTR, #f4
-02159  12e3c0    LCALL  sub_E3C0
+02159  12e3c0    LCALL  write_long_xdata
 L215C:
 0215C  9021ee    MOV    DPTR, #f4
-0215F  12e3a4    LCALL  sub_E3A4
-02162  12e449    LCALL  sub_E449
+0215F  12e3a4    LCALL  read_long_xdata
+02162  12e449    LCALL  long_push
 02165  7f3f      MOV    R7, #3Fh
 02167  7e00      MOV    R6, #00h
 02169  7d00      MOV    R5, #00h
 0216B  7c00      MOV    R4, #00h
-0216D  12da07    LCALL  sub_DA07
+0216D  12da07    LCALL  float_add
 02170  9021ee    MOV    DPTR, #f4
-02173  12e3c0    LCALL  sub_E3C0
+02173  12e3c0    LCALL  write_long_xdata
 02176  7f00      MOV    R7, #00h
 02178  7e00      MOV    R6, #00h
 0217A  7d00      MOV    R5, #00h
 0217C  7c00      MOV    R4, #00h
-0217E  12e449    LCALL  sub_E449
+0217E  12e449    LCALL  long_push
 02181  9021ee    MOV    DPTR, #f4
-02184  12e3a4    LCALL  sub_E3A4
-02187  12dc39    LCALL  sub_DC39
+02184  12e3a4    LCALL  read_long_xdata
+02187  12dc39    LCALL  float_compare
 0218A  500a      JNC    L2196
 0218C  9021ee    MOV    DPTR, #f4
-0218F  12e3cc    LCALL  sub_E3CC
+0218F  12e3cc    LCALL  write_long_constant
 02192  00000000  DB     constant
 L2196:
 02196  903e4d    MOV    DPTR, #3E4Dh
@@ -5086,9 +5086,9 @@ L2196:
 021A1  74c6      MOV    A, #C6h
 021A3  f0        MOVX   @DPTR, A
 021A4  9021ee    MOV    DPTR, #f4
-021A7  12e3a4    LCALL  sub_E3A4
+021A7  12e3a4    LCALL  read_long_xdata
 021AA  903e50    MOV    DPTR, #3E50h
-021AD  12e3c0    LCALL  sub_E3C0
+021AD  12e3c0    LCALL  write_long_xdata
 021B0  7b02      MOV    R3, #02h
 021B2  7a24      MOV    R2, #24h
 021B4  7917      MOV    R1, #17h
@@ -5438,7 +5438,7 @@ L23E2:
 02409  f583      MOV    DPH, A
 0240B  ec        MOV    A, R4
 0240C  8df0      MOV    B, R5
-0240E  12e170    LCALL  sub_E170
+0240E  12e170    LCALL  xdata_int_add
 02411  7405      MOV    A, #05h
 02413  2f        ADD    A, R7
 02414  f582      MOV    DPL, A
@@ -5469,8 +5469,8 @@ L243B:
 0243B  80a5      SJMP   L23E2
 L243D:
 0243D  903e06    MOV    DPTR, #dead_sum
-02440  12e3a4    LCALL  sub_E3A4
-02443  12e449    LCALL  sub_E449
+02440  12e3a4    LCALL  read_long_xdata
+02443  12e449    LCALL  long_push
 02446  90220b    MOV    DPTR, #dead_time
 02449  e0        MOVX   A, @DPTR
 0244A  fe        MOV    R6, A
@@ -5480,17 +5480,17 @@ L243D:
 0244E  e4        CLR    A
 0244F  fc        MOV    R4, A
 02450  fd        MOV    R5, A
-02451  12e224    LCALL  sub_E224
+02451  12e224    LCALL  long_add
 02454  903e06    MOV    DPTR, #dead_sum
-02457  12e3c0    LCALL  sub_E3C0
+02457  12e3c0    LCALL  write_long_xdata
 0245A  903e02    MOV    DPTR, #pulses_base
-0245D  12e3a4    LCALL  sub_E3A4
-02460  12e449    LCALL  sub_E449
+0245D  12e3a4    LCALL  read_long_xdata
+02460  12e449    LCALL  long_push
 02463  90220d    MOV    DPTR, #pulses_total
-02466  12e3a4    LCALL  sub_E3A4
-02469  12e237    LCALL  sub_E237
+02466  12e3a4    LCALL  read_long_xdata
+02469  12e237    LCALL  long_sub
 0246C  901f99    MOV    DPTR, #pulses_block
-0246F  12e3c0    LCALL  sub_E3C0
+0246F  12e3c0    LCALL  write_long_xdata
 02472  22        RET    
 
 ; ---- analysis_keys ----
@@ -5747,10 +5747,10 @@ L25B6:
 02619  e0        MOVX   A, @DPTR
 0261A  fc        MOV    R4, A
 0261B  e4        CLR    A
-0261C  12dc92    LCALL  sub_DC92
+0261C  12dc92    LCALL  char_to_float
 0261F  124dd6    LCALL  channel_to_energy
 02622  903e50    MOV    DPTR, #3E50h
-02625  12e3c0    LCALL  sub_E3C0
+02625  12e3c0    LCALL  write_long_xdata
 02628  903e4d    MOV    DPTR, #3E4Dh
 0262B  7405      MOV    A, #05h
 0262D  f0        MOVX   @DPTR, A
@@ -5934,10 +5934,10 @@ L2754:
 02757  e0        MOVX   A, @DPTR
 02758  fc        MOV    R4, A
 02759  e4        CLR    A
-0275A  12dc92    LCALL  sub_DC92
+0275A  12dc92    LCALL  char_to_float
 0275D  124dd6    LCALL  channel_to_energy
 02760  903e50    MOV    DPTR, #3E50h
-02763  12e3c0    LCALL  sub_E3C0
+02763  12e3c0    LCALL  write_long_xdata
 02766  903e4d    MOV    DPTR, #3E4Dh
 02769  7405      MOV    A, #05h
 0276B  f0        MOVX   @DPTR, A
@@ -6713,9 +6713,9 @@ L2C2E:
 02C3E  e0        MOVX   A, @DPTR
 02C3F  fd        MOV    R5, A
 02C40  e4        CLR    A
-02C41  12dc8e    LCALL  sub_DC8E
+02C41  12dc8e    LCALL  int_to_float
 02C44  9013fd    MOV    DPTR, #line_y1
-02C47  12e3c0    LCALL  sub_E3C0
+02C47  12e3c0    LCALL  write_long_xdata
 02C4A  e529      MOV    A, j
 02C4C  25e0      ADD    A, ACC
 02C4E  247f      ADD    A, #7Fh
@@ -6729,9 +6729,9 @@ L2C2E:
 02C5A  e0        MOVX   A, @DPTR
 02C5B  fd        MOV    R5, A
 02C5C  e4        CLR    A
-02C5D  12dc8e    LCALL  sub_DC8E
+02C5D  12dc8e    LCALL  int_to_float
 02C60  901401    MOV    DPTR, #line_y2
-02C63  12e3c0    LCALL  sub_E3C0
+02C63  12e3c0    LCALL  write_long_xdata
 02C66  c3        CLR    C
 02C67  e529      MOV    A, j
 02C69  9528      SUBB   A, k
@@ -6739,42 +6739,42 @@ L2C2E:
 02C6C  e4        CLR    A
 02C6D  9400      SUBB   A, #00h
 02C6F  fc        MOV    R4, A
-02C70  12dc8e    LCALL  sub_DC8E
+02C70  12dc8e    LCALL  int_to_float
 02C73  901405    MOV    DPTR, #line_dx
-02C76  12e3c0    LCALL  sub_E3C0
+02C76  12e3c0    LCALL  write_long_xdata
 02C79  9013fd    MOV    DPTR, #line_y1
-02C7C  12e3a4    LCALL  sub_E3A4
-02C7F  12e449    LCALL  sub_E449
+02C7C  12e3a4    LCALL  read_long_xdata
+02C7F  12e449    LCALL  long_push
 02C82  901401    MOV    DPTR, #line_y2
-02C85  12e3a4    LCALL  sub_E3A4
-02C88  12da03    LCALL  sub_DA03
+02C85  12e3a4    LCALL  read_long_xdata
+02C88  12da03    LCALL  float_sub
 02C8B  901f77    MOV    DPTR, #line_slope
-02C8E  12e3c0    LCALL  sub_E3C0
+02C8E  12e3c0    LCALL  write_long_xdata
 02C91  901f77    MOV    DPTR, #line_slope
-02C94  12e3a4    LCALL  sub_E3A4
-02C97  12e449    LCALL  sub_E449
+02C94  12e3a4    LCALL  read_long_xdata
+02C97  12e449    LCALL  long_push
 02C9A  901405    MOV    DPTR, #line_dx
-02C9D  12e3a4    LCALL  sub_E3A4
-02CA0  12db8a    LCALL  sub_DB8A
+02C9D  12e3a4    LCALL  read_long_xdata
+02CA0  12db8a    LCALL  float_div
 02CA3  901f77    MOV    DPTR, #line_slope
-02CA6  12e3c0    LCALL  sub_E3C0
+02CA6  12e3c0    LCALL  write_long_xdata
 02CA9  9013fd    MOV    DPTR, #line_y1
-02CAC  12e3a4    LCALL  sub_E3A4
+02CAC  12e3a4    LCALL  read_long_xdata
 02CAF  901f71    MOV    DPTR, #line_offset
-02CB2  12e3c0    LCALL  sub_E3C0
+02CB2  12e3c0    LCALL  write_long_xdata
 02CB5  ac28      MOV    R4, k
 02CB7  e4        CLR    A
-02CB8  12dc92    LCALL  sub_DC92
-02CBB  12e449    LCALL  sub_E449
+02CB8  12dc92    LCALL  char_to_float
+02CBB  12e449    LCALL  long_push
 02CBE  901f77    MOV    DPTR, #line_slope
-02CC1  12e3a4    LCALL  sub_E3A4
-02CC4  12db12    LCALL  sub_DB12
-02CC7  12e449    LCALL  sub_E449
+02CC1  12e3a4    LCALL  read_long_xdata
+02CC4  12db12    LCALL  float_mul
+02CC7  12e449    LCALL  long_push
 02CCA  901f71    MOV    DPTR, #line_offset
-02CCD  12e3a4    LCALL  sub_E3A4
-02CD0  12da03    LCALL  sub_DA03
+02CCD  12e3a4    LCALL  read_long_xdata
+02CD0  12da03    LCALL  float_sub
 02CD3  901f71    MOV    DPTR, #line_offset
-02CD6  12e3c0    LCALL  sub_E3C0
+02CD6  12e3c0    LCALL  write_long_xdata
 02CD9  852865    MOV    px, k
 L2CDC:
 02CDC  e565      MOV    A, px
@@ -6783,20 +6783,20 @@ L2CDC:
 02CE1  5067      JNC    L2D4A
 02CE3  ac65      MOV    R4, px
 02CE5  ec        MOV    A, R4
-02CE6  12dc92    LCALL  sub_DC92
-02CE9  12e449    LCALL  sub_E449
+02CE6  12dc92    LCALL  char_to_float
+02CE9  12e449    LCALL  long_push
 02CEC  901f77    MOV    DPTR, #line_slope
-02CEF  12e3a4    LCALL  sub_E3A4
-02CF2  12db12    LCALL  sub_DB12
-02CF5  12e449    LCALL  sub_E449
+02CEF  12e3a4    LCALL  read_long_xdata
+02CF2  12db12    LCALL  float_mul
+02CF5  12e449    LCALL  long_push
 02CF8  901f71    MOV    DPTR, #line_offset
-02CFB  12e3a4    LCALL  sub_E3A4
-02CFE  12da07    LCALL  sub_DA07
+02CFB  12e3a4    LCALL  read_long_xdata
+02CFE  12da07    LCALL  float_add
 02D01  90140d    MOV    DPTR, #line_y
-02D04  12e3c0    LCALL  sub_E3C0
+02D04  12e3c0    LCALL  write_long_xdata
 02D07  90140d    MOV    DPTR, #line_y
-02D0A  12e3a4    LCALL  sub_E3A4
-02D0D  12dcc6    LCALL  sub_DCC6
+02D0A  12e3a4    LCALL  read_long_xdata
+02D0D  12dcc6    LCALL  float_to_int
 02D10  12c4de    LCALL  counts_to_y
 02D13  8f67      MOV    py, R7
 L2D15:
@@ -6944,7 +6944,7 @@ L2DF6:
 02DFB  33        RLC    A
 02DFC  95e0      SUBB   A, ACC
 02DFE  fe        MOV    R6, A
-02DFF  12e0dd    LCALL  sub_E0DD
+02DFF  12e0dd    LCALL  int_mul
 02E02  124af6    LCALL  energy_window
 02E05  e4        CLR    A
 02E06  f52a      MOV    i, A
@@ -6983,8 +6983,8 @@ L2E27:
 02E3A  e0        MOVX   A, @DPTR
 02E3B  fd        MOV    R5, A
 02E3C  e4        CLR    A
-02E3D  12dc8e    LCALL  sub_DC8E
-02E40  12e449    LCALL  sub_E449
+02E3D  12dc8e    LCALL  int_to_float
+02E40  12e449    LCALL  long_push
 02E43  e52a      MOV    A, i
 02E45  25e0      ADD    A, ACC
 02E47  25e0      ADD    A, ACC
@@ -6993,8 +6993,8 @@ L2E27:
 02E4D  e4        CLR    A
 02E4E  3412      ADDC   A, #12h
 02E50  f583      MOV    DPH, A
-02E52  12e3a4    LCALL  sub_E3A4
-02E55  12dc39    LCALL  sub_DC39
+02E52  12e3a4    LCALL  read_long_xdata
+02E55  12dc39    LCALL  float_compare
 02E58  4063      JC     L2EBD
 02E5A  901f42    MOV    DPTR, #win_high
 02E5D  e0        MOVX   A, @DPTR
@@ -7003,8 +7003,8 @@ L2E27:
 02E60  e0        MOVX   A, @DPTR
 02E61  fd        MOV    R5, A
 02E62  e4        CLR    A
-02E63  12dc8e    LCALL  sub_DC8E
-02E66  12e449    LCALL  sub_E449
+02E63  12dc8e    LCALL  int_to_float
+02E66  12e449    LCALL  long_push
 02E69  e52a      MOV    A, i
 02E6B  25e0      ADD    A, ACC
 02E6D  25e0      ADD    A, ACC
@@ -7013,8 +7013,8 @@ L2E27:
 02E73  e4        CLR    A
 02E74  3412      ADDC   A, #12h
 02E76  f583      MOV    DPH, A
-02E78  12e3a4    LCALL  sub_E3A4
-02E7B  12dc39    LCALL  sub_DC39
+02E78  12e3a4    LCALL  read_long_xdata
+02E7B  12dc39    LCALL  float_compare
 02E7E  6002      JZ     L2E82
 02E80  503b      JNC    L2EBD
 L2E82:
@@ -7089,7 +7089,7 @@ L2EEB:
 02EF7  e4        CLR    A
 02EF8  3421      ADDC   A, #21h
 02EFA  f583      MOV    DPH, A
-02EFC  12e3cc    LCALL  sub_E3CC
+02EFC  12e3cc    LCALL  write_long_constant
 02EFF  00000000  DB     constant
 02F03  e4        CLR    A
 02F04  f52a      MOV    i, A
@@ -7123,8 +7123,8 @@ L2F06:
 02F34  f583      MOV    DPH, A
 02F36  c083      PUSH   DPH
 02F38  c082      PUSH   DPL
-02F3A  12e3a4    LCALL  sub_E3A4
-02F3D  12e449    LCALL  sub_E449
+02F3A  12e3a4    LCALL  read_long_xdata
+02F3D  12e449    LCALL  long_push
 02F40  74cc      MOV    A, #CCh
 02F42  252a      ADD    A, i
 02F44  f582      MOV    DPL, A
@@ -7139,11 +7139,11 @@ L2F06:
 02F54  e4        CLR    A
 02F55  3412      ADDC   A, #12h
 02F57  f583      MOV    DPH, A
-02F59  12e3a4    LCALL  sub_E3A4
-02F5C  12da07    LCALL  sub_DA07
+02F59  12e3a4    LCALL  read_long_xdata
+02F5C  12da07    LCALL  float_add
 02F5F  d082      POP    DPL
 02F61  d083      POP    DPH
-02F63  12e3c0    LCALL  sub_E3C0
+02F63  12e3c0    LCALL  write_long_xdata
 02F66  052a      INC    i
 02F68  809c      SJMP   L2F06
 L2F6A:
@@ -7198,7 +7198,7 @@ L2FA8:
 02FB4  e4        CLR    A
 02FB5  3421      ADDC   A, #21h
 02FB7  f583      MOV    DPH, A
-02FB9  12e3cc    LCALL  sub_E3CC
+02FB9  12e3cc    LCALL  write_long_constant
 02FBC  00000000  DB     constant
 02FC0  e4        CLR    A
 02FC1  f52a      MOV    i, A
@@ -7229,8 +7229,8 @@ L2FC3:
 02FEB  f583      MOV    DPH, A
 02FED  c083      PUSH   DPH
 02FEF  c082      PUSH   DPL
-02FF1  12e3a4    LCALL  sub_E3A4
-02FF4  12e449    LCALL  sub_E449
+02FF1  12e3a4    LCALL  read_long_xdata
+02FF4  12e449    LCALL  long_push
 02FF7  e52a      MOV    A, i
 02FF9  25e0      ADD    A, ACC
 02FFB  25e0      ADD    A, ACC
@@ -7239,11 +7239,11 @@ L2FC3:
 03001  e4        CLR    A
 03002  3412      ADDC   A, #12h
 03004  f583      MOV    DPH, A
-03006  12e3a4    LCALL  sub_E3A4
-03009  12da07    LCALL  sub_DA07
+03006  12e3a4    LCALL  read_long_xdata
+03009  12da07    LCALL  float_add
 0300C  d082      POP    DPL
 0300E  d083      POP    DPH
-03010  12e3c0    LCALL  sub_E3C0
+03010  12e3c0    LCALL  write_long_xdata
 L3013:
 03013  052a      INC    i
 03015  80ac      SJMP   L2FC3
@@ -7257,7 +7257,7 @@ L3017:
 03023  e4        CLR    A
 03024  3421      ADDC   A, #21h
 03026  f583      MOV    DPH, A
-03028  12e3a4    LCALL  sub_E3A4
+03028  12e3a4    LCALL  read_long_xdata
 0302B  ec        MOV    A, R4
 0302C  4d        ORL    A, R5
 0302D  4e        ORL    A, R6
@@ -7323,8 +7323,8 @@ L3073:
 03087  e4        CLR    A
 03088  3421      ADDC   A, #21h
 0308A  f583      MOV    DPH, A
-0308C  12e3a4    LCALL  sub_E3A4
-0308F  12e449    LCALL  sub_E449
+0308C  12e3a4    LCALL  read_long_xdata
+0308F  12e449    LCALL  long_push
 03092  74b3      MOV    A, #B3h
 03094  252a      ADD    A, i
 03096  f582      MOV    DPL, A
@@ -7339,8 +7339,8 @@ L3073:
 030A6  e4        CLR    A
 030A7  3421      ADDC   A, #21h
 030A9  f583      MOV    DPH, A
-030AB  12e3a4    LCALL  sub_E3A4
-030AE  12dc39    LCALL  sub_DC39
+030AB  12e3a4    LCALL  read_long_xdata
+030AE  12dc39    LCALL  float_compare
 030B1  5039      JNC    L30EC
 030B3  752801    MOV    k, #01h
 030B6  74b3      MOV    A, #B3h
@@ -7510,9 +7510,9 @@ L3182:
 031C8  e4        CLR    A
 031C9  3421      ADDC   A, #21h
 031CB  f583      MOV    DPH, A
-031CD  12e3a4    LCALL  sub_E3A4
+031CD  12e3a4    LCALL  read_long_xdata
 031D0  903e50    MOV    DPTR, #3E50h
-031D3  12e3c0    LCALL  sub_E3C0
+031D3  12e3c0    LCALL  write_long_xdata
 031D6  12e82a    LCALL  sprintf
 031D9  8071      SJMP   L324C
 L31DB:
@@ -7577,9 +7577,9 @@ L31DB:
 03235  e4        CLR    A
 03236  3421      ADDC   A, #21h
 03238  f583      MOV    DPH, A
-0323A  12e3a4    LCALL  sub_E3A4
+0323A  12e3a4    LCALL  read_long_xdata
 0323D  903e53    MOV    DPTR, #3E53h
-03240  12e3c0    LCALL  sub_E3C0
+03240  12e3c0    LCALL  write_long_xdata
 03243  d001      POP    01h
 03245  d002      POP    02h
 03247  d003      POP    03h
@@ -7713,7 +7713,7 @@ L32E5:
 0331B  a3        INC    DPTR
 0331C  e9        MOV    A, R1
 0331D  f0        MOVX   @DPTR, A
-0331E  12e037    LCALL  sub_E037
+0331E  12e037    LCALL  read_byte_generic
 03321  ff        MOV    R7, A
 03322  7412      MOV    A, #12h
 03324  2528      ADD    A, k
@@ -7724,7 +7724,7 @@ L32E5:
 0332D  ef        MOV    A, R7
 0332E  f0        MOVX   @DPTR, A
 0332F  900001    MOV    DPTR, #0001h
-03332  12e052    LCALL  sub_E052
+03332  12e052    LCALL  read_byte_generic_offset
 03335  ff        MOV    R7, A
 03336  7413      MOV    A, #13h
 03338  2528      ADD    A, k
@@ -7876,11 +7876,11 @@ L33DC:
 03413  a3        INC    DPTR
 03414  e0        MOVX   A, @DPTR
 03415  f9        MOV    R1, A
-03416  12e037    LCALL  sub_E037
+03416  12e037    LCALL  read_byte_generic
 03419  903e53    MOV    DPTR, #3E53h
 0341C  f0        MOVX   @DPTR, A
 0341D  900001    MOV    DPTR, #0001h
-03420  12e052    LCALL  sub_E052
+03420  12e052    LCALL  read_byte_generic_offset
 03423  903e54    MOV    DPTR, #3E54h
 03426  f0        MOVX   @DPTR, A
 03427  7b02      MOV    R3, #02h
@@ -7913,8 +7913,8 @@ L3449:
 03454  900002    MOV    DPTR, #sp_saved
 03457  75f002    MOV    B, #02h
 0345A  e52a      MOV    A, i
-0345C  12e3fd    LCALL  sub_E3FD
-0345F  12e1c9    LCALL  sub_E1C9
+0345C  12e3fd    LCALL  xdata_array_offset
+0345F  12e1c9    LCALL  read_int_generic_offset
 03462  fd        MOV    R5, A
 03463  acf0      MOV    R4, B
 03465  4c        ORL    A, R4
@@ -7941,7 +7941,7 @@ L3481:
 03486  33        RLC    A
 03487  95e0      SUBB   A, ACC
 03489  fe        MOV    R6, A
-0348A  12e0dd    LCALL  sub_E0DD
+0348A  12e0dd    LCALL  int_mul
 0348D  124af6    LCALL  energy_window
 03490  75623f    MOV    n4, #3Fh
 03493  e4        CLR    A
@@ -7961,8 +7961,8 @@ L3496:
 034A7  e0        MOVX   A, @DPTR
 034A8  fd        MOV    R5, A
 034A9  e4        CLR    A
-034AA  12dc8e    LCALL  sub_DC8E
-034AD  12e449    LCALL  sub_E449
+034AA  12dc8e    LCALL  int_to_float
+034AD  12e449    LCALL  long_push
 034B0  e529      MOV    A, j
 034B2  25e0      ADD    A, ACC
 034B4  25e0      ADD    A, ACC
@@ -7971,8 +7971,8 @@ L3496:
 034BA  e4        CLR    A
 034BB  3412      ADDC   A, #12h
 034BD  f583      MOV    DPH, A
-034BF  12e3a4    LCALL  sub_E3A4
-034C2  12dc39    LCALL  sub_DC39
+034BF  12e3a4    LCALL  read_long_xdata
+034C2  12dc39    LCALL  float_compare
 034C5  4030      JC     L34F7
 034C7  901f42    MOV    DPTR, #win_high
 034CA  e0        MOVX   A, @DPTR
@@ -7981,8 +7981,8 @@ L3496:
 034CD  e0        MOVX   A, @DPTR
 034CE  fd        MOV    R5, A
 034CF  e4        CLR    A
-034D0  12dc8e    LCALL  sub_DC8E
-034D3  12e449    LCALL  sub_E449
+034D0  12dc8e    LCALL  int_to_float
+034D3  12e449    LCALL  long_push
 034D6  e529      MOV    A, j
 034D8  25e0      ADD    A, ACC
 034DA  25e0      ADD    A, ACC
@@ -7991,8 +7991,8 @@ L3496:
 034E0  e4        CLR    A
 034E1  3412      ADDC   A, #12h
 034E3  f583      MOV    DPH, A
-034E5  12e3a4    LCALL  sub_E3A4
-034E8  12dc39    LCALL  sub_DC39
+034E5  12e3a4    LCALL  read_long_xdata
+034E8  12dc39    LCALL  float_compare
 034EB  6002      JZ     L34EF
 034ED  5008      JNC    L34F7
 L34EF:
@@ -8031,8 +8031,8 @@ L34FB:
 0351F  900002    MOV    DPTR, #sp_saved
 03522  75f002    MOV    B, #02h
 03525  e52a      MOV    A, i
-03527  12e3fd    LCALL  sub_E3FD
-0352A  12e1c9    LCALL  sub_E1C9
+03527  12e3fd    LCALL  xdata_array_offset
+0352A  12e1c9    LCALL  read_int_generic_offset
 0352D  fd        MOV    R5, A
 0352E  acf0      MOV    R4, B
 03530  9020cd    MOV    DPTR, #line_sign
@@ -8041,7 +8041,7 @@ L34FB:
 03535  33        RLC    A
 03536  95e0      SUBB   A, ACC
 03538  fe        MOV    R6, A
-03539  12e0dd    LCALL  sub_E0DD
+03539  12e0dd    LCALL  int_mul
 0353C  903e51    MOV    DPTR, #3E51h
 0353F  ee        MOV    A, R6
 03540  f0        MOVX   @DPTR, A
@@ -8263,9 +8263,9 @@ L368A:
 036B2  e4        CLR    A
 036B3  3412      ADDC   A, #12h
 036B5  f583      MOV    DPH, A
-036B7  12e3a4    LCALL  sub_E3A4
+036B7  12e3a4    LCALL  read_long_xdata
 036BA  903e50    MOV    DPTR, #3E50h
-036BD  12e3c0    LCALL  sub_E3C0
+036BD  12e3c0    LCALL  write_long_xdata
 036C0  7b02      MOV    R3, #02h
 036C2  7a24      MOV    R2, #24h
 036C4  7917      MOV    R1, #17h
@@ -8362,7 +8362,7 @@ spectrum_send:
 03766  e0        MOVX   A, @DPTR
 03767  ff        MOV    R7, A
 03768  900003    MOV    DPTR, #peak_count
-0376B  12e052    LCALL  sub_E052
+0376B  12e052    LCALL  read_byte_generic_offset
 0376E  fe        MOV    R6, A
 0376F  ef        MOV    A, R7
 03770  6e        XRL    A, R6
@@ -8370,19 +8370,19 @@ spectrum_send:
 03772  9014ca    MOV    DPTR, #checksum
 03775  f0        MOVX   @DPTR, A
 03776  900002    MOV    DPTR, #sp_saved
-03779  12e052    LCALL  sub_E052
+03779  12e052    LCALL  read_byte_generic_offset
 0377C  fd        MOV    R5, A
 0377D  6f        XRL    A, R7
 0377E  ff        MOV    R7, A
 0377F  9014ca    MOV    DPTR, #checksum
 03782  f0        MOVX   @DPTR, A
 03783  900001    MOV    DPTR, #0001h
-03786  12e052    LCALL  sub_E052
+03786  12e052    LCALL  read_byte_generic_offset
 03789  6f        XRL    A, R7
 0378A  ff        MOV    R7, A
 0378B  9014ca    MOV    DPTR, #checksum
 0378E  f0        MOVX   @DPTR, A
-0378F  12e037    LCALL  sub_E037
+0378F  12e037    LCALL  read_byte_generic
 03792  fc        MOV    R4, A
 03793  6f        XRL    A, R7
 03794  9014ca    MOV    DPTR, #checksum
@@ -8394,7 +8394,7 @@ spectrum_send:
 0379E  ed        MOV    A, R5
 0379F  f0        MOVX   @DPTR, A
 037A0  900001    MOV    DPTR, #0001h
-037A3  12e052    LCALL  sub_E052
+037A3  12e052    LCALL  read_byte_generic_offset
 037A6  901d36    MOV    DPTR, #1D36h
 037A9  f0        MOVX   @DPTR, A
 037AA  a3        INC    DPTR
@@ -8436,14 +8436,14 @@ L37B9:
 037E3  e0        MOVX   A, @DPTR
 037E4  ff        MOV    R7, A
 037E5  900001    MOV    DPTR, #0001h
-037E8  12e052    LCALL  sub_E052
+037E8  12e052    LCALL  read_byte_generic_offset
 037EB  fe        MOV    R6, A
 037EC  ef        MOV    A, R7
 037ED  6e        XRL    A, R6
 037EE  ff        MOV    R7, A
 037EF  9014ca    MOV    DPTR, #checksum
 037F2  f0        MOVX   @DPTR, A
-037F3  12e037    LCALL  sub_E037
+037F3  12e037    LCALL  read_byte_generic
 037F6  fd        MOV    R5, A
 037F7  6f        XRL    A, R7
 037F8  9014ca    MOV    DPTR, #checksum
@@ -8545,7 +8545,7 @@ spectrum_store:
 038A2  e0        MOVX   A, @DPTR
 038A3  902583    MOV    DPTR, #rec_table
 038A6  75f003    MOV    B, #03h
-038A9  12e3fd    LCALL  sub_E3FD
+038A9  12e3fd    LCALL  xdata_array_offset
 038AC  ee        MOV    A, R6
 038AD  75f003    MOV    B, #03h
 038B0  a4        MUL    AB
@@ -8585,7 +8585,7 @@ spectrum_store:
 038E2  a3        INC    DPTR
 038E3  e4        CLR    A
 038E4  75f001    MOV    B, #01h
-038E7  12e186    LCALL  sub_E186
+038E7  12e186    LCALL  xdata_int_increment
 038EA  a9f0      MOV    R1, B
 038EC  fa        MOV    R2, A
 038ED  c003      PUSH   03h
@@ -8601,7 +8601,7 @@ spectrum_store:
 038FC  e0        MOVX   A, @DPTR
 038FD  f9        MOV    R1, A
 038FE  900003    MOV    DPTR, #peak_count
-03901  12e052    LCALL  sub_E052
+03901  12e052    LCALL  read_byte_generic_offset
 03904  fd        MOV    R5, A
 03905  d001      POP    01h
 03907  d002      POP    02h
@@ -8613,7 +8613,7 @@ spectrum_store:
 03913  a3        INC    DPTR
 03914  e4        CLR    A
 03915  75f001    MOV    B, #01h
-03918  12e186    LCALL  sub_E186
+03918  12e186    LCALL  xdata_int_increment
 0391B  a9f0      MOV    R1, B
 0391D  fa        MOV    R2, A
 0391E  c003      PUSH   03h
@@ -8629,7 +8629,7 @@ spectrum_store:
 0392D  e0        MOVX   A, @DPTR
 0392E  f9        MOV    R1, A
 0392F  900002    MOV    DPTR, #sp_saved
-03932  12e052    LCALL  sub_E052
+03932  12e052    LCALL  read_byte_generic_offset
 03935  fd        MOV    R5, A
 03936  d001      POP    01h
 03938  d002      POP    02h
@@ -8641,7 +8641,7 @@ spectrum_store:
 03944  a3        INC    DPTR
 03945  e4        CLR    A
 03946  75f001    MOV    B, #01h
-03949  12e186    LCALL  sub_E186
+03949  12e186    LCALL  xdata_int_increment
 0394C  a9f0      MOV    R1, B
 0394E  fa        MOV    R2, A
 0394F  c003      PUSH   03h
@@ -8657,7 +8657,7 @@ spectrum_store:
 0395E  e0        MOVX   A, @DPTR
 0395F  f9        MOV    R1, A
 03960  900001    MOV    DPTR, #0001h
-03963  12e052    LCALL  sub_E052
+03963  12e052    LCALL  read_byte_generic_offset
 03966  fd        MOV    R5, A
 03967  d001      POP    01h
 03969  d002      POP    02h
@@ -8669,7 +8669,7 @@ spectrum_store:
 03975  a3        INC    DPTR
 03976  e4        CLR    A
 03977  75f001    MOV    B, #01h
-0397A  12e186    LCALL  sub_E186
+0397A  12e186    LCALL  xdata_int_increment
 0397D  a9f0      MOV    R1, B
 0397F  fa        MOV    R2, A
 03980  c003      PUSH   03h
@@ -8684,7 +8684,7 @@ spectrum_store:
 0398E  a3        INC    DPTR
 0398F  e0        MOVX   A, @DPTR
 03990  f9        MOV    R1, A
-03991  12e037    LCALL  sub_E037
+03991  12e037    LCALL  read_byte_generic
 03994  fd        MOV    R5, A
 03995  d001      POP    01h
 03997  d002      POP    02h
@@ -8712,7 +8712,7 @@ L39B2:
 039BE  a3        INC    DPTR
 039BF  e4        CLR    A
 039C0  75f001    MOV    B, #01h
-039C3  12e186    LCALL  sub_E186
+039C3  12e186    LCALL  xdata_int_increment
 039C6  a9f0      MOV    R1, B
 039C8  fa        MOV    R2, A
 039C9  c003      PUSH   03h
@@ -8730,7 +8730,7 @@ L39B2:
 039DA  855f82    MOV    DPL, 5Fh
 039DD  855e83    MOV    DPH, n3
 039E0  a3        INC    DPTR
-039E1  12e052    LCALL  sub_E052
+039E1  12e052    LCALL  read_byte_generic_offset
 039E4  fd        MOV    R5, A
 039E5  d001      POP    01h
 039E7  d002      POP    02h
@@ -8742,7 +8742,7 @@ L39B2:
 039F3  a3        INC    DPTR
 039F4  e4        CLR    A
 039F5  75f001    MOV    B, #01h
-039F8  12e186    LCALL  sub_E186
+039F8  12e186    LCALL  xdata_int_increment
 039FB  a9f0      MOV    R1, B
 039FD  fa        MOV    R2, A
 039FE  c003      PUSH   03h
@@ -8759,7 +8759,7 @@ L39B2:
 03A0E  f9        MOV    R1, A
 03A0F  855f82    MOV    DPL, 5Fh
 03A12  855e83    MOV    DPH, n3
-03A15  12e052    LCALL  sub_E052
+03A15  12e052    LCALL  read_byte_generic_offset
 03A18  fd        MOV    R5, A
 03A19  d001      POP    01h
 03A1B  d002      POP    02h
@@ -8789,7 +8789,7 @@ L3A2F:
 03A40  e0        MOVX   A, @DPTR
 03A41  902586    MOV    DPTR, #2586h
 03A44  75f003    MOV    B, #03h
-03A47  12e3fd    LCALL  sub_E3FD
+03A47  12e3fd    LCALL  xdata_array_offset
 03A4A  ee        MOV    A, R6
 03A4B  75f003    MOV    B, #03h
 03A4E  a4        MUL    AB
@@ -8839,7 +8839,7 @@ state_store_spectrum:
 03A8A  e0        MOVX   A, @DPTR
 03A8B  902583    MOV    DPTR, #rec_table
 03A8E  75f003    MOV    B, #03h
-03A91  12e3fd    LCALL  sub_E3FD
+03A91  12e3fd    LCALL  xdata_array_offset
 03A94  ee        MOV    A, R6
 03A95  75f003    MOV    B, #03h
 03A98  a4        MUL    AB
@@ -8928,7 +8928,7 @@ L3ABB:
 03B21  e0        MOVX   A, @DPTR
 03B22  902583    MOV    DPTR, #rec_table
 03B25  75f003    MOV    B, #03h
-03B28  12e3fd    LCALL  sub_E3FD
+03B28  12e3fd    LCALL  xdata_array_offset
 03B2B  ee        MOV    A, R6
 03B2C  75f003    MOV    B, #03h
 03B2F  a4        MUL    AB
@@ -8961,7 +8961,7 @@ L3ABB:
 03B58  fe        MOV    R6, A
 03B59  7c02      MOV    R4, #02h
 03B5B  7d15      MOV    R5, #15h
-03B5D  12e0f1    LCALL  sub_E0F1
+03B5D  12e0f1    LCALL  int_div
 03B60  a3        INC    DPTR
 03B61  ee        MOV    A, R6
 03B62  f0        MOVX   @DPTR, A
@@ -9234,7 +9234,7 @@ L3CE3:
 03D3C  902131    MOV    DPTR, #2131h
 03D3F  e5f0      MOV    A, B
 03D41  8ff0      MOV    B, R7
-03D43  12e170    LCALL  sub_E170
+03D43  12e170    LCALL  xdata_int_add
 03D46  903e4d    MOV    DPTR, #3E4Dh
 03D49  7405      MOV    A, #05h
 03D4B  f0        MOVX   @DPTR, A
@@ -9253,7 +9253,7 @@ L3CE3:
 03D5C  a3        INC    DPTR
 03D5D  e0        MOVX   A, @DPTR
 03D5E  f9        MOV    R1, A
-03D5F  12e037    LCALL  sub_E037
+03D5F  12e037    LCALL  read_byte_generic
 03D62  903e50    MOV    DPTR, #3E50h
 03D65  f0        MOVX   @DPTR, A
 03D66  7b02      MOV    R3, #02h
@@ -9304,7 +9304,7 @@ L3DB3:
 03DB3  12a0dc    LCALL  key_get
 03DB6  8f46      MOV    key, R7
 03DB8  ef        MOV    A, R7
-03DB9  12e4d5    LCALL  sub_E4D5
+03DB9  12e4d5    LCALL  switch_char
 03DBC  3e1010    case 10 -> L3E10
 03DBF  3e1011    case 11 -> L3E10
 03DC2  3ddb12    case 12 -> L3DDB
@@ -9415,7 +9415,7 @@ L3E49:
 03E73  902131    MOV    DPTR, #2131h
 03E76  e5f0      MOV    A, B
 03E78  8ff0      MOV    B, R7
-03E7A  12e170    LCALL  sub_E170
+03E7A  12e170    LCALL  xdata_int_add
 03E7D  902130    MOV    DPTR, #ptr1
 03E80  e0        MOVX   A, @DPTR
 03E81  fb        MOV    R3, A
@@ -9425,7 +9425,7 @@ L3E49:
 03E85  a3        INC    DPTR
 03E86  e0        MOVX   A, @DPTR
 03E87  f9        MOV    R1, A
-03E88  12e037    LCALL  sub_E037
+03E88  12e037    LCALL  read_byte_generic
 03E8B  ff        MOV    R7, A
 03E8C  e562      MOV    A, n4
 03E8E  fd        MOV    R5, A
@@ -9445,7 +9445,7 @@ L3E49:
 03EA1  ef        MOV    A, R7
 03EA2  9e        SUBB   A, R6
 03EA3  ff        MOV    R7, A
-03EA4  12e0a5    LCALL  sub_E0A5
+03EA4  12e0a5    LCALL  write_byte_generic
 03EA7  7446      MOV    A, #46h
 03EA9  2d        ADD    A, R5
 03EAA  f582      MOV    DPL, A
@@ -9482,7 +9482,7 @@ L3E49:
 03ED5  a3        INC    DPTR
 03ED6  e0        MOVX   A, @DPTR
 03ED7  f9        MOV    R1, A
-03ED8  12e037    LCALL  sub_E037
+03ED8  12e037    LCALL  read_byte_generic
 03EDB  c3        CLR    C
 03EDC  9f        SUBB   A, R7
 03EDD  500f      JNC    L3EEE
@@ -9497,7 +9497,7 @@ L3EDF:
 03EE8  e0        MOVX   A, @DPTR
 03EE9  f9        MOV    R1, A
 03EEA  ee        MOV    A, R6
-03EEB  12e0a5    LCALL  sub_E0A5
+03EEB  12e0a5    LCALL  write_byte_generic
 L3EEE:
 03EEE  e52a      MOV    A, i
 03EF0  c3        CLR    C
@@ -9618,7 +9618,7 @@ L3F7B:
 03FA5  902131    MOV    DPTR, #2131h
 03FA8  e5f0      MOV    A, B
 03FAA  8ff0      MOV    B, R7
-03FAC  12e170    LCALL  sub_E170
+03FAC  12e170    LCALL  xdata_int_add
 03FAF  af62      MOV    R7, n4
 03FB1  ef        MOV    A, R7
 03FB2  33        RLC    A
@@ -9653,7 +9653,7 @@ L3F7B:
 03FDC  e4        CLR    A
 03FDD  93        MOVC   A, @A+DPTR
 03FDE  ff        MOV    R7, A
-03FDF  12e037    LCALL  sub_E037
+03FDF  12e037    LCALL  read_byte_generic
 03FE2  d3        SETB   C
 03FE3  9f        SUBB   A, R7
 03FE4  4020      JC     L4006
@@ -9678,7 +9678,7 @@ L3F7B:
 04000  a3        INC    DPTR
 04001  e0        MOVX   A, @DPTR
 04002  ef        MOV    A, R7
-04003  12e0a5    LCALL  sub_E0A5
+04003  12e0a5    LCALL  write_byte_generic
 L4006:
 04006  e52a      MOV    A, i
 04008  c3        CLR    C
@@ -10104,10 +10104,10 @@ L4281:
 042A5  7e42      MOV    R6, #42h
 042A7  7d0f      MOV    R5, #0Fh
 042A9  7c00      MOV    R4, #00h
-042AB  12e449    LCALL  sub_E449
+042AB  12e449    LCALL  long_push
 042AE  901f5f    MOV    DPTR, #total_counts  ; region 0 is channels 2 to 254
-042B1  12e3a4    LCALL  sub_E3A4
-042B4  12e341    LCALL  sub_E341
+042B1  12e3a4    LCALL  read_long_xdata
+042B4  12e341    LCALL  long_compare
 042B7  6002      JZ     L42BB
 042B9  5003      JNC    L42BE
 L42BB:
@@ -10123,44 +10123,44 @@ L42BE:
 042C9  7450      MOV    A, #50h
 042CB  f0        MOVX   @DPTR, A
 042CC  901f5f    MOV    DPTR, #total_counts  ; region 0 is channels 2 to 254
-042CF  12e3a4    LCALL  sub_E3A4
-042D2  12e449    LCALL  sub_E449
+042CF  12e3a4    LCALL  read_long_xdata
+042D2  12e449    LCALL  long_push
 042D5  7f40      MOV    R7, #40h
 042D7  7e42      MOV    R6, #42h
 042D9  7d0f      MOV    R5, #0Fh
 042DB  7c00      MOV    R4, #00h
-042DD  12e2ad    LCALL  sub_E2AD
-042E0  12e47a    LCALL  sub_E47A
+042DD  12e2ad    LCALL  long_div
+042E0  12e47a    LCALL  long_quotient
 042E3  903e50    MOV    DPTR, #3E50h
-042E6  12e3c0    LCALL  sub_E3C0
+042E6  12e3c0    LCALL  write_long_xdata
 042E9  901f5f    MOV    DPTR, #total_counts  ; region 0 is channels 2 to 254
-042EC  12e3a4    LCALL  sub_E3A4
-042EF  12e449    LCALL  sub_E449
+042EC  12e3a4    LCALL  read_long_xdata
+042EF  12e449    LCALL  long_push
 042F2  7f40      MOV    R7, #40h
 042F4  7e42      MOV    R6, #42h
 042F6  7d0f      MOV    R5, #0Fh
 042F8  7c00      MOV    R4, #00h
-042FA  12e2ad    LCALL  sub_E2AD
-042FD  12e47a    LCALL  sub_E47A
-04300  12e449    LCALL  sub_E449
+042FA  12e2ad    LCALL  long_div
+042FD  12e47a    LCALL  long_quotient
+04300  12e449    LCALL  long_push
 04303  7f40      MOV    R7, #40h
 04305  7e42      MOV    R6, #42h
 04307  7d0f      MOV    R5, #0Fh
 04309  7c00      MOV    R4, #00h
-0430B  12e24b    LCALL  sub_E24B
-0430E  12e449    LCALL  sub_E449
+0430B  12e24b    LCALL  long_mul
+0430E  12e449    LCALL  long_push
 04311  901f5f    MOV    DPTR, #total_counts  ; region 0 is channels 2 to 254
-04314  12e3a4    LCALL  sub_E3A4
-04317  12e237    LCALL  sub_E237
-0431A  12e449    LCALL  sub_E449
+04314  12e3a4    LCALL  read_long_xdata
+04317  12e237    LCALL  long_sub
+0431A  12e449    LCALL  long_push
 0431D  7f10      MOV    R7, #10h
 0431F  7e27      MOV    R6, #27h
 04321  7d00      MOV    R5, #00h
 04323  7c00      MOV    R4, #00h
-04325  12e2ad    LCALL  sub_E2AD
-04328  12e47a    LCALL  sub_E47A
+04325  12e2ad    LCALL  long_div
+04328  12e47a    LCALL  long_quotient
 0432B  903e54    MOV    DPTR, #3E54h
-0432E  12e3c0    LCALL  sub_E3C0
+0432E  12e3c0    LCALL  write_long_xdata
 04331  7b02      MOV    R3, #02h
 04333  7a24      MOV    R2, #24h
 04335  7917      MOV    R1, #17h
@@ -10177,9 +10177,9 @@ L433D:
 04348  745f      MOV    A, #5Fh
 0434A  f0        MOVX   @DPTR, A
 0434B  901f5f    MOV    DPTR, #total_counts  ; region 0 is channels 2 to 254
-0434E  12e3a4    LCALL  sub_E3A4
+0434E  12e3a4    LCALL  read_long_xdata
 04351  903e50    MOV    DPTR, #3E50h
-04354  12e3c0    LCALL  sub_E3C0
+04354  12e3c0    LCALL  write_long_xdata
 04357  7b02      MOV    R3, #02h
 04359  7a24      MOV    R2, #24h
 0435B  7917      MOV    R1, #17h
@@ -10211,7 +10211,7 @@ L4363:
 0438A  7e42      MOV    R6, #42h
 0438C  7d0f      MOV    R5, #0Fh
 0438E  7c00      MOV    R4, #00h
-04390  12e449    LCALL  sub_E449
+04390  12e449    LCALL  long_push
 04393  e529      MOV    A, j
 04395  25e0      ADD    A, ACC
 04397  25e0      ADD    A, ACC
@@ -10220,8 +10220,8 @@ L4363:
 0439D  e4        CLR    A
 0439E  341f      ADDC   A, #1Fh
 043A0  f583      MOV    DPH, A
-043A2  12e3a4    LCALL  sub_E3A4
-043A5  12e341    LCALL  sub_E341
+043A2  12e3a4    LCALL  read_long_xdata
+043A5  12e341    LCALL  long_compare
 043A8  6002      JZ     L43AC
 043AA  5003      JNC    L43AF
 L43AC:
@@ -10244,16 +10244,16 @@ L43AF:
 043C7  e4        CLR    A
 043C8  341f      ADDC   A, #1Fh
 043CA  f583      MOV    DPH, A
-043CC  12e3a4    LCALL  sub_E3A4
-043CF  12e449    LCALL  sub_E449
+043CC  12e3a4    LCALL  read_long_xdata
+043CF  12e449    LCALL  long_push
 043D2  7f40      MOV    R7, #40h
 043D4  7e42      MOV    R6, #42h
 043D6  7d0f      MOV    R5, #0Fh
 043D8  7c00      MOV    R4, #00h
-043DA  12e2ad    LCALL  sub_E2AD
-043DD  12e47a    LCALL  sub_E47A
+043DA  12e2ad    LCALL  long_div
+043DD  12e47a    LCALL  long_quotient
 043E0  903e50    MOV    DPTR, #3E50h
-043E3  12e3c0    LCALL  sub_E3C0
+043E3  12e3c0    LCALL  write_long_xdata
 043E6  e529      MOV    A, j
 043E8  25e0      ADD    A, ACC
 043EA  25e0      ADD    A, ACC
@@ -10262,21 +10262,21 @@ L43AF:
 043F0  e4        CLR    A
 043F1  341f      ADDC   A, #1Fh
 043F3  f583      MOV    DPH, A
-043F5  12e3a4    LCALL  sub_E3A4
-043F8  12e449    LCALL  sub_E449
+043F5  12e3a4    LCALL  read_long_xdata
+043F8  12e449    LCALL  long_push
 043FB  7f40      MOV    R7, #40h
 043FD  7e42      MOV    R6, #42h
 043FF  7d0f      MOV    R5, #0Fh
 04401  7c00      MOV    R4, #00h
-04403  12e2ad    LCALL  sub_E2AD
-04406  12e47a    LCALL  sub_E47A
-04409  12e449    LCALL  sub_E449
+04403  12e2ad    LCALL  long_div
+04406  12e47a    LCALL  long_quotient
+04409  12e449    LCALL  long_push
 0440C  7f40      MOV    R7, #40h
 0440E  7e42      MOV    R6, #42h
 04410  7d0f      MOV    R5, #0Fh
 04412  7c00      MOV    R4, #00h
-04414  12e24b    LCALL  sub_E24B
-04417  12e449    LCALL  sub_E449
+04414  12e24b    LCALL  long_mul
+04417  12e449    LCALL  long_push
 0441A  e529      MOV    A, j
 0441C  25e0      ADD    A, ACC
 0441E  25e0      ADD    A, ACC
@@ -10285,17 +10285,17 @@ L43AF:
 04424  e4        CLR    A
 04425  341f      ADDC   A, #1Fh
 04427  f583      MOV    DPH, A
-04429  12e3a4    LCALL  sub_E3A4
-0442C  12e237    LCALL  sub_E237
-0442F  12e449    LCALL  sub_E449
+04429  12e3a4    LCALL  read_long_xdata
+0442C  12e237    LCALL  long_sub
+0442F  12e449    LCALL  long_push
 04432  7f10      MOV    R7, #10h
 04434  7e27      MOV    R6, #27h
 04436  7d00      MOV    R5, #00h
 04438  7c00      MOV    R4, #00h
-0443A  12e2ad    LCALL  sub_E2AD
-0443D  12e47a    LCALL  sub_E47A
+0443A  12e2ad    LCALL  long_div
+0443D  12e47a    LCALL  long_quotient
 04440  903e54    MOV    DPTR, #3E54h
-04443  12e3c0    LCALL  sub_E3C0
+04443  12e3c0    LCALL  write_long_xdata
 04446  7b02      MOV    R3, #02h
 04448  7a24      MOV    R2, #24h
 0444A  7917      MOV    R1, #17h
@@ -10319,9 +10319,9 @@ L4451:
 04469  e4        CLR    A
 0446A  341f      ADDC   A, #1Fh
 0446C  f583      MOV    DPH, A
-0446E  12e3a4    LCALL  sub_E3A4
+0446E  12e3a4    LCALL  read_long_xdata
 04471  903e50    MOV    DPTR, #3E50h
-04474  12e3c0    LCALL  sub_E3C0
+04474  12e3c0    LCALL  write_long_xdata
 04477  7b02      MOV    R3, #02h
 04479  7a24      MOV    R2, #24h
 0447B  7917      MOV    R1, #17h
@@ -10482,10 +10482,10 @@ L4542:
 04578  7e42      MOV    R6, #42h
 0457A  7d0f      MOV    R5, #0Fh
 0457C  7c00      MOV    R4, #00h
-0457E  12e449    LCALL  sub_E449
+0457E  12e449    LCALL  long_push
 04581  901f5f    MOV    DPTR, #total_counts  ; region 0 is channels 2 to 254
-04584  12e3a4    LCALL  sub_E3A4
-04587  12e341    LCALL  sub_E341
+04584  12e3a4    LCALL  read_long_xdata
+04587  12e341    LCALL  long_compare
 0458A  6002      JZ     L458E
 0458C  5003      JNC    L4591
 L458E:
@@ -10501,44 +10501,44 @@ L4591:
 0459C  7450      MOV    A, #50h
 0459E  f0        MOVX   @DPTR, A
 0459F  901f5f    MOV    DPTR, #total_counts  ; region 0 is channels 2 to 254
-045A2  12e3a4    LCALL  sub_E3A4
-045A5  12e449    LCALL  sub_E449
+045A2  12e3a4    LCALL  read_long_xdata
+045A5  12e449    LCALL  long_push
 045A8  7f40      MOV    R7, #40h
 045AA  7e42      MOV    R6, #42h
 045AC  7d0f      MOV    R5, #0Fh
 045AE  7c00      MOV    R4, #00h
-045B0  12e2ad    LCALL  sub_E2AD
-045B3  12e47a    LCALL  sub_E47A
+045B0  12e2ad    LCALL  long_div
+045B3  12e47a    LCALL  long_quotient
 045B6  903e50    MOV    DPTR, #3E50h
-045B9  12e3c0    LCALL  sub_E3C0
+045B9  12e3c0    LCALL  write_long_xdata
 045BC  901f5f    MOV    DPTR, #total_counts  ; region 0 is channels 2 to 254
-045BF  12e3a4    LCALL  sub_E3A4
-045C2  12e449    LCALL  sub_E449
+045BF  12e3a4    LCALL  read_long_xdata
+045C2  12e449    LCALL  long_push
 045C5  7f40      MOV    R7, #40h
 045C7  7e42      MOV    R6, #42h
 045C9  7d0f      MOV    R5, #0Fh
 045CB  7c00      MOV    R4, #00h
-045CD  12e2ad    LCALL  sub_E2AD
-045D0  12e47a    LCALL  sub_E47A
-045D3  12e449    LCALL  sub_E449
+045CD  12e2ad    LCALL  long_div
+045D0  12e47a    LCALL  long_quotient
+045D3  12e449    LCALL  long_push
 045D6  7f40      MOV    R7, #40h
 045D8  7e42      MOV    R6, #42h
 045DA  7d0f      MOV    R5, #0Fh
 045DC  7c00      MOV    R4, #00h
-045DE  12e24b    LCALL  sub_E24B
-045E1  12e449    LCALL  sub_E449
+045DE  12e24b    LCALL  long_mul
+045E1  12e449    LCALL  long_push
 045E4  901f5f    MOV    DPTR, #total_counts  ; region 0 is channels 2 to 254
-045E7  12e3a4    LCALL  sub_E3A4
-045EA  12e237    LCALL  sub_E237
-045ED  12e449    LCALL  sub_E449
+045E7  12e3a4    LCALL  read_long_xdata
+045EA  12e237    LCALL  long_sub
+045ED  12e449    LCALL  long_push
 045F0  7f10      MOV    R7, #10h
 045F2  7e27      MOV    R6, #27h
 045F4  7d00      MOV    R5, #00h
 045F6  7c00      MOV    R4, #00h
-045F8  12e2ad    LCALL  sub_E2AD
-045FB  12e47a    LCALL  sub_E47A
+045F8  12e2ad    LCALL  long_div
+045FB  12e47a    LCALL  long_quotient
 045FE  903e54    MOV    DPTR, #3E54h
-04601  12e3c0    LCALL  sub_E3C0
+04601  12e3c0    LCALL  write_long_xdata
 04604  7b02      MOV    R3, #02h
 04606  7a24      MOV    R2, #24h
 04608  7917      MOV    R1, #17h
@@ -10555,9 +10555,9 @@ L460F:
 0461A  745f      MOV    A, #5Fh
 0461C  f0        MOVX   @DPTR, A
 0461D  901f5f    MOV    DPTR, #total_counts  ; region 0 is channels 2 to 254
-04620  12e3a4    LCALL  sub_E3A4
+04620  12e3a4    LCALL  read_long_xdata
 04623  903e50    MOV    DPTR, #3E50h
-04626  12e3c0    LCALL  sub_E3C0
+04626  12e3c0    LCALL  write_long_xdata
 04629  7b02      MOV    R3, #02h
 0462B  7a24      MOV    R2, #24h
 0462D  7917      MOV    R1, #17h
@@ -10596,14 +10596,14 @@ L465F:
 04669  e4        CLR    A
 0466A  3412      ADDC   A, #12h
 0466C  f583      MOV    DPH, A
-0466E  12e3a4    LCALL  sub_E3A4
-04671  12e449    LCALL  sub_E449
+0466E  12e3a4    LCALL  read_long_xdata
+04671  12e449    LCALL  long_push
 04674  7f3f      MOV    R7, #3Fh
 04676  7e00      MOV    R6, #00h
 04678  7d00      MOV    R5, #00h
 0467A  7c00      MOV    R4, #00h
-0467C  12da07    LCALL  sub_DA07
-0467F  12dcc6    LCALL  sub_DCC6
+0467C  12da07    LCALL  float_add
+0467F  12dcc6    LCALL  float_to_int
 04682  8f4c      MOV    peak_col, R7
 04684  9020cb    MOV    DPTR, #cursor_ch
 04687  e0        MOVX   A, @DPTR
@@ -10636,9 +10636,9 @@ L4698:
 046B7  e4        CLR    A
 046B8  3412      ADDC   A, #12h
 046BA  f583      MOV    DPH, A
-046BC  12e3a4    LCALL  sub_E3A4
+046BC  12e3a4    LCALL  read_long_xdata
 046BF  903e50    MOV    DPTR, #3E50h
-046C2  12e3c0    LCALL  sub_E3C0
+046C2  12e3c0    LCALL  write_long_xdata
 046C5  7b02      MOV    R3, #02h
 046C7  7a24      MOV    R2, #24h
 046C9  7917      MOV    R1, #17h
@@ -10651,7 +10651,7 @@ L4698:
 046D9  7e20      MOV    R6, #20h
 046DB  7d00      MOV    R5, #00h
 046DD  7c00      MOV    R4, #00h
-046DF  12e449    LCALL  sub_E449
+046DF  12e449    LCALL  long_push
 046E2  e52a      MOV    A, i
 046E4  25e0      ADD    A, ACC
 046E6  25e0      ADD    A, ACC
@@ -10660,8 +10660,8 @@ L4698:
 046EC  e4        CLR    A
 046ED  3412      ADDC   A, #12h
 046EF  f583      MOV    DPH, A
-046F1  12e3a4    LCALL  sub_E3A4
-046F4  12dc39    LCALL  sub_DC39
+046F1  12e3a4    LCALL  read_long_xdata
+046F4  12dc39    LCALL  float_compare
 046F7  504f      JNC    L4748
 046F9  903e4d    MOV    DPTR, #3E4Dh
 046FC  7405      MOV    A, #05h
@@ -10680,9 +10680,9 @@ L4698:
 04711  e4        CLR    A
 04712  3412      ADDC   A, #12h
 04714  f583      MOV    DPH, A
-04716  12e3a4    LCALL  sub_E3A4
+04716  12e3a4    LCALL  read_long_xdata
 04719  903e50    MOV    DPTR, #3E50h
-0471C  12e3c0    LCALL  sub_E3C0
+0471C  12e3c0    LCALL  write_long_xdata
 0471F  903e54    MOV    DPTR, #3E54h
 04722  7425      MOV    A, #25h
 04724  f0        MOVX   @DPTR, A
@@ -10694,9 +10694,9 @@ L4698:
 0472F  e4        CLR    A
 04730  3412      ADDC   A, #12h
 04732  f583      MOV    DPH, A
-04734  12e3a4    LCALL  sub_E3A4
+04734  12e3a4    LCALL  read_long_xdata
 04737  903e55    MOV    DPTR, #3E55h
-0473A  12e3c0    LCALL  sub_E3C0
+0473A  12e3c0    LCALL  write_long_xdata
 0473D  7b02      MOV    R3, #02h
 0473F  7a24      MOV    R2, #24h
 04741  7917      MOV    R1, #17h
@@ -10720,9 +10720,9 @@ L4748:
 04760  e4        CLR    A
 04761  3412      ADDC   A, #12h
 04763  f583      MOV    DPH, A
-04765  12e3a4    LCALL  sub_E3A4
+04765  12e3a4    LCALL  read_long_xdata
 04768  903e50    MOV    DPTR, #3E50h
-0476B  12e3c0    LCALL  sub_E3C0
+0476B  12e3c0    LCALL  write_long_xdata
 0476E  903e54    MOV    DPTR, #3E54h
 04771  7425      MOV    A, #25h
 04773  f0        MOVX   @DPTR, A
@@ -10734,9 +10734,9 @@ L4748:
 0477E  e4        CLR    A
 0477F  3412      ADDC   A, #12h
 04781  f583      MOV    DPH, A
-04783  12e3a4    LCALL  sub_E3A4
+04783  12e3a4    LCALL  read_long_xdata
 04786  903e55    MOV    DPTR, #3E55h
-04789  12e3c0    LCALL  sub_E3C0
+04789  12e3c0    LCALL  write_long_xdata
 0478C  7b02      MOV    R3, #02h
 0478E  7a24      MOV    R2, #24h
 04790  7917      MOV    R1, #17h
@@ -10770,9 +10770,9 @@ L4795:
 047C4  e4        CLR    A
 047C5  3413      ADDC   A, #13h
 047C7  f583      MOV    DPH, A
-047C9  12e3a4    LCALL  sub_E3A4
+047C9  12e3a4    LCALL  read_long_xdata
 047CC  903e50    MOV    DPTR, #3E50h
-047CF  12e3c0    LCALL  sub_E3C0
+047CF  12e3c0    LCALL  write_long_xdata
 047D2  7b02      MOV    R3, #02h
 047D4  7a24      MOV    R2, #24h
 047D6  7917      MOV    R1, #17h
@@ -10868,7 +10868,7 @@ L485E:
 04863  33        RLC    A
 04864  95e0      SUBB   A, ACC
 04866  fe        MOV    R6, A
-04867  12e0dd    LCALL  sub_E0DD
+04867  12e0dd    LCALL  int_mul
 0486A  124af6    LCALL  energy_window
 0486D  901f6b    MOV    DPTR, #win_low
 04870  e0        MOVX   A, @DPTR
@@ -10877,8 +10877,8 @@ L485E:
 04873  e0        MOVX   A, @DPTR
 04874  fd        MOV    R5, A
 04875  e4        CLR    A
-04876  12dc8e    LCALL  sub_DC8E
-04879  12e449    LCALL  sub_E449
+04876  12dc8e    LCALL  int_to_float
+04879  12e449    LCALL  long_push
 0487C  e52a      MOV    A, i
 0487E  25e0      ADD    A, ACC
 04880  25e0      ADD    A, ACC
@@ -10887,8 +10887,8 @@ L485E:
 04886  e4        CLR    A
 04887  3412      ADDC   A, #12h
 04889  f583      MOV    DPH, A
-0488B  12e3a4    LCALL  sub_E3A4
-0488E  12dc39    LCALL  sub_DC39
+0488B  12e3a4    LCALL  read_long_xdata
+0488E  12dc39    LCALL  float_compare
 04891  4054      JC     L48E7
 04893  901f42    MOV    DPTR, #win_high
 04896  e0        MOVX   A, @DPTR
@@ -10897,8 +10897,8 @@ L485E:
 04899  e0        MOVX   A, @DPTR
 0489A  fd        MOV    R5, A
 0489B  e4        CLR    A
-0489C  12dc8e    LCALL  sub_DC8E
-0489F  12e449    LCALL  sub_E449
+0489C  12dc8e    LCALL  int_to_float
+0489F  12e449    LCALL  long_push
 048A2  e52a      MOV    A, i
 048A4  25e0      ADD    A, ACC
 048A6  25e0      ADD    A, ACC
@@ -10907,8 +10907,8 @@ L485E:
 048AC  e4        CLR    A
 048AD  3412      ADDC   A, #12h
 048AF  f583      MOV    DPH, A
-048B1  12e3a4    LCALL  sub_E3A4
-048B4  12dc39    LCALL  sub_DC39
+048B1  12e3a4    LCALL  read_long_xdata
+048B4  12dc39    LCALL  float_compare
 048B7  6002      JZ     L48BB
 048B9  502c      JNC    L48E7
 L48BB:
@@ -10969,7 +10969,7 @@ L4904:
 0490E  e4        CLR    A
 0490F  341f      ADDC   A, #1Fh
 04911  f583      MOV    DPH, A
-04913  12e3cc    LCALL  sub_E3CC
+04913  12e3cc    LCALL  write_long_constant
 04916  00000000  DB     constant
 0491A  90fe04    MOV    DPTR, #p_range
 0491D  e0        MOVX   A, @DPTR
@@ -11041,8 +11041,8 @@ L495A:
 0498B  f583      MOV    DPH, A
 0498D  c083      PUSH   DPH
 0498F  c082      PUSH   DPL
-04991  12e3a4    LCALL  sub_E3A4
-04994  12e449    LCALL  sub_E449
+04991  12e3a4    LCALL  read_long_xdata
+04994  12e449    LCALL  long_push
 04997  e529      MOV    A, j
 04999  25e0      ADD    A, ACC
 0499B  ff        MOV    R7, A
@@ -11063,10 +11063,10 @@ L495A:
 049AE  e4        CLR    A
 049AF  fc        MOV    R4, A
 049B0  fd        MOV    R5, A
-049B1  12e224    LCALL  sub_E224
+049B1  12e224    LCALL  long_add
 049B4  d082      POP    DPL
 049B6  d083      POP    DPH
-049B8  12e3c0    LCALL  sub_E3C0
+049B8  12e3c0    LCALL  write_long_xdata
 049BB  0529      INC    j
 049BD  809b      SJMP   L495A
 L49BF:
@@ -11104,10 +11104,10 @@ gain_adjust:
 049DE  7e20      MOV    R6, #20h
 049E0  7d00      MOV    R5, #00h
 049E2  7c00      MOV    R4, #00h
-049E4  12e449    LCALL  sub_E449
+049E4  12e449    LCALL  long_push
 049E7  901255    MOV    DPTR, #this_ch
-049EA  12e3a4    LCALL  sub_E3A4
-049ED  12dc39    LCALL  sub_DC39
+049EA  12e3a4    LCALL  read_long_xdata
+049ED  12dc39    LCALL  float_compare
 049F0  6002      JZ     L49F4
 049F2  5003      JNC    L49F7
 L49F4:
@@ -11117,10 +11117,10 @@ L49F7:
 049F9  7e80      MOV    R6, #80h
 049FB  7d00      MOV    R5, #00h
 049FD  7c00      MOV    R4, #00h
-049FF  12e449    LCALL  sub_E449
+049FF  12e449    LCALL  long_push
 04A02  901255    MOV    DPTR, #this_ch
-04A05  12e3a4    LCALL  sub_E3A4
-04A08  12dc39    LCALL  sub_DC39
+04A05  12e3a4    LCALL  read_long_xdata
+04A08  12dc39    LCALL  float_compare
 04A0B  4003      JC     L4A10
 04A0D  024af3    LJMP   L4AF3
 L4A10:
@@ -11128,67 +11128,67 @@ L4A10:
 04A13  e0        MOVX   A, @DPTR
 04A14  700c      JNZ    L4A22
 04A16  901471    MOV    DPTR, #f_target
-04A19  12e3cc    LCALL  sub_E3CC
+04A19  12e3cc    LCALL  write_long_constant
 04A1C  0000dc42  DB     constant
 04A20  800a      SJMP   L4A2C
 L4A22:
 04A22  901471    MOV    DPTR, #f_target
-04A25  12e3cc    LCALL  sub_E3CC
+04A25  12e3cc    LCALL  write_long_constant
 04A28  00005c42  DB     constant
 L4A2C:
 04A2C  901471    MOV    DPTR, #f_target
-04A2F  12e3a4    LCALL  sub_E3A4
-04A32  12e449    LCALL  sub_E449
+04A2F  12e3a4    LCALL  read_long_xdata
+04A32  12e449    LCALL  long_push
 04A35  901255    MOV    DPTR, #this_ch
-04A38  12e3a4    LCALL  sub_E3A4
-04A3B  12db8a    LCALL  sub_DB8A
+04A38  12e3a4    LCALL  read_long_xdata
+04A3B  12db8a    LCALL  float_div
 04A3E  9021ee    MOV    DPTR, #f4
-04A41  12e3c0    LCALL  sub_E3C0
+04A41  12e3c0    LCALL  write_long_xdata
 04A44  7f42      MOV    R7, #42h
 04A46  7ef4      MOV    R6, #F4h
 04A48  7d00      MOV    R5, #00h
 04A4A  7c00      MOV    R4, #00h
-04A4C  12e449    LCALL  sub_E449
+04A4C  12e449    LCALL  long_push
 04A4F  901cd3    MOV    DPTR, #gain_f
-04A52  12e3a4    LCALL  sub_E3A4
-04A55  12da07    LCALL  sub_DA07
-04A58  12e449    LCALL  sub_E449
+04A52  12e3a4    LCALL  read_long_xdata
+04A55  12da07    LCALL  float_add
+04A58  12e449    LCALL  long_push
 04A5B  9021ee    MOV    DPTR, #f4
-04A5E  12e3a4    LCALL  sub_E3A4
-04A61  12db12    LCALL  sub_DB12
+04A5E  12e3a4    LCALL  read_long_xdata
+04A61  12db12    LCALL  float_mul
 04A64  9021ee    MOV    DPTR, #f4
-04A67  12e3c0    LCALL  sub_E3C0
+04A67  12e3c0    LCALL  write_long_xdata
 04A6A  7f42      MOV    R7, #42h
 04A6C  7ef4      MOV    R6, #F4h
 04A6E  7d00      MOV    R5, #00h
 04A70  7c00      MOV    R4, #00h
-04A72  12e449    LCALL  sub_E449
+04A72  12e449    LCALL  long_push
 04A75  9021ee    MOV    DPTR, #f4
-04A78  12e3a4    LCALL  sub_E3A4
-04A7B  12da03    LCALL  sub_DA03
+04A78  12e3a4    LCALL  read_long_xdata
+04A7B  12da03    LCALL  float_sub
 04A7E  9021ee    MOV    DPTR, #f4
-04A81  12e3c0    LCALL  sub_E3C0
+04A81  12e3c0    LCALL  write_long_xdata
 04A84  9021ee    MOV    DPTR, #f4
-04A87  12e3a4    LCALL  sub_E3A4
+04A87  12e3a4    LCALL  read_long_xdata
 04A8A  901cd3    MOV    DPTR, #gain_f
-04A8D  12e3c0    LCALL  sub_E3C0
+04A8D  12e3c0    LCALL  write_long_xdata
 04A90  7f41      MOV    R7, #41h
 04A92  7e20      MOV    R6, #20h
 04A94  7d00      MOV    R5, #00h
 04A96  7c00      MOV    R4, #00h
-04A98  12e449    LCALL  sub_E449
+04A98  12e449    LCALL  long_push
 04A9B  901cd3    MOV    DPTR, #gain_f
-04A9E  12e3a4    LCALL  sub_E3A4
-04AA1  12dc39    LCALL  sub_DC39
+04A9E  12e3a4    LCALL  read_long_xdata
+04AA1  12dc39    LCALL  float_compare
 04AA4  4018      JC     L4ABE
 04AA6  7f43      MOV    R7, #43h
 04AA8  7e7a      MOV    R6, #7Ah
 04AAA  7d00      MOV    R5, #00h
 04AAC  7c00      MOV    R4, #00h
-04AAE  12e449    LCALL  sub_E449
+04AAE  12e449    LCALL  long_push
 04AB1  901cd3    MOV    DPTR, #gain_f
-04AB4  12e3a4    LCALL  sub_E3A4
-04AB7  12dc39    LCALL  sub_DC39
+04AB4  12e3a4    LCALL  read_long_xdata
+04AB7  12dc39    LCALL  float_compare
 04ABA  6005      JZ     L4AC1
 04ABC  4003      JC     L4AC1
 L4ABE:
@@ -11199,19 +11199,19 @@ L4AC1:
 04AC3  7e00      MOV    R6, #00h
 04AC5  7d00      MOV    R5, #00h
 04AC7  7c00      MOV    R4, #00h
-04AC9  12e449    LCALL  sub_E449
+04AC9  12e449    LCALL  long_push
 04ACC  901cd3    MOV    DPTR, #gain_f
-04ACF  12e3a4    LCALL  sub_E3A4
-04AD2  12da07    LCALL  sub_DA07
-04AD5  12dcc6    LCALL  sub_DCC6
+04ACF  12e3a4    LCALL  read_long_xdata
+04AD2  12da07    LCALL  float_add
+04AD5  12dcc6    LCALL  float_to_int
 04AD8  902113    MOV    DPTR, #gain
 04ADB  ef        MOV    A, R7
 04ADC  f0        MOVX   @DPTR, A
 04ADD  fc        MOV    R4, A
 04ADE  e4        CLR    A
-04ADF  12dc92    LCALL  sub_DC92
+04ADF  12dc92    LCALL  char_to_float
 04AE2  901cd3    MOV    DPTR, #gain_f
-04AE5  12e3c0    LCALL  sub_E3C0
+04AE5  12e3c0    LCALL  write_long_xdata
 04AE8  902113    MOV    DPTR, #gain
 04AEB  e0        MOVX   A, @DPTR
 04AEC  ff        MOV    R7, A
@@ -11244,7 +11244,7 @@ energy_window:
 04B0C  9480      SUBB   A, #80h
 04B0E  500a      JNC    L4B1A
 04B10  901ce3    MOV    DPTR, #win_half
-04B13  12e3cc    LCALL  sub_E3CC
+04B13  12e3cc    LCALL  write_long_constant
 04B16  9a99193e  DB     constant
 L4B1A:
 04B1A  c3        CLR    C
@@ -11262,7 +11262,7 @@ L4B1A:
 04B2C  9481      SUBB   A, #81h
 04B2E  500a      JNC    L4B3A
 04B30  901ce3    MOV    DPTR, #win_half
-04B33  12e3cc    LCALL  sub_E3CC
+04B33  12e3cc    LCALL  write_long_constant
 04B36  0ad7233d  DB     constant
 L4B3A:
 04B3A  c3        CLR    C
@@ -11280,7 +11280,7 @@ L4B3A:
 04B4C  9487      SUBB   A, #87h
 04B4E  500a      JNC    L4B5A
 04B50  901ce3    MOV    DPTR, #win_half
-04B53  12e3cc    LCALL  sub_E3CC
+04B53  12e3cc    LCALL  write_long_constant
 04B56  8fc2f53c  DB     constant
 L4B5A:
 04B5A  c3        CLR    C
@@ -11291,28 +11291,28 @@ L4B5A:
 04B61  9487      SUBB   A, #87h
 04B63  400a      JC     L4B6F
 04B65  901ce3    MOV    DPTR, #win_half
-04B68  12e3cc    LCALL  sub_E3CC
+04B68  12e3cc    LCALL  write_long_constant
 04B6B  8fc2f53c  DB     constant
 L4B6F:
 04B6F  ec        MOV    A, R4
-04B70  12dc8e    LCALL  sub_DC8E
+04B70  12dc8e    LCALL  int_to_float
 04B73  9013e9    MOV    DPTR, #f1
-04B76  12e3c0    LCALL  sub_E3C0
+04B76  12e3c0    LCALL  write_long_xdata
 04B79  901ce3    MOV    DPTR, #win_half
-04B7C  12e3a4    LCALL  sub_E3A4
-04B7F  12e449    LCALL  sub_E449
+04B7C  12e3a4    LCALL  read_long_xdata
+04B7F  12e449    LCALL  long_push
 04B82  9013e9    MOV    DPTR, #f1
-04B85  12e3a4    LCALL  sub_E3A4
-04B88  12db12    LCALL  sub_DB12
+04B85  12e3a4    LCALL  read_long_xdata
+04B88  12db12    LCALL  float_mul
 04B8B  901ce3    MOV    DPTR, #win_half
-04B8E  12e3c0    LCALL  sub_E3C0
+04B8E  12e3c0    LCALL  write_long_xdata
 04B91  901ce3    MOV    DPTR, #win_half
-04B94  12e3a4    LCALL  sub_E3A4
-04B97  12e449    LCALL  sub_E449
+04B94  12e3a4    LCALL  read_long_xdata
+04B97  12e449    LCALL  long_push
 04B9A  9013e9    MOV    DPTR, #f1
-04B9D  12e3a4    LCALL  sub_E3A4
-04BA0  12da03    LCALL  sub_DA03
-04BA3  12dcc6    LCALL  sub_DCC6
+04B9D  12e3a4    LCALL  read_long_xdata
+04BA0  12da03    LCALL  float_sub
+04BA3  12dcc6    LCALL  float_to_int
 04BA6  901f6b    MOV    DPTR, #win_low
 04BA9  ee        MOV    A, R6
 04BAA  f0        MOVX   @DPTR, A
@@ -11320,12 +11320,12 @@ L4B6F:
 04BAC  ef        MOV    A, R7
 04BAD  f0        MOVX   @DPTR, A
 04BAE  901ce3    MOV    DPTR, #win_half
-04BB1  12e3a4    LCALL  sub_E3A4
-04BB4  12e449    LCALL  sub_E449
+04BB1  12e3a4    LCALL  read_long_xdata
+04BB4  12e449    LCALL  long_push
 04BB7  9013e9    MOV    DPTR, #f1
-04BBA  12e3a4    LCALL  sub_E3A4
-04BBD  12da07    LCALL  sub_DA07
-04BC0  12dcc6    LCALL  sub_DCC6
+04BBA  12e3a4    LCALL  read_long_xdata
+04BBD  12da07    LCALL  float_add
+04BC0  12dcc6    LCALL  float_to_int
 04BC3  901f42    MOV    DPTR, #win_high
 04BC6  ee        MOV    A, R6
 04BC7  f0        MOVX   @DPTR, A
@@ -11342,8 +11342,8 @@ L4B6F:
 04BD8  9487      SUBB   A, #87h
 04BDA  4015      JC     L4BF1
 04BDC  901ce3    MOV    DPTR, #win_half
-04BDF  12e3a4    LCALL  sub_E3A4
-04BE2  12dcc6    LCALL  sub_DCC6
+04BDF  12e3a4    LCALL  read_long_xdata
+04BE2  12dcc6    LCALL  float_to_int
 04BE5  901f43    MOV    DPTR, #1F43h
 04BE8  e0        MOVX   A, @DPTR
 04BE9  2f        ADD    A, R7
@@ -11362,9 +11362,9 @@ store_times:
 04BF5  e0        MOVX   A, @DPTR
 04BF6  6017      JZ     L4C0F
 04BF8  903e06    MOV    DPTR, #dead_sum
-04BFB  12e3a4    LCALL  sub_E3A4
+04BFB  12e3a4    LCALL  read_long_xdata
 04BFE  9021f4    MOV    DPTR, #real_ms
-04C01  12e3c0    LCALL  sub_E3C0
+04C01  12e3c0    LCALL  write_long_xdata
 04C04  901f40    MOV    DPTR, #other_time  ; clock time in live mode, live time in clock mode, s
 04C07  e541      MOV    A, seconds
 04C09  f0        MOVX   @DPTR, A
@@ -11374,42 +11374,42 @@ store_times:
 04C0E  22        RET    
 L4C0F:
 04C0F  9021f4    MOV    DPTR, #real_ms
-04C12  12e3cc    LCALL  sub_E3CC
+04C12  12e3cc    LCALL  write_long_constant
 04C15  000003e8  DB     constant
 04C19  9021f4    MOV    DPTR, #real_ms
-04C1C  12e3a4    LCALL  sub_E3A4
-04C1F  12e449    LCALL  sub_E449
+04C1C  12e3a4    LCALL  read_long_xdata
+04C1F  12e449    LCALL  long_push
 04C22  ae41      MOV    R6, seconds
 04C24  af42      MOV    R7, seconds_lo
 04C26  e4        CLR    A
 04C27  fc        MOV    R4, A
 04C28  fd        MOV    R5, A
-04C29  12e24b    LCALL  sub_E24B
+04C29  12e24b    LCALL  long_mul
 04C2C  9021f4    MOV    DPTR, #real_ms
-04C2F  12e3c0    LCALL  sub_E3C0
+04C2F  12e3c0    LCALL  write_long_xdata
 04C32  903e06    MOV    DPTR, #dead_sum
-04C35  12e3a4    LCALL  sub_E3A4
+04C35  12e3a4    LCALL  read_long_xdata
 04C38  8f54      MOV    54h, R7
 04C3A  8e53      MOV    53h, R6
 04C3C  8d52      MOV    52h, R5
 04C3E  8c51      MOV    long1, R4
-04C40  12e449    LCALL  sub_E449
+04C40  12e449    LCALL  long_push
 04C43  7ff4      MOV    R7, #F4h
 04C45  7e01      MOV    R6, #01h
 04C47  7d00      MOV    R5, #00h
 04C49  7c00      MOV    R4, #00h
-04C4B  12e224    LCALL  sub_E224
+04C4B  12e224    LCALL  long_add
 04C4E  8f54      MOV    54h, R7
 04C50  8e53      MOV    53h, R6
 04C52  8d52      MOV    52h, R5
 04C54  8c51      MOV    long1, R4
-04C56  12e449    LCALL  sub_E449
+04C56  12e449    LCALL  long_push
 04C59  7fe8      MOV    R7, #E8h
 04C5B  7e03      MOV    R6, #03h
 04C5D  7d00      MOV    R5, #00h
 04C5F  7c00      MOV    R4, #00h
-04C61  12e2ad    LCALL  sub_E2AD
-04C64  12e47a    LCALL  sub_E47A
+04C61  12e2ad    LCALL  long_div
+04C64  12e47a    LCALL  long_quotient
 04C67  8f54      MOV    54h, R7
 04C69  8e53      MOV    53h, R6
 04C6B  8d52      MOV    52h, R5
@@ -11508,9 +11508,9 @@ fwhm_text:
 04CE9  7e20      MOV    R6, #20h
 04CEB  7d00      MOV    R5, #00h
 04CED  7c00      MOV    R4, #00h
-04CEF  12e449    LCALL  sub_E449
-04CF2  12e366    LCALL  sub_E366
-04CF5  12dc39    LCALL  sub_DC39
+04CEF  12e449    LCALL  long_push
+04CF2  12e366    LCALL  read_long_generic
+04CF5  12dc39    LCALL  float_compare
 04CF8  402c      JC     L4D26
 04CFA  903e4d    MOV    DPTR, #3E4Dh
 04CFD  7405      MOV    A, #05h
@@ -11530,9 +11530,9 @@ fwhm_text:
 04D10  a3        INC    DPTR
 04D11  e0        MOVX   A, @DPTR
 04D12  f9        MOV    R1, A
-04D13  12e366    LCALL  sub_E366
+04D13  12e366    LCALL  read_long_generic
 04D16  903e50    MOV    DPTR, #3E50h
-04D19  12e3c0    LCALL  sub_E3C0
+04D19  12e3c0    LCALL  write_long_xdata
 04D1C  7b02      MOV    R3, #02h
 04D1E  7a24      MOV    R2, #24h
 04D20  7917      MOV    R1, #17h
@@ -11557,9 +11557,9 @@ L4D26:
 04D3C  a3        INC    DPTR
 04D3D  e0        MOVX   A, @DPTR
 04D3E  f9        MOV    R1, A
-04D3F  12e366    LCALL  sub_E366
+04D3F  12e366    LCALL  read_long_generic
 04D42  903e50    MOV    DPTR, #3E50h
-04D45  12e3c0    LCALL  sub_E3C0
+04D45  12e3c0    LCALL  write_long_xdata
 04D48  7b02      MOV    R3, #02h
 04D4A  7a24      MOV    R2, #24h
 04D4C  7917      MOV    R1, #17h
@@ -11582,9 +11582,9 @@ area_text:
 04D5F  7e74      MOV    R6, #74h
 04D61  7d24      MOV    R5, #24h
 04D63  7c00      MOV    R4, #00h
-04D65  12e449    LCALL  sub_E449
-04D68  12e366    LCALL  sub_E366
-04D6B  12dc39    LCALL  sub_DC39
+04D65  12e449    LCALL  long_push
+04D68  12e366    LCALL  read_long_generic
+04D6B  12dc39    LCALL  float_compare
 04D6E  502c      JNC    L4D9C
 04D70  903e4d    MOV    DPTR, #3E4Dh
 04D73  7405      MOV    A, #05h
@@ -11604,9 +11604,9 @@ area_text:
 04D86  a3        INC    DPTR
 04D87  e0        MOVX   A, @DPTR
 04D88  f9        MOV    R1, A
-04D89  12e366    LCALL  sub_E366
+04D89  12e366    LCALL  read_long_generic
 04D8C  903e50    MOV    DPTR, #3E50h
-04D8F  12e3c0    LCALL  sub_E3C0
+04D8F  12e3c0    LCALL  write_long_xdata
 04D92  7b02      MOV    R3, #02h
 04D94  7a24      MOV    R2, #24h
 04D96  7917      MOV    R1, #17h
@@ -11631,15 +11631,15 @@ L4D9C:
 04DB2  a3        INC    DPTR
 04DB3  e0        MOVX   A, @DPTR
 04DB4  f9        MOV    R1, A
-04DB5  12e366    LCALL  sub_E366
-04DB8  12e449    LCALL  sub_E449
+04DB5  12e366    LCALL  read_long_generic
+04DB8  12e449    LCALL  long_push
 04DBB  7f44      MOV    R7, #44h
 04DBD  7e7a      MOV    R6, #7Ah
 04DBF  7d00      MOV    R5, #00h
 04DC1  7c00      MOV    R4, #00h
-04DC3  12db8a    LCALL  sub_DB8A
+04DC3  12db8a    LCALL  float_div
 04DC6  903e50    MOV    DPTR, #3E50h
-04DC9  12e3c0    LCALL  sub_E3C0
+04DC9  12e3c0    LCALL  write_long_xdata
 04DCC  7b02      MOV    R3, #02h
 04DCE  7a24      MOV    R2, #24h
 04DD0  7917      MOV    R1, #17h
@@ -11650,68 +11650,68 @@ L4D9C:
 ; called from 261F 275D
 channel_to_energy:
 04DD6  903e35    MOV    DPTR, #3E35h
-04DD9  12e3c0    LCALL  sub_E3C0
+04DD9  12e3c0    LCALL  write_long_xdata
 04DDC  90fe04    MOV    DPTR, #p_range
 04DDF  e0        MOVX   A, @DPTR
 04DE0  701a      JNZ    L4DFC
 04DE2  903e35    MOV    DPTR, #3E35h
-04DE5  12e3a4    LCALL  sub_E3A4
-04DE8  12e449    LCALL  sub_E449
+04DE5  12e3a4    LCALL  read_long_xdata
+04DE8  12e449    LCALL  long_push
 04DEB  7f40      MOV    R7, #40h
 04DED  7e00      MOV    R6, #00h
 04DEF  7d00      MOV    R5, #00h
 04DF1  7c00      MOV    R4, #00h
-04DF3  12db8a    LCALL  sub_DB8A
+04DF3  12db8a    LCALL  float_div
 04DF6  903e35    MOV    DPTR, #3E35h
-04DF9  12e3c0    LCALL  sub_E3C0
+04DF9  12e3c0    LCALL  write_long_xdata
 L4DFC:
 04DFC  90fe1a    MOV    DPTR, #p_e0
-04DFF  12e3a4    LCALL  sub_E3A4
+04DFF  12e3a4    LCALL  read_long_xdata
 04E02  9014aa    MOV    DPTR, #energy
-04E05  12e3c0    LCALL  sub_E3C0
+04E05  12e3c0    LCALL  write_long_xdata
 04E08  9014aa    MOV    DPTR, #energy
-04E0B  12e3a4    LCALL  sub_E3A4
-04E0E  12e449    LCALL  sub_E449
+04E0B  12e3a4    LCALL  read_long_xdata
+04E0E  12e449    LCALL  long_push
 04E11  903e35    MOV    DPTR, #3E35h
-04E14  12e3a4    LCALL  sub_E3A4
-04E17  12e449    LCALL  sub_E449
+04E14  12e3a4    LCALL  read_long_xdata
+04E17  12e449    LCALL  long_push
 04E1A  90fe1e    MOV    DPTR, #p_e1
-04E1D  12e3a4    LCALL  sub_E3A4
-04E20  12db12    LCALL  sub_DB12
-04E23  12da07    LCALL  sub_DA07
+04E1D  12e3a4    LCALL  read_long_xdata
+04E20  12db12    LCALL  float_mul
+04E23  12da07    LCALL  float_add
 04E26  9014aa    MOV    DPTR, #energy
-04E29  12e3c0    LCALL  sub_E3C0
+04E29  12e3c0    LCALL  write_long_xdata
 04E2C  9014aa    MOV    DPTR, #energy
-04E2F  12e3a4    LCALL  sub_E3A4
-04E32  12e449    LCALL  sub_E449
+04E2F  12e3a4    LCALL  read_long_xdata
+04E32  12e449    LCALL  long_push
 04E35  903e35    MOV    DPTR, #3E35h
-04E38  12e3a4    LCALL  sub_E3A4
-04E3B  12e449    LCALL  sub_E449
+04E38  12e3a4    LCALL  read_long_xdata
+04E3B  12e449    LCALL  long_push
 04E3E  90fe22    MOV    DPTR, #p_e2
-04E41  12e3a4    LCALL  sub_E3A4
-04E44  12db12    LCALL  sub_DB12
-04E47  12e449    LCALL  sub_E449
+04E41  12e3a4    LCALL  read_long_xdata
+04E44  12db12    LCALL  float_mul
+04E47  12e449    LCALL  long_push
 04E4A  903e35    MOV    DPTR, #3E35h
-04E4D  12e3a4    LCALL  sub_E3A4
-04E50  12db12    LCALL  sub_DB12
-04E53  12da07    LCALL  sub_DA07
+04E4D  12e3a4    LCALL  read_long_xdata
+04E50  12db12    LCALL  float_mul
+04E53  12da07    LCALL  float_add
 04E56  9014aa    MOV    DPTR, #energy
-04E59  12e3c0    LCALL  sub_E3C0
+04E59  12e3c0    LCALL  write_long_xdata
 04E5C  7f00      MOV    R7, #00h
 04E5E  7e00      MOV    R6, #00h
 04E60  7d00      MOV    R5, #00h
 04E62  7c00      MOV    R4, #00h
-04E64  12e449    LCALL  sub_E449
+04E64  12e449    LCALL  long_push
 04E67  9014aa    MOV    DPTR, #energy
-04E6A  12e3a4    LCALL  sub_E3A4
-04E6D  12dc39    LCALL  sub_DC39
+04E6A  12e3a4    LCALL  read_long_xdata
+04E6D  12dc39    LCALL  float_compare
 04E70  500a      JNC    L4E7C
 04E72  9014aa    MOV    DPTR, #energy
-04E75  12e3cc    LCALL  sub_E3CC
+04E75  12e3cc    LCALL  write_long_constant
 04E78  00000000  DB     constant
 L4E7C:
 04E7C  9014aa    MOV    DPTR, #energy
-04E7F  12e3a4    LCALL  sub_E3A4
+04E7F  12e3a4    LCALL  read_long_xdata
 04E82  22        RET    
 
 ; data 04E83-050F7
@@ -11877,13 +11877,13 @@ L51BF:
 051C4  9014c9    MOV    DPTR, #cps_draw_pos
 051C7  f0        MOVX   @DPTR, A
 051C8  903ddf    MOV    DPTR, #counts_period
-051CB  12e3cc    LCALL  sub_E3CC
+051CB  12e3cc    LCALL  write_long_constant
 051CE  00000000  DB     constant
 051D2  903dfe    MOV    DPTR, #counts_second
-051D5  12e3cc    LCALL  sub_E3CC
+051D5  12e3cc    LCALL  write_long_constant
 051D8  00000000  DB     constant
 051DC  903de7    MOV    DPTR, #counts_last
-051DF  12e3cc    LCALL  sub_E3CC
+051DF  12e3cc    LCALL  write_long_constant
 051E2  00000000  DB     constant
 051E6  903dfa    MOV    DPTR, #click_level
 051E9  7403      MOV    A, #03h
@@ -11892,7 +11892,7 @@ L51BF:
 051ED  74e8      MOV    A, #E8h
 051EF  f0        MOVX   @DPTR, A
 051F0  901cfc    MOV    DPTR, #live_ms_sum
-051F3  12e3cc    LCALL  sub_E3CC
+051F3  12e3cc    LCALL  write_long_constant
 051F6  00000000  DB     constant
 051FA  901f3a    MOV    DPTR, #grid_shift
 051FD  7405      MOV    A, #05h
@@ -11985,7 +11985,7 @@ L529E:
 052A7  e0        MOVX   A, @DPTR
 052A8  902583    MOV    DPTR, #rec_table
 052AB  75f003    MOV    B, #03h
-052AE  12e3fd    LCALL  sub_E3FD
+052AE  12e3fd    LCALL  xdata_array_offset
 052B1  ee        MOV    A, R6
 052B2  75f003    MOV    B, #03h
 052B5  a4        MUL    AB
@@ -12032,7 +12032,7 @@ L529E:
 052ED  e0        MOVX   A, @DPTR
 052EE  902586    MOV    DPTR, #2586h
 052F1  75f003    MOV    B, #03h
-052F4  12e3fd    LCALL  sub_E3FD
+052F4  12e3fd    LCALL  xdata_array_offset
 052F7  ee        MOV    A, R6
 052F8  75f003    MOV    B, #03h
 052FB  a4        MUL    AB
@@ -12123,32 +12123,32 @@ L538B:
 0538E  025c5c    LJMP   L5C5C
 L5391:
 05391  903ddf    MOV    DPTR, #counts_period
-05394  12e3a4    LCALL  sub_E3A4
-05397  12e449    LCALL  sub_E449
+05394  12e3a4    LCALL  read_long_xdata
+05397  12e449    LCALL  long_push
 0539A  7fe8      MOV    R7, #E8h
 0539C  7e03      MOV    R6, #03h
 0539E  7d00      MOV    R5, #00h
 053A0  7c00      MOV    R4, #00h
-053A2  12e24b    LCALL  sub_E24B
+053A2  12e24b    LCALL  long_mul
 053A5  903ddf    MOV    DPTR, #counts_period
-053A8  12e3c0    LCALL  sub_E3C0
+053A8  12e3c0    LCALL  write_long_xdata
 053AB  903ddf    MOV    DPTR, #counts_period
-053AE  12e3a4    LCALL  sub_E3A4
-053B1  12e449    LCALL  sub_E449
+053AE  12e3a4    LCALL  read_long_xdata
+053B1  12e449    LCALL  long_push
 053B4  901cfc    MOV    DPTR, #live_ms_sum
-053B7  12e3a4    LCALL  sub_E3A4
-053BA  12e2ad    LCALL  sub_E2AD
-053BD  12e47a    LCALL  sub_E47A
+053B7  12e3a4    LCALL  read_long_xdata
+053BA  12e2ad    LCALL  long_div
+053BD  12e47a    LCALL  long_quotient
 053C0  903ddf    MOV    DPTR, #counts_period
-053C3  12e3c0    LCALL  sub_E3C0
+053C3  12e3c0    LCALL  write_long_xdata
 053C6  7f00      MOV    R7, #00h
 053C8  7e00      MOV    R6, #00h
 053CA  7d01      MOV    R5, #01h
 053CC  7c00      MOV    R4, #00h
-053CE  12e449    LCALL  sub_E449
+053CE  12e449    LCALL  long_push
 053D1  903ddf    MOV    DPTR, #counts_period
-053D4  12e3a4    LCALL  sub_E3A4
-053D7  12e341    LCALL  sub_E341
+053D4  12e3a4    LCALL  read_long_xdata
+053D7  12e341    LCALL  long_compare
 053DA  5013      JNC    L53EF
 053DC  903de1    MOV    DPTR, #3DE1h
 053DF  e0        MOVX   A, @DPTR
@@ -12172,7 +12172,7 @@ L53EF:
 053F7  d224      SETB   overflow
 L53F9:
 053F9  903ddf    MOV    DPTR, #counts_period
-053FC  12e3cc    LCALL  sub_E3CC
+053FC  12e3cc    LCALL  write_long_constant
 053FF  00000000  DB     constant
 05403  90218d    MOV    DPTR, #cps
 05406  e0        MOVX   A, @DPTR
@@ -12204,7 +12204,7 @@ L53F9:
 05428  ed        MOV    A, R5
 05429  f0        MOVX   @DPTR, A
 0542A  901cfc    MOV    DPTR, #live_ms_sum
-0542D  12e3cc    LCALL  sub_E3CC
+0542D  12e3cc    LCALL  write_long_constant
 05430  00000000  DB     constant
 05434  e4        CLR    A
 05435  9020c9    MOV    DPTR, #cps_max
@@ -12285,29 +12285,29 @@ L549D:
 054A7  e0        MOVX   A, @DPTR
 054A8  fd        MOV    R5, A
 054A9  e4        CLR    A
-054AA  12dc8e    LCALL  sub_DC8E
+054AA  12dc8e    LCALL  int_to_float
 054AD  9013e9    MOV    DPTR, #f1
-054B0  12e3c0    LCALL  sub_E3C0
+054B0  12e3c0    LCALL  write_long_xdata
 054B3  9013e9    MOV    DPTR, #f1
-054B6  12e3a4    LCALL  sub_E3A4
-054B9  12e449    LCALL  sub_E449
+054B6  12e3a4    LCALL  read_long_xdata
+054B9  12e449    LCALL  long_push
 054BC  7f41      MOV    R7, #41h
 054BE  7ea0      MOV    R6, #A0h
 054C0  7d00      MOV    R5, #00h
 054C2  7c00      MOV    R4, #00h
-054C4  12db8a    LCALL  sub_DB8A
+054C4  12db8a    LCALL  float_div
 054C7  12ef33    LCALL  sqrt
 054CA  9013e9    MOV    DPTR, #f1
-054CD  12e3c0    LCALL  sub_E3C0
+054CD  12e3c0    LCALL  write_long_xdata
 054D0  7f40      MOV    R7, #40h
 054D2  7e00      MOV    R6, #00h
 054D4  7d00      MOV    R5, #00h
 054D6  7c00      MOV    R4, #00h
-054D8  12e449    LCALL  sub_E449
+054D8  12e449    LCALL  long_push
 054DB  9013e9    MOV    DPTR, #f1
-054DE  12e3a4    LCALL  sub_E3A4
-054E1  12db12    LCALL  sub_DB12
-054E4  12dcc6    LCALL  sub_DCC6
+054DE  12e3a4    LCALL  read_long_xdata
+054E1  12db12    LCALL  float_mul
+054E4  12dcc6    LCALL  float_to_int
 054E7  903dfa    MOV    DPTR, #click_level
 054EA  ee        MOV    A, R6
 054EB  f0        MOVX   @DPTR, A
@@ -12322,7 +12322,7 @@ L549D:
 054F6  ff        MOV    R7, A
 054F7  7c00      MOV    R4, #00h
 054F9  7d14      MOV    R5, #14h
-054FB  12e0f1    LCALL  sub_E0F1
+054FB  12e0f1    LCALL  int_div
 054FE  903dfb    MOV    DPTR, #3DFBh
 05501  e0        MOVX   A, @DPTR
 05502  2f        ADD    A, R7
@@ -12357,11 +12357,11 @@ L551D:
 05529  9400      SUBB   A, #00h
 0552B  5060      JNC    L558D
 0552D  9021f9    MOV    DPTR, #pitch_slope
-05530  12e3cc    LCALL  sub_E3CC
+05530  12e3cc    LCALL  write_long_constant
 05533  00c0f344  DB     constant
 05537  9021f9    MOV    DPTR, #pitch_slope
-0553A  12e3a4    LCALL  sub_E3A4
-0553D  12e449    LCALL  sub_E449
+0553A  12e3a4    LCALL  read_long_xdata
+0553D  12e449    LCALL  long_push
 05540  c3        CLR    C
 05541  74e8      MOV    A, #E8h
 05543  9b        SUBB   A, R3
@@ -12370,12 +12370,12 @@ L551D:
 05547  9a        SUBB   A, R2
 05548  fc        MOV    R4, A
 05549  e4        CLR    A
-0554A  12dc8e    LCALL  sub_DC8E
-0554D  12db8a    LCALL  sub_DB8A
+0554A  12dc8e    LCALL  int_to_float
+0554D  12db8a    LCALL  float_div
 05550  9021f9    MOV    DPTR, #pitch_slope
-05553  12e3c0    LCALL  sub_E3C0
+05553  12e3c0    LCALL  write_long_xdata
 05556  9021ff    MOV    DPTR, #pitch_offset
-05559  12e3cc    LCALL  sub_E3CC
+05559  12e3cc    LCALL  write_long_constant
 0555C  00004842  DB     constant
 05560  903dfa    MOV    DPTR, #click_level
 05563  e0        MOVX   A, @DPTR
@@ -12384,17 +12384,17 @@ L551D:
 05566  e0        MOVX   A, @DPTR
 05567  fd        MOV    R5, A
 05568  e4        CLR    A
-05569  12dc8e    LCALL  sub_DC8E
-0556C  12e449    LCALL  sub_E449
+05569  12dc8e    LCALL  int_to_float
+0556C  12e449    LCALL  long_push
 0556F  9021f9    MOV    DPTR, #pitch_slope
-05572  12e3a4    LCALL  sub_E3A4
-05575  12db12    LCALL  sub_DB12
-05578  12e449    LCALL  sub_E449
+05572  12e3a4    LCALL  read_long_xdata
+05575  12db12    LCALL  float_mul
+05578  12e449    LCALL  long_push
 0557B  9021ff    MOV    DPTR, #pitch_offset
-0557E  12e3a4    LCALL  sub_E3A4
-05581  12da03    LCALL  sub_DA03
+0557E  12e3a4    LCALL  read_long_xdata
+05581  12da03    LCALL  float_sub
 05584  9021ff    MOV    DPTR, #pitch_offset
-05587  12e3c0    LCALL  sub_E3C0
+05587  12e3c0    LCALL  write_long_xdata
 0558A  12a106    LCALL  sound_on
 L558D:
 0558D  90fe27    MOV    DPTR, #p_survey_scale
@@ -12654,13 +12654,13 @@ L5701:
 05718  fe        MOV    R6, A
 05719  fd        MOV    R5, A
 0571A  fc        MOV    R4, A
-0571B  12e449    LCALL  sub_E449
+0571B  12e449    LCALL  long_push
 0571E  af54      MOV    R7, 54h
 05720  ae53      MOV    R6, 53h
 05722  ad52      MOV    R5, 52h
 05724  ac51      MOV    R4, long1
-05726  12e24b    LCALL  sub_E24B
-05729  12e449    LCALL  sub_E449
+05726  12e24b    LCALL  long_mul
+05729  12e449    LCALL  long_push
 0572C  9038bb    MOV    DPTR, #scale_max
 0572F  e0        MOVX   A, @DPTR
 05730  fe        MOV    R6, A
@@ -12670,8 +12670,8 @@ L5701:
 05734  e4        CLR    A
 05735  fc        MOV    R4, A
 05736  fd        MOV    R5, A
-05737  12e2ad    LCALL  sub_E2AD
-0573A  12e47a    LCALL  sub_E47A
+05737  12e2ad    LCALL  long_div
+0573A  12e47a    LCALL  long_quotient
 0573D  8f54      MOV    54h, R7
 0573F  8e53      MOV    53h, R6
 05741  8d52      MOV    52h, R5
@@ -12737,13 +12737,13 @@ L5793:
 057A6  fe        MOV    R6, A
 057A7  fd        MOV    R5, A
 057A8  fc        MOV    R4, A
-057A9  12e449    LCALL  sub_E449
+057A9  12e449    LCALL  long_push
 057AC  af54      MOV    R7, 54h
 057AE  ae53      MOV    R6, 53h
 057B0  ad52      MOV    R5, 52h
 057B2  ac51      MOV    R4, long1
-057B4  12e24b    LCALL  sub_E24B
-057B7  12e449    LCALL  sub_E449
+057B4  12e24b    LCALL  long_mul
+057B7  12e449    LCALL  long_push
 057BA  9038bb    MOV    DPTR, #scale_max
 057BD  e0        MOVX   A, @DPTR
 057BE  fe        MOV    R6, A
@@ -12753,8 +12753,8 @@ L5793:
 057C2  e4        CLR    A
 057C3  fc        MOV    R4, A
 057C4  fd        MOV    R5, A
-057C5  12e2ad    LCALL  sub_E2AD
-057C8  12e47a    LCALL  sub_E47A
+057C5  12e2ad    LCALL  long_div
+057C8  12e47a    LCALL  long_quotient
 057CB  8f54      MOV    54h, R7
 057CD  8e53      MOV    53h, R6
 057CF  8d52      MOV    52h, R5
@@ -12763,12 +12763,12 @@ L5793:
 057D5  7e00      MOV    R6, #00h
 057D7  7d00      MOV    R5, #00h
 057D9  7c00      MOV    R4, #00h
-057DB  12e449    LCALL  sub_E449
+057DB  12e449    LCALL  long_push
 057DE  af54      MOV    R7, 54h
 057E0  ae53      MOV    R6, 53h
 057E2  ad52      MOV    R5, 52h
 057E4  ac51      MOV    R4, long1
-057E6  12e341    LCALL  sub_E341
+057E6  12e341    LCALL  long_compare
 057E9  6017      JZ     L5802
 057EB  4015      JC     L5802
 057ED  75657e    MOV    px, #7Eh
@@ -12952,7 +12952,7 @@ L5922:
 05935  a3        INC    DPTR
 05936  e4        CLR    A
 05937  75f001    MOV    B, #01h
-0593A  12e186    LCALL  sub_E186
+0593A  12e186    LCALL  xdata_int_increment
 0593D  a9f0      MOV    R1, B
 0593F  fa        MOV    R2, A
 05940  c003      PUSH   03h
@@ -12968,7 +12968,7 @@ L5922:
 0594F  e0        MOVX   A, @DPTR
 05950  f9        MOV    R1, A
 05951  900001    MOV    DPTR, #0001h
-05954  12e052    LCALL  sub_E052
+05954  12e052    LCALL  read_byte_generic_offset
 05957  fd        MOV    R5, A
 05958  d001      POP    01h
 0595A  d002      POP    02h
@@ -12980,7 +12980,7 @@ L5922:
 05966  a3        INC    DPTR
 05967  e4        CLR    A
 05968  75f001    MOV    B, #01h
-0596B  12e186    LCALL  sub_E186
+0596B  12e186    LCALL  xdata_int_increment
 0596E  a9f0      MOV    R1, B
 05970  fa        MOV    R2, A
 05971  c003      PUSH   03h
@@ -12995,7 +12995,7 @@ L5922:
 0597F  a3        INC    DPTR
 05980  e0        MOVX   A, @DPTR
 05981  f9        MOV    R1, A
-05982  12e037    LCALL  sub_E037
+05982  12e037    LCALL  read_byte_generic
 05985  fd        MOV    R5, A
 05986  d001      POP    01h
 05988  d002      POP    02h
@@ -13007,7 +13007,7 @@ L5922:
 05994  a3        INC    DPTR
 05995  e4        CLR    A
 05996  75f001    MOV    B, #01h
-05999  12e186    LCALL  sub_E186
+05999  12e186    LCALL  xdata_int_increment
 0599C  a9f0      MOV    R1, B
 0599E  fa        MOV    R2, A
 0599F  e4        CLR    A
@@ -13019,7 +13019,7 @@ L5922:
 059A9  a3        INC    DPTR
 059AA  e4        CLR    A
 059AB  75f001    MOV    B, #01h
-059AE  12e186    LCALL  sub_E186
+059AE  12e186    LCALL  xdata_int_increment
 059B1  a9f0      MOV    R1, B
 059B3  fa        MOV    R2, A
 059B4  e4        CLR    A
@@ -13041,7 +13041,7 @@ L5922:
 059CA  e0        MOVX   A, @DPTR
 059CB  902583    MOV    DPTR, #rec_table
 059CE  75f003    MOV    B, #03h
-059D1  12e3fd    LCALL  sub_E3FD
+059D1  12e3fd    LCALL  xdata_array_offset
 059D4  ee        MOV    A, R6
 059D5  75f003    MOV    B, #03h
 059D8  a4        MUL    AB
@@ -13102,14 +13102,14 @@ L5A20:
 05A34  e0        MOVX   A, @DPTR
 05A35  ff        MOV    R7, A
 05A36  900001    MOV    DPTR, #0001h
-05A39  12e052    LCALL  sub_E052
+05A39  12e052    LCALL  read_byte_generic_offset
 05A3C  fe        MOV    R6, A
 05A3D  ef        MOV    A, R7
 05A3E  6e        XRL    A, R6
 05A3F  ff        MOV    R7, A
 05A40  9014ca    MOV    DPTR, #checksum
 05A43  f0        MOVX   @DPTR, A
-05A44  12e037    LCALL  sub_E037
+05A44  12e037    LCALL  read_byte_generic
 05A47  fd        MOV    R5, A
 05A48  6f        XRL    A, R7
 05A49  9014ca    MOV    DPTR, #checksum
@@ -13167,7 +13167,7 @@ L5A8B:
 05A9F  a3        INC    DPTR
 05AA0  e0        MOVX   A, @DPTR
 05AA1  ff        MOV    R7, A
-05AA2  12e0f1    LCALL  sub_E0F1
+05AA2  12e0f1    LCALL  int_div
 05AA5  8e5a      MOV    n1, R6
 05AA7  8f5b      MOV    5Bh, R7
 05AA9  e55b      MOV    A, 5Bh
@@ -13184,7 +13184,7 @@ L5AB9:
 05ABE  af5b      MOV    R7, 5Bh
 05AC0  7c00      MOV    R4, #00h
 05AC2  7d22      MOV    R5, #22h
-05AC4  12e0dd    LCALL  sub_E0DD
+05AC4  12e0dd    LCALL  int_mul
 05AC7  748a      MOV    A, #8Ah
 05AC9  2f        ADD    A, R7
 05ACA  f9        MOV    R1, A
@@ -13198,7 +13198,7 @@ L5AD4:
 05AD6  ad5d      MOV    R5, 5Dh
 05AD8  ae5a      MOV    R6, n1
 05ADA  af5b      MOV    R7, 5Bh
-05ADC  12e0dd    LCALL  sub_E0DD
+05ADC  12e0dd    LCALL  int_mul
 05ADF  c3        CLR    C
 05AE0  90218e    MOV    DPTR, #218Eh
 05AE3  e0        MOVX   A, @DPTR
@@ -13212,7 +13212,7 @@ L5AD4:
 05AEE  af5d      MOV    R7, 5Dh
 05AF0  7c00      MOV    R4, #00h
 05AF2  7d0a      MOV    R5, #0Ah
-05AF4  12e146    LCALL  sub_E146
+05AF4  12e146    LCALL  int_div_signed
 05AF7  8e5c      MOV    n2, R6
 05AF9  8f5d      MOV    5Dh, R7
 05AFB  0565      INC    px
@@ -13274,13 +13274,13 @@ L5B50:
 05B52  7e00      MOV    R6, #00h
 05B54  7d00      MOV    R5, #00h
 05B56  7c00      MOV    R4, #00h
-05B58  12e449    LCALL  sub_E449
+05B58  12e449    LCALL  long_push
 05B5B  af54      MOV    R7, 54h
 05B5D  ae53      MOV    R6, 53h
 05B5F  ad52      MOV    R5, 52h
 05B61  ac51      MOV    R4, long1
-05B63  12e24b    LCALL  sub_E24B
-05B66  12e449    LCALL  sub_E449
+05B63  12e24b    LCALL  long_mul
+05B66  12e449    LCALL  long_push
 05B69  9038bb    MOV    DPTR, #scale_max
 05B6C  e0        MOVX   A, @DPTR
 05B6D  fe        MOV    R6, A
@@ -13290,8 +13290,8 @@ L5B50:
 05B71  e4        CLR    A
 05B72  fc        MOV    R4, A
 05B73  fd        MOV    R5, A
-05B74  12e2ad    LCALL  sub_E2AD
-05B77  12e47a    LCALL  sub_E47A
+05B74  12e2ad    LCALL  long_div
+05B77  12e47a    LCALL  long_quotient
 05B7A  8f54      MOV    54h, R7
 05B7C  8e53      MOV    53h, R6
 05B7E  8d52      MOV    52h, R5
@@ -13300,12 +13300,12 @@ L5B50:
 05B84  7e00      MOV    R6, #00h
 05B86  7d00      MOV    R5, #00h
 05B88  7c00      MOV    R4, #00h
-05B8A  12e449    LCALL  sub_E449
+05B8A  12e449    LCALL  long_push
 05B8D  af54      MOV    R7, 54h
 05B8F  ae53      MOV    R6, 53h
 05B91  ad52      MOV    R5, 52h
 05B93  ac51      MOV    R4, long1
-05B95  12e341    LCALL  sub_E341
+05B95  12e341    LCALL  long_compare
 05B98  6007      JZ     L5BA1
 05B9A  4005      JC     L5BA1
 05B9C  75657e    MOV    px, #7Eh
@@ -13461,10 +13461,10 @@ L5C6F:
 05C7A  e4        CLR    A
 05C7B  fc        MOV    R4, A
 05C7C  fd        MOV    R5, A
-05C7D  12e449    LCALL  sub_E449
+05C7D  12e449    LCALL  long_push
 05C80  903de7    MOV    DPTR, #counts_last
-05C83  12e3a4    LCALL  sub_E3A4
-05C86  12e341    LCALL  sub_E341
+05C83  12e3a4    LCALL  read_long_xdata
+05C86  12e341    LCALL  long_compare
 05C89  602d      JZ     L5CB8
 05C8B  402b      JC     L5CB8
 05C8D  7f06      MOV    R7, #06h
@@ -13575,7 +13575,7 @@ L5D42:
 05D4B  ae58      MOV    R6, 58h
 05D4D  ad57      MOV    R5, 57h
 05D4F  ac56      MOV    R4, long2
-05D51  12e449    LCALL  sub_E449
+05D51  12e449    LCALL  long_push
 05D54  e52a      MOV    A, i
 05D56  25e0      ADD    A, ACC
 05D58  24c9      ADD    A, #C9h
@@ -13591,7 +13591,7 @@ L5D42:
 05D66  e4        CLR    A
 05D67  fc        MOV    R4, A
 05D68  fd        MOV    R5, A
-05D69  12e224    LCALL  sub_E224
+05D69  12e224    LCALL  long_add
 05D6C  8f59      MOV    59h, R7
 05D6E  8e58      MOV    58h, R6
 05D70  8d57      MOV    57h, R5
@@ -13603,13 +13603,13 @@ L5D78:
 05D7A  ae58      MOV    R6, 58h
 05D7C  ad57      MOV    R5, 57h
 05D7E  ac56      MOV    R4, long2
-05D80  12e449    LCALL  sub_E449
+05D80  12e449    LCALL  long_push
 05D83  7f0b      MOV    R7, #0Bh
 05D85  7e00      MOV    R6, #00h
 05D87  7d00      MOV    R5, #00h
 05D89  7c00      MOV    R4, #00h
 05D8B  12f0ac    LCALL  slquot
-05D8E  12e47a    LCALL  sub_E47A
+05D8E  12e47a    LCALL  long_quotient
 05D91  8f59      MOV    59h, R7
 05D93  8e58      MOV    58h, R6
 05D95  8d57      MOV    57h, R5
@@ -13623,12 +13623,12 @@ L5D78:
 05DA1  e4        CLR    A
 05DA2  fc        MOV    R4, A
 05DA3  fd        MOV    R5, A
-05DA4  12e449    LCALL  sub_E449
+05DA4  12e449    LCALL  long_push
 05DA7  af59      MOV    R7, 59h
 05DA9  ae58      MOV    R6, 58h
 05DAB  ad57      MOV    R5, 57h
 05DAD  ac56      MOV    R4, long2
-05DAF  12e316    LCALL  sub_E316
+05DAF  12e316    LCALL  long_compare_signed
 05DB2  6002      JZ     L5DB6
 05DB4  5003      JNC    L5DB9
 L5DB6:
@@ -13639,12 +13639,12 @@ L5DB9:
 05DBD  7e03      MOV    R6, #03h
 05DBF  7d00      MOV    R5, #00h
 05DC1  7c00      MOV    R4, #00h
-05DC3  12e449    LCALL  sub_E449
+05DC3  12e449    LCALL  long_push
 05DC6  af59      MOV    R7, 59h
 05DC8  ae58      MOV    R6, 58h
 05DCA  ad57      MOV    R5, 57h
 05DCC  ac56      MOV    R4, long2
-05DCE  12e316    LCALL  sub_E316
+05DCE  12e316    LCALL  long_compare_signed
 05DD1  4003      JC     L5DD6
 05DD3  025e99    LJMP   L5E99
 L5DD6:
@@ -13653,28 +13653,28 @@ L5DD6:
 05DDA  ad57      MOV    R5, 57h
 05DDC  ac56      MOV    R4, long2
 05DDE  ec        MOV    A, R4
-05DDF  12dc8a    LCALL  sub_DC8A
+05DDF  12dc8a    LCALL  long_to_float
 05DE2  9013e9    MOV    DPTR, #f1
-05DE5  12e3c0    LCALL  sub_E3C0
+05DE5  12e3c0    LCALL  write_long_xdata
 05DE8  9013e9    MOV    DPTR, #f1
-05DEB  12e3a4    LCALL  sub_E3A4
-05DEE  12e449    LCALL  sub_E449
+05DEB  12e3a4    LCALL  read_long_xdata
+05DEE  12e449    LCALL  long_push
 05DF1  9021f9    MOV    DPTR, #pitch_slope
-05DF4  12e3a4    LCALL  sub_E3A4
-05DF7  12db12    LCALL  sub_DB12
+05DF4  12e3a4    LCALL  read_long_xdata
+05DF7  12db12    LCALL  float_mul
 05DFA  9013e9    MOV    DPTR, #f1
-05DFD  12e3c0    LCALL  sub_E3C0
+05DFD  12e3c0    LCALL  write_long_xdata
 05E00  9013e9    MOV    DPTR, #f1
-05E03  12e3a4    LCALL  sub_E3A4
-05E06  12e449    LCALL  sub_E449
+05E03  12e3a4    LCALL  read_long_xdata
+05E06  12e449    LCALL  long_push
 05E09  9021ff    MOV    DPTR, #pitch_offset
-05E0C  12e3a4    LCALL  sub_E3A4
-05E0F  12da07    LCALL  sub_DA07
+05E0C  12e3a4    LCALL  read_long_xdata
+05E0F  12da07    LCALL  float_add
 05E12  9013e9    MOV    DPTR, #f1
-05E15  12e3c0    LCALL  sub_E3C0
+05E15  12e3c0    LCALL  write_long_xdata
 05E18  9013e9    MOV    DPTR, #f1
-05E1B  12e3a4    LCALL  sub_E3A4
-05E1E  12dcc6    LCALL  sub_DCC6
+05E1B  12e3a4    LCALL  read_long_xdata
+05E1E  12dcc6    LCALL  float_to_int
 05E21  8f54      MOV    54h, R7
 05E23  8e53      MOV    53h, R6
 05E25  8d52      MOV    52h, R5
@@ -13683,12 +13683,12 @@ L5DD6:
 05E2B  7e00      MOV    R6, #00h
 05E2D  7d00      MOV    R5, #00h
 05E2F  7c00      MOV    R4, #00h
-05E31  12e449    LCALL  sub_E449
+05E31  12e449    LCALL  long_push
 05E34  af54      MOV    R7, 54h
 05E36  ae53      MOV    R6, 53h
 05E38  ad52      MOV    R5, 52h
 05E3A  ac51      MOV    R4, long1
-05E3C  12e341    LCALL  sub_E341
+05E3C  12e341    LCALL  long_compare
 05E3F  6052      JZ     L5E93
 05E41  4050      JC     L5E93
 05E43  755940    MOV    59h, #40h
@@ -13699,23 +13699,23 @@ L5DD6:
 05E51  ae58      MOV    R6, 58h
 05E53  ad57      MOV    R5, 57h
 05E55  ac56      MOV    R4, long2
-05E57  12e449    LCALL  sub_E449
+05E57  12e449    LCALL  long_push
 05E5A  af54      MOV    R7, 54h
 05E5C  ae53      MOV    R6, 53h
 05E5E  ad52      MOV    R5, 52h
 05E60  ac51      MOV    R4, long1
 05E62  12f0ac    LCALL  slquot
-05E65  12e47a    LCALL  sub_E47A
+05E65  12e47a    LCALL  long_quotient
 05E68  8f59      MOV    59h, R7
 05E6A  8e58      MOV    58h, R6
 05E6C  8d57      MOV    57h, R5
 05E6E  8c56      MOV    long2, R4
-05E70  12e449    LCALL  sub_E449
+05E70  12e449    LCALL  long_push
 05E73  7f00      MOV    R7, #00h
 05E75  7e00      MOV    R6, #00h
 05E77  7d01      MOV    R5, #01h
 05E79  7c00      MOV    R4, #00h
-05E7B  12e224    LCALL  sub_E224
+05E7B  12e224    LCALL  long_add
 05E7E  8f59      MOV    59h, R7
 05E80  8e58      MOV    58h, R6
 05E82  8d57      MOV    57h, R5
@@ -13825,13 +13825,13 @@ state_dose_meter:
 05F68  7961      MOV    R1, #61h
 05F6A  12e76c    LCALL  memcpy
 05F6D  9021ba    MOV    DPTR, #dose_unit_factor
-05F70  12e3cc    LCALL  sub_E3CC
+05F70  12e3cc    LCALL  write_long_constant
 05F73  0000c842  DB     constant
 05F77  9021be    MOV    DPTR, #21BEh
-05F7A  12e3cc    LCALL  sub_E3CC
+05F7A  12e3cc    LCALL  write_long_constant
 05F7D  0000603f  DB     constant
 05F81  9021c2    MOV    DPTR, #21C2h
-05F84  12e3cc    LCALL  sub_E3CC
+05F84  12e3cc    LCALL  write_long_constant
 05F87  0000803f  DB     constant
 05F8B  90fe2f    MOV    DPTR, #p_dose_output
 05F8E  e0        MOVX   A, @DPTR
@@ -13860,7 +13860,7 @@ L5FAF:
 L5FB8:
 05FB8  12903b    LCALL  clock_seconds
 05FBB  9021b6    MOV    DPTR, #time_now
-05FBE  12e3c0    LCALL  sub_E3C0
+05FBE  12e3c0    LCALL  write_long_xdata
 05FC1  121d0a    LCALL  stab_timeout_check
 05FC4  ef        MOV    A, R7
 05FC5  64b2      XRL    A, #B2h
@@ -13936,7 +13936,7 @@ L5FE2:
 0604F  7917      MOV    R1, #17h
 06051  12aa31    LCALL  print
 06054  9020f6    MOV    DPTR, #dose_total
-06057  12e3cc    LCALL  sub_E3CC
+06057  12e3cc    LCALL  write_long_constant
 0605A  00000000  DB     constant
 0605E  e4        CLR    A
 0605F  901ce7    MOV    DPTR, #decade_prev
@@ -14052,7 +14052,7 @@ L6125:
 06131  e4        CLR    A
 06132  3420      ADDC   A, #20h
 06134  f583      MOV    DPH, A
-06136  12e3cc    LCALL  sub_E3CC
+06136  12e3cc    LCALL  write_long_constant
 06139  00000000  DB     constant
 0613D  e52a      MOV    A, i
 0613F  70e4      JNZ    L6125
@@ -14072,7 +14072,7 @@ L6144:
 06155  e4        CLR    A
 06156  341c      ADDC   A, #1Ch
 06158  f583      MOV    DPH, A
-0615A  12e3cc    LCALL  sub_E3CC
+0615A  12e3cc    LCALL  write_long_constant
 0615D  00000000  DB     constant
 06161  052a      INC    i
 06163  80df      SJMP   L6144
@@ -14106,7 +14106,7 @@ L618C:
 06192  e0        MOVX   A, @DPTR
 06193  902583    MOV    DPTR, #rec_table
 06196  75f003    MOV    B, #03h
-06199  12e3fd    LCALL  sub_E3FD
+06199  12e3fd    LCALL  xdata_array_offset
 0619C  ee        MOV    A, R6
 0619D  75f003    MOV    B, #03h
 061A0  a4        MUL    AB
@@ -14153,7 +14153,7 @@ L618C:
 061D8  e0        MOVX   A, @DPTR
 061D9  902586    MOV    DPTR, #2586h
 061DC  75f003    MOV    B, #03h
-061DF  12e3fd    LCALL  sub_E3FD
+061DF  12e3fd    LCALL  xdata_array_offset
 061E2  ee        MOV    A, R6
 061E3  75f003    MOV    B, #03h
 061E6  a4        MUL    AB
@@ -14372,19 +14372,19 @@ L635A:
 06363  f0        MOVX   @DPTR, A
 06364  c225      CLR    overload
 06366  90220d    MOV    DPTR, #pulses_total
-06369  12e3a4    LCALL  sub_E3A4
+06369  12e3a4    LCALL  read_long_xdata
 0636C  903e02    MOV    DPTR, #pulses_base
-0636F  12e3c0    LCALL  sub_E3C0
+0636F  12e3c0    LCALL  write_long_xdata
 06372  90247b    MOV    DPTR, #dose_sum
-06375  12e3cc    LCALL  sub_E3CC
+06375  12e3cc    LCALL  write_long_constant
 06378  00000000  DB     constant
 0637C  026ff2    LJMP   L6FF2
 L637F:
 0637F  9021af    MOV    DPTR, #f_dose
-06382  12e3cc    LCALL  sub_E3CC
+06382  12e3cc    LCALL  write_long_constant
 06385  00000000  DB     constant
 06389  901f6d    MOV    DPTR, #block_counts
-0638C  12e3cc    LCALL  sub_E3CC
+0638C  12e3cc    LCALL  write_long_constant
 0638F  00000000  DB     constant
 06393  755a00    MOV    n1, #00h
 06396  755b02    MOV    5Bh, #02h
@@ -14397,8 +14397,8 @@ L6399:
 063A2  9480      SUBB   A, #80h
 063A4  5037      JNC    L63DD
 063A6  901f6d    MOV    DPTR, #block_counts
-063A9  12e3a4    LCALL  sub_E3A4
-063AC  12e449    LCALL  sub_E449
+063A9  12e3a4    LCALL  read_long_xdata
+063AC  12e449    LCALL  long_push
 063AF  e55b      MOV    A, 5Bh
 063B1  25e0      ADD    A, ACC
 063B3  ff        MOV    R7, A
@@ -14419,9 +14419,9 @@ L6399:
 063C7  e4        CLR    A
 063C8  fc        MOV    R4, A
 063C9  fd        MOV    R5, A
-063CA  12e224    LCALL  sub_E224
+063CA  12e224    LCALL  long_add
 063CD  901f6d    MOV    DPTR, #block_counts
-063D0  12e3c0    LCALL  sub_E3C0
+063D0  12e3c0    LCALL  write_long_xdata
 063D3  055b      INC    5Bh
 063D5  e55b      MOV    A, 5Bh
 063D7  7002      JNZ    L63DB
@@ -14442,8 +14442,8 @@ L63E3:
 063F0  0264cc    LJMP   L64CC
 L63F3:
 063F3  901f6d    MOV    DPTR, #block_counts
-063F6  12e3a4    LCALL  sub_E3A4
-063F9  12e449    LCALL  sub_E449
+063F6  12e3a4    LCALL  read_long_xdata
+063F9  12e449    LCALL  long_push
 063FC  e55b      MOV    A, 5Bh
 063FE  25e0      ADD    A, ACC
 06400  fb        MOV    R3, A
@@ -14464,9 +14464,9 @@ L63F3:
 06414  e4        CLR    A
 06415  fc        MOV    R4, A
 06416  fd        MOV    R5, A
-06417  12e224    LCALL  sub_E224
+06417  12e224    LCALL  long_add
 0641A  901f6d    MOV    DPTR, #block_counts
-0641D  12e3c0    LCALL  sub_E3C0
+0641D  12e3c0    LCALL  write_long_xdata
 06420  7411      MOV    A, #11h
 06422  2b        ADD    A, R3
 06423  f582      MOV    DPL, A
@@ -14488,7 +14488,7 @@ L63F3:
 0643C  b40231    CJNE   A, #02h, L6470
 0643F  ad57      MOV    R5, 57h
 06441  ac56      MOV    R4, long2
-06443  12e449    LCALL  sub_E449
+06443  12e449    LCALL  long_push
 06446  e55b      MOV    A, 5Bh
 06448  25e0      ADD    A, ACC
 0644A  ff        MOV    R7, A
@@ -14510,7 +14510,7 @@ L63F3:
 06460  e4        CLR    A
 06461  fc        MOV    R4, A
 06462  fd        MOV    R5, A
-06463  12e24b    LCALL  sub_E24B
+06463  12e24b    LCALL  long_mul
 06466  8f59      MOV    59h, R7
 06468  8e58      MOV    58h, R6
 0646A  8d57      MOV    57h, R5
@@ -14521,7 +14521,7 @@ L6470:
 06472  ae58      MOV    R6, 58h
 06474  ad57      MOV    R5, 57h
 06476  ac56      MOV    R4, long2
-06478  12e449    LCALL  sub_E449
+06478  12e449    LCALL  long_push
 0647B  e55b      MOV    A, 5Bh
 0647D  25e0      ADD    A, ACC
 0647F  ff        MOV    R7, A
@@ -14543,24 +14543,24 @@ L6470:
 06495  e4        CLR    A
 06496  fc        MOV    R4, A
 06497  fd        MOV    R5, A
-06498  12e24b    LCALL  sub_E24B
+06498  12e24b    LCALL  long_mul
 0649B  8f59      MOV    59h, R7
 0649D  8e58      MOV    58h, R6
 0649F  8d57      MOV    57h, R5
 064A1  8c56      MOV    long2, R4
 L64A3:
 064A3  9021af    MOV    DPTR, #f_dose
-064A6  12e3a4    LCALL  sub_E3A4
-064A9  12e449    LCALL  sub_E449
+064A6  12e3a4    LCALL  read_long_xdata
+064A9  12e449    LCALL  long_push
 064AC  af59      MOV    R7, 59h
 064AE  ae58      MOV    R6, 58h
 064B0  ad57      MOV    R5, 57h
 064B2  ac56      MOV    R4, long2
 064B4  ec        MOV    A, R4
-064B5  12dc8a    LCALL  sub_DC8A
-064B8  12da07    LCALL  sub_DA07
+064B5  12dc8a    LCALL  long_to_float
+064B8  12da07    LCALL  float_add
 064BB  9021af    MOV    DPTR, #f_dose
-064BE  12e3c0    LCALL  sub_E3C0
+064BE  12e3c0    LCALL  write_long_xdata
 064C1  055b      INC    5Bh
 064C3  e55b      MOV    A, 5Bh
 064C5  7002      JNZ    L64C9
@@ -14574,8 +14574,8 @@ L64CC:
 064D1  6402      XRL    A, #02h
 064D3  703f      JNZ    L6514
 064D5  9021af    MOV    DPTR, #f_dose
-064D8  12e3a4    LCALL  sub_E3A4
-064DB  12e449    LCALL  sub_E449
+064D8  12e3a4    LCALL  read_long_xdata
+064DB  12e449    LCALL  long_push
 064DE  eb        MOV    A, R3
 064DF  25e0      ADD    A, ACC
 064E1  25e0      ADD    A, ACC
@@ -14584,25 +14584,25 @@ L64CC:
 064E7  e4        CLR    A
 064E8  3421      ADDC   A, #21h
 064EA  f583      MOV    DPH, A
-064EC  12e3a4    LCALL  sub_E3A4
-064EF  12db12    LCALL  sub_DB12
+064EC  12e3a4    LCALL  read_long_xdata
+064EF  12db12    LCALL  float_mul
 064F2  9021af    MOV    DPTR, #f_dose
-064F5  12e3c0    LCALL  sub_E3C0
+064F5  12e3c0    LCALL  write_long_xdata
 064F8  9021af    MOV    DPTR, #f_dose
-064FB  12e3a4    LCALL  sub_E3A4
-064FE  12e449    LCALL  sub_E449
+064FB  12e3a4    LCALL  read_long_xdata
+064FE  12e449    LCALL  long_push
 06501  7f40      MOV    R7, #40h
 06503  7e66      MOV    R6, #66h
 06505  7d66      MOV    R5, #66h
 06507  7c66      MOV    R4, #66h
-06509  12db12    LCALL  sub_DB12
+06509  12db12    LCALL  float_mul
 0650C  9021af    MOV    DPTR, #f_dose
-0650F  12e3c0    LCALL  sub_E3C0
+0650F  12e3c0    LCALL  write_long_xdata
 06512  804c      SJMP   L6560
 L6514:
 06514  9021af    MOV    DPTR, #f_dose
-06517  12e3a4    LCALL  sub_E3A4
-0651A  12e449    LCALL  sub_E449
+06517  12e3a4    LCALL  read_long_xdata
+0651A  12e449    LCALL  long_push
 0651D  90fe2e    MOV    DPTR, #p_dose_unit
 06520  e0        MOVX   A, @DPTR
 06521  25e0      ADD    A, ACC
@@ -14612,28 +14612,28 @@ L6514:
 06529  e4        CLR    A
 0652A  3421      ADDC   A, #21h
 0652C  f583      MOV    DPH, A
-0652E  12e3a4    LCALL  sub_E3A4
-06531  12e449    LCALL  sub_E449
+0652E  12e3a4    LCALL  read_long_xdata
+06531  12e449    LCALL  long_push
 06534  90fe34    MOV    DPTR, #p_nai_dose
-06537  12e3a4    LCALL  sub_E3A4
-0653A  12db12    LCALL  sub_DB12
-0653D  12db12    LCALL  sub_DB12
+06537  12e3a4    LCALL  read_long_xdata
+0653A  12db12    LCALL  float_mul
+0653D  12db12    LCALL  float_mul
 06540  9021af    MOV    DPTR, #f_dose
-06543  12e3c0    LCALL  sub_E3C0
+06543  12e3c0    LCALL  write_long_xdata
 06546  9021af    MOV    DPTR, #f_dose
-06549  12e3a4    LCALL  sub_E3A4
-0654C  12e449    LCALL  sub_E449
+06549  12e3a4    LCALL  read_long_xdata
+0654C  12e449    LCALL  long_push
 0654F  7f42      MOV    R7, #42h
 06551  7ec8      MOV    R6, #C8h
 06553  7d00      MOV    R5, #00h
 06555  7c00      MOV    R4, #00h
-06557  12db8a    LCALL  sub_DB8A
+06557  12db8a    LCALL  float_div
 0655A  9021af    MOV    DPTR, #f_dose
-0655D  12e3c0    LCALL  sub_E3C0
+0655D  12e3c0    LCALL  write_long_xdata
 L6560:
 06560  9021af    MOV    DPTR, #f_dose
-06563  12e3a4    LCALL  sub_E3A4
-06566  12e449    LCALL  sub_E449
+06563  12e3a4    LCALL  read_long_xdata
+06566  12e449    LCALL  long_push
 06569  90220b    MOV    DPTR, #dead_time
 0656C  e0        MOVX   A, @DPTR
 0656D  fc        MOV    R4, A
@@ -14641,68 +14641,68 @@ L6560:
 0656F  e0        MOVX   A, @DPTR
 06570  fd        MOV    R5, A
 06571  e4        CLR    A
-06572  12dc8e    LCALL  sub_DC8E
-06575  12db8a    LCALL  sub_DB8A
+06572  12dc8e    LCALL  int_to_float
+06575  12db8a    LCALL  float_div
 06578  9021af    MOV    DPTR, #f_dose
-0657B  12e3c0    LCALL  sub_E3C0
+0657B  12e3c0    LCALL  write_long_xdata
 0657E  901f6d    MOV    DPTR, #block_counts
-06581  12e3a4    LCALL  sub_E3A4
+06581  12e3a4    LCALL  read_long_xdata
 06584  e4        CLR    A
-06585  12dc8a    LCALL  sub_DC8A
+06585  12dc8a    LCALL  long_to_float
 06588  902114    MOV    DPTR, #pileup
-0658B  12e3c0    LCALL  sub_E3C0
+0658B  12e3c0    LCALL  write_long_xdata
 0658E  902114    MOV    DPTR, #pileup
-06591  12e3a4    LCALL  sub_E3A4
-06594  12e449    LCALL  sub_E449
+06591  12e3a4    LCALL  read_long_xdata
+06594  12e449    LCALL  long_push
 06597  7f37      MOV    R7, #37h
 06599  7e7b      MOV    R6, #7Bh
 0659B  7da8      MOV    R5, #A8h
 0659D  7c82      MOV    R4, #82h
-0659F  12db12    LCALL  sub_DB12
+0659F  12db12    LCALL  float_mul
 065A2  902114    MOV    DPTR, #pileup
-065A5  12e3c0    LCALL  sub_E3C0
+065A5  12e3c0    LCALL  write_long_xdata
 065A8  902114    MOV    DPTR, #pileup
-065AB  12e3a4    LCALL  sub_E3A4
-065AE  12e449    LCALL  sub_E449
+065AB  12e3a4    LCALL  read_long_xdata
+065AE  12e449    LCALL  long_push
 065B1  7f3f      MOV    R7, #3Fh
 065B3  7e80      MOV    R6, #80h
 065B5  7d00      MOV    R5, #00h
 065B7  7c00      MOV    R4, #00h
-065B9  12da03    LCALL  sub_DA03
+065B9  12da03    LCALL  float_sub
 065BC  902114    MOV    DPTR, #pileup
-065BF  12e3c0    LCALL  sub_E3C0
+065BF  12e3c0    LCALL  write_long_xdata
 065C2  9021af    MOV    DPTR, #f_dose
-065C5  12e3a4    LCALL  sub_E3A4
-065C8  12e449    LCALL  sub_E449
+065C5  12e3a4    LCALL  read_long_xdata
+065C8  12e449    LCALL  long_push
 065CB  902114    MOV    DPTR, #pileup
-065CE  12e3a4    LCALL  sub_E3A4
-065D1  12db12    LCALL  sub_DB12
+065CE  12e3a4    LCALL  read_long_xdata
+065D1  12db12    LCALL  float_mul
 065D4  9021af    MOV    DPTR, #f_dose
-065D7  12e3c0    LCALL  sub_E3C0
+065D7  12e3c0    LCALL  write_long_xdata
 065DA  9021af    MOV    DPTR, #f_dose
-065DD  12e3a4    LCALL  sub_E3A4
-065E0  12e449    LCALL  sub_E449
+065DD  12e3a4    LCALL  read_long_xdata
+065E0  12e449    LCALL  long_push
 065E3  90fe38    MOV    DPTR, #p_dose_factor
 065E6  e0        MOVX   A, @DPTR
 065E7  fc        MOV    R4, A
 065E8  e4        CLR    A
-065E9  12dc92    LCALL  sub_DC92
-065EC  12db12    LCALL  sub_DB12
+065E9  12dc92    LCALL  char_to_float
+065EC  12db12    LCALL  float_mul
 065EF  9021af    MOV    DPTR, #f_dose
-065F2  12e3c0    LCALL  sub_E3C0
+065F2  12e3c0    LCALL  write_long_xdata
 065F5  9021af    MOV    DPTR, #f_dose
-065F8  12e3a4    LCALL  sub_E3A4
-065FB  12e449    LCALL  sub_E449
+065F8  12e3a4    LCALL  read_long_xdata
+065FB  12e449    LCALL  long_push
 065FE  7f42      MOV    R7, #42h
 06600  7ec8      MOV    R6, #C8h
 06602  7d00      MOV    R5, #00h
 06604  7c00      MOV    R4, #00h
-06606  12db8a    LCALL  sub_DB8A
+06606  12db8a    LCALL  float_div
 06609  9021af    MOV    DPTR, #f_dose
-0660C  12e3c0    LCALL  sub_E3C0
+0660C  12e3c0    LCALL  write_long_xdata
 0660F  9021af    MOV    DPTR, #f_dose
-06612  12e3a4    LCALL  sub_E3A4
-06615  12e449    LCALL  sub_E449
+06612  12e3a4    LCALL  read_long_xdata
+06615  12e449    LCALL  long_push
 06618  90ff90    MOV    DPTR, #FF90h
 0661B  e4        CLR    A
 0661C  93        MOVC   A, @A+DPTR
@@ -14711,24 +14711,24 @@ L6560:
 06620  93        MOVC   A, @A+DPTR
 06621  fd        MOV    R5, A
 06622  e4        CLR    A
-06623  12dc8e    LCALL  sub_DC8E
-06626  12db12    LCALL  sub_DB12
+06623  12dc8e    LCALL  int_to_float
+06626  12db12    LCALL  float_mul
 06629  9021af    MOV    DPTR, #f_dose
-0662C  12e3c0    LCALL  sub_E3C0
+0662C  12e3c0    LCALL  write_long_xdata
 0662F  9021af    MOV    DPTR, #f_dose
-06632  12e3a4    LCALL  sub_E3A4
-06635  12e449    LCALL  sub_E449
+06632  12e3a4    LCALL  read_long_xdata
+06635  12e449    LCALL  long_push
 06638  7f42      MOV    R7, #42h
 0663A  7ec8      MOV    R6, #C8h
 0663C  7d00      MOV    R5, #00h
 0663E  7c00      MOV    R4, #00h
-06640  12db8a    LCALL  sub_DB8A
+06640  12db8a    LCALL  float_div
 06643  9021af    MOV    DPTR, #f_dose
-06646  12e3c0    LCALL  sub_E3C0
+06646  12e3c0    LCALL  write_long_xdata
 06649  9021af    MOV    DPTR, #f_dose
-0664C  12e3a4    LCALL  sub_E3A4
+0664C  12e3a4    LCALL  read_long_xdata
 0664F  903e0c    MOV    DPTR, #nai_rate
-06652  12e3c0    LCALL  sub_E3C0
+06652  12e3c0    LCALL  write_long_xdata
 06655  e4        CLR    A
 06656  ff        MOV    R7, A
 06657  7d07      MOV    R5, #07h
@@ -14738,11 +14738,11 @@ L6560:
 06660  798e      MOV    R1, #8Eh
 06662  12aa31    LCALL  print
 06665  903e02    MOV    DPTR, #pulses_base
-06668  12e3a4    LCALL  sub_E3A4
-0666B  12e449    LCALL  sub_E449
+06668  12e3a4    LCALL  read_long_xdata
+0666B  12e449    LCALL  long_push
 0666E  90220d    MOV    DPTR, #pulses_total
-06671  12e3a4    LCALL  sub_E3A4
-06674  12e237    LCALL  sub_E237
+06671  12e3a4    LCALL  read_long_xdata
+06674  12e237    LCALL  long_sub
 06677  901d04    MOV    DPTR, #gm_ring_pos
 0667A  e0        MOVX   A, @DPTR
 0667B  25e0      ADD    A, ACC
@@ -14752,7 +14752,7 @@ L6560:
 06683  e4        CLR    A
 06684  341c      ADDC   A, #1Ch
 06686  f583      MOV    DPH, A
-06688  12e3c0    LCALL  sub_E3C0
+06688  12e3c0    LCALL  write_long_xdata
 0668B  901d04    MOV    DPTR, #gm_ring_pos
 0668E  e0        MOVX   A, @DPTR
 0668F  04        INC    A
@@ -14761,11 +14761,11 @@ L6560:
 06692  5403      ANL    A, #03h
 06694  f0        MOVX   @DPTR, A
 06695  90220d    MOV    DPTR, #pulses_total
-06698  12e3a4    LCALL  sub_E3A4
+06698  12e3a4    LCALL  read_long_xdata
 0669B  903e02    MOV    DPTR, #pulses_base
-0669E  12e3c0    LCALL  sub_E3C0
+0669E  12e3c0    LCALL  write_long_xdata
 066A1  903e10    MOV    DPTR, #gm_cps
-066A4  12e3cc    LCALL  sub_E3CC
+066A4  12e3cc    LCALL  write_long_constant
 066A7  00000000  DB     constant
 066AB  e4        CLR    A
 066AC  f52a      MOV    i, A
@@ -14775,8 +14775,8 @@ L66AE:
 066B1  9405      SUBB   A, #05h
 066B3  502c      JNC    L66E1
 066B5  903e10    MOV    DPTR, #gm_cps
-066B8  12e3a4    LCALL  sub_E3A4
-066BB  12e449    LCALL  sub_E449
+066B8  12e3a4    LCALL  read_long_xdata
+066BB  12e449    LCALL  long_push
 066BE  e52a      MOV    A, i
 066C0  25e0      ADD    A, ACC
 066C2  25e0      ADD    A, ACC
@@ -14785,105 +14785,105 @@ L66AE:
 066C8  e4        CLR    A
 066C9  341c      ADDC   A, #1Ch
 066CB  f583      MOV    DPH, A
-066CD  12e3a4    LCALL  sub_E3A4
+066CD  12e3a4    LCALL  read_long_xdata
 066D0  e4        CLR    A
-066D1  12dc8a    LCALL  sub_DC8A
-066D4  12da07    LCALL  sub_DA07
+066D1  12dc8a    LCALL  long_to_float
+066D4  12da07    LCALL  float_add
 066D7  903e10    MOV    DPTR, #gm_cps
-066DA  12e3c0    LCALL  sub_E3C0
+066DA  12e3c0    LCALL  write_long_xdata
 066DD  052a      INC    i
 066DF  80cd      SJMP   L66AE
 L66E1:
 066E1  903e10    MOV    DPTR, #gm_cps
-066E4  12e3a4    LCALL  sub_E3A4
-066E7  12e449    LCALL  sub_E449
+066E4  12e3a4    LCALL  read_long_xdata
+066E7  12e449    LCALL  long_push
 066EA  7f40      MOV    R7, #40h
 066EC  7ea0      MOV    R6, #A0h
 066EE  7d00      MOV    R5, #00h
 066F0  7c00      MOV    R4, #00h
-066F2  12db8a    LCALL  sub_DB8A
+066F2  12db8a    LCALL  float_div
 066F5  903e10    MOV    DPTR, #gm_cps
-066F8  12e3c0    LCALL  sub_E3C0
+066F8  12e3c0    LCALL  write_long_xdata
 066FB  903e10    MOV    DPTR, #gm_cps
-066FE  12e3a4    LCALL  sub_E3A4
+066FE  12e3a4    LCALL  read_long_xdata
 06701  ec        MOV    A, R4
 06702  4d        ORL    A, R5
 06703  4e        ORL    A, R6
 06704  4f        ORL    A, R7
 06705  700d      JNZ    L6714
 06707  9021af    MOV    DPTR, #f_dose
-0670A  12e3cc    LCALL  sub_E3CC
+0670A  12e3cc    LCALL  write_long_constant
 0670D  00000000  DB     constant
 06711  0267d0    LJMP   L67D0
 L6714:
 06714  903e10    MOV    DPTR, #gm_cps
-06717  12e3a4    LCALL  sub_E3A4
-0671A  12e449    LCALL  sub_E449
+06717  12e3a4    LCALL  read_long_xdata
+0671A  12e449    LCALL  long_push
 0671D  90fe45    MOV    DPTR, #p_gm_c3
-06720  12e3a4    LCALL  sub_E3A4
-06723  12db12    LCALL  sub_DB12
-06726  12e449    LCALL  sub_E449
+06720  12e3a4    LCALL  read_long_xdata
+06723  12db12    LCALL  float_mul
+06726  12e449    LCALL  long_push
 06729  903e10    MOV    DPTR, #gm_cps
-0672C  12e3a4    LCALL  sub_E3A4
-0672F  12db12    LCALL  sub_DB12
-06732  12e449    LCALL  sub_E449
+0672C  12e3a4    LCALL  read_long_xdata
+0672F  12db12    LCALL  float_mul
+06732  12e449    LCALL  long_push
 06735  903e10    MOV    DPTR, #gm_cps
-06738  12e3a4    LCALL  sub_E3A4
-0673B  12db12    LCALL  sub_DB12
+06738  12e3a4    LCALL  read_long_xdata
+0673B  12db12    LCALL  float_mul
 0673E  9021af    MOV    DPTR, #f_dose
-06741  12e3c0    LCALL  sub_E3C0
+06741  12e3c0    LCALL  write_long_xdata
 06744  9021af    MOV    DPTR, #f_dose
-06747  12e3a4    LCALL  sub_E3A4
-0674A  12e449    LCALL  sub_E449
+06747  12e3a4    LCALL  read_long_xdata
+0674A  12e449    LCALL  long_push
 0674D  903e10    MOV    DPTR, #gm_cps
-06750  12e3a4    LCALL  sub_E3A4
-06753  12e449    LCALL  sub_E449
+06750  12e3a4    LCALL  read_long_xdata
+06753  12e449    LCALL  long_push
 06756  90fe41    MOV    DPTR, #p_gm_c2
-06759  12e3a4    LCALL  sub_E3A4
-0675C  12db12    LCALL  sub_DB12
-0675F  12e449    LCALL  sub_E449
+06759  12e3a4    LCALL  read_long_xdata
+0675C  12db12    LCALL  float_mul
+0675F  12e449    LCALL  long_push
 06762  903e10    MOV    DPTR, #gm_cps
-06765  12e3a4    LCALL  sub_E3A4
-06768  12db12    LCALL  sub_DB12
-0676B  12da07    LCALL  sub_DA07
+06765  12e3a4    LCALL  read_long_xdata
+06768  12db12    LCALL  float_mul
+0676B  12da07    LCALL  float_add
 0676E  9021af    MOV    DPTR, #f_dose
-06771  12e3c0    LCALL  sub_E3C0
+06771  12e3c0    LCALL  write_long_xdata
 06774  9021af    MOV    DPTR, #f_dose
-06777  12e3a4    LCALL  sub_E3A4
-0677A  12e449    LCALL  sub_E449
+06777  12e3a4    LCALL  read_long_xdata
+0677A  12e449    LCALL  long_push
 0677D  903e10    MOV    DPTR, #gm_cps
-06780  12e3a4    LCALL  sub_E3A4
-06783  12e449    LCALL  sub_E449
+06780  12e3a4    LCALL  read_long_xdata
+06783  12e449    LCALL  long_push
 06786  90fe3d    MOV    DPTR, #p_gm_c1
-06789  12e3a4    LCALL  sub_E3A4
-0678C  12db12    LCALL  sub_DB12
-0678F  12da07    LCALL  sub_DA07
+06789  12e3a4    LCALL  read_long_xdata
+0678C  12db12    LCALL  float_mul
+0678F  12da07    LCALL  float_add
 06792  9021af    MOV    DPTR, #f_dose
-06795  12e3c0    LCALL  sub_E3C0
+06795  12e3c0    LCALL  write_long_xdata
 06798  9021af    MOV    DPTR, #f_dose
-0679B  12e3a4    LCALL  sub_E3A4
-0679E  12e449    LCALL  sub_E449
+0679B  12e3a4    LCALL  read_long_xdata
+0679E  12e449    LCALL  long_push
 067A1  90fe39    MOV    DPTR, #p_gm_c0
-067A4  12e3a4    LCALL  sub_E3A4
-067A7  12da07    LCALL  sub_DA07
+067A4  12e3a4    LCALL  read_long_xdata
+067A7  12da07    LCALL  float_add
 067AA  9021af    MOV    DPTR, #f_dose
-067AD  12e3c0    LCALL  sub_E3C0
+067AD  12e3c0    LCALL  write_long_xdata
 067B0  7f00      MOV    R7, #00h
 067B2  7e00      MOV    R6, #00h
 067B4  7d00      MOV    R5, #00h
 067B6  7c00      MOV    R4, #00h
-067B8  12e449    LCALL  sub_E449
+067B8  12e449    LCALL  long_push
 067BB  9021af    MOV    DPTR, #f_dose
-067BE  12e3a4    LCALL  sub_E3A4
-067C1  12dc39    LCALL  sub_DC39
+067BE  12e3a4    LCALL  read_long_xdata
+067C1  12dc39    LCALL  float_compare
 067C4  500a      JNC    L67D0
 067C6  9021af    MOV    DPTR, #f_dose
-067C9  12e3cc    LCALL  sub_E3CC
+067C9  12e3cc    LCALL  write_long_constant
 067CC  00000000  DB     constant
 L67D0:
 067D0  9021af    MOV    DPTR, #f_dose
-067D3  12e3a4    LCALL  sub_E3A4
-067D6  12e449    LCALL  sub_E449
+067D3  12e3a4    LCALL  read_long_xdata
+067D6  12e449    LCALL  long_push
 067D9  90fe2e    MOV    DPTR, #p_dose_unit
 067DC  e0        MOVX   A, @DPTR
 067DD  25e0      ADD    A, ACC
@@ -14893,40 +14893,40 @@ L67D0:
 067E5  e4        CLR    A
 067E6  3421      ADDC   A, #21h
 067E8  f583      MOV    DPH, A
-067EA  12e3a4    LCALL  sub_E3A4
-067ED  12e449    LCALL  sub_E449
+067EA  12e3a4    LCALL  read_long_xdata
+067ED  12e449    LCALL  long_push
 067F0  90fe38    MOV    DPTR, #p_dose_factor
 067F3  e0        MOVX   A, @DPTR
 067F4  fc        MOV    R4, A
 067F5  e4        CLR    A
-067F6  12dc92    LCALL  sub_DC92
-067F9  12db12    LCALL  sub_DB12
-067FC  12db12    LCALL  sub_DB12
+067F6  12dc92    LCALL  char_to_float
+067F9  12db12    LCALL  float_mul
+067FC  12db12    LCALL  float_mul
 067FF  9021af    MOV    DPTR, #f_dose
-06802  12e3c0    LCALL  sub_E3C0
+06802  12e3c0    LCALL  write_long_xdata
 06805  9021af    MOV    DPTR, #f_dose
-06808  12e3a4    LCALL  sub_E3A4
-0680B  12e449    LCALL  sub_E449
+06808  12e3a4    LCALL  read_long_xdata
+0680B  12e449    LCALL  long_push
 0680E  7f42      MOV    R7, #42h
 06810  7ec8      MOV    R6, #C8h
 06812  7d00      MOV    R5, #00h
 06814  7c00      MOV    R4, #00h
-06816  12db8a    LCALL  sub_DB8A
+06816  12db8a    LCALL  float_div
 06819  9021af    MOV    DPTR, #f_dose
-0681C  12e3c0    LCALL  sub_E3C0
+0681C  12e3c0    LCALL  write_long_xdata
 0681F  9021af    MOV    DPTR, #f_dose
-06822  12e3a4    LCALL  sub_E3A4
-06825  12e449    LCALL  sub_E449
+06822  12e3a4    LCALL  read_long_xdata
+06825  12e449    LCALL  long_push
 06828  7f42      MOV    R7, #42h
 0682A  7ec8      MOV    R6, #C8h
 0682C  7d00      MOV    R5, #00h
 0682E  7c00      MOV    R4, #00h
-06830  12db8a    LCALL  sub_DB8A
+06830  12db8a    LCALL  float_div
 06833  9021af    MOV    DPTR, #f_dose
-06836  12e3c0    LCALL  sub_E3C0
+06836  12e3c0    LCALL  write_long_xdata
 06839  9021af    MOV    DPTR, #f_dose
-0683C  12e3a4    LCALL  sub_E3A4
-0683F  12e449    LCALL  sub_E449
+0683C  12e3a4    LCALL  read_long_xdata
+0683F  12e449    LCALL  long_push
 06842  90ff92    MOV    DPTR, #FF92h
 06845  e4        CLR    A
 06846  93        MOVC   A, @A+DPTR
@@ -14935,14 +14935,14 @@ L67D0:
 0684A  93        MOVC   A, @A+DPTR
 0684B  fd        MOV    R5, A
 0684C  e4        CLR    A
-0684D  12dc8e    LCALL  sub_DC8E
-06850  12db12    LCALL  sub_DB12
+0684D  12dc8e    LCALL  int_to_float
+06850  12db12    LCALL  float_mul
 06853  9021af    MOV    DPTR, #f_dose
-06856  12e3c0    LCALL  sub_E3C0
+06856  12e3c0    LCALL  write_long_xdata
 06859  9021af    MOV    DPTR, #f_dose
-0685C  12e3a4    LCALL  sub_E3A4
+0685C  12e3a4    LCALL  read_long_xdata
 0685F  9014c2    MOV    DPTR, #gm_rate
-06862  12e3c0    LCALL  sub_E3C0
+06862  12e3c0    LCALL  write_long_xdata
 06865  901f39    MOV    DPTR, #gm_in_use
 06868  e0        MOVX   A, @DPTR
 06869  701c      JNZ    L6887
@@ -14984,9 +14984,9 @@ L68A0:
 068AD  02694f    LJMP   L694F
 L68B0:
 068B0  9014c2    MOV    DPTR, #gm_rate
-068B3  12e3a4    LCALL  sub_E3A4
+068B3  12e3a4    LCALL  read_long_xdata
 068B6  9021af    MOV    DPTR, #f_dose
-068B9  12e3c0    LCALL  sub_E3C0
+068B9  12e3c0    LCALL  write_long_xdata
 068BC  7b05      MOV    R3, #05h
 068BE  7a71      MOV    R2, #71h
 068C0  7999      MOV    R1, #99h
@@ -14995,10 +14995,10 @@ L68B0:
 068C7  7ebe      MOV    R6, #BEh
 068C9  7dbc      MOV    R5, #BCh
 068CB  7c20      MOV    R4, #20h
-068CD  12e449    LCALL  sub_E449
+068CD  12e449    LCALL  long_push
 068D0  9021af    MOV    DPTR, #f_dose
-068D3  12e3a4    LCALL  sub_E3A4
-068D6  12e449    LCALL  sub_E449
+068D3  12e3a4    LCALL  read_long_xdata
+068D6  12e449    LCALL  long_push
 068D9  90fe2e    MOV    DPTR, #p_dose_unit
 068DC  e0        MOVX   A, @DPTR
 068DD  25e0      ADD    A, ACC
@@ -15008,9 +15008,9 @@ L68B0:
 068E5  e4        CLR    A
 068E6  3421      ADDC   A, #21h
 068E8  f583      MOV    DPH, A
-068EA  12e3a4    LCALL  sub_E3A4
-068ED  12db8a    LCALL  sub_DB8A
-068F0  12dc39    LCALL  sub_DC39
+068EA  12e3a4    LCALL  read_long_xdata
+068ED  12db8a    LCALL  float_div
+068F0  12dc39    LCALL  float_compare
 068F3  6014      JZ     L6909
 068F5  4012      JC     L6909
 068F7  d225      SETB   overload
@@ -15027,16 +15027,16 @@ L6909:
 0690B  7e00      MOV    R6, #00h
 0690D  7d00      MOV    R5, #00h
 0690F  7c00      MOV    R4, #00h
-06911  12e449    LCALL  sub_E449
+06911  12e449    LCALL  long_push
 06914  9021af    MOV    DPTR, #f_dose
-06917  12e3a4    LCALL  sub_E3A4
-0691A  12dc39    LCALL  sub_DC39
+06917  12e3a4    LCALL  read_long_xdata
+0691A  12dc39    LCALL  float_compare
 0691D  7045      JNZ    L6964
 0691F  d225      SETB   overload
 06921  903e0c    MOV    DPTR, #nai_rate
-06924  12e3a4    LCALL  sub_E3A4
+06924  12e3a4    LCALL  read_long_xdata
 06927  9021af    MOV    DPTR, #f_dose
-0692A  12e3c0    LCALL  sub_E3C0
+0692A  12e3c0    LCALL  write_long_xdata
 0692D  7f0c      MOV    R7, #0Ch
 0692F  7d03      MOV    R5, #03h
 06931  12a8e7    LCALL  text_pos
@@ -15055,22 +15055,22 @@ L6909:
 0694D  8015      SJMP   L6964
 L694F:
 0694F  903e0c    MOV    DPTR, #nai_rate
-06952  12e3a4    LCALL  sub_E3A4
+06952  12e3a4    LCALL  read_long_xdata
 06955  9021af    MOV    DPTR, #f_dose
-06958  12e3c0    LCALL  sub_E3C0
+06958  12e3c0    LCALL  write_long_xdata
 0695B  7b05      MOV    R3, #05h
 0695D  7a71      MOV    R2, #71h
 0695F  79bd      MOV    R1, #BDh
 06961  12aa31    LCALL  print
 L6964:
 06964  90247b    MOV    DPTR, #dose_sum
-06967  12e3a4    LCALL  sub_E3A4
-0696A  12e449    LCALL  sub_E449
+06967  12e3a4    LCALL  read_long_xdata
+0696A  12e449    LCALL  long_push
 0696D  9021af    MOV    DPTR, #f_dose
-06970  12e3a4    LCALL  sub_E3A4
-06973  12da07    LCALL  sub_DA07
+06970  12e3a4    LCALL  read_long_xdata
+06973  12da07    LCALL  float_add
 06976  90247b    MOV    DPTR, #dose_sum
-06979  12e3c0    LCALL  sub_E3C0
+06979  12e3c0    LCALL  write_long_xdata
 0697C  901f67    MOV    DPTR, #dose_n
 0697F  e0        MOVX   A, @DPTR
 06980  04        INC    A
@@ -15085,30 +15085,30 @@ L6964:
 0698E  026ff2    LJMP   L6FF2
 L6991:
 06991  9020f6    MOV    DPTR, #dose_total
-06994  12e3a4    LCALL  sub_E3A4
-06997  12e449    LCALL  sub_E449
+06994  12e3a4    LCALL  read_long_xdata
+06997  12e449    LCALL  long_push
 0699A  90247b    MOV    DPTR, #dose_sum
-0699D  12e3a4    LCALL  sub_E3A4
-069A0  12da07    LCALL  sub_DA07
+0699D  12e3a4    LCALL  read_long_xdata
+069A0  12da07    LCALL  float_add
 069A3  9020f6    MOV    DPTR, #dose_total
-069A6  12e3c0    LCALL  sub_E3C0
+069A6  12e3c0    LCALL  write_long_xdata
 069A9  90247b    MOV    DPTR, #dose_sum
-069AC  12e3a4    LCALL  sub_E3A4
-069AF  12e449    LCALL  sub_E449
+069AC  12e3a4    LCALL  read_long_xdata
+069AF  12e449    LCALL  long_push
 069B2  90fe2d    MOV    DPTR, #p_dose_period
 069B5  e0        MOVX   A, @DPTR
 069B6  fc        MOV    R4, A
 069B7  e4        CLR    A
-069B8  12dc92    LCALL  sub_DC92
-069BB  12db8a    LCALL  sub_DB8A
+069B8  12dc92    LCALL  char_to_float
+069BB  12db8a    LCALL  float_div
 069BE  90247b    MOV    DPTR, #dose_sum
-069C1  12e3c0    LCALL  sub_E3C0
+069C1  12e3c0    LCALL  write_long_xdata
 069C4  90247b    MOV    DPTR, #dose_sum
-069C7  12e3a4    LCALL  sub_E3A4
+069C7  12e3a4    LCALL  read_long_xdata
 069CA  901f90    MOV    DPTR, #dose_rate
-069CD  12e3c0    LCALL  sub_E3C0
+069CD  12e3c0    LCALL  write_long_xdata
 069D0  90247b    MOV    DPTR, #dose_sum
-069D3  12e3cc    LCALL  sub_E3CC
+069D3  12e3cc    LCALL  write_long_constant
 069D6  00000000  DB     constant
 069DA  90fe30    MOV    DPTR, #p_dose_average
 069DD  e0        MOVX   A, @DPTR
@@ -15116,7 +15116,7 @@ L6991:
 069E0  026a78    LJMP   L6A78
 L69E3:
 069E3  901f90    MOV    DPTR, #dose_rate
-069E6  12e3a4    LCALL  sub_E3A4
+069E6  12e3a4    LCALL  read_long_xdata
 069E9  e563      MOV    A, y_scale
 069EB  25e0      ADD    A, ACC
 069ED  25e0      ADD    A, ACC
@@ -15125,7 +15125,7 @@ L69E3:
 069F3  e4        CLR    A
 069F4  3420      ADDC   A, #20h
 069F6  f583      MOV    DPH, A
-069F8  12e3c0    LCALL  sub_E3C0
+069F8  12e3c0    LCALL  write_long_xdata
 069FB  90fe31    MOV    DPTR, #p_dose_samples
 069FE  e0        MOVX   A, @DPTR
 069FF  ff        MOV    R7, A
@@ -15136,7 +15136,7 @@ L69E3:
 06A08  f563      MOV    y_scale, A
 L6A0A:
 06A0A  9013f1    MOV    DPTR, #f3
-06A0D  12e3cc    LCALL  sub_E3CC
+06A0D  12e3cc    LCALL  write_long_constant
 06A10  00000000  DB     constant
 06A14  e4        CLR    A
 06A15  f529      MOV    j, A
@@ -15149,8 +15149,8 @@ L6A17:
 06A1F  9f        SUBB   A, R7
 06A20  5028      JNC    L6A4A
 06A22  9013f1    MOV    DPTR, #f3
-06A25  12e3a4    LCALL  sub_E3A4
-06A28  12e449    LCALL  sub_E449
+06A25  12e3a4    LCALL  read_long_xdata
+06A28  12e449    LCALL  long_push
 06A2B  e529      MOV    A, j
 06A2D  25e0      ADD    A, ACC
 06A2F  25e0      ADD    A, ACC
@@ -15159,10 +15159,10 @@ L6A17:
 06A35  e4        CLR    A
 06A36  3420      ADDC   A, #20h
 06A38  f583      MOV    DPH, A
-06A3A  12e3a4    LCALL  sub_E3A4
-06A3D  12da07    LCALL  sub_DA07
+06A3A  12e3a4    LCALL  read_long_xdata
+06A3D  12da07    LCALL  float_add
 06A40  9013f1    MOV    DPTR, #f3
-06A43  12e3c0    LCALL  sub_E3C0
+06A43  12e3c0    LCALL  write_long_xdata
 06A46  0529      INC    j
 06A48  80cd      SJMP   L6A17
 L6A4A:
@@ -15180,60 +15180,60 @@ L6A4A:
 06A5A  f0        MOVX   @DPTR, A
 L6A5B:
 06A5B  9013f1    MOV    DPTR, #f3
-06A5E  12e3a4    LCALL  sub_E3A4
-06A61  12e449    LCALL  sub_E449
+06A5E  12e3a4    LCALL  read_long_xdata
+06A61  12e449    LCALL  long_push
 06A64  90210b    MOV    DPTR, #dose_avg_n
 06A67  e0        MOVX   A, @DPTR
 06A68  fc        MOV    R4, A
 06A69  e4        CLR    A
-06A6A  12dc92    LCALL  sub_DC92
-06A6D  12db8a    LCALL  sub_DB8A
+06A6A  12dc92    LCALL  char_to_float
+06A6D  12db8a    LCALL  float_div
 06A70  9013f1    MOV    DPTR, #f3
-06A73  12e3c0    LCALL  sub_E3C0
+06A73  12e3c0    LCALL  write_long_xdata
 06A76  800c      SJMP   L6A84
 L6A78:
 06A78  901f90    MOV    DPTR, #dose_rate
-06A7B  12e3a4    LCALL  sub_E3A4
+06A7B  12e3a4    LCALL  read_long_xdata
 06A7E  9013f1    MOV    DPTR, #f3
-06A81  12e3c0    LCALL  sub_E3C0
+06A81  12e3c0    LCALL  write_long_xdata
 L6A84:
 06A84  e4        CLR    A
 06A85  f529      MOV    j, A
 06A87  9013f1    MOV    DPTR, #f3
-06A8A  12e3a4    LCALL  sub_E3A4
+06A8A  12e3a4    LCALL  read_long_xdata
 06A8D  9013e9    MOV    DPTR, #f1
-06A90  12e3c0    LCALL  sub_E3C0
+06A90  12e3c0    LCALL  write_long_xdata
 L6A93:
 06A93  7f3e      MOV    R7, #3Eh
 06A95  7e99      MOV    R6, #99h
 06A97  7d99      MOV    R5, #99h
 06A99  7c9a      MOV    R4, #9Ah
-06A9B  12e449    LCALL  sub_E449
+06A9B  12e449    LCALL  long_push
 06A9E  9013e9    MOV    DPTR, #f1
-06AA1  12e3a4    LCALL  sub_E3A4
-06AA4  12dc39    LCALL  sub_DC39
+06AA1  12e3a4    LCALL  read_long_xdata
+06AA4  12dc39    LCALL  float_compare
 06AA7  401e      JC     L6AC7
 06AA9  0529      INC    j
 06AAB  9013e9    MOV    DPTR, #f1
-06AAE  12e3a4    LCALL  sub_E3A4
-06AB1  12e449    LCALL  sub_E449
+06AAE  12e3a4    LCALL  read_long_xdata
+06AB1  12e449    LCALL  long_push
 06AB4  7f41      MOV    R7, #41h
 06AB6  7e20      MOV    R6, #20h
 06AB8  7d00      MOV    R5, #00h
 06ABA  7c00      MOV    R4, #00h
-06ABC  12db8a    LCALL  sub_DB8A
+06ABC  12db8a    LCALL  float_div
 06ABF  9013e9    MOV    DPTR, #f1
-06AC2  12e3c0    LCALL  sub_E3C0
+06AC2  12e3c0    LCALL  write_long_xdata
 06AC5  80cc      SJMP   L6A93
 L6AC7:
 06AC7  7f3e      MOV    R7, #3Eh
 06AC9  7e4c      MOV    R6, #4Ch
 06ACB  7dcc      MOV    R5, #CCh
 06ACD  7ccd      MOV    R4, #CDh
-06ACF  12e449    LCALL  sub_E449
+06ACF  12e449    LCALL  long_push
 06AD2  9013e9    MOV    DPTR, #f1
-06AD5  12e3a4    LCALL  sub_E3A4
-06AD8  12dc39    LCALL  sub_DC39
+06AD5  12e3a4    LCALL  read_long_xdata
+06AD8  12dc39    LCALL  float_compare
 06ADB  600f      JZ     L6AEC
 06ADD  400d      JC     L6AEC
 06ADF  901ce7    MOV    DPTR, #decade_prev
@@ -15268,9 +15268,9 @@ L6B0D:
 06B10  756230    MOV    n4, #30h
 L6B13:
 06B13  9013f1    MOV    DPTR, #f3
-06B16  12e3a4    LCALL  sub_E3A4
+06B16  12e3a4    LCALL  read_long_xdata
 06B19  9013e9    MOV    DPTR, #f1
-06B1C  12e3c0    LCALL  sub_E3C0
+06B1C  12e3c0    LCALL  write_long_xdata
 06B1F  e4        CLR    A
 06B20  f529      MOV    j, A
 L6B22:
@@ -15279,15 +15279,15 @@ L6B22:
 06B25  952a      SUBB   A, i
 06B27  501e      JNC    L6B47
 06B29  9013e9    MOV    DPTR, #f1
-06B2C  12e3a4    LCALL  sub_E3A4
-06B2F  12e449    LCALL  sub_E449
+06B2C  12e3a4    LCALL  read_long_xdata
+06B2F  12e449    LCALL  long_push
 06B32  7f44      MOV    R7, #44h
 06B34  7e7a      MOV    R6, #7Ah
 06B36  7d00      MOV    R5, #00h
 06B38  7c00      MOV    R4, #00h
-06B3A  12db8a    LCALL  sub_DB8A
+06B3A  12db8a    LCALL  float_div
 06B3D  9013e9    MOV    DPTR, #f1
-06B40  12e3c0    LCALL  sub_E3C0
+06B40  12e3c0    LCALL  write_long_xdata
 06B43  0529      INC    j
 06B45  80db      SJMP   L6B22
 L6B47:
@@ -15341,9 +15341,9 @@ L6B81:
 06BA5  74dd      MOV    A, #DDh
 06BA7  f0        MOVX   @DPTR, A
 06BA8  9013e9    MOV    DPTR, #f1
-06BAB  12e3a4    LCALL  sub_E3A4
+06BAB  12e3a4    LCALL  read_long_xdata
 06BAE  903e50    MOV    DPTR, #3E50h
-06BB1  12e3c0    LCALL  sub_E3C0
+06BB1  12e3c0    LCALL  write_long_xdata
 06BB4  7b02      MOV    R3, #02h
 06BB6  7a24      MOV    R2, #24h
 06BB8  7917      MOV    R1, #17h
@@ -15404,7 +15404,7 @@ L6BFD:
 06C17  af5b      MOV    R7, 5Bh
 06C19  7c00      MOV    R4, #00h
 06C1B  7d22      MOV    R5, #22h
-06C1D  12e0dd    LCALL  sub_E0DD
+06C1D  12e0dd    LCALL  int_mul
 06C20  8e5a      MOV    n1, R6
 06C22  8f5b      MOV    5Bh, R7
 L6C24:
@@ -15507,7 +15507,7 @@ L6CB3:
 06CC6  a3        INC    DPTR
 06CC7  e4        CLR    A
 06CC8  75f001    MOV    B, #01h
-06CCB  12e186    LCALL  sub_E186
+06CCB  12e186    LCALL  xdata_int_increment
 06CCE  a9f0      MOV    R1, B
 06CD0  fa        MOV    R2, A
 06CD1  c003      PUSH   03h
@@ -15522,7 +15522,7 @@ L6CB3:
 06CDF  a3        INC    DPTR
 06CE0  e0        MOVX   A, @DPTR
 06CE1  f9        MOV    R1, A
-06CE2  12e037    LCALL  sub_E037
+06CE2  12e037    LCALL  read_byte_generic
 06CE5  fd        MOV    R5, A
 06CE6  d001      POP    01h
 06CE8  d002      POP    02h
@@ -15534,7 +15534,7 @@ L6CB3:
 06CF4  a3        INC    DPTR
 06CF5  e4        CLR    A
 06CF6  75f001    MOV    B, #01h
-06CF9  12e186    LCALL  sub_E186
+06CF9  12e186    LCALL  xdata_int_increment
 06CFC  a9f0      MOV    R1, B
 06CFE  fa        MOV    R2, A
 06CFF  c003      PUSH   03h
@@ -15550,7 +15550,7 @@ L6CB3:
 06D0E  e0        MOVX   A, @DPTR
 06D0F  f9        MOV    R1, A
 06D10  900001    MOV    DPTR, #0001h
-06D13  12e052    LCALL  sub_E052
+06D13  12e052    LCALL  read_byte_generic_offset
 06D16  fd        MOV    R5, A
 06D17  d001      POP    01h
 06D19  d002      POP    02h
@@ -15562,7 +15562,7 @@ L6CB3:
 06D25  a3        INC    DPTR
 06D26  e4        CLR    A
 06D27  75f001    MOV    B, #01h
-06D2A  12e186    LCALL  sub_E186
+06D2A  12e186    LCALL  xdata_int_increment
 06D2D  a9f0      MOV    R1, B
 06D2F  fa        MOV    R2, A
 06D30  c003      PUSH   03h
@@ -15578,7 +15578,7 @@ L6CB3:
 06D3F  e0        MOVX   A, @DPTR
 06D40  f9        MOV    R1, A
 06D41  900002    MOV    DPTR, #sp_saved
-06D44  12e052    LCALL  sub_E052
+06D44  12e052    LCALL  read_byte_generic_offset
 06D47  fd        MOV    R5, A
 06D48  d001      POP    01h
 06D4A  d002      POP    02h
@@ -15590,7 +15590,7 @@ L6CB3:
 06D56  a3        INC    DPTR
 06D57  e4        CLR    A
 06D58  75f001    MOV    B, #01h
-06D5B  12e186    LCALL  sub_E186
+06D5B  12e186    LCALL  xdata_int_increment
 06D5E  a9f0      MOV    R1, B
 06D60  fa        MOV    R2, A
 06D61  c003      PUSH   03h
@@ -15606,7 +15606,7 @@ L6CB3:
 06D70  e0        MOVX   A, @DPTR
 06D71  f9        MOV    R1, A
 06D72  900003    MOV    DPTR, #peak_count
-06D75  12e052    LCALL  sub_E052
+06D75  12e052    LCALL  read_byte_generic_offset
 06D78  fd        MOV    R5, A
 06D79  d001      POP    01h
 06D7B  d002      POP    02h
@@ -15628,7 +15628,7 @@ L6CB3:
 06D93  e0        MOVX   A, @DPTR
 06D94  902583    MOV    DPTR, #rec_table
 06D97  75f003    MOV    B, #03h
-06D9A  12e3fd    LCALL  sub_E3FD
+06D9A  12e3fd    LCALL  xdata_array_offset
 06D9D  ee        MOV    A, R6
 06D9E  75f003    MOV    B, #03h
 06DA1  a4        MUL    AB
@@ -15688,7 +15688,7 @@ L6DEA:
 06DFB  9014ca    MOV    DPTR, #checksum
 06DFE  e0        MOVX   A, @DPTR
 06DFF  ff        MOV    R7, A
-06E00  12e037    LCALL  sub_E037
+06E00  12e037    LCALL  read_byte_generic
 06E03  fe        MOV    R6, A
 06E04  ef        MOV    A, R7
 06E05  6e        XRL    A, R6
@@ -15696,26 +15696,26 @@ L6DEA:
 06E07  9014ca    MOV    DPTR, #checksum
 06E0A  f0        MOVX   @DPTR, A
 06E0B  900001    MOV    DPTR, #0001h
-06E0E  12e052    LCALL  sub_E052
+06E0E  12e052    LCALL  read_byte_generic_offset
 06E11  fe        MOV    R6, A
 06E12  6f        XRL    A, R7
 06E13  ff        MOV    R7, A
 06E14  9014ca    MOV    DPTR, #checksum
 06E17  f0        MOVX   @DPTR, A
 06E18  900002    MOV    DPTR, #sp_saved
-06E1B  12e052    LCALL  sub_E052
+06E1B  12e052    LCALL  read_byte_generic_offset
 06E1E  fd        MOV    R5, A
 06E1F  6f        XRL    A, R7
 06E20  ff        MOV    R7, A
 06E21  9014ca    MOV    DPTR, #checksum
 06E24  f0        MOVX   @DPTR, A
 06E25  900003    MOV    DPTR, #peak_count
-06E28  12e052    LCALL  sub_E052
+06E28  12e052    LCALL  read_byte_generic_offset
 06E2B  fc        MOV    R4, A
 06E2C  6f        XRL    A, R7
 06E2D  9014ca    MOV    DPTR, #checksum
 06E30  f0        MOVX   @DPTR, A
-06E31  12e037    LCALL  sub_E037
+06E31  12e037    LCALL  read_byte_generic
 06E34  901d05    MOV    DPTR, #out_buf
 06E37  f0        MOVX   @DPTR, A
 06E38  a3        INC    DPTR
@@ -15735,19 +15735,19 @@ L6DEA:
 06E4C  12a1c9    LCALL  com_wait_tx
 L6E4F:
 06E4F  9020f6    MOV    DPTR, #dose_total
-06E52  12e3a4    LCALL  sub_E3A4
-06E55  12e449    LCALL  sub_E449
+06E52  12e3a4    LCALL  read_long_xdata
+06E55  12e449    LCALL  long_push
 06E58  7f45      MOV    R7, #45h
 06E5A  7e61      MOV    R6, #61h
 06E5C  7d00      MOV    R5, #00h
 06E5E  7c00      MOV    R4, #00h
-06E60  12db8a    LCALL  sub_DB8A
+06E60  12db8a    LCALL  float_div
 06E63  9013e9    MOV    DPTR, #f1
-06E66  12e3c0    LCALL  sub_E3C0
+06E66  12e3c0    LCALL  write_long_xdata
 06E69  9013e9    MOV    DPTR, #f1
-06E6C  12e3a4    LCALL  sub_E3A4
+06E6C  12e3a4    LCALL  read_long_xdata
 06E6F  9013ed    MOV    DPTR, #f2
-06E72  12e3c0    LCALL  sub_E3C0
+06E72  12e3c0    LCALL  write_long_xdata
 06E75  e4        CLR    A
 06E76  f529      MOV    j, A
 L6E78:
@@ -15755,22 +15755,22 @@ L6E78:
 06E7A  7e99      MOV    R6, #99h
 06E7C  7d99      MOV    R5, #99h
 06E7E  7c9a      MOV    R4, #9Ah
-06E80  12e449    LCALL  sub_E449
+06E80  12e449    LCALL  long_push
 06E83  9013e9    MOV    DPTR, #f1
-06E86  12e3a4    LCALL  sub_E3A4
-06E89  12dc39    LCALL  sub_DC39
+06E86  12e3a4    LCALL  read_long_xdata
+06E89  12dc39    LCALL  float_compare
 06E8C  401e      JC     L6EAC
 06E8E  0529      INC    j
 06E90  9013e9    MOV    DPTR, #f1
-06E93  12e3a4    LCALL  sub_E3A4
-06E96  12e449    LCALL  sub_E449
+06E93  12e3a4    LCALL  read_long_xdata
+06E96  12e449    LCALL  long_push
 06E99  7f41      MOV    R7, #41h
 06E9B  7e20      MOV    R6, #20h
 06E9D  7d00      MOV    R5, #00h
 06E9F  7c00      MOV    R4, #00h
-06EA1  12db8a    LCALL  sub_DB8A
+06EA1  12db8a    LCALL  float_div
 06EA4  9013e9    MOV    DPTR, #f1
-06EA7  12e3c0    LCALL  sub_E3C0
+06EA7  12e3c0    LCALL  write_long_xdata
 06EAA  80cc      SJMP   L6E78
 L6EAC:
 06EAC  e529      MOV    A, j
@@ -15802,15 +15802,15 @@ L6ED2:
 06ED5  952a      SUBB   A, i
 06ED7  501e      JNC    L6EF7
 06ED9  9013ed    MOV    DPTR, #f2
-06EDC  12e3a4    LCALL  sub_E3A4
-06EDF  12e449    LCALL  sub_E449
+06EDC  12e3a4    LCALL  read_long_xdata
+06EDF  12e449    LCALL  long_push
 06EE2  7f44      MOV    R7, #44h
 06EE4  7e7a      MOV    R6, #7Ah
 06EE6  7d00      MOV    R5, #00h
 06EE8  7c00      MOV    R4, #00h
-06EEA  12db8a    LCALL  sub_DB8A
+06EEA  12db8a    LCALL  float_div
 06EED  9013ed    MOV    DPTR, #f2
-06EF0  12e3c0    LCALL  sub_E3C0
+06EF0  12e3c0    LCALL  write_long_xdata
 06EF3  0529      INC    j
 06EF5  80db      SJMP   L6ED2
 L6EF7:
@@ -15827,9 +15827,9 @@ L6EF7:
 06F08  74dd      MOV    A, #DDh
 06F0A  f0        MOVX   @DPTR, A
 06F0B  9013ed    MOV    DPTR, #f2
-06F0E  12e3a4    LCALL  sub_E3A4
+06F0E  12e3a4    LCALL  read_long_xdata
 06F11  903e50    MOV    DPTR, #3E50h
-06F14  12e3c0    LCALL  sub_E3C0
+06F14  12e3c0    LCALL  write_long_xdata
 06F17  7b02      MOV    R3, #02h
 06F19  7a24      MOV    R2, #24h
 06F1B  7917      MOV    R1, #17h
@@ -15888,7 +15888,7 @@ L6F5E:
 06F78  af5b      MOV    R7, 5Bh
 06F7A  7c00      MOV    R4, #00h
 06F7C  7d22      MOV    R5, #22h
-06F7E  12e0dd    LCALL  sub_E0DD
+06F7E  12e0dd    LCALL  int_mul
 06F81  8e5a      MOV    n1, R6
 06F83  8f5b      MOV    5Bh, R7
 L6F85:
@@ -15972,14 +15972,14 @@ L6FFF:
 07009  2402      ADD    A, #02h
 0700B  7040      JNZ    L704D
 0700D  901f90    MOV    DPTR, #dose_rate
-07010  12e3a4    LCALL  sub_E3A4
-07013  12e449    LCALL  sub_E449
+07010  12e3a4    LCALL  read_long_xdata
+07013  12e449    LCALL  long_push
 07016  7f46      MOV    R7, #46h
 07018  7e1c      MOV    R6, #1Ch
 0701A  7d40      MOV    R5, #40h
 0701C  7c00      MOV    R4, #00h
-0701E  12db8a    LCALL  sub_DB8A
-07021  12dcc6    LCALL  sub_DCC6
+0701E  12db8a    LCALL  float_div
+07021  12dcc6    LCALL  float_to_int
 07024  8f54      MOV    54h, R7
 07026  8e53      MOV    53h, R6
 07028  8d52      MOV    52h, R5
@@ -15987,14 +15987,14 @@ L6FFF:
 0702C  801f      SJMP   L704D
 L702E:
 0702E  901f90    MOV    DPTR, #dose_rate
-07031  12e3a4    LCALL  sub_E3A4
-07034  12e449    LCALL  sub_E449
+07031  12e3a4    LCALL  read_long_xdata
+07034  12e449    LCALL  long_push
 07037  7f42      MOV    R7, #42h
 07039  7ec8      MOV    R6, #C8h
 0703B  7d00      MOV    R5, #00h
 0703D  7c00      MOV    R4, #00h
-0703F  12db8a    LCALL  sub_DB8A
-07042  12dcc6    LCALL  sub_DCC6
+0703F  12db8a    LCALL  float_div
+07042  12dcc6    LCALL  float_to_int
 07045  8f54      MOV    54h, R7
 07047  8e53      MOV    53h, R6
 07049  8d52      MOV    52h, R5
@@ -16004,7 +16004,7 @@ L704D:
 0704F  ae53      MOV    R6, 53h
 07051  ad52      MOV    R5, 52h
 07053  ac51      MOV    R4, long1
-07055  12e449    LCALL  sub_E449
+07055  12e449    LCALL  long_push
 07058  90fe32    MOV    DPTR, #p_dose_alarm
 0705B  e0        MOVX   A, @DPTR
 0705C  fe        MOV    R6, A
@@ -16014,7 +16014,7 @@ L704D:
 07060  e4        CLR    A
 07061  fc        MOV    R4, A
 07062  fd        MOV    R5, A
-07063  12e341    LCALL  sub_E341
+07063  12e341    LCALL  long_compare
 07066  6002      JZ     L706A
 07068  502b      JNC    L7095
 L706A:
@@ -16298,14 +16298,14 @@ L72B0:
 072D0  902133    MOV    DPTR, #gain_saved
 072D3  f0        MOVX   @DPTR, A
 072D4  901cd3    MOV    DPTR, #gain_f
-072D7  12e3a4    LCALL  sub_E3A4
+072D7  12e3a4    LCALL  read_long_xdata
 072DA  901d00    MOV    DPTR, #gain_f_saved
-072DD  12e3c0    LCALL  sub_E3C0
+072DD  12e3c0    LCALL  write_long_xdata
 072E0  902113    MOV    DPTR, #gain
 072E3  747f      MOV    A, #7Fh
 072E5  f0        MOVX   @DPTR, A
 072E6  901cd3    MOV    DPTR, #gain_f
-072E9  12e3cc    LCALL  sub_E3CC
+072E9  12e3cc    LCALL  write_long_constant
 072EC  0000fe42  DB     constant
 072F0  7f7f      MOV    R7, #7Fh
 072F2  12a695    LCALL  dac_write
@@ -16331,7 +16331,7 @@ L72B0:
 07312  7fc8      MOV    R7, #C8h
 07314  fd        MOV    R5, A
 07315  7c00      MOV    R4, #00h
-07317  12e0f1    LCALL  sub_E0F1
+07317  12e0f1    LCALL  int_div
 0731A  902581    MOV    DPTR, #stab_goal
 0731D  ee        MOV    A, R6
 0731E  f0        MOVX   @DPTR, A
@@ -16346,7 +16346,7 @@ L72B0:
 0732A  a3        INC    DPTR
 0732B  e0        MOVX   A, @DPTR
 0732C  ff        MOV    R7, A
-0732D  12e0f1    LCALL  sub_E0F1
+0732D  12e0f1    LCALL  int_div
 07330  902581    MOV    DPTR, #stab_goal
 07333  ee        MOV    A, R6
 07334  f0        MOVX   @DPTR, A
@@ -16553,7 +16553,7 @@ L7481:
 074AE  f583      MOV    DPH, A
 074B0  ec        MOV    A, R4
 074B1  8df0      MOV    B, R5
-074B3  12e170    LCALL  sub_E170
+074B3  12e170    LCALL  xdata_int_add
 074B6  7405      MOV    A, #05h
 074B8  2f        ADD    A, R7
 074B9  f582      MOV    DPL, A
@@ -16804,13 +16804,13 @@ L7630:
 0766A  12a1be    LCALL  com_off
 L766D:
 0766D  901cd3    MOV    DPTR, #gain_f
-07670  12e3a4    LCALL  sub_E3A4
+07670  12e3a4    LCALL  read_long_xdata
 07673  903df3    MOV    DPTR, #stab_gain_before
-07676  12e3c0    LCALL  sub_E3C0
+07676  12e3c0    LCALL  write_long_xdata
 07679  901255    MOV    DPTR, #this_ch
-0767C  12e3a4    LCALL  sub_E3A4
+0767C  12e3a4    LCALL  read_long_xdata
 0767F  903def    MOV    DPTR, #stab_ch_before
-07682  12e3c0    LCALL  sub_E3C0
+07682  12e3c0    LCALL  write_long_xdata
 07685  1249dc    LCALL  gain_adjust
 07688  ef        MOV    A, R7
 07689  6045      JZ     L76D0
@@ -16969,9 +16969,9 @@ L76D6:
 07783  74ae      MOV    A, #AEh
 07785  f0        MOVX   @DPTR, A
 07786  901255    MOV    DPTR, #this_ch
-07789  12e3a4    LCALL  sub_E3A4
+07789  12e3a4    LCALL  read_long_xdata
 0778C  903e50    MOV    DPTR, #3E50h
-0778F  12e3c0    LCALL  sub_E3C0
+0778F  12e3c0    LCALL  write_long_xdata
 07792  7b02      MOV    R3, #02h
 07794  7a1d      MOV    R2, #1Dh
 07796  7917      MOV    R1, #17h
@@ -16986,9 +16986,9 @@ L76D6:
 077A6  74b4      MOV    A, #B4h
 077A8  f0        MOVX   @DPTR, A
 077A9  9013e5    MOV    DPTR, #this_fwhm
-077AC  12e3a4    LCALL  sub_E3A4
+077AC  12e3a4    LCALL  read_long_xdata
 077AF  903e50    MOV    DPTR, #3E50h
-077B2  12e3c0    LCALL  sub_E3C0
+077B2  12e3c0    LCALL  write_long_xdata
 077B5  7b02      MOV    R3, #02h
 077B7  7a1d      MOV    R2, #1Dh
 077B9  791e      MOV    R1, #1Eh
@@ -17031,59 +17031,59 @@ L7802:
 07805  02789e    LJMP   L789E
 L7808:
 07808  901ce3    MOV    DPTR, #win_half
-0780B  12e3cc    LCALL  sub_E3CC
+0780B  12e3cc    LCALL  write_long_constant
 0780E  0000003f  DB     constant
 07812  90fe04    MOV    DPTR, #p_range
 07815  e0        MOVX   A, @DPTR
 07816  700a      JNZ    L7822
 07818  901ce3    MOV    DPTR, #win_half
-0781B  12e3cc    LCALL  sub_E3CC
+0781B  12e3cc    LCALL  write_long_constant
 0781E  0000803f  DB     constant
 L7822:
 07822  901ce3    MOV    DPTR, #win_half
-07825  12e3a4    LCALL  sub_E3A4
-07828  12e449    LCALL  sub_E449
+07825  12e3a4    LCALL  read_long_xdata
+07828  12e449    LCALL  long_push
 0782B  901471    MOV    DPTR, #f_target
-0782E  12e3a4    LCALL  sub_E3A4
-07831  12e449    LCALL  sub_E449
+0782E  12e3a4    LCALL  read_long_xdata
+07831  12e449    LCALL  long_push
 07834  903def    MOV    DPTR, #stab_ch_before
-07837  12e3a4    LCALL  sub_E3A4
-0783A  12da03    LCALL  sub_DA03
+07837  12e3a4    LCALL  read_long_xdata
+0783A  12da03    LCALL  float_sub
 0783D  12eefc    LCALL  fabs
-07840  12dc39    LCALL  sub_DC39
+07840  12dc39    LCALL  float_compare
 07843  5054      JNC    L7899
 07845  901f35    MOV    DPTR, #stab_fwhm
-07848  12e3a4    LCALL  sub_E3A4
-0784B  12e449    LCALL  sub_E449
+07848  12e3a4    LCALL  read_long_xdata
+0784B  12e449    LCALL  long_push
 0784E  9013e5    MOV    DPTR, #this_fwhm
-07851  12e3a4    LCALL  sub_E3A4
-07854  12da03    LCALL  sub_DA03
-07857  12dcc6    LCALL  sub_DCC6
+07851  12e3a4    LCALL  read_long_xdata
+07854  12da03    LCALL  float_sub
+07857  12dcc6    LCALL  float_to_int
 0785A  12f140    LCALL  abs_int
 0785D  ac06      MOV    R4, 06h
 0785F  ad07      MOV    R5, 07h
 07861  ec        MOV    A, R4
-07862  12dc8e    LCALL  sub_DC8E
+07862  12dc8e    LCALL  int_to_float
 07865  9013e1    MOV    DPTR, #width_error
-07868  12e3c0    LCALL  sub_E3C0
+07868  12e3c0    LCALL  write_long_xdata
 0786B  7f3e      MOV    R7, #3Eh
 0786D  7e99      MOV    R6, #99h
 0786F  7d99      MOV    R5, #99h
 07871  7c9a      MOV    R4, #9Ah
-07873  12e449    LCALL  sub_E449
+07873  12e449    LCALL  long_push
 07876  9013e1    MOV    DPTR, #width_error
-07879  12e3a4    LCALL  sub_E3A4
-0787C  12dc39    LCALL  sub_DC39
+07879  12e3a4    LCALL  read_long_xdata
+0787C  12dc39    LCALL  float_compare
 0787F  5004      JNC    L7885
 07881  d201      SETB   stab_ok
 07883  805f      SJMP   L78E4
 L7885:
 07885  7568c8    MOV    stab_left, #C8h
 07888  9013e5    MOV    DPTR, #this_fwhm
-0788B  12e3a4    LCALL  sub_E3A4
+0788B  12e3a4    LCALL  read_long_xdata
 0788E  129695    LCALL  fwhm_average
 07891  901f35    MOV    DPTR, #stab_fwhm
-07894  12e3c0    LCALL  sub_E3C0
+07894  12e3c0    LCALL  write_long_xdata
 07897  8008      SJMP   L78A1
 L7899:
 07899  7568c8    MOV    stab_left, #C8h
@@ -17105,7 +17105,7 @@ L78A1:
 078B1  fd        MOV    R5, A
 078B2  7e00      MOV    R6, #00h
 078B4  7fc8      MOV    R7, #C8h
-078B6  12e0f1    LCALL  sub_E0F1
+078B6  12e0f1    LCALL  int_div
 078B9  902581    MOV    DPTR, #stab_goal
 078BC  ee        MOV    A, R6
 078BD  f0        MOVX   @DPTR, A
@@ -17120,7 +17120,7 @@ L78A1:
 078C9  a3        INC    DPTR
 078CA  e0        MOVX   A, @DPTR
 078CB  ff        MOV    R7, A
-078CC  12e0f1    LCALL  sub_E0F1
+078CC  12e0f1    LCALL  int_div
 078CF  902581    MOV    DPTR, #stab_goal
 078D2  ee        MOV    A, R6
 078D3  f0        MOVX   @DPTR, A
@@ -17162,22 +17162,22 @@ L78EA:
 07918  79b4      MOV    R1, #B4h
 0791A  12aa31    LCALL  print
 0791D  901255    MOV    DPTR, #this_ch
-07920  12e3a4    LCALL  sub_E3A4
+07920  12e3a4    LCALL  read_long_xdata
 07923  903deb    MOV    DPTR, #stab_peak
-07926  12e3c0    LCALL  sub_E3C0
+07926  12e3c0    LCALL  write_long_xdata
 07929  9013e5    MOV    DPTR, #this_fwhm
-0792C  12e3a4    LCALL  sub_E3A4
+0792C  12e3a4    LCALL  read_long_xdata
 0792F  129695    LCALL  fwhm_average
 07932  901f35    MOV    DPTR, #stab_fwhm
-07935  12e3c0    LCALL  sub_E3C0
+07935  12e3c0    LCALL  write_long_xdata
 07938  7f41      MOV    R7, #41h
 0793A  7ecd      MOV    R6, #CDh
 0793C  7dd4      MOV    R5, #D4h
 0793E  7cfe      MOV    R4, #FEh
-07940  12e449    LCALL  sub_E449
+07940  12e449    LCALL  long_push
 07943  901f35    MOV    DPTR, #stab_fwhm
-07946  12e3a4    LCALL  sub_E3A4
-07949  12db12    LCALL  sub_DB12
+07946  12e3a4    LCALL  read_long_xdata
+07949  12db12    LCALL  float_mul
 0794C  90fe04    MOV    DPTR, #p_range
 0794F  e0        MOVX   A, @DPTR
 07950  25e0      ADD    A, ACC
@@ -17187,7 +17187,7 @@ L78EA:
 07958  e4        CLR    A
 07959  3413      ADDC   A, #13h
 0795B  f583      MOV    DPH, A
-0795D  12e3c0    LCALL  sub_E3C0
+0795D  12e3c0    LCALL  write_long_xdata
 07960  7f01      MOV    R7, #01h
 07962  7d07      MOV    R5, #07h
 07964  12a8e7    LCALL  text_pos
@@ -17204,12 +17204,12 @@ L78EA:
 07977  7e4c      MOV    R6, #4Ch
 07979  7dcc      MOV    R5, #CCh
 0797B  7ccd      MOV    R4, #CDh
-0797D  12e449    LCALL  sub_E449
+0797D  12e449    LCALL  long_push
 07980  901255    MOV    DPTR, #this_ch
-07983  12e3a4    LCALL  sub_E3A4
-07986  12da07    LCALL  sub_DA07
+07983  12e3a4    LCALL  read_long_xdata
+07986  12da07    LCALL  float_add
 07989  903e50    MOV    DPTR, #3E50h
-0798C  12e3c0    LCALL  sub_E3C0
+0798C  12e3c0    LCALL  write_long_xdata
 0798F  7b02      MOV    R3, #02h
 07991  7a24      MOV    R2, #24h
 07993  7917      MOV    R1, #17h
@@ -17231,9 +17231,9 @@ L78EA:
 079B3  74cc      MOV    A, #CCh
 079B5  f0        MOVX   @DPTR, A
 079B6  901f35    MOV    DPTR, #stab_fwhm
-079B9  12e3a4    LCALL  sub_E3A4
+079B9  12e3a4    LCALL  read_long_xdata
 079BC  903e50    MOV    DPTR, #3E50h
-079BF  12e3c0    LCALL  sub_E3C0
+079BF  12e3c0    LCALL  write_long_xdata
 079C2  7b02      MOV    R3, #02h
 079C4  7a24      MOV    R2, #24h
 079C6  7917      MOV    R1, #17h
@@ -17294,12 +17294,12 @@ L78EA:
 07A33  902133    MOV    DPTR, #gain_saved
 07A36  f0        MOVX   @DPTR, A
 07A37  901cd3    MOV    DPTR, #gain_f
-07A3A  12e3a4    LCALL  sub_E3A4
+07A3A  12e3a4    LCALL  read_long_xdata
 07A3D  901d00    MOV    DPTR, #gain_f_saved
-07A40  12e3c0    LCALL  sub_E3C0
+07A40  12e3c0    LCALL  write_long_xdata
 07A43  12903b    LCALL  clock_seconds
 07A46  902118    MOV    DPTR, #stab_time
-07A49  12e3c0    LCALL  sub_E3C0
+07A49  12e3c0    LCALL  write_long_xdata
 07A4C  8006      SJMP   L7A54
 L7A4E:
 07A4E  901f46    MOV    DPTR, #menu_pos  ; last line used in each menu
@@ -17451,7 +17451,7 @@ memory_page:
 07B65  e0        MOVX   A, @DPTR
 07B66  902583    MOV    DPTR, #rec_table
 07B69  75f003    MOV    B, #03h
-07B6C  12e3fd    LCALL  sub_E3FD
+07B6C  12e3fd    LCALL  xdata_array_offset
 07B6F  ee        MOV    A, R6
 07B70  75f003    MOV    B, #03h
 07B73  a4        MUL    AB
@@ -17685,7 +17685,7 @@ L7CCC:
 07D04  fe        MOV    R6, A
 07D05  7c02      MOV    R4, #02h
 07D07  7d17      MOV    R5, #17h
-07D09  12e0f1    LCALL  sub_E0F1
+07D09  12e0f1    LCALL  int_div
 07D0C  a3        INC    DPTR
 07D0D  ee        MOV    A, R6
 07D0E  f0        MOVX   @DPTR, A
@@ -17883,7 +17883,7 @@ L7E58:
 07E6C  902580    MOV    DPTR, #2580h
 07E6F  75f003    MOV    B, #03h
 07E72  e55b      MOV    A, 5Bh
-07E74  12e3fd    LCALL  sub_E3FD
+07E74  12e3fd    LCALL  xdata_array_offset
 07E77  e55a      MOV    A, n1
 07E79  75f003    MOV    B, #03h
 07E7C  a4        MUL    AB
@@ -17900,7 +17900,7 @@ L7E58:
 07E8A  902583    MOV    DPTR, #rec_table
 07E8D  75f003    MOV    B, #03h
 07E90  e55b      MOV    A, 5Bh
-07E92  12e3fd    LCALL  sub_E3FD
+07E92  12e3fd    LCALL  xdata_array_offset
 07E95  e55a      MOV    A, n1
 07E97  75f003    MOV    B, #03h
 07E9A  a4        MUL    AB
@@ -17942,7 +17942,7 @@ L7E58:
 07ECE  e9        MOV    A, R1
 07ECF  f0        MOVX   @DPTR, A
 07ED0  900001    MOV    DPTR, #0001h
-07ED3  12e052    LCALL  sub_E052
+07ED3  12e052    LCALL  read_byte_generic_offset
 07ED6  ff        MOV    R7, A
 07ED7  901d09    MOV    DPTR, #1D09h
 07EDA  f0        MOVX   @DPTR, A
@@ -17951,7 +17951,7 @@ L7E58:
 07EDF  6f        XRL    A, R7
 07EE0  ff        MOV    R7, A
 07EE1  f0        MOVX   @DPTR, A
-07EE2  12e037    LCALL  sub_E037
+07EE2  12e037    LCALL  read_byte_generic
 07EE5  901d0a    MOV    DPTR, #1D0Ah
 07EE8  f0        MOVX   @DPTR, A
 07EE9  6f        XRL    A, R7
@@ -17963,7 +17963,7 @@ L7E58:
 07EF3  a3        INC    DPTR
 07EF4  e4        CLR    A
 07EF5  75f001    MOV    B, #01h
-07EF8  12e186    LCALL  sub_E186
+07EF8  12e186    LCALL  xdata_int_increment
 07EFB  a9f0      MOV    R1, B
 07EFD  fa        MOV    R2, A
 07EFE  12a2a0    LCALL  bank0_read
@@ -17999,7 +17999,7 @@ L7F24:
 07F36  a3        INC    DPTR
 07F37  e4        CLR    A
 07F38  75f001    MOV    B, #01h
-07F3B  12e186    LCALL  sub_E186
+07F3B  12e186    LCALL  xdata_int_increment
 07F3E  a9f0      MOV    R1, B
 07F40  fa        MOV    R2, A
 07F41  12a2a0    LCALL  bank0_read
@@ -18059,7 +18059,7 @@ L7FA5:
 07FA5  902583    MOV    DPTR, #rec_table
 07FA8  75f003    MOV    B, #03h
 07FAB  e55b      MOV    A, 5Bh
-07FAD  12e3fd    LCALL  sub_E3FD
+07FAD  12e3fd    LCALL  xdata_array_offset
 07FB0  e55a      MOV    A, n1
 07FB2  75f003    MOV    B, #03h
 07FB5  a4        MUL    AB
@@ -18099,7 +18099,7 @@ L7FA5:
 07FE6  a3        INC    DPTR
 07FE7  e4        CLR    A
 07FE8  75f001    MOV    B, #01h
-07FEB  12e186    LCALL  sub_E186
+07FEB  12e186    LCALL  xdata_int_increment
 07FEE  a9f0      MOV    R1, B
 07FF0  fa        MOV    R2, A
 07FF1  12a2a0    LCALL  bank0_read
@@ -18296,7 +18296,7 @@ L810C:
 08139  902583    MOV    DPTR, #rec_table
 0813C  75f003    MOV    B, #03h
 0813F  e4        CLR    A
-08140  12e3fd    LCALL  sub_E3FD
+08140  12e3fd    LCALL  xdata_array_offset
 08143  e4        CLR    A
 08144  75f003    MOV    B, #03h
 08147  a4        MUL    AB
@@ -18589,7 +18589,7 @@ L8300:
 08324  a3        INC    DPTR
 08325  e9        MOV    A, R1
 08326  f0        MOVX   @DPTR, A
-08327  12e037    LCALL  sub_E037
+08327  12e037    LCALL  read_byte_generic
 0832A  ff        MOV    R7, A
 0832B  e562      MOV    A, n4
 0832D  fd        MOV    R5, A
@@ -18608,8 +18608,8 @@ L8300:
 0833F  c3        CLR    C
 08340  ef        MOV    A, R7
 08341  9e        SUBB   A, R6
-08342  12e0a5    LCALL  sub_E0A5
-08345  12e037    LCALL  sub_E037
+08342  12e0a5    LCALL  write_byte_generic
+08345  12e037    LCALL  read_byte_generic
 08348  ff        MOV    R7, A
 08349  540f      ANL    A, #0Fh
 0834B  f54e      MOV    bcd_digit, A
@@ -18670,7 +18670,7 @@ L838D:
 08396  e0        MOVX   A, @DPTR
 08397  f9        MOV    R1, A
 08398  ee        MOV    A, R6
-08399  12e0a5    LCALL  sub_E0A5
+08399  12e0a5    LCALL  write_byte_generic
 L839C:
 0839C  e4        CLR    A
 0839D  90fff8    MOV    DPTR, #rtc_control
@@ -18727,7 +18727,7 @@ L83B3:
 083EB  e4        CLR    A
 083EC  93        MOVC   A, @A+DPTR
 083ED  12e081    LCALL  add_byte_at
-083F0  12e037    LCALL  sub_E037
+083F0  12e037    LCALL  read_byte_generic
 083F3  ff        MOV    R7, A
 083F4  540f      ANL    A, #0Fh
 083F6  f54e      MOV    bcd_digit, A
@@ -18783,7 +18783,7 @@ L840D:
 0843C  e0        MOVX   A, @DPTR
 0843D  f9        MOV    R1, A
 0843E  ef        MOV    A, R7
-0843F  12e0a5    LCALL  sub_E0A5
+0843F  12e0a5    LCALL  write_byte_generic
 L8442:
 08442  e4        CLR    A
 08443  90fff8    MOV    DPTR, #rtc_control
@@ -19141,7 +19141,7 @@ L8684:
 08692  a3        INC    DPTR
 08693  e4        CLR    A
 08694  75f001    MOV    B, #01h
-08697  12e186    LCALL  sub_E186
+08697  12e186    LCALL  xdata_int_increment
 0869A  a9f0      MOV    R1, B
 0869C  fa        MOV    R2, A
 0869D  12a2a0    LCALL  bank0_read
@@ -19192,7 +19192,7 @@ L86CE:
 086E2  e0        MOVX   A, @DPTR
 086E3  ff        MOV    R7, A
 086E4  900001    MOV    DPTR, #0001h
-086E7  12e052    LCALL  sub_E052
+086E7  12e052    LCALL  read_byte_generic_offset
 086EA  fe        MOV    R6, A
 086EB  ef        MOV    A, R7
 086EC  6e        XRL    A, R6
@@ -19202,7 +19202,7 @@ L86CE:
 086F2  901d20    MOV    DPTR, #1D20h
 086F5  ee        MOV    A, R6
 086F6  f0        MOVX   @DPTR, A
-086F7  12e037    LCALL  sub_E037
+086F7  12e037    LCALL  read_byte_generic
 086FA  fe        MOV    R6, A
 086FB  6f        XRL    A, R7
 086FC  ff        MOV    R7, A
@@ -19223,7 +19223,7 @@ L86CE:
 08713  e9        MOV    A, R1
 08714  f0        MOVX   @DPTR, A
 08715  900001    MOV    DPTR, #0001h
-08718  12e052    LCALL  sub_E052
+08718  12e052    LCALL  read_byte_generic_offset
 0871B  fe        MOV    R6, A
 0871C  6f        XRL    A, R7
 0871D  ff        MOV    R7, A
@@ -19232,7 +19232,7 @@ L86CE:
 08722  901d22    MOV    DPTR, #1D22h
 08725  ee        MOV    A, R6
 08726  f0        MOVX   @DPTR, A
-08727  12e037    LCALL  sub_E037
+08727  12e037    LCALL  read_byte_generic
 0872A  fe        MOV    R6, A
 0872B  6f        XRL    A, R7
 0872C  ff        MOV    R7, A
@@ -19287,7 +19287,7 @@ L874E:
 08777  e583      MOV    A, DPH
 08779  34ff      ADDC   A, #FFh
 0877B  f583      MOV    DPH, A
-0877D  12e052    LCALL  sub_E052
+0877D  12e052    LCALL  read_byte_generic_offset
 08780  fe        MOV    R6, A
 08781  ef        MOV    A, R7
 08782  6e        XRL    A, R6
@@ -19373,7 +19373,7 @@ header_build:
 087F6  9014ca    MOV    DPTR, #checksum
 087F9  e0        MOVX   A, @DPTR
 087FA  ff        MOV    R7, A
-087FB  12e037    LCALL  sub_E037
+087FB  12e037    LCALL  read_byte_generic
 087FE  fe        MOV    R6, A
 087FF  ef        MOV    A, R7
 08800  6e        XRL    A, R6
@@ -19381,7 +19381,7 @@ header_build:
 08802  9014ca    MOV    DPTR, #checksum
 08805  f0        MOVX   @DPTR, A
 08806  900001    MOV    DPTR, #0001h
-08809  12e052    LCALL  sub_E052
+08809  12e052    LCALL  read_byte_generic_offset
 0880C  fd        MOV    R5, A
 0880D  6f        XRL    A, R7
 0880E  ff        MOV    R7, A
@@ -19512,7 +19512,7 @@ L88B9:
 088CA  9014ca    MOV    DPTR, #checksum
 088CD  e0        MOVX   A, @DPTR
 088CE  ff        MOV    R7, A
-088CF  12e037    LCALL  sub_E037
+088CF  12e037    LCALL  read_byte_generic
 088D2  fe        MOV    R6, A
 088D3  ef        MOV    A, R7
 088D4  6e        XRL    A, R6
@@ -19520,7 +19520,7 @@ L88B9:
 088D6  9014ca    MOV    DPTR, #checksum
 088D9  f0        MOVX   @DPTR, A
 088DA  900001    MOV    DPTR, #0001h
-088DD  12e052    LCALL  sub_E052
+088DD  12e052    LCALL  read_byte_generic_offset
 088E0  fd        MOV    R5, A
 088E1  6f        XRL    A, R7
 088E2  ff        MOV    R7, A
@@ -19555,11 +19555,11 @@ L88B9:
 08910  7e20      MOV    R6, #20h
 08912  7d00      MOV    R5, #00h
 08914  7c00      MOV    R4, #00h
-08916  12e449    LCALL  sub_E449
+08916  12e449    LCALL  long_push
 08919  903deb    MOV    DPTR, #stab_peak
-0891C  12e3a4    LCALL  sub_E3A4
-0891F  12db12    LCALL  sub_DB12
-08922  12dcc6    LCALL  sub_DCC6
+0891C  12e3a4    LCALL  read_long_xdata
+0891F  12db12    LCALL  float_mul
+08922  12dcc6    LCALL  float_to_int
 08925  9021a9    MOV    DPTR, #word1
 08928  ee        MOV    A, R6
 08929  f0        MOVX   @DPTR, A
@@ -19581,7 +19581,7 @@ L88B9:
 0893E  9014ca    MOV    DPTR, #checksum
 08941  e0        MOVX   A, @DPTR
 08942  ff        MOV    R7, A
-08943  12e037    LCALL  sub_E037
+08943  12e037    LCALL  read_byte_generic
 08946  fe        MOV    R6, A
 08947  ef        MOV    A, R7
 08948  6e        XRL    A, R6
@@ -19589,7 +19589,7 @@ L88B9:
 0894A  9014ca    MOV    DPTR, #checksum
 0894D  f0        MOVX   @DPTR, A
 0894E  900001    MOV    DPTR, #0001h
-08951  12e052    LCALL  sub_E052
+08951  12e052    LCALL  read_byte_generic_offset
 08954  fd        MOV    R5, A
 08955  6f        XRL    A, R7
 08956  9014ca    MOV    DPTR, #checksum
@@ -19604,11 +19604,11 @@ L88B9:
 08964  7e20      MOV    R6, #20h
 08966  7d00      MOV    R5, #00h
 08968  7c00      MOV    R4, #00h
-0896A  12e449    LCALL  sub_E449
+0896A  12e449    LCALL  long_push
 0896D  901f35    MOV    DPTR, #stab_fwhm
-08970  12e3a4    LCALL  sub_E3A4
-08973  12db12    LCALL  sub_DB12
-08976  12dcc6    LCALL  sub_DCC6
+08970  12e3a4    LCALL  read_long_xdata
+08973  12db12    LCALL  float_mul
+08976  12dcc6    LCALL  float_to_int
 08979  9021a9    MOV    DPTR, #word1
 0897C  ee        MOV    A, R6
 0897D  f0        MOVX   @DPTR, A
@@ -19630,7 +19630,7 @@ L88B9:
 08992  9014ca    MOV    DPTR, #checksum
 08995  e0        MOVX   A, @DPTR
 08996  ff        MOV    R7, A
-08997  12e037    LCALL  sub_E037
+08997  12e037    LCALL  read_byte_generic
 0899A  fe        MOV    R6, A
 0899B  ef        MOV    A, R7
 0899C  6e        XRL    A, R6
@@ -19638,7 +19638,7 @@ L88B9:
 0899E  9014ca    MOV    DPTR, #checksum
 089A1  f0        MOVX   @DPTR, A
 089A2  900001    MOV    DPTR, #0001h
-089A5  12e052    LCALL  sub_E052
+089A5  12e052    LCALL  read_byte_generic_offset
 089A8  fd        MOV    R5, A
 089A9  6f        XRL    A, R7
 089AA  9014ca    MOV    DPTR, #checksum
@@ -19703,26 +19703,26 @@ L89E2:
 08A07  e9        MOV    A, R1
 08A08  f0        MOVX   @DPTR, A
 08A09  900003    MOV    DPTR, #peak_count
-08A0C  12e052    LCALL  sub_E052
+08A0C  12e052    LCALL  read_byte_generic_offset
 08A0F  fe        MOV    R6, A
 08A10  6f        XRL    A, R7
 08A11  ff        MOV    R7, A
 08A12  9014ca    MOV    DPTR, #checksum
 08A15  f0        MOVX   @DPTR, A
 08A16  900002    MOV    DPTR, #sp_saved
-08A19  12e052    LCALL  sub_E052
+08A19  12e052    LCALL  read_byte_generic_offset
 08A1C  fd        MOV    R5, A
 08A1D  6f        XRL    A, R7
 08A1E  ff        MOV    R7, A
 08A1F  9014ca    MOV    DPTR, #checksum
 08A22  f0        MOVX   @DPTR, A
 08A23  900001    MOV    DPTR, #0001h
-08A26  12e052    LCALL  sub_E052
+08A26  12e052    LCALL  read_byte_generic_offset
 08A29  6f        XRL    A, R7
 08A2A  ff        MOV    R7, A
 08A2B  9014ca    MOV    DPTR, #checksum
 08A2E  f0        MOVX   @DPTR, A
-08A2F  12e037    LCALL  sub_E037
+08A2F  12e037    LCALL  read_byte_generic
 08A32  fc        MOV    R4, A
 08A33  6f        XRL    A, R7
 08A34  ff        MOV    R7, A
@@ -19735,7 +19735,7 @@ L89E2:
 08A3F  ed        MOV    A, R5
 08A40  f0        MOVX   @DPTR, A
 08A41  900001    MOV    DPTR, #0001h
-08A44  12e052    LCALL  sub_E052
+08A44  12e052    LCALL  read_byte_generic_offset
 08A47  901d1e    MOV    DPTR, #1D1Eh
 08A4A  f0        MOVX   @DPTR, A
 08A4B  a3        INC    DPTR
@@ -19752,14 +19752,14 @@ L89E2:
 08A5A  a3        INC    DPTR
 08A5B  e9        MOV    A, R1
 08A5C  f0        MOVX   @DPTR, A
-08A5D  12e037    LCALL  sub_E037
+08A5D  12e037    LCALL  read_byte_generic
 08A60  fe        MOV    R6, A
 08A61  6f        XRL    A, R7
 08A62  ff        MOV    R7, A
 08A63  9014ca    MOV    DPTR, #checksum
 08A66  f0        MOVX   @DPTR, A
 08A67  900001    MOV    DPTR, #0001h
-08A6A  12e052    LCALL  sub_E052
+08A6A  12e052    LCALL  read_byte_generic_offset
 08A6D  fd        MOV    R5, A
 08A6E  6f        XRL    A, R7
 08A6F  ff        MOV    R7, A
@@ -19782,14 +19782,14 @@ L89E2:
 08A88  a3        INC    DPTR
 08A89  e9        MOV    A, R1
 08A8A  f0        MOVX   @DPTR, A
-08A8B  12e037    LCALL  sub_E037
+08A8B  12e037    LCALL  read_byte_generic
 08A8E  fe        MOV    R6, A
 08A8F  6f        XRL    A, R7
 08A90  ff        MOV    R7, A
 08A91  9014ca    MOV    DPTR, #checksum
 08A94  f0        MOVX   @DPTR, A
 08A95  900001    MOV    DPTR, #0001h
-08A98  12e052    LCALL  sub_E052
+08A98  12e052    LCALL  read_byte_generic_offset
 08A9B  fd        MOV    R5, A
 08A9C  6f        XRL    A, R7
 08A9D  ff        MOV    R7, A
@@ -19847,7 +19847,7 @@ L8AC2:
 08AEB  e583      MOV    A, DPH
 08AED  34ff      ADDC   A, #FFh
 08AEF  f583      MOV    DPH, A
-08AF1  12e052    LCALL  sub_E052
+08AF1  12e052    LCALL  read_byte_generic_offset
 08AF4  fe        MOV    R6, A
 08AF5  ef        MOV    A, R7
 08AF6  6e        XRL    A, R6
@@ -19908,7 +19908,7 @@ header_store:
 08B44  a3        INC    DPTR
 08B45  e4        CLR    A
 08B46  75f001    MOV    B, #01h
-08B49  12e186    LCALL  sub_E186
+08B49  12e186    LCALL  xdata_int_increment
 08B4C  a9f0      MOV    R1, B
 08B4E  fa        MOV    R2, A
 08B4F  903e42    MOV    DPTR, #3E42h
@@ -19928,7 +19928,7 @@ L8B5A:
 08B68  a3        INC    DPTR
 08B69  e4        CLR    A
 08B6A  75f001    MOV    B, #01h
-08B6D  12e186    LCALL  sub_E186
+08B6D  12e186    LCALL  xdata_int_increment
 08B70  a9f0      MOV    R1, B
 08B72  fa        MOV    R2, A
 08B73  af62      MOV    R7, n4
@@ -19954,7 +19954,7 @@ L8B8D:
 08B92  a3        INC    DPTR
 08B93  e4        CLR    A
 08B94  75f001    MOV    B, #01h
-08B97  12e186    LCALL  sub_E186
+08B97  12e186    LCALL  xdata_int_increment
 08B9A  a9f0      MOV    R1, B
 08B9C  fa        MOV    R2, A
 08B9D  e54d      MOV    A, battery
@@ -20019,7 +20019,7 @@ L8BE2:
 08BF5  a3        INC    DPTR
 08BF6  e4        CLR    A
 08BF7  75f001    MOV    B, #01h
-08BFA  12e186    LCALL  sub_E186
+08BFA  12e186    LCALL  xdata_int_increment
 08BFD  a9f0      MOV    R1, B
 08BFF  fa        MOV    R2, A
 08C00  c003      PUSH   03h
@@ -20035,7 +20035,7 @@ L8BE2:
 08C0F  e0        MOVX   A, @DPTR
 08C10  f9        MOV    R1, A
 08C11  900001    MOV    DPTR, #0001h
-08C14  12e052    LCALL  sub_E052
+08C14  12e052    LCALL  read_byte_generic_offset
 08C17  fd        MOV    R5, A
 08C18  d001      POP    01h
 08C1A  d002      POP    02h
@@ -20047,7 +20047,7 @@ L8BE2:
 08C26  a3        INC    DPTR
 08C27  e4        CLR    A
 08C28  75f001    MOV    B, #01h
-08C2B  12e186    LCALL  sub_E186
+08C2B  12e186    LCALL  xdata_int_increment
 08C2E  a9f0      MOV    R1, B
 08C30  fa        MOV    R2, A
 08C31  c003      PUSH   03h
@@ -20062,7 +20062,7 @@ L8BE2:
 08C3F  a3        INC    DPTR
 08C40  e0        MOVX   A, @DPTR
 08C41  f9        MOV    R1, A
-08C42  12e037    LCALL  sub_E037
+08C42  12e037    LCALL  read_byte_generic
 08C45  fd        MOV    R5, A
 08C46  d001      POP    01h
 08C48  d002      POP    02h
@@ -20074,7 +20074,7 @@ L8BE2:
 08C54  a3        INC    DPTR
 08C55  e4        CLR    A
 08C56  75f001    MOV    B, #01h
-08C59  12e186    LCALL  sub_E186
+08C59  12e186    LCALL  xdata_int_increment
 08C5C  a9f0      MOV    R1, B
 08C5E  fa        MOV    R2, A
 08C5F  90fe04    MOV    DPTR, #p_range
@@ -20087,7 +20087,7 @@ L8BE2:
 08C6C  a3        INC    DPTR
 08C6D  e4        CLR    A
 08C6E  75f001    MOV    B, #01h
-08C71  12e186    LCALL  sub_E186
+08C71  12e186    LCALL  xdata_int_increment
 08C74  a9f0      MOV    R1, B
 08C76  fa        MOV    R2, A
 08C77  902113    MOV    DPTR, #gain
@@ -20098,11 +20098,11 @@ L8BE2:
 08C81  7e20      MOV    R6, #20h
 08C83  7d00      MOV    R5, #00h
 08C85  7c00      MOV    R4, #00h
-08C87  12e449    LCALL  sub_E449
+08C87  12e449    LCALL  long_push
 08C8A  903deb    MOV    DPTR, #stab_peak
-08C8D  12e3a4    LCALL  sub_E3A4
-08C90  12db12    LCALL  sub_DB12
-08C93  12dcc6    LCALL  sub_DCC6
+08C8D  12e3a4    LCALL  read_long_xdata
+08C90  12db12    LCALL  float_mul
+08C93  12dcc6    LCALL  float_to_int
 08C96  9021a9    MOV    DPTR, #word1
 08C99  ee        MOV    A, R6
 08C9A  f0        MOVX   @DPTR, A
@@ -20124,7 +20124,7 @@ L8BE2:
 08CB1  a3        INC    DPTR
 08CB2  e4        CLR    A
 08CB3  75f001    MOV    B, #01h
-08CB6  12e186    LCALL  sub_E186
+08CB6  12e186    LCALL  xdata_int_increment
 08CB9  a9f0      MOV    R1, B
 08CBB  fa        MOV    R2, A
 08CBC  c003      PUSH   03h
@@ -20140,7 +20140,7 @@ L8BE2:
 08CCB  e0        MOVX   A, @DPTR
 08CCC  f9        MOV    R1, A
 08CCD  900001    MOV    DPTR, #0001h
-08CD0  12e052    LCALL  sub_E052
+08CD0  12e052    LCALL  read_byte_generic_offset
 08CD3  fd        MOV    R5, A
 08CD4  d001      POP    01h
 08CD6  d002      POP    02h
@@ -20152,7 +20152,7 @@ L8BE2:
 08CE2  a3        INC    DPTR
 08CE3  e4        CLR    A
 08CE4  75f001    MOV    B, #01h
-08CE7  12e186    LCALL  sub_E186
+08CE7  12e186    LCALL  xdata_int_increment
 08CEA  a9f0      MOV    R1, B
 08CEC  fa        MOV    R2, A
 08CED  c003      PUSH   03h
@@ -20167,7 +20167,7 @@ L8BE2:
 08CFB  a3        INC    DPTR
 08CFC  e0        MOVX   A, @DPTR
 08CFD  f9        MOV    R1, A
-08CFE  12e037    LCALL  sub_E037
+08CFE  12e037    LCALL  read_byte_generic
 08D01  fd        MOV    R5, A
 08D02  d001      POP    01h
 08D04  d002      POP    02h
@@ -20177,11 +20177,11 @@ L8BE2:
 08D0D  7e20      MOV    R6, #20h
 08D0F  7d00      MOV    R5, #00h
 08D11  7c00      MOV    R4, #00h
-08D13  12e449    LCALL  sub_E449
+08D13  12e449    LCALL  long_push
 08D16  901f35    MOV    DPTR, #stab_fwhm
-08D19  12e3a4    LCALL  sub_E3A4
-08D1C  12db12    LCALL  sub_DB12
-08D1F  12dcc6    LCALL  sub_DCC6
+08D19  12e3a4    LCALL  read_long_xdata
+08D1C  12db12    LCALL  float_mul
+08D1F  12dcc6    LCALL  float_to_int
 08D22  9021a9    MOV    DPTR, #word1
 08D25  ee        MOV    A, R6
 08D26  f0        MOVX   @DPTR, A
@@ -20203,7 +20203,7 @@ L8BE2:
 08D3D  a3        INC    DPTR
 08D3E  e4        CLR    A
 08D3F  75f001    MOV    B, #01h
-08D42  12e186    LCALL  sub_E186
+08D42  12e186    LCALL  xdata_int_increment
 08D45  a9f0      MOV    R1, B
 08D47  fa        MOV    R2, A
 08D48  c003      PUSH   03h
@@ -20219,7 +20219,7 @@ L8BE2:
 08D57  e0        MOVX   A, @DPTR
 08D58  f9        MOV    R1, A
 08D59  900001    MOV    DPTR, #0001h
-08D5C  12e052    LCALL  sub_E052
+08D5C  12e052    LCALL  read_byte_generic_offset
 08D5F  fd        MOV    R5, A
 08D60  d001      POP    01h
 08D62  d002      POP    02h
@@ -20231,7 +20231,7 @@ L8BE2:
 08D6E  a3        INC    DPTR
 08D6F  e4        CLR    A
 08D70  75f001    MOV    B, #01h
-08D73  12e186    LCALL  sub_E186
+08D73  12e186    LCALL  xdata_int_increment
 08D76  a9f0      MOV    R1, B
 08D78  fa        MOV    R2, A
 08D79  c003      PUSH   03h
@@ -20246,7 +20246,7 @@ L8BE2:
 08D87  a3        INC    DPTR
 08D88  e0        MOVX   A, @DPTR
 08D89  f9        MOV    R1, A
-08D8A  12e037    LCALL  sub_E037
+08D8A  12e037    LCALL  read_byte_generic
 08D8D  fd        MOV    R5, A
 08D8E  d001      POP    01h
 08D90  d002      POP    02h
@@ -20285,7 +20285,7 @@ L8DC3:
 08DC8  a3        INC    DPTR
 08DC9  e4        CLR    A
 08DCA  75f001    MOV    B, #01h
-08DCD  12e186    LCALL  sub_E186
+08DCD  12e186    LCALL  xdata_int_increment
 08DD0  a9f0      MOV    R1, B
 08DD2  fa        MOV    R2, A
 08DD3  903e42    MOV    DPTR, #3E42h
@@ -20307,7 +20307,7 @@ L8DC3:
 08DEE  a3        INC    DPTR
 08DEF  e4        CLR    A
 08DF0  75f001    MOV    B, #01h
-08DF3  12e186    LCALL  sub_E186
+08DF3  12e186    LCALL  xdata_int_increment
 08DF6  a9f0      MOV    R1, B
 08DF8  fa        MOV    R2, A
 08DF9  c003      PUSH   03h
@@ -20323,7 +20323,7 @@ L8DC3:
 08E08  e0        MOVX   A, @DPTR
 08E09  f9        MOV    R1, A
 08E0A  900003    MOV    DPTR, #peak_count
-08E0D  12e052    LCALL  sub_E052
+08E0D  12e052    LCALL  read_byte_generic_offset
 08E10  fd        MOV    R5, A
 08E11  d001      POP    01h
 08E13  d002      POP    02h
@@ -20335,7 +20335,7 @@ L8DC3:
 08E1F  a3        INC    DPTR
 08E20  e4        CLR    A
 08E21  75f001    MOV    B, #01h
-08E24  12e186    LCALL  sub_E186
+08E24  12e186    LCALL  xdata_int_increment
 08E27  a9f0      MOV    R1, B
 08E29  fa        MOV    R2, A
 08E2A  c003      PUSH   03h
@@ -20351,7 +20351,7 @@ L8DC3:
 08E39  e0        MOVX   A, @DPTR
 08E3A  f9        MOV    R1, A
 08E3B  900002    MOV    DPTR, #sp_saved
-08E3E  12e052    LCALL  sub_E052
+08E3E  12e052    LCALL  read_byte_generic_offset
 08E41  fd        MOV    R5, A
 08E42  d001      POP    01h
 08E44  d002      POP    02h
@@ -20363,7 +20363,7 @@ L8DC3:
 08E50  a3        INC    DPTR
 08E51  e4        CLR    A
 08E52  75f001    MOV    B, #01h
-08E55  12e186    LCALL  sub_E186
+08E55  12e186    LCALL  xdata_int_increment
 08E58  a9f0      MOV    R1, B
 08E5A  fa        MOV    R2, A
 08E5B  c003      PUSH   03h
@@ -20379,7 +20379,7 @@ L8DC3:
 08E6A  e0        MOVX   A, @DPTR
 08E6B  f9        MOV    R1, A
 08E6C  900001    MOV    DPTR, #0001h
-08E6F  12e052    LCALL  sub_E052
+08E6F  12e052    LCALL  read_byte_generic_offset
 08E72  fd        MOV    R5, A
 08E73  d001      POP    01h
 08E75  d002      POP    02h
@@ -20391,7 +20391,7 @@ L8DC3:
 08E81  a3        INC    DPTR
 08E82  e4        CLR    A
 08E83  75f001    MOV    B, #01h
-08E86  12e186    LCALL  sub_E186
+08E86  12e186    LCALL  xdata_int_increment
 08E89  a9f0      MOV    R1, B
 08E8B  fa        MOV    R2, A
 08E8C  c003      PUSH   03h
@@ -20406,7 +20406,7 @@ L8DC3:
 08E9A  a3        INC    DPTR
 08E9B  e0        MOVX   A, @DPTR
 08E9C  f9        MOV    R1, A
-08E9D  12e037    LCALL  sub_E037
+08E9D  12e037    LCALL  read_byte_generic
 08EA0  fd        MOV    R5, A
 08EA1  d001      POP    01h
 08EA3  d002      POP    02h
@@ -20654,7 +20654,7 @@ clock_seconds:
 09052  ae53      MOV    R6, 53h
 09054  ad52      MOV    R5, 52h
 09056  ac51      MOV    R4, long1
-09058  12e449    LCALL  sub_E449
+09058  12e449    LCALL  long_push
 0905B  90fffa    MOV    DPTR, #rtc_min
 0905E  e0        MOVX   A, @DPTR
 0905F  ff        MOV    R7, A
@@ -20663,18 +20663,18 @@ clock_seconds:
 09064  fc        MOV    R4, A
 09065  fd        MOV    R5, A
 09066  fe        MOV    R6, A
-09067  12e449    LCALL  sub_E449
+09067  12e449    LCALL  long_push
 0906A  7f3c      MOV    R7, #3Ch
 0906C  7e00      MOV    R6, #00h
 0906E  7d00      MOV    R5, #00h
 09070  7c00      MOV    R4, #00h
-09072  12e24b    LCALL  sub_E24B
-09075  12e224    LCALL  sub_E224
+09072  12e24b    LCALL  long_mul
+09075  12e224    LCALL  long_add
 09078  8f54      MOV    54h, R7
 0907A  8e53      MOV    53h, R6
 0907C  8d52      MOV    52h, R5
 0907E  8c51      MOV    long1, R4
-09080  12e449    LCALL  sub_E449
+09080  12e449    LCALL  long_push
 09083  90fffb    MOV    DPTR, #rtc_hour
 09086  e0        MOVX   A, @DPTR
 09087  ff        MOV    R7, A
@@ -20683,18 +20683,18 @@ clock_seconds:
 0908C  fc        MOV    R4, A
 0908D  fd        MOV    R5, A
 0908E  fe        MOV    R6, A
-0908F  12e449    LCALL  sub_E449
+0908F  12e449    LCALL  long_push
 09092  7f10      MOV    R7, #10h
 09094  7e0e      MOV    R6, #0Eh
 09096  7d00      MOV    R5, #00h
 09098  7c00      MOV    R4, #00h
-0909A  12e24b    LCALL  sub_E24B
-0909D  12e224    LCALL  sub_E224
+0909A  12e24b    LCALL  long_mul
+0909D  12e224    LCALL  long_add
 090A0  8f54      MOV    54h, R7
 090A2  8e53      MOV    53h, R6
 090A4  8d52      MOV    52h, R5
 090A6  8c51      MOV    long1, R4
-090A8  12e449    LCALL  sub_E449
+090A8  12e449    LCALL  long_push
 090AB  90fffd    MOV    DPTR, #rtc_date
 090AE  e0        MOVX   A, @DPTR
 090AF  ff        MOV    R7, A
@@ -20703,13 +20703,13 @@ clock_seconds:
 090B4  fc        MOV    R4, A
 090B5  fd        MOV    R5, A
 090B6  fe        MOV    R6, A
-090B7  12e449    LCALL  sub_E449
+090B7  12e449    LCALL  long_push
 090BA  7f80      MOV    R7, #80h
 090BC  7e51      MOV    R6, #51h
 090BE  7d01      MOV    R5, #01h
 090C0  7c00      MOV    R4, #00h
-090C2  12e24b    LCALL  sub_E24B
-090C5  12e224    LCALL  sub_E224
+090C2  12e24b    LCALL  long_mul
+090C5  12e224    LCALL  long_add
 090C8  8f54      MOV    54h, R7
 090CA  8e53      MOV    53h, R6
 090CC  8d52      MOV    52h, R5
@@ -20733,9 +20733,9 @@ stab_restore:
 090E6  f0        MOVX   @DPTR, A
 090E7  fb        MOV    R3, A
 090E8  901d00    MOV    DPTR, #gain_f_saved
-090EB  12e3a4    LCALL  sub_E3A4
+090EB  12e3a4    LCALL  read_long_xdata
 090EE  901cd3    MOV    DPTR, #gain_f
-090F1  12e3c0    LCALL  sub_E3C0
+090F1  12e3c0    LCALL  write_long_xdata
 090F4  af03      MOV    R7, 03h
 090F6  12a695    LCALL  dac_write
 090F9  903dfc    MOV    DPTR, #ana_time_saved
@@ -20908,7 +20908,7 @@ L9222:
 09222  902583    MOV    DPTR, #rec_table
 09225  75f003    MOV    B, #03h
 09228  e55b      MOV    A, 5Bh
-0922A  12e3fd    LCALL  sub_E3FD
+0922A  12e3fd    LCALL  xdata_array_offset
 0922D  e55a      MOV    A, n1
 0922F  75f003    MOV    B, #03h
 09232  a4        MUL    AB
@@ -20931,7 +20931,7 @@ L924A:
 0924A  902583    MOV    DPTR, #rec_table
 0924D  75f003    MOV    B, #03h
 09250  e55b      MOV    A, 5Bh
-09252  12e3fd    LCALL  sub_E3FD
+09252  12e3fd    LCALL  xdata_array_offset
 09255  e55a      MOV    A, n1
 09257  75f003    MOV    B, #03h
 0925A  a4        MUL    AB
@@ -20970,7 +20970,7 @@ L9282:
 09289  902583    MOV    DPTR, #rec_table
 0928C  75f003    MOV    B, #03h
 0928F  e55b      MOV    A, 5Bh
-09291  12e3fd    LCALL  sub_E3FD
+09291  12e3fd    LCALL  xdata_array_offset
 09294  e55a      MOV    A, n1
 09296  75f003    MOV    B, #03h
 09299  a4        MUL    AB
@@ -21294,7 +21294,7 @@ L9495:
 094D5  f9        MOV    R1, A
 094D6  900001    MOV    DPTR, #0001h
 094D9  ef        MOV    A, R7
-094DA  12e0b9    LCALL  sub_E0B9
+094DA  12e0b9    LCALL  write_byte_generic_offset
 094DD  75f009    MOV    B, #09h
 094E0  e52a      MOV    A, i
 094E2  a4        MUL    AB
@@ -21326,7 +21326,7 @@ L9495:
 09506  e0        MOVX   A, @DPTR
 09507  f9        MOV    R1, A
 09508  ef        MOV    A, R7
-09509  12e0a5    LCALL  sub_E0A5
+09509  12e0a5    LCALL  write_byte_generic
 0950C  902130    MOV    DPTR, #ptr1
 0950F  7402      MOV    A, #02h
 09511  f0        MOVX   @DPTR, A
@@ -21367,7 +21367,7 @@ L9495:
 09543  e0        MOVX   A, @DPTR
 09544  f9        MOV    R1, A
 09545  ef        MOV    A, R7
-09546  12e0a5    LCALL  sub_E0A5
+09546  12e0a5    LCALL  write_byte_generic
 09549  755c00    MOV    n2, #00h
 0954C  755d15    MOV    5Dh, #15h
 0954F  e4        CLR    A
@@ -21441,7 +21441,7 @@ L959D:
 095B0  f9        MOV    R1, A
 095B1  900001    MOV    DPTR, #0001h
 095B4  ef        MOV    A, R7
-095B5  12e0b9    LCALL  sub_E0B9
+095B5  12e0b9    LCALL  write_byte_generic_offset
 095B8  75f009    MOV    B, #09h
 095BB  e52a      MOV    A, i
 095BD  a4        MUL    AB
@@ -21481,7 +21481,7 @@ L95DA:
 095EC  e0        MOVX   A, @DPTR
 095ED  f9        MOV    R1, A
 095EE  ef        MOV    A, R7
-095EF  12e0a5    LCALL  sub_E0A5
+095EF  12e0a5    LCALL  write_byte_generic
 095F2  055f      INC    5Fh
 095F4  e55f      MOV    A, 5Fh
 095F6  7002      JNZ    L95FA
@@ -21505,20 +21505,20 @@ L95FD:
 09610  fc        MOV    R4, A
 09611  fd        MOV    R5, A
 09612  903e06    MOV    DPTR, #dead_sum
-09615  12e3c0    LCALL  sub_E3C0
+09615  12e3c0    LCALL  write_long_xdata
 09618  903e06    MOV    DPTR, #dead_sum
-0961B  12e3a4    LCALL  sub_E3A4
-0961E  12e449    LCALL  sub_E449
+0961B  12e3a4    LCALL  read_long_xdata
+0961E  12e449    LCALL  long_push
 09621  7f00      MOV    R7, #00h
 09623  7e00      MOV    R6, #00h
 09625  7d01      MOV    R5, #01h
 09627  7c00      MOV    R4, #00h
-09629  12e24b    LCALL  sub_E24B
+09629  12e24b    LCALL  long_mul
 0962C  903e06    MOV    DPTR, #dead_sum
-0962F  12e3c0    LCALL  sub_E3C0
+0962F  12e3c0    LCALL  write_long_xdata
 09632  903e06    MOV    DPTR, #dead_sum
-09635  12e3a4    LCALL  sub_E3A4
-09638  12e449    LCALL  sub_E449
+09635  12e3a4    LCALL  read_long_xdata
+09638  12e449    LCALL  long_push
 0963B  900005    MOV    DPTR, #spectrum  ; word[256]
 0963E  e0        MOVX   A, @DPTR
 0963F  fe        MOV    R6, A
@@ -21528,9 +21528,9 @@ L95FD:
 09643  e4        CLR    A
 09644  fc        MOV    R4, A
 09645  fd        MOV    R5, A
-09646  12e224    LCALL  sub_E224
+09646  12e224    LCALL  long_add
 09649  903e06    MOV    DPTR, #dead_sum
-0964C  12e3c0    LCALL  sub_E3C0
+0964C  12e3c0    LCALL  write_long_xdata
 0964F  e4        CLR    A
 09650  900005    MOV    DPTR, #spectrum  ; word[256]
 09653  f0        MOVX   @DPTR, A
@@ -21579,7 +21579,7 @@ L9691:
 ; ---- fwhm_average ----  mean of the last results
 ; called from 788E 792F
 fwhm_average:
-09695  12e449    LCALL  sub_E449
+09695  12e449    LCALL  long_push
 09698  901f75    MOV    DPTR, #fwhm_pos
 0969B  e0        MOVX   A, @DPTR
 0969C  fe        MOV    R6, A
@@ -21598,8 +21598,8 @@ L96A1:
 096AC  ee        MOV    A, R6
 096AD  343e      ADDC   A, #3Eh
 096AF  f583      MOV    DPH, A
-096B1  12e47a    LCALL  sub_E47A
-096B4  12e3c0    LCALL  sub_E3C0
+096B1  12e47a    LCALL  long_quotient
+096B4  12e3c0    LCALL  write_long_xdata
 096B7  901f8f    MOV    DPTR, #1F8Fh
 096BA  e0        MOVX   A, @DPTR
 096BB  04        INC    A
@@ -21634,7 +21634,7 @@ L96D3:
 096E5  f0        MOVX   @DPTR, A
 L96E6:
 096E6  903e46    MOV    DPTR, #3E46h
-096E9  12e3cc    LCALL  sub_E3CC
+096E9  12e3cc    LCALL  write_long_constant
 096EC  00000000  DB     constant
 096F0  e4        CLR    A
 096F1  903e44    MOV    DPTR, #3E44h
@@ -21661,8 +21661,8 @@ L96F7:
 0970B  9e        SUBB   A, R6
 0970C  503a      JNC    L9748
 0970E  903e46    MOV    DPTR, #3E46h
-09711  12e3a4    LCALL  sub_E3A4
-09714  12e449    LCALL  sub_E449
+09711  12e3a4    LCALL  read_long_xdata
+09714  12e449    LCALL  long_push
 09717  eb        MOV    A, R3
 09718  ae02      MOV    R6, 02h
 0971A  7802      MOV    R0, #02h
@@ -21678,10 +21678,10 @@ L971C:
 09727  ee        MOV    A, R6
 09728  343e      ADDC   A, #3Eh
 0972A  f583      MOV    DPH, A
-0972C  12e3a4    LCALL  sub_E3A4
-0972F  12da07    LCALL  sub_DA07
+0972C  12e3a4    LCALL  read_long_xdata
+0972F  12da07    LCALL  float_add
 09732  903e46    MOV    DPTR, #3E46h
-09735  12e3c0    LCALL  sub_E3C0
+09735  12e3c0    LCALL  write_long_xdata
 09738  903e45    MOV    DPTR, #3E45h
 0973B  e0        MOVX   A, @DPTR
 0973C  04        INC    A
@@ -21695,8 +21695,8 @@ L9746:
 09746  80af      SJMP   L96F7
 L9748:
 09748  903e46    MOV    DPTR, #3E46h
-0974B  12e3a4    LCALL  sub_E3A4
-0974E  12e449    LCALL  sub_E449
+0974B  12e3a4    LCALL  read_long_xdata
+0974E  12e449    LCALL  long_push
 09751  901f8e    MOV    DPTR, #fwhm_n
 09754  e0        MOVX   A, @DPTR
 09755  fc        MOV    R4, A
@@ -21704,10 +21704,10 @@ L9748:
 09757  e0        MOVX   A, @DPTR
 09758  fd        MOV    R5, A
 09759  e4        CLR    A
-0975A  12dc8e    LCALL  sub_DC8E
-0975D  12db8a    LCALL  sub_DB8A
+0975A  12dc8e    LCALL  int_to_float
+0975D  12db8a    LCALL  float_div
 09760  903e46    MOV    DPTR, #3E46h
-09763  12e3c0    LCALL  sub_E3C0
+09763  12e3c0    LCALL  write_long_xdata
 09766  d3        SETB   C
 09767  901f8f    MOV    DPTR, #1F8Fh
 0976A  e0        MOVX   A, @DPTR
@@ -21723,7 +21723,7 @@ L9748:
 0977A  f0        MOVX   @DPTR, A
 L977B:
 0977B  903e46    MOV    DPTR, #3E46h
-0977E  12e3a4    LCALL  sub_E3A4
+0977E  12e3a4    LCALL  read_long_xdata
 09781  22        RET    
 
 ; data 09782-0991B
@@ -25743,7 +25743,7 @@ LD9EF:
 LD9F5:
 0D9F5  5005      JNC    LD9FC
 LD9F7:
-0D9F7  02dd7b    LJMP   sub_DD7B
+0D9F7  02dd7b    LJMP   float_error_result
 LD9FA:
 0D9FA  922f      MOV    25.7, C
 LD9FC:
@@ -25752,18 +25752,18 @@ LD9FF:
 0D9FF  d9f6      DJNZ   R1, LD9F7
 0DA01  80f9      SJMP   LD9FC
 
-; ---- sub_DA03 ----
+; ---- float_sub ----
 ; called from 20F7 2C88 2CD0 4A7B 4BA0 5581 65B9 783A 7854
-sub_DA03:
+float_sub:
 0DA03  d22e      SETB   25.6
 0DA05  8002      SJMP   LDA09
 
-; ---- sub_DA07 ----
+; ---- float_add ----
 ; called from 2127 216D 2CFE 2F5C 3009 467C 4A55 4AD2 4BBD 4E23 4E53 5E0F and 12 more
-sub_DA07:
+float_add:
 0DA07  c22e      CLR    25.6
 LDA09:
-0DA09  12ddac    LCALL  sub_DDAC
+0DA09  12ddac    LCALL  float_unpack
 0DA0C  302e06    JNB    25.6, LDA15
 0DA0F  c8        XCH    A, R0
 0DA10  6002      JZ     LDA14
@@ -25775,11 +25775,11 @@ LDA15:
 0DA17  dad0      DJNZ   R2, LD9E9
 0DA19  d9e4      DJNZ   R1, LD9FF
 
-; ---- sub_DA1B ----
+; ---- float_add_core ----
 ; called from DC70
-sub_DA1B:
+float_add_core:
 0DA1B  b8000a    CJNE   R0, #00h, LDA28
-0DA1E  12ddf3    LCALL  sub_DDF3
+0DA1E  12ddf3    LCALL  float_swap
 0DA21  a22e      MOV    C, 25.6
 0DA23  922f      MOV    25.7, C
 LDA25:
@@ -25789,7 +25789,7 @@ LDA28:
 0DA2A  b56f00    CJNE   A, 6Fh, LDA2D
 LDA2D:
 0DA2D  400f      JC     LDA3E
-0DA2F  12ddf3    LCALL  sub_DDF3
+0DA2F  12ddf3    LCALL  float_swap
 0DA32  a22e      MOV    C, 25.6
 0DA34  92f7      MOV    B.7, C
 0DA36  a22f      MOV    C, 25.7
@@ -25936,7 +25936,7 @@ LDB01:
 0DB01  da03      DJNZ   R2, LDB06
 0DB03  b80003    CJNE   R0, #00h, LDB09
 LDB06:
-0DB06  02dd7b    LJMP   sub_DD7B
+0DB06  02dd7b    LJMP   float_error_result
 LDB09:
 0DB09  d902      DJNZ   R1, LDB0D
 0DB0B  8002      SJMP   LDB0F
@@ -25945,10 +25945,10 @@ LDB0D:
 LDB0F:
 0DB0F  02dd67    LJMP   LDD67
 
-; ---- sub_DB12 ----
+; ---- float_mul ----
 ; called from 2135 2CC4 2CF2 4A61 4B88 4E20 4E44 4E50 54E1 5575 5DF7 64EF and 26 more
-sub_DB12:
-0DB12  12ddac    LCALL  sub_DDAC
+float_mul:
+0DB12  12ddac    LCALL  float_unpack
 0DB15  302f01    JNB    25.7, LDB19
 0DB18  b3        CPL    C
 LDB19:
@@ -26019,7 +26019,7 @@ LDB71:
 LDB74:
 0DB74  b8fffa    CJNE   R0, #FFh, LDB71
 LDB77:
-0DB77  02dd7b    LJMP   sub_DD7B
+0DB77  02dd7b    LJMP   float_error_result
 LDB7A:
 0DB7A  d9fb      DJNZ   R1, LDB77
 LDB7C:
@@ -26030,15 +26030,15 @@ LDB7F:
 LDB84:
 0DB84  02dda7    LJMP   LDDA7
 
-; ---- sub_DB87 ----
+; ---- float_div_swapped ----
 ; called from EFA0
-sub_DB87:
-0DB87  12e2f7    LCALL  sub_E2F7
+float_div_swapped:
+0DB87  12e2f7    LCALL  long_swap
 
-; ---- sub_DB8A ----
+; ---- float_div ----
 ; called from 2105 2153 2CA0 4A3B 4DC3 4DF3 54C4 554D 6557 6575 6606 6640 and 17 more
-sub_DB8A:
-0DB8A  12ddac    LCALL  sub_DDAC
+float_div:
+0DB8A  12ddac    LCALL  float_unpack
 0DB8D  302f01    JNB    25.7, LDB91
 0DB90  b3        CPL    C
 LDB91:
@@ -26123,7 +26123,7 @@ LDC06:
 LDC0E:
 0DC0E  400a      JC     LDC1A
 LDC10:
-0DC10  12dd7b    LCALL  sub_DD7B
+0DC10  12dd7b    LCALL  float_error_result
 0DC13  7480      MOV    A, #80h
 0DC15  22        RET    
 LDC16:
@@ -26135,7 +26135,7 @@ LDC1C:
 0DC1C  922e      MOV    25.6, C
 0DC1E  d082      POP    DPL
 0DC20  d083      POP    DPH
-0DC22  12e482    LCALL  sub_E482
+0DC22  12e482    LCALL  long_pop
 0DC25  c083      PUSH   DPH
 0DC27  c082      PUSH   DPL
 0DC29  a22e      MOV    C, 25.6
@@ -26151,10 +26151,10 @@ LDC32:
 0DC36  b3        CPL    C
 0DC37  80e3      SJMP   LDC1C
 
-; ---- sub_DC39 ----
+; ---- float_compare ----
 ; called from 2187 2E55 2E7B 30AE 34C2 34E8 46F4 488E 48B4 49ED 4A08 4AA1 and 13 more
-sub_DC39:
-0DC39  12ddac    LCALL  sub_DDAC
+float_compare:
+0DC39  12ddac    LCALL  float_unpack
 0DC3C  922e      MOV    25.6, C
 0DC3E  dad6      DJNZ   R2, LDC16
 0DC40  d9f0      DJNZ   R1, LDC32
@@ -26192,7 +26192,7 @@ LDC66:
 0DC6B  ee        MOV    A, R6
 0DC6C  d083      POP    DPH
 0DC6E  d082      POP    DPL
-0DC70  12da1b    LCALL  sub_DA1B
+0DC70  12da1b    LCALL  float_add_core
 0DC73  c082      PUSH   DPL
 0DC75  c083      PUSH   DPH
 0DC77  e8        MOV    A, R0
@@ -26209,21 +26209,21 @@ LDC88:
 0DC88  e4        CLR    A
 0DC89  22        RET    
 
-; ---- sub_DC8A ----
+; ---- long_to_float ----
 ; called from 20E9 2119 2150 5DDF 64B5 6585 66D1
-sub_DC8A:
+long_to_float:
 0DC8A  7920      MOV    R1, #20h
 0DC8C  800c      SJMP   LDC9A
 
-; ---- sub_DC8E ----
+; ---- int_to_float ----
 ; called from 2C41 2C5D 2C70 2E3D 2E63 34AA 34D0 4876 489C 4B70 54AA 554A and 6 more
-sub_DC8E:
+int_to_float:
 0DC8E  7910      MOV    R1, #10h
 0DC90  8004      SJMP   LDC96
 
-; ---- sub_DC92 ----
+; ---- char_to_float ----
 ; called from 261C 275A 2CB8 2CE6 4ADF 65E9 67F6 69B8 6A6A F01D
-sub_DC92:
+char_to_float:
 0DC92  7908      MOV    R1, #08h
 0DC94  7d00      MOV    R5, #00h
 LDC96:
@@ -26233,7 +26233,7 @@ LDC9A:
 0DC9A  33        RLC    A
 0DC9B  92d5      MOV    F0, C
 0DC9D  30d503    JNB    F0, LDCA3
-0DCA0  12e308    LCALL  sub_E308
+0DCA0  12e308    LCALL  long_negate
 LDCA3:
 0DCA3  ec        MOV    A, R4
 0DCA4  33        RLC    A
@@ -26265,9 +26265,9 @@ LDCB6:
 0DCC3  aef0      MOV    R6, B
 0DCC5  22        RET    
 
-; ---- sub_DCC6 ----
+; ---- float_to_int ----
 ; called from 2D0D 467F 4AD5 4BA3 4BC0 4BE2 54E4 5E1E 7021 7042 7857 8922 and 3 more
-sub_DCC6:
+float_to_int:
 0DCC6  ef        MOV    A, R7
 0DCC7  8ef0      MOV    B, R6
 0DCC9  a2f7      MOV    C, B.7
@@ -26319,7 +26319,7 @@ LDCEC:
 0DCFE  daec      DJNZ   R2, LDCEC
 LDD00:
 0DD00  30d5d7    JNB    F0, LDCDA
-0DD03  02e308    LJMP   sub_E308
+0DD03  02e308    LJMP   long_negate
 LDD06:
 0DD06  e576      MOV    A, 76h
 0DD08  20e713    JB     ACC.7, LDD1E
@@ -26378,7 +26378,7 @@ LDD53:
 0DD5F  92e7      MOV    ACC.7, C
 0DD61  fe        MOV    R6, A
 0DD62  a86f      MOV    R0, 6Fh
-0DD64  02e482    LJMP   sub_E482
+0DD64  02e482    LJMP   long_pop
 LDD67:
 0DD67  e4        CLR    A
 0DD68  f56e      MOV    6Eh, A
@@ -26390,9 +26390,9 @@ LDD67:
 0DD76  432505    ORL    25h, #05h
 0DD79  80d8      SJMP   LDD53
 
-; ---- sub_DD7B ----
+; ---- float_error_result ----  NaN, infinity or zero
 ; called from DC10
-sub_DD7B:
+float_error_result:
 0DD7B  74ff      MOV    A, #FFh
 0DD7D  f56e      MOV    6Eh, A
 0DD7F  f56d      MOV    6Dh, A
@@ -26419,9 +26419,9 @@ LDDA7:
 0DDA7  5325f0    ANL    25h, #F0h
 0DDAA  80ec      SJMP   LDD98
 
-; ---- sub_DDAC ----
+; ---- float_unpack ----
 ; called from DA09 DB12 DB8A DC39
-sub_DDAC:
+float_unpack:
 0DDAC  7901      MOV    R1, #01h
 0DDAE  7a01      MOV    R2, #01h
 0DDB0  856ef0    MOV    B, 6Eh
@@ -26465,9 +26465,9 @@ LDDEF:
 0DDEF  85f06b    MOV    6Bh, B
 0DDF2  22        RET    
 
-; ---- sub_DDF3 ----
+; ---- float_swap ----
 ; called from DA1E DA2F
-sub_DDF3:
+float_swap:
 0DDF3  c8        XCH    A, R0
 0DDF4  886f      MOV    6Fh, R0
 0DDF6  c56e      XCH    A, 6Eh
@@ -26481,9 +26481,9 @@ sub_DDF3:
 0DE06  c56c      XCH    A, 6Ch
 0DE08  22        RET    
 
-; ---- sub_DE09 ----
+; ---- float_negate ----
 ; called from EF26 F0A6
-sub_DE09:
+float_negate:
 0DE09  ee        MOV    A, R6
 0DE0A  33        RLC    A
 0DE0B  ef        MOV    A, R7
@@ -26501,9 +26501,9 @@ LDE17:
 LDE1B:
 0DE1B  22        RET    
 
-; ---- sub_DE1C ----
+; ---- float_digits ----  for sprintf
 ; called from E950 E984 E9E2
-sub_DE1C:
+float_digits:
 0DE1C  f9        MOV    R1, A
 0DE1D  20e736    JB     ACC.7, LDE56
 0DE20  24f9      ADD    A, #F9h
@@ -26589,7 +26589,7 @@ LDE8F:
 0DE95  7407      MOV    A, #07h
 0DE97  22        RET    
 LDE98:
-0DE98  12e449    LCALL  sub_E449
+0DE98  12e449    LCALL  long_push
 0DE9B  eb        MOV    A, R3
 0DE9C  ff        MOV    R7, A
 0DE9D  75f010    MOV    B, #10h
@@ -26634,16 +26634,16 @@ LDEB0:
 0DED6  3c        ADDC   A, R4
 0DED7  f0        MOVX   @DPTR, A
 0DED8  20e70b    JB     ACC.7, LDEE6
-0DEDB  12dffb    LCALL  sub_DFFB
-0DEDE  12e4ac    LCALL  sub_E4AC
-0DEE1  12db8a    LCALL  sub_DB8A
+0DEDB  12dffb    LCALL  float_times_power_of_10
+0DEDE  12e4ac    LCALL  long_push_xdata
+0DEE1  12db8a    LCALL  float_div
 0DEE4  800b      SJMP   LDEF1
 LDEE6:
 0DEE6  f4        CPL    A
 0DEE7  04        INC    A
-0DEE8  12dffb    LCALL  sub_DFFB
-0DEEB  12e4ac    LCALL  sub_E4AC
-0DEEE  12db12    LCALL  sub_DB12
+0DEE8  12dffb    LCALL  float_times_power_of_10
+0DEEB  12e4ac    LCALL  long_push_xdata
+0DEEE  12db12    LCALL  float_mul
 LDEF1:
 0DEF1  ee        MOV    A, R6
 0DEF2  33        RLC    A
@@ -26658,7 +26658,7 @@ LDEF1:
 0DEFF  94a0      SUBB   A, #A0h
 0DF01  5047      JNC    LDF4A
 LDF03:
-0DF03  12e482    LCALL  sub_E482
+0DF03  12e482    LCALL  long_pop
 LDF06:
 0DF06  e0        MOVX   A, @DPTR
 0DF07  fa        MOV    R2, A
@@ -26719,19 +26719,19 @@ LDF4A:
 0DF4B  04        INC    A
 0DF4C  f0        MOVX   @DPTR, A
 0DF4D  20e708    JB     ACC.7, LDF58
-0DF50  12dffb    LCALL  sub_DFFB
-0DF53  12db8a    LCALL  sub_DB8A
+0DF50  12dffb    LCALL  float_times_power_of_10
+0DF53  12db8a    LCALL  float_div
 0DF56  80ae      SJMP   LDF06
 LDF58:
 0DF58  f4        CPL    A
 0DF59  04        INC    A
-0DF5A  12dffb    LCALL  sub_DFFB
-0DF5D  12db12    LCALL  sub_DB12
+0DF5A  12dffb    LCALL  float_times_power_of_10
+0DF5D  12db12    LCALL  float_mul
 0DF60  80a4      SJMP   LDF06
 
-; ---- sub_DF62 ----
+; ---- float_temp_load ----
 ; called from EFA6
-sub_DF62:
+float_temp_load:
 0DF62  a883      MOV    R0, DPH
 0DF64  a982      MOV    R1, DPL
 0DF66  903e97    MOV    DPTR, #3E97h
@@ -26750,9 +26750,9 @@ sub_DF62:
 0DF76  8883      MOV    DPH, R0
 0DF78  22        RET    
 
-; ---- sub_DF79 ----
+; ---- float_temp_store ----
 ; called from EF8C
-sub_DF79:
+float_temp_store:
 0DF79  a883      MOV    R0, DPH
 0DF7B  a982      MOV    R1, DPL
 0DF7D  903e97    MOV    DPTR, #3E97h
@@ -26823,36 +26823,36 @@ LDFC1:
 0DFDB  00 40 1c 46 00 50 c3 47 00 24 74 49 80 96 18 4b |.@.F.P.G.$tI...K|
 0DFEB  20 bc be 4c ca 1b 0e 5a 1c c2 53 67 ae c5 9d 74 | ..L...Z..Sg...t|
 
-; ---- sub_DFFB ----
+; ---- float_times_power_of_10 ----
 ; called from DEDB DEE8 DF50 DF5A F095
-sub_DFFB:
+float_times_power_of_10:
 0DFFB  fb        MOV    R3, A
 0DFFC  6006      JZ     LE004
 0DFFE  5407      ANL    A, #07h
-0E000  6014      JZ     sub_E016
+0E000  6014      JZ     power_of_10_high
 0E002  23        RL     A
 0E003  23        RL     A
 LE004:
-0E004  12e01c    LCALL  sub_E01C
+0E004  12e01c    LCALL  power_of_10_load
 0E007  eb        MOV    A, R3
 0E008  5438      ANL    A, #38h
 0E00A  602a      JZ     LE036
-0E00C  12e449    LCALL  sub_E449
-0E00F  12e016    LCALL  sub_E016
-0E012  12db12    LCALL  sub_DB12
+0E00C  12e449    LCALL  long_push
+0E00F  12e016    LCALL  power_of_10_high
+0E012  12db12    LCALL  float_mul
 0E015  22        RET    
 
-; ---- sub_E016 ----
+; ---- power_of_10_high ----
 ; called from E00F
-sub_E016:
+power_of_10_high:
 0E016  eb        MOV    A, R3
 0E017  5438      ANL    A, #38h
 0E019  03        RR     A
 0E01A  241c      ADD    A, #1Ch
 
-; ---- sub_E01C ----
+; ---- power_of_10_load ----
 ; called from E004
-sub_E01C:
+power_of_10_load:
 0E01C  aa83      MOV    R2, DPH
 0E01E  a982      MOV    R1, DPL
 0E020  90dfcb    MOV    DPTR, #DFCBh
@@ -26876,9 +26876,9 @@ sub_E01C:
 LE036:
 0E036  22        RET    
 
-; ---- sub_E037 ----
+; ---- read_byte_generic ----  R3 1 RAM, FE/FF others: Keil generic pointer
 ; called from 04F5 1285 331E 3416 378F 37F3 3991 3D5F 3E88 3ED8 3FDF 5982 and 25 more
-sub_E037:
+read_byte_generic:
 0E037  bb0206    CJNE   R3, #02h, LE040
 0E03A  8982      MOV    DPL, R1
 0E03C  8a83      MOV    DPH, R2
@@ -26901,9 +26901,9 @@ LE050:
 0E050  e3        MOVX   A, @R1
 0E051  22        RET    
 
-; ---- sub_E052 ----
+; ---- read_byte_generic_offset ----
 ; called from 0489 04B8 04C0 04F0 0545 054D 0571 05AC 065C 0689 06A0 06AA and 80 more
-sub_E052:
+read_byte_generic_offset:
 0E052  bb020c    CJNE   R3, #02h, LE061
 0E055  e582      MOV    A, DPL
 0E057  29        ADD    A, R1
@@ -26974,9 +26974,9 @@ LE0A0:
 0E0A3  f3        MOVX   @R1, A
 0E0A4  22        RET    
 
-; ---- sub_E0A5 ----
+; ---- write_byte_generic ----
 ; called from 1587 3EA4 3EEB 4003 8342 8399 843F 9509 9546 95EF ED24 ED5E and 1 more
-sub_E0A5:
+write_byte_generic:
 0E0A5  bb0206    CJNE   R3, #02h, LE0AE
 0E0A8  8982      MOV    DPL, R1
 0E0AA  8a83      MOV    DPH, R2
@@ -26994,9 +26994,9 @@ LE0B5:
 LE0B8:
 0E0B8  22        RET    
 
-; ---- sub_E0B9 ----
+; ---- write_byte_generic_offset ----
 ; called from 94DA 95B5 F1BE F1E8
-sub_E0B9:
+write_byte_generic_offset:
 0E0B9  f8        MOV    R0, A
 0E0BA  bb020d    CJNE   R3, #02h, LE0CA
 0E0BD  e582      MOV    A, DPL
@@ -27026,9 +27026,9 @@ LE0D5:
 LE0DC:
 0E0DC  22        RET    
 
-; ---- sub_E0DD ----
+; ---- int_mul ----
 ; called from 0189 04A1 052E 09EB 0B51 0C66 0E7B 0F08 1069 10A8 10DD 115B and 14 more
-sub_E0DD:
+int_mul:
 0E0DD  ef        MOV    A, R7
 0E0DE  f8        MOV    R0, A
 0E0DF  8df0      MOV    B, R5
@@ -27047,9 +27047,9 @@ sub_E0DD:
 0E0EF  fe        MOV    R6, A
 0E0F0  22        RET    
 
-; ---- sub_E0F1 ----
+; ---- int_div ----
 ; called from 017A 3B5D 54FB 5AA2 7317 732D 78B6 78CC 7D09 E162
-sub_E0F1:
+int_div:
 0E0F1  bc000b    CJNE   R4, #00h, LE0FF
 0E0F4  be0029    CJNE   R6, #00h, LE120
 0E0F7  ef        MOV    A, R7
@@ -27121,9 +27121,9 @@ LE140:
 LE145:
 0E145  22        RET    
 
-; ---- sub_E146 ----
+; ---- int_div_signed ----
 ; called from 5AF4
-sub_E146:
+int_div_signed:
 0E146  c2d5      CLR    F0
 0E148  ec        MOV    A, R4
 0E149  30e709    JNB    ACC.7, LE155
@@ -27147,7 +27147,7 @@ LE155:
 0E160  9e        SUBB   A, R6
 0E161  fe        MOV    R6, A
 LE162:
-0E162  12e0f1    LCALL  sub_E0F1
+0E162  12e0f1    LCALL  int_div
 0E165  30d507    JNB    F0, LE16F
 0E168  c3        CLR    C
 0E169  e4        CLR    A
@@ -27159,9 +27159,9 @@ LE162:
 LE16F:
 0E16F  22        RET    
 
-; ---- sub_E170 ----
+; ---- xdata_int_add ----
 ; called from 240E 3D43 3E7A 3FAC 74B3
-sub_E170:
+xdata_int_add:
 0E170  c5f0      XCH    A, B
 0E172  f8        MOV    R0, A
 0E173  a3        INC    DPTR
@@ -27180,9 +27180,9 @@ LE182:
 0E184  f0        MOVX   @DPTR, A
 0E185  22        RET    
 
-; ---- sub_E186 ----
+; ---- xdata_int_increment ----
 ; called from 38E7 3918 3949 397A 39C3 39F8 593A 596B 5999 59AE 6CCB 6CF9 and 24 more
-sub_E186:
+xdata_int_increment:
 0E186  a3        INC    DPTR
 0E187  f8        MOV    R0, A
 0E188  e0        MOVX   A, @DPTR
@@ -27201,9 +27201,9 @@ LE196:
 0E19A  e8        MOV    A, R0
 0E19B  22        RET    
 
-; ---- sub_E19C ----
+; ---- read_int_generic ----
 ; called from 12F5
-sub_E19C:
+read_int_generic:
 0E19C  bb020a    CJNE   R3, #02h, LE1A9
 0E19F  8982      MOV    DPL, R1
 0E1A1  8a83      MOV    DPH, R2
@@ -27239,9 +27239,9 @@ LE1C2:
 0E1C7  19        DEC    R1
 0E1C8  22        RET    
 
-; ---- sub_E1C9 ----
+; ---- read_int_generic_offset ----
 ; called from 345F 352A
-sub_E1C9:
+read_int_generic_offset:
 0E1C9  bb0210    CJNE   R3, #02h, LE1DC
 0E1CC  e582      MOV    A, DPL
 0E1CE  29        ADD    A, R1
@@ -27287,9 +27287,9 @@ LE1F9:
 0E201  e2        MOVX   A, @R0
 0E202  22        RET    
 
-; ---- sub_E203 ----
+; ---- write_int_generic ----
 ; called from 15DD EE9D EEC3
-sub_E203:
+write_int_generic:
 0E203  bb020a    CJNE   R3, #02h, LE210
 0E206  8982      MOV    DPL, R1
 0E208  8a83      MOV    DPH, R2
@@ -27317,9 +27317,9 @@ LE21B:
 LE223:
 0E223  22        RET    
 
-; ---- sub_E224 ----
+; ---- long_add ----
 ; called from 2451 49B1 4C4B 5D69 5E7B 63CA 6417 9075 909D 90C5 9646
-sub_E224:
+long_add:
 0E224  ef        MOV    A, R7
 0E225  256f      ADD    A, 6Fh
 0E227  ff        MOV    R7, A
@@ -27332,11 +27332,11 @@ sub_E224:
 0E230  ec        MOV    A, R4
 0E231  356c      ADDC   A, 6Ch
 0E233  fc        MOV    R4, A
-0E234  02e482    LJMP   sub_E482
+0E234  02e482    LJMP   long_pop
 
-; ---- sub_E237 ----
+; ---- long_sub ----
 ; called from 1D27 2469 4317 442C 45EA 6674
-sub_E237:
+long_sub:
 0E237  c3        CLR    C
 0E238  ef        MOV    A, R7
 0E239  956f      SUBB   A, 6Fh
@@ -27350,11 +27350,11 @@ sub_E237:
 0E244  ec        MOV    A, R4
 0E245  956c      SUBB   A, 6Ch
 0E247  fc        MOV    R4, A
-0E248  02e482    LJMP   sub_E482
+0E248  02e482    LJMP   long_pop
 
-; ---- sub_E24B ----
+; ---- long_mul ----
 ; called from 430B 4414 45DE 4C29 53A2 5726 57B4 5B63 6463 6498 9072 909A and 2 more
-sub_E24B:
+long_mul:
 0E24B  ef        MOV    A, R7
 0E24C  f8        MOV    R0, A
 0E24D  856ff0    MOV    B, 6Fh
@@ -27425,11 +27425,11 @@ sub_E24B:
 0E2A6  ec        MOV    A, R4
 0E2A7  35f0      ADDC   A, B
 0E2A9  fc        MOV    R4, A
-0E2AA  02e482    LJMP   sub_E482
+0E2AA  02e482    LJMP   long_pop
 
-; ---- sub_E2AD ----
+; ---- long_div ----
 ; called from 42DD 42FA 4325 43DA 4403 443A 45B0 45CD 45F8 4C61 53BA 5737 and 3 more
-sub_E2AD:
+long_div:
 0E2AD  e4        CLR    A
 0E2AE  cc        XCH    A, R4
 0E2AF  f8        MOV    R0, A
@@ -27493,9 +27493,9 @@ LE2F3:
 0E2F3  d5f0c6    DJNZ   B, LE2BC
 0E2F6  22        RET    
 
-; ---- sub_E2F7 ----
+; ---- long_swap ----
 ; called from DB87 F020
-sub_E2F7:
+long_swap:
 0E2F7  cf        XCH    A, R7
 0E2F8  c56f      XCH    A, 6Fh
 0E2FA  cf        XCH    A, R7
@@ -27510,9 +27510,9 @@ sub_E2F7:
 0E306  cc        XCH    A, R4
 0E307  22        RET    
 
-; ---- sub_E308 ----
+; ---- long_negate ----
 ; called from DCA0 EE89
-sub_E308:
+long_negate:
 0E308  c3        CLR    C
 0E309  e4        CLR    A
 0E30A  9f        SUBB   A, R7
@@ -27528,9 +27528,9 @@ sub_E308:
 0E314  fc        MOV    R4, A
 0E315  22        RET    
 
-; ---- sub_E316 ----
+; ---- long_compare_signed ----
 ; called from 5DAF 5DCE
-sub_E316:
+long_compare_signed:
 0E316  c3        CLR    C
 0E317  ef        MOV    A, R7
 0E318  956f      SUBB   A, 6Fh
@@ -27554,16 +27554,16 @@ LE330:
 0E330  92d5      MOV    F0, C
 0E332  d082      POP    DPL
 0E334  d083      POP    DPH
-0E336  12e47a    LCALL  sub_E47A
+0E336  12e47a    LCALL  long_quotient
 0E339  e8        MOV    A, R0
 0E33A  a2d5      MOV    C, F0
 0E33C  c083      PUSH   DPH
 0E33E  c082      PUSH   DPL
 0E340  22        RET    
 
-; ---- sub_E341 ----
+; ---- long_compare ----
 ; called from 1D2A 42B4 43A5 4587 53D7 57E6 5B95 5C86 5E3C 7063
-sub_E341:
+long_compare:
 0E341  c3        CLR    C
 0E342  ef        MOV    A, R7
 0E343  956f      SUBB   A, 6Fh
@@ -27583,20 +27583,20 @@ sub_E341:
 0E355  92d5      MOV    F0, C
 0E357  d082      POP    DPL
 0E359  d083      POP    DPH
-0E35B  12e47a    LCALL  sub_E47A
+0E35B  12e47a    LCALL  long_quotient
 0E35E  e8        MOV    A, R0
 0E35F  a2d5      MOV    C, F0
 0E361  c083      PUSH   DPH
 0E363  c082      PUSH   DPL
 0E365  22        RET    
 
-; ---- sub_E366 ----
+; ---- read_long_generic ----
 ; called from 4CF2 4D13 4D3F 4D68 4D89 4DB5
-sub_E366:
+read_long_generic:
 0E366  bb0207    CJNE   R3, #02h, LE370
 0E369  8982      MOV    DPL, R1
 0E36B  8a83      MOV    DPH, R2
-0E36D  02e3a4    LJMP   sub_E3A4
+0E36D  02e3a4    LJMP   read_long_xdata
 LE370:
 0E370  4003      JC     LE375
 0E372  bb0405    CJNE   R3, #04h, LE37A
@@ -27608,19 +27608,19 @@ LE37A:
 0E37A  4007      JC     LE383
 0E37C  8982      MOV    DPL, R1
 0E37E  8a83      MOV    DPH, R2
-0E380  02e3b0    LJMP   sub_E3B0
+0E380  02e3b0    LJMP   read_long_code
 LE383:
 0E383  e9        MOV    A, R1
 0E384  f8        MOV    R0, A
 0E385  02e79e    LJMP   LE79E
 
-; ---- sub_E388 ----
+; ---- write_long_generic ----
 ; called from EDBC EEA2
-sub_E388:
+write_long_generic:
 0E388  bb0207    CJNE   R3, #02h, LE392
 0E38B  8982      MOV    DPL, R1
 0E38D  8a83      MOV    DPH, R2
-0E38F  02e3c0    LJMP   sub_E3C0
+0E38F  02e3c0    LJMP   write_long_xdata
 LE392:
 0E392  4003      JC     LE397
 0E394  bb0405    CJNE   R3, #04h, LE39C
@@ -27636,9 +27636,9 @@ LE39F:
 0E3A0  f8        MOV    R0, A
 0E3A1  02e7b6    LJMP   LE7B6
 
-; ---- sub_E3A4 ----
+; ---- read_long_xdata ----
 ; called from 17EF 17FB 1B8C 1D1B 1D24 2055 2141 215F 2184 21A7 2440 245D and 212 more
-sub_E3A4:
+read_long_xdata:
 0E3A4  e0        MOVX   A, @DPTR
 0E3A5  fc        MOV    R4, A
 0E3A6  a3        INC    DPTR
@@ -27652,9 +27652,9 @@ sub_E3A4:
 0E3AE  ff        MOV    R7, A
 0E3AF  22        RET    
 
-; ---- sub_E3B0 ----
+; ---- read_long_code ----
 ; called from 1816 1822 182E 183A 1846 1852 185E 186A
-sub_E3B0:
+read_long_code:
 0E3B0  e4        CLR    A
 0E3B1  93        MOVC   A, @A+DPTR
 0E3B2  fc        MOV    R4, A
@@ -27672,9 +27672,9 @@ sub_E3B0:
 0E3BE  ff        MOV    R7, A
 0E3BF  22        RET    
 
-; ---- sub_E3C0 ----
+; ---- write_long_xdata ----
 ; called from 17F5 1801 181C 1828 1834 1840 184C 1858 1864 1870 1B6F 1B92 and 142 more
-sub_E3C0:
+write_long_xdata:
 0E3C0  ec        MOV    A, R4
 0E3C1  f0        MOVX   @DPTR, A
 0E3C2  a3        INC    DPTR
@@ -27688,23 +27688,23 @@ sub_E3C0:
 0E3CA  f0        MOVX   @DPTR, A
 0E3CB  22        RET    
 
-; ---- sub_E3CC ----
+; ---- write_long_constant ----  the 4 bytes follow the call
 ; called from 1745 1755 1792 179C 17A6 17B0 17BA 17C4 17CE 17E5 1876 1880 and 41 more
-sub_E3CC:
+write_long_constant:
 0E3CC  a882      MOV    R0, DPL
 0E3CE  8583f0    MOV    B, DPH
 0E3D1  d083      POP    DPH
 0E3D3  d082      POP    DPL
-0E3D5  12e3e3    LCALL  sub_E3E3
-0E3D8  12e3e3    LCALL  sub_E3E3
-0E3DB  12e3e3    LCALL  sub_E3E3
-0E3DE  12e3e3    LCALL  sub_E3E3
+0E3D5  12e3e3    LCALL  copy_code_byte_to_xdata
+0E3D8  12e3e3    LCALL  copy_code_byte_to_xdata
+0E3DB  12e3e3    LCALL  copy_code_byte_to_xdata
+0E3DE  12e3e3    LCALL  copy_code_byte_to_xdata
 0E3E1  e4        CLR    A
 0E3E2  73        JMP    @A+DPTR
 
-; ---- sub_E3E3 ----
+; ---- copy_code_byte_to_xdata ----
 ; called from E3D5 E3D8 E3DB E3DE
-sub_E3E3:
+copy_code_byte_to_xdata:
 0E3E3  e4        CLR    A
 0E3E4  93        MOVC   A, @A+DPTR
 0E3E5  a3        INC    DPTR
@@ -27724,9 +27724,9 @@ sub_E3E3:
 0E3FB  c8        XCH    A, R0
 0E3FC  22        RET    
 
-; ---- sub_E3FD ----
+; ---- xdata_array_offset ----
 ; called from 177D 345C 3527 38A9 3A47 3A91 3B28 52AE 52F4 59D1 6199 61DF and 9 more
-sub_E3FD:
+xdata_array_offset:
 0E3FD  a4        MUL    AB
 0E3FE  2582      ADD    A, DPL
 0E400  f582      MOV    DPL, A
@@ -27735,9 +27735,9 @@ sub_E3FD:
 0E406  f583      MOV    DPH, A
 0E408  22        RET    
 
-; ---- sub_E409 ----
+; ---- read_pointer_xdata ----
 ; called from EDB7 EE8F EEB9
-sub_E409:
+read_pointer_xdata:
 0E409  e0        MOVX   A, @DPTR
 0E40A  fb        MOV    R3, A
 0E40B  a3        INC    DPTR
@@ -27748,9 +27748,9 @@ sub_E409:
 0E410  f9        MOV    R1, A
 0E411  22        RET    
 
-; ---- sub_E412 ----
+; ---- pointer_post_add ----
 ; called from E7DE E820 EC30 EC75 ED20 ED5A
-sub_E412:
+pointer_post_add:
 0E412  f8        MOV    R0, A
 0E413  e0        MOVX   A, @DPTR
 0E414  fb        MOV    R3, A
@@ -27791,9 +27791,9 @@ LE43B:
 0E43E  f0        MOVX   @DPTR, A
 0E43F  22        RET    
 
-; ---- sub_E440 ----
+; ---- write_pointer_xdata ----
 ; called from E838 EC95
-sub_E440:
+write_pointer_xdata:
 0E440  eb        MOV    A, R3
 0E441  f0        MOVX   @DPTR, A
 0E442  a3        INC    DPTR
@@ -27804,9 +27804,9 @@ sub_E440:
 0E447  f0        MOVX   @DPTR, A
 0E448  22        RET    
 
-; ---- sub_E449 ----
+; ---- long_push ----
 ; called from 1D15 1D1E 20EC 20FA 211C 212A 2144 2162 217E 2443 2460 2C7F and 171 more
-sub_E449:
+long_push:
 0E449  e578      MOV    A, 78h
 0E44B  0578      INC    78h
 0E44D  6022      JZ     LE471
@@ -27839,17 +27839,17 @@ LE471:
 0E477  8c6c      MOV    6Ch, R4
 0E479  22        RET    
 
-; ---- sub_E47A ----
+; ---- long_quotient ----
 ; called from 42E0 42FD 4328 43DD 4406 443D 45B3 45D0 45FB 4C64 53BD 573A and 8 more
-sub_E47A:
+long_quotient:
 0E47A  af6f      MOV    R7, 6Fh
 0E47C  ae6e      MOV    R6, 6Eh
 0E47E  ad6d      MOV    R5, 6Dh
 0E480  ac6c      MOV    R4, 6Ch
 
-; ---- sub_E482 ----
+; ---- long_pop ----
 ; called from DC22 DF03 F06C
-sub_E482:
+long_pop:
 0E482  e578      MOV    A, 78h
 0E484  14        DEC    A
 0E485  6022      JZ     LE4A9
@@ -27879,9 +27879,9 @@ LE4A9:
 0E4A9  1578      DEC    78h
 0E4AB  22        RET    
 
-; ---- sub_E4AC ----
+; ---- long_push_xdata ----
 ; called from DEDE DEEB
-sub_E4AC:
+long_push_xdata:
 0E4AC  e578      MOV    A, 78h
 0E4AE  6024      JZ     LE4D4
 0E4B0  23        RL     A
@@ -27910,9 +27910,9 @@ sub_E4AC:
 LE4D4:
 0E4D4  22        RET    
 
-; ---- sub_E4D5 ----
+; ---- switch_char ----
 ; called from 05BD 3DB9 EAEF EEC8
-sub_E4D5:
+switch_char:
 0E4D5  d083      POP    DPH
 0E4D7  d082      POP    DPL
 0E4D9  f8        MOV    R0, A
@@ -27934,8 +27934,8 @@ LE4E5:
 0E4EC  8883      MOV    DPH, R0
 0E4EE  e4        CLR    A
 
-; ---- sub_E4EF ----
-sub_E4EF:
+; ---- startup_init_variables ----
+startup_init_variables:
 0E4EF  73        JMP    @A+DPTR
 LE4F0:
 0E4F0  7402      MOV    A, #02h
@@ -28115,9 +28115,9 @@ LE7B6:
 0E7C0  f2        MOVX   @R0, A
 0E7C1  22        RET    
 
-; ---- sub_E7C2 ----
+; ---- sprintf_next_argument ----
 ; called from E8BF E8D1 E8D5 E8D9 EA55 EA5E EA67 EA6B EB35 EB39 EB3D EB41 and 1 more
-sub_E7C2:
+sprintf_next_argument:
 0E7C2  e579      MOV    A, 79h
 0E7C4  244d      ADD    A, #4Dh
 0E7C6  f582      MOV    DPL, A
@@ -28129,60 +28129,60 @@ sub_E7C2:
 LE7D0:
 0E7D0  22        RET    
 
-; ---- sub_E7D1 ----
+; ---- sprintf_format_char ----
 ; called from E85D E877
-sub_E7D1:
+sprintf_format_char:
 0E7D1  903e4a    MOV    DPTR, #sprintf_dst
 0E7D4  303b03    JNB    27.3, LE7DA
 0E7D7  903e4d    MOV    DPTR, #3E4Dh
 LE7DA:
 0E7DA  e4        CLR    A
 0E7DB  75f001    MOV    B, #01h
-0E7DE  12e412    LCALL  sub_E412
-0E7E1  02e037    LJMP   sub_E037
+0E7DE  12e412    LCALL  pointer_post_add
+0E7E1  02e037    LJMP   read_byte_generic
 
-; ---- sub_E7E4 ----
+; ---- sprintf_put_point ----
 ; called from E9C3 E9CD EA0A
-sub_E7E4:
+sprintf_put_point:
 0E7E4  2034e9    JB     26.4, LE7D0
 0E7E7  7f2e      MOV    R7, #2Eh
 0E7E9  d234      SETB   26.4
-0E7EB  8018      SJMP   sub_E805
+0E7EB  8018      SJMP   sprintf_put
 
-; ---- sub_E7ED ----
+; ---- sprintf_put_hex ----
 ; called from E9AE E9BC EA00
-sub_E7ED:
+sprintf_put_hex:
 0E7ED  ef        MOV    A, R7
 
-; ---- sub_E7EE ----
+; ---- nibble_to_ascii ----
 ; called from EA31 EA36 EAE4
-sub_E7EE:
+nibble_to_ascii:
 0E7EE  540f      ANL    A, #0Fh
 0E7F0  2490      ADD    A, #90h
 0E7F2  d4        DA     A
 0E7F3  3440      ADDC   A, #40h
 0E7F5  d4        DA     A
 
-; ---- sub_E7F6 ----
+; ---- sprintf_put_r7 ----
 ; called from EC00 EC05
-sub_E7F6:
+sprintf_put_r7:
 0E7F6  ff        MOV    R7, A
 
-; ---- sub_E7F7 ----
+; ---- sprintf_put_case ----
 ; called from EA14
-sub_E7F7:
-0E7F7  30380b    JNB    27.0, sub_E805
+sprintf_put_case:
+0E7F7  30380b    JNB    27.0, sprintf_put
 0E7FA  ef        MOV    A, R7
 0E7FB  24bf      ADD    A, #BFh
 0E7FD  b41a00    CJNE   A, #1Ah, LE800
 LE800:
-0E800  5003      JNC    sub_E805
+0E800  5003      JNC    sprintf_put
 0E802  2461      ADD    A, #61h
 0E804  ff        MOV    R7, A
 
-; ---- sub_E805 ----
+; ---- sprintf_put ----
 ; called from E848 E8C3 E92C EA26 EB94 EBAA EBB9
-sub_E805:
+sprintf_put:
 0E805  e57a      MOV    A, 7Ah
 0E807  6002      JZ     LE80B
 0E809  157a      DEC    7Ah
@@ -28195,15 +28195,15 @@ LE813:
 0E813  203c59    JB     27.4, LE86F
 0E816  303b0e    JNB    27.3, LE827
 
-; ---- sub_E819 ----
+; ---- sprintf_store ----
 ; called from E868
-sub_E819:
+sprintf_store:
 0E819  903e4a    MOV    DPTR, #sprintf_dst
 0E81C  e4        CLR    A
 0E81D  75f001    MOV    B, #01h
-0E820  12e412    LCALL  sub_E412
+0E820  12e412    LCALL  pointer_post_add
 0E823  ef        MOV    A, R7
-0E824  02e0a5    LJMP   sub_E0A5
+0E824  02e0a5    LJMP   write_byte_generic
 LE827:
 0E827  02f0e7    LJMP   putchar
 
@@ -28219,7 +28219,7 @@ sprintf:
 LE833:
 0E833  f579      MOV    79h, A
 0E835  903e4a    MOV    DPTR, #sprintf_dst
-0E838  12e440    LCALL  sub_E440
+0E838  12e440    LCALL  write_pointer_xdata
 0E83B  e4        CLR    A
 0E83C  f57a      MOV    7Ah, A
 0E83E  f57c      MOV    7Ch, A
@@ -28228,7 +28228,7 @@ LE842:
 0E842  e57a      MOV    A, 7Ah
 0E844  6007      JZ     LE84D
 0E846  7f20      MOV    R7, #20h
-0E848  12e805    LCALL  sub_E805
+0E848  12e805    LCALL  sprintf_put
 0E84B  80f5      SJMP   LE842
 LE84D:
 0E84D  f57b      MOV    7Bh, A
@@ -28239,12 +28239,12 @@ LE84D:
 0E857  c239      CLR    27.1
 0E859  c23a      CLR    27.2
 0E85B  c23c      CLR    27.4
-0E85D  12e7d1    LCALL  sub_E7D1
+0E85D  12e7d1    LCALL  sprintf_format_char
 0E860  ff        MOV    R7, A
 0E861  700d      JNZ    LE870
 0E863  303b05    JNB    27.3, LE86B
 0E866  7f00      MOV    R7, #00h
-0E868  12e819    LCALL  sub_E819
+0E868  12e819    LCALL  sprintf_store
 LE86B:
 0E86B  af7d      MOV    R7, 7Dh
 0E86D  ae7c      MOV    R6, 7Ch
@@ -28256,7 +28256,7 @@ LE873:
 0E873  c2d5      CLR    F0
 LE875:
 0E875  c238      CLR    27.0
-0E877  12e7d1    LCALL  sub_E7D1
+0E877  12e7d1    LCALL  sprintf_format_char
 0E87A  ff        MOV    R7, A
 0E87B  24d0      ADD    A, #D0h
 0E87D  b40a00    CJNE   A, #0Ah, LE880
@@ -28303,10 +28303,10 @@ LE8BB:
 0E8BB  d2d5      SETB   F0
 0E8BD  80b6      SJMP   LE875
 LE8BF:
-0E8BF  12e7c2    LCALL  sub_E7C2
+0E8BF  12e7c2    LCALL  sprintf_next_argument
 0E8C2  ff        MOV    R7, A
 LE8C3:
-0E8C3  12e805    LCALL  sub_E805
+0E8C3  12e805    LCALL  sprintf_put
 LE8C6:
 0E8C6  02e842    LJMP   LE842
 LE8C9:
@@ -28316,11 +28316,11 @@ LE8CD:
 0E8CD  d239      SETB   27.1
 0E8CF  80a2      SJMP   LE873
 LE8D1:
-0E8D1  12e7c2    LCALL  sub_E7C2
+0E8D1  12e7c2    LCALL  sprintf_next_argument
 0E8D4  fb        MOV    R3, A
-0E8D5  12e7c2    LCALL  sub_E7C2
+0E8D5  12e7c2    LCALL  sprintf_next_argument
 0E8D8  fa        MOV    R2, A
-0E8D9  12e7c2    LCALL  sub_E7C2
+0E8D9  12e7c2    LCALL  sprintf_next_argument
 0E8DC  f9        MOV    R1, A
 0E8DD  4a        ORL    A, R2
 0E8DE  4b        ORL    A, R3
@@ -28340,7 +28340,7 @@ LE8F4:
 LE8F6:
 0E8F6  8e82      MOV    DPL, R6
 0E8F8  758300    MOV    DPH, #00h
-0E8FB  12e052    LCALL  sub_E052
+0E8FB  12e052    LCALL  read_byte_generic_offset
 0E8FE  6005      JZ     LE905
 0E900  0e        INC    R6
 0E901  ee        MOV    A, R6
@@ -28355,7 +28355,7 @@ LE905:
 0E90D  e9        MOV    A, R1
 0E90E  c0e0      PUSH   ACC
 0E910  ee        MOV    A, R6
-0E911  12eb4b    LCALL  sub_EB4B
+0E911  12eb4b    LCALL  sprintf_decimal_prefix
 0E914  d0e0      POP    ACC
 0E916  f9        MOV    R1, A
 0E917  d0e0      POP    ACC
@@ -28363,7 +28363,7 @@ LE905:
 0E91A  d0e0      POP    ACC
 0E91C  fb        MOV    R3, A
 LE91D:
-0E91D  12e037    LCALL  sub_E037
+0E91D  12e037    LCALL  read_byte_generic
 0E920  ff        MOV    R7, A
 0E921  60a3      JZ     LE8C6
 0E923  eb        MOV    A, R3
@@ -28372,7 +28372,7 @@ LE91D:
 0E927  c0e0      PUSH   ACC
 0E929  e9        MOV    A, R1
 0E92A  c0e0      PUSH   ACC
-0E92C  12e805    LCALL  sub_E805
+0E92C  12e805    LCALL  sprintf_put
 0E92F  d0e0      POP    ACC
 0E931  2401      ADD    A, #01h
 0E933  f9        MOV    R1, A
@@ -28389,15 +28389,15 @@ LE945:
 0E945  d236      SETB   26.6
 0E947  809e      SJMP   LE8E7
 LE949:
-0E949  12eb2f    LCALL  sub_EB2F
+0E949  12eb2f    LCALL  sprintf_float_argument
 0E94C  60f7      JZ     LE945
 0E94E  e57b      MOV    A, 7Bh
-0E950  12de1c    LCALL  sub_DE1C
+0E950  12de1c    LCALL  float_digits
 0E953  a97b      MOV    R1, 7Bh
 0E955  600b      JZ     LE962
 LE957:
 0E957  e57b      MOV    A, 7Bh
-0E959  12ebce    LCALL  sub_EBCE
+0E959  12ebce    LCALL  sprintf_float_digit
 0E95C  ef        MOV    A, R7
 0E95D  7003      JNZ    LE962
 0E95F  d57bf5    DJNZ   7Bh, LE957
@@ -28421,13 +28421,13 @@ LE975:
 0E976  f57b      MOV    7Bh, A
 0E978  800d      SJMP   LE987
 LE97A:
-0E97A  12eb2f    LCALL  sub_EB2F
+0E97A  12eb2f    LCALL  sprintf_float_argument
 LE97D:
 0E97D  60c6      JZ     LE945
 0E97F  ea        MOV    A, R2
 0E980  057b      INC    7Bh
 0E982  257b      ADD    A, 7Bh
-0E984  12de1c    LCALL  sub_DE1C
+0E984  12de1c    LCALL  float_digits
 LE987:
 0E987  ea        MOV    A, R2
 0E988  903e79    MOV    DPTR, #3E79h
@@ -28441,18 +28441,18 @@ LE990:
 0E996  203901    JB     27.1, LE99A
 0E999  14        DEC    A
 LE99A:
-0E99A  12eb4b    LCALL  sub_EB4B
+0E99A  12eb4b    LCALL  sprintf_decimal_prefix
 0E99D  e4        CLR    A
 LE99E:
 0E99E  c0e0      PUSH   ACC
-0E9A0  12ebce    LCALL  sub_EBCE
+0E9A0  12ebce    LCALL  sprintf_float_digit
 0E9A3  903e79    MOV    DPTR, #3E79h
 0E9A6  e0        MOVX   A, @DPTR
 0E9A7  6013      JZ     LE9BC
 0E9A9  20e707    JB     ACC.7, LE9B3
 0E9AC  14        DEC    A
 0E9AD  f0        MOVX   @DPTR, A
-0E9AE  12e7ed    LCALL  sub_E7ED
+0E9AE  12e7ed    LCALL  sprintf_put_hex
 0E9B1  8022      SJMP   LE9D5
 LE9B3:
 0E9B3  04        INC    A
@@ -28462,15 +28462,15 @@ LE9B3:
 0E9B8  c0e0      PUSH   ACC
 0E9BA  7f00      MOV    R7, #00h
 LE9BC:
-0E9BC  12e7ed    LCALL  sub_E7ED
+0E9BC  12e7ed    LCALL  sprintf_put_hex
 0E9BF  e57b      MOV    A, 7Bh
 0E9C1  6007      JZ     LE9CA
-0E9C3  12e7e4    LCALL  sub_E7E4
+0E9C3  12e7e4    LCALL  sprintf_put_point
 0E9C6  157b      DEC    7Bh
 0E9C8  800b      SJMP   LE9D5
 LE9CA:
 0E9CA  303903    JNB    27.1, LE9D0
-0E9CD  12e7e4    LCALL  sub_E7E4
+0E9CD  12e7e4    LCALL  sprintf_put_point
 LE9D0:
 0E9D0  d0e0      POP    ACC
 0E9D2  02e842    LJMP   LE842
@@ -28479,11 +28479,11 @@ LE9D5:
 0E9D7  04        INC    A
 0E9D8  80c4      SJMP   LE99E
 LE9DA:
-0E9DA  12eb2f    LCALL  sub_EB2F
+0E9DA  12eb2f    LCALL  sprintf_float_argument
 0E9DD  609e      JZ     LE97D
 0E9DF  e57b      MOV    A, 7Bh
 0E9E1  04        INC    A
-0E9E2  12de1c    LCALL  sub_DE1C
+0E9E2  12de1c    LCALL  float_digits
 LE9E5:
 0E9E5  903e79    MOV    DPTR, #3E79h
 0E9E8  ea        MOV    A, R2
@@ -28496,23 +28496,23 @@ LE9F2:
 0E9F2  04        INC    A
 LE9F3:
 0E9F3  2404      ADD    A, #04h
-0E9F5  12eb4b    LCALL  sub_EB4B
+0E9F5  12eb4b    LCALL  sprintf_decimal_prefix
 0E9F8  74ff      MOV    A, #FFh
 LE9FA:
 0E9FA  04        INC    A
 0E9FB  c0e0      PUSH   ACC
-0E9FD  12ebce    LCALL  sub_EBCE
-0EA00  12e7ed    LCALL  sub_E7ED
+0E9FD  12ebce    LCALL  sprintf_float_digit
+0EA00  12e7ed    LCALL  sprintf_put_hex
 0EA03  e57b      MOV    A, 7Bh
 0EA05  203902    JB     27.1, LEA0A
 0EA08  6003      JZ     LEA0D
 LEA0A:
-0EA0A  12e7e4    LCALL  sub_E7E4
+0EA0A  12e7e4    LCALL  sprintf_put_point
 LEA0D:
 0EA0D  d0e0      POP    ACC
 0EA0F  b57be8    CJNE   A, 7Bh, LE9FA
 0EA12  7f45      MOV    R7, #45h
-0EA14  12e7f7    LCALL  sub_E7F7
+0EA14  12e7f7    LCALL  sprintf_put_case
 0EA17  903e79    MOV    DPTR, #3E79h
 0EA1A  e0        MOVX   A, @DPTR
 0EA1B  7f2b      MOV    R7, #2Bh
@@ -28522,14 +28522,14 @@ LEA0D:
 0EA23  04        INC    A
 LEA24:
 0EA24  c0e0      PUSH   ACC
-0EA26  12e805    LCALL  sub_E805
+0EA26  12e805    LCALL  sprintf_put
 0EA29  d0e0      POP    ACC
 0EA2B  75f00a    MOV    B, #0Ah
 0EA2E  84        DIV    AB
 0EA2F  c0f0      PUSH   B
-0EA31  12e7ee    LCALL  sub_E7EE
+0EA31  12e7ee    LCALL  nibble_to_ascii
 0EA34  d0e0      POP    ACC
-0EA36  12e7ee    LCALL  sub_E7EE
+0EA36  12e7ee    LCALL  nibble_to_ascii
 0EA39  02e842    LJMP   LE842
 LEA3C:
 0EA3C  7910      MOV    R1, #10h
@@ -28552,17 +28552,17 @@ LEA50:
 0EA52  fd        MOV    R5, A
 0EA53  fe        MOV    R6, A
 0EA54  ff        MOV    R7, A
-0EA55  12e7c2    LCALL  sub_E7C2
+0EA55  12e7c2    LCALL  sprintf_next_argument
 0EA58  fc        MOV    R4, A
 0EA59  7b08      MOV    R3, #08h
 0EA5B  203513    JB     26.5, LEA71
-0EA5E  12e7c2    LCALL  sub_E7C2
+0EA5E  12e7c2    LCALL  sprintf_next_argument
 0EA61  fd        MOV    R5, A
 0EA62  7b10      MOV    R3, #10h
 0EA64  30340a    JNB    26.4, LEA71
-0EA67  12e7c2    LCALL  sub_E7C2
+0EA67  12e7c2    LCALL  sprintf_next_argument
 0EA6A  fe        MOV    R6, A
-0EA6B  12e7c2    LCALL  sub_E7C2
+0EA6B  12e7c2    LCALL  sprintf_next_argument
 0EA6E  ff        MOV    R7, A
 0EA6F  7b20      MOV    R3, #20h
 LEA71:
@@ -28648,7 +28648,7 @@ LEAC0:
 0EACD  70c2      JNZ    LEA91
 0EACF  ea        MOV    A, R2
 0EAD0  c0e0      PUSH   ACC
-0EAD2  12eb4d    LCALL  sub_EB4D
+0EAD2  12eb4d    LCALL  sprintf_prefix
 0EAD5  d0f0      POP    B
 LEAD7:
 0EAD7  d0e0      POP    ACC
@@ -28659,12 +28659,12 @@ LEAD7:
 LEAE0:
 0EAE0  b235      CPL    26.5
 0EAE2  c0f0      PUSH   B
-0EAE4  12e7ee    LCALL  sub_E7EE
+0EAE4  12e7ee    LCALL  nibble_to_ascii
 0EAE7  d0f0      POP    B
 0EAE9  d5f0eb    DJNZ   B, LEAD7
 0EAEC  02e842    LJMP   LE842
 LEAEF:
-0EAEF  12e4d5    LCALL  sub_E4D5
+0EAEF  12e4d5    LCALL  switch_char
 0EAF2  e8d153    case 53 -> LE8D1
 0EAF5  ea3c58    case 58 -> LEA3C
 0EAF8  e8b34c    case 4C -> LE8B3
@@ -28686,31 +28686,31 @@ LEAEF:
 0EB28  ebee2a    case 2A -> LEBEE
 0EB2B  0000e8c3  default -> LE8C3
 
-; ---- sub_EB2F ----
+; ---- sprintf_float_argument ----
 ; called from E949 E97A E9DA
-sub_EB2F:
+sprintf_float_argument:
 0EB2F  103403    JBC    26.4, LEB35
 0EB32  757b06    MOV    7Bh, #06h
 LEB35:
-0EB35  12e7c2    LCALL  sub_E7C2
+0EB35  12e7c2    LCALL  sprintf_next_argument
 0EB38  fc        MOV    R4, A
-0EB39  12e7c2    LCALL  sub_E7C2
+0EB39  12e7c2    LCALL  sprintf_next_argument
 0EB3C  fd        MOV    R5, A
-0EB3D  12e7c2    LCALL  sub_E7C2
+0EB3D  12e7c2    LCALL  sprintf_next_argument
 0EB40  fe        MOV    R6, A
-0EB41  12e7c2    LCALL  sub_E7C2
+0EB41  12e7c2    LCALL  sprintf_next_argument
 0EB44  ff        MOV    R7, A
 0EB45  903e72    MOV    DPTR, #3E72h
 0EB48  02de59    LJMP   LDE59
 
-; ---- sub_EB4B ----
+; ---- sprintf_decimal_prefix ----
 ; called from E911 E99A E9F5
-sub_EB4B:
+sprintf_decimal_prefix:
 0EB4B  790a      MOV    R1, #0Ah
 
-; ---- sub_EB4D ----
+; ---- sprintf_prefix ----
 ; called from EAD2
-sub_EB4D:
+sprintf_prefix:
 0EB4D  a2d5      MOV    C, F0
 0EB4F  203714    JB     26.7, LEB66
 0EB52  303909    JNB    27.1, LEB5E
@@ -28731,7 +28731,7 @@ LEB66:
 0EB69  9236      MOV    26.6, C
 0EB6B  b57a00    CJNE   A, 7Ah, LEB6E
 LEB6E:
-0EB6E  5032      JNC    sub_EBA2
+0EB6E  5032      JNC    sprintf_sign
 LEB70:
 0EB70  c0e0      PUSH   ACC
 0EB72  7f20      MOV    R7, #20h
@@ -28741,7 +28741,7 @@ LEB70:
 0EB7B  723a      ORL    C, 27.2
 0EB7D  7239      ORL    C, 27.1
 0EB7F  500d      JNC    LEB8E
-0EB81  12eba2    LCALL  sub_EBA2
+0EB81  12eba2    LCALL  sprintf_sign
 0EB84  c236      CLR    26.6
 0EB86  c23a      CLR    27.2
 0EB88  c239      CLR    27.1
@@ -28752,7 +28752,7 @@ LEB8E:
 0EB91  e9        MOV    A, R1
 0EB92  c0e0      PUSH   ACC
 LEB94:
-0EB94  12e805    LCALL  sub_E805
+0EB94  12e805    LCALL  sprintf_put
 0EB97  303903    JNB    27.1, LEB9D
 0EB9A  d0e0      POP    ACC
 0EB9C  f9        MOV    R1, A
@@ -28760,13 +28760,13 @@ LEB9D:
 0EB9D  d0e0      POP    ACC
 0EB9F  b57ace    CJNE   A, 7Ah, LEB70
 
-; ---- sub_EBA2 ----
+; ---- sprintf_sign ----
 ; called from EB81
-sub_EBA2:
+sprintf_sign:
 0EBA2  303917    JNB    27.1, LEBBC
 0EBA5  7f30      MOV    R7, #30h
 0EBA7  b9100c    CJNE   R1, #10h, LEBB6
-0EBAA  12e805    LCALL  sub_E805
+0EBAA  12e805    LCALL  sprintf_put
 0EBAD  7f58      MOV    R7, #58h
 0EBAF  303807    JNB    27.0, LEBB9
 0EBB2  7f78      MOV    R7, #78h
@@ -28774,23 +28774,23 @@ sub_EBA2:
 LEBB6:
 0EBB6  b90803    CJNE   R1, #08h, LEBBC
 LEBB9:
-0EBB9  12e805    LCALL  sub_E805
+0EBB9  12e805    LCALL  sprintf_put
 LEBBC:
 0EBBC  303605    JNB    26.6, LEBC4
 0EBBF  7f2d      MOV    R7, #2Dh
 LEBC1:
-0EBC1  02e805    LJMP   sub_E805
+0EBC1  02e805    LJMP   sprintf_put
 LEBC4:
 0EBC4  7f2b      MOV    R7, #2Bh
 0EBC6  203af8    JB     27.2, LEBC1
 0EBC9  22        RET    
 LEBCA:
 0EBCA  9236      MOV    26.6, C
-0EBCC  80d4      SJMP   sub_EBA2
+0EBCC  80d4      SJMP   sprintf_sign
 
-; ---- sub_EBCE ----
+; ---- sprintf_float_digit ----
 ; called from E959 E9A0 E9FD
-sub_EBCE:
+sprintf_float_digit:
 0EBCE  7f00      MOV    R7, #00h
 0EBD0  b40700    CJNE   A, #07h, LEBD3
 LEBD3:
@@ -28811,7 +28811,7 @@ LEBEE:
 0EBEE  d23c      SETB   27.4
 0EBF0  02e873    LJMP   LE873
 LEBF3:
-0EBF3  12e7c2    LCALL  sub_E7C2
+0EBF3  12e7c2    LCALL  sprintf_next_argument
 0EBF6  b40600    CJNE   A, #06h, LEBF9
 LEBF9:
 0EBF9  4001      JC     LEBFC
@@ -28819,16 +28819,16 @@ LEBF9:
 LEBFC:
 0EBFC  90ebe8    MOV    DPTR, #EBE8h  ; maybe "-IXPDC"
 0EBFF  93        MOVC   A, @A+DPTR
-0EC00  12e7f6    LCALL  sub_E7F6
+0EC00  12e7f6    LCALL  sprintf_put_r7
 0EC03  743a      MOV    A, #3Ah
-0EC05  12e7f6    LCALL  sub_E7F6
+0EC05  12e7f6    LCALL  sprintf_put_r7
 0EC08  d237      SETB   26.7
 0EC0A  757a04    MOV    7Ah, #04h
 0EC0D  02ea3c    LJMP   LEA3C
 
-; ---- sub_EC10 ----
+; ---- sscanf_argument ----
 ; called from ED19 ED53 EDB4 EE8C EEB6
-sub_EC10:
+sscanf_argument:
 0EC10  e579      MOV    A, 79h
 0EC12  303701    JNB    26.7, LEC16
 0EC15  04        INC    A
@@ -28844,21 +28844,21 @@ LEC16:
 LEC22:
 0EC22  22        RET    
 
-; ---- sub_EC23 ----
+; ---- sscanf_format_char ----
 ; called from ECAC ECBA
-sub_EC23:
+sscanf_format_char:
 0EC23  903e7a    MOV    DPTR, #3E7Ah
 0EC26  303703    JNB    26.7, LEC2C
 0EC29  903e7d    MOV    DPTR, #3E7Dh
 LEC2C:
 0EC2C  e4        CLR    A
 0EC2D  75f001    MOV    B, #01h
-0EC30  12e412    LCALL  sub_E412
-0EC33  02e037    LJMP   sub_E037
+0EC30  12e412    LCALL  pointer_post_add
+0EC33  02e037    LJMP   read_byte_generic
 
-; ---- sub_EC36 ----
+; ---- sscanf_unget ----
 ; called from ED03 ED4B ED71 ED98 EDC7 EE00 EEAD
-sub_EC36:
+sscanf_unget:
 0EC36  c57d      XCH    A, 7Dh
 0EC38  7002      JNZ    LEC3C
 0EC3A  157c      DEC    7Ch
@@ -28875,24 +28875,24 @@ LEC48:
 0EC4D  f5f0      MOV    B, A
 0EC4F  02e429    LJMP   LE429
 
-; ---- sub_EC52 ----
+; ---- sscanf_is_space ----
 ; called from EC83 ECEB ED44
-sub_EC52:
+sscanf_is_space:
 0EC52  ff        MOV    R7, A
 0EC53  02f12a    LJMP   LF12A
 
-; ---- sub_EC56 ----
+; ---- sscanf_next_width ----
 ; called from ED3C ED8D EE21
-sub_EC56:
+sscanf_next_width:
 0EC56  e57a      MOV    A, 7Ah
-0EC58  6006      JZ     sub_EC60
-0EC5A  d57a03    DJNZ   7Ah, sub_EC60
+0EC58  6006      JZ     sscanf_next
+0EC5A  d57a03    DJNZ   7Ah, sscanf_next
 0EC5D  7f00      MOV    R7, #00h
 0EC5F  22        RET    
 
-; ---- sub_EC60 ----
+; ---- sscanf_next ----
 ; called from EC7D ECF8 ED10 EDA2 EDD1 EDDA EDEB
-sub_EC60:
+sscanf_next:
 0EC60  057d      INC    7Dh
 0EC62  e57d      MOV    A, 7Dh
 0EC64  7002      JNZ    LEC68
@@ -28904,21 +28904,21 @@ LEC6E:
 0EC6E  903e7a    MOV    DPTR, #3E7Ah
 0EC71  e4        CLR    A
 0EC72  75f001    MOV    B, #01h
-0EC75  12e412    LCALL  sub_E412
-0EC78  12e037    LCALL  sub_E037
+0EC75  12e412    LCALL  pointer_post_add
+0EC78  12e037    LCALL  read_byte_generic
 0EC7B  ff        MOV    R7, A
 0EC7C  22        RET    
 
-; ---- sub_EC7D ----
+; ---- sscanf_skip_space ----
 ; called from ECF0 ED39 ED86 EDCE EDE8 EE0E
-sub_EC7D:
-0EC7D  12ec60    LCALL  sub_EC60
+sscanf_skip_space:
+0EC7D  12ec60    LCALL  sscanf_next
 0EC80  ef        MOV    A, R7
 0EC81  c0e0      PUSH   ACC
-0EC83  12ec52    LCALL  sub_EC52
+0EC83  12ec52    LCALL  sscanf_is_space
 0EC86  d0e0      POP    ACC
-0EC88  40f3      JC     sub_EC7D
-0EC8A  80aa      SJMP   sub_EC36
+0EC88  40f3      JC     sscanf_skip_space
+0EC8A  80aa      SJMP   sscanf_unget
 
 ; ---- sscanf ----
 ; called from 0111 194B
@@ -28930,7 +28930,7 @@ sscanf:
 0EC90  c2 37                                           |.7|
 LEC92:
 0EC92  903e7a    MOV    DPTR, #3E7Ah
-0EC95  12e440    LCALL  sub_E440
+0EC95  12e440    LCALL  write_pointer_xdata
 0EC98  e4        CLR    A
 0EC99  f57b      MOV    7Bh, A
 0EC9B  f579      MOV    79h, A
@@ -28942,7 +28942,7 @@ LECA1:
 0ECA6  c234      CLR    26.4
 0ECA8  c235      CLR    26.5
 0ECAA  c238      CLR    27.0
-0ECAC  12ec23    LCALL  sub_EC23
+0ECAC  12ec23    LCALL  sscanf_format_char
 0ECAF  ff        MOV    R7, A
 0ECB0  7005      JNZ    LECB7
 LECB2:
@@ -28952,7 +28952,7 @@ LECB2:
 LECB7:
 0ECB7  b42530    CJNE   A, #25h, LECEA
 LECBA:
-0ECBA  12ec23    LCALL  sub_EC23
+0ECBA  12ec23    LCALL  sscanf_format_char
 0ECBD  ff        MOV    R7, A
 0ECBE  24d0      ADD    A, #D0h
 0ECC0  b40a00    CJNE   A, #0Ah, LECC3
@@ -28984,21 +28984,21 @@ LECE6:
 0ECE8  80d0      SJMP   LECBA
 LECEA:
 0ECEA  ef        MOV    A, R7
-0ECEB  12ec52    LCALL  sub_EC52
+0ECEB  12ec52    LCALL  sscanf_is_space
 0ECEE  5005      JNC    LECF5
-0ECF0  12ec7d    LCALL  sub_EC7D
+0ECF0  12ec7d    LCALL  sscanf_skip_space
 LECF3:
 0ECF3  80ac      SJMP   LECA1
 LECF5:
 0ECF5  ef        MOV    A, R7
 0ECF6  c0e0      PUSH   ACC
-0ECF8  12ec60    LCALL  sub_EC60
+0ECF8  12ec60    LCALL  sscanf_next
 0ECFB  d0e0      POP    ACC
 0ECFD  6f        XRL    A, R7
 0ECFE  60a1      JZ     LECA1
 0ED00  ef        MOV    A, R7
 0ED01  606a      JZ     LED6D
-0ED03  12ec36    LCALL  sub_EC36
+0ED03  12ec36    LCALL  sscanf_unget
 0ED06  80aa      SJMP   LECB2
 LED08:
 0ED08  7401      MOV    A, #01h
@@ -29006,16 +29006,16 @@ LED08:
 0ED0C  6002      JZ     LED10
 0ED0E  f57a      MOV    7Ah, A
 LED10:
-0ED10  12ec60    LCALL  sub_EC60
+0ED10  12ec60    LCALL  sscanf_next
 0ED13  ef        MOV    A, R7
 0ED14  6057      JZ     LED6D
 0ED16  20380e    JB     27.0, LED27
-0ED19  12ec10    LCALL  sub_EC10
+0ED19  12ec10    LCALL  sscanf_argument
 0ED1C  e4        CLR    A
 0ED1D  75f001    MOV    B, #01h
-0ED20  12e412    LCALL  sub_E412
+0ED20  12e412    LCALL  pointer_post_add
 0ED23  ef        MOV    A, R7
-0ED24  12e0a5    LCALL  sub_E0A5
+0ED24  12e0a5    LCALL  write_byte_generic
 LED27:
 0ED27  d57ae6    DJNZ   7Ah, LED10
 0ED2A  203804    JB     27.0, LED31
@@ -29028,26 +29028,26 @@ LED33:
 0ED35  6002      JZ     LED39
 0ED37  057a      INC    7Ah
 LED39:
-0ED39  12ec7d    LCALL  sub_EC7D
+0ED39  12ec7d    LCALL  sscanf_skip_space
 LED3C:
-0ED3C  12ec56    LCALL  sub_EC56
+0ED3C  12ec56    LCALL  sscanf_next_width
 0ED3F  ef        MOV    A, R7
 0ED40  602b      JZ     LED6D
 0ED42  c0e0      PUSH   ACC
-0ED44  12ec52    LCALL  sub_EC52
+0ED44  12ec52    LCALL  sscanf_is_space
 0ED47  d0e0      POP    ACC
 0ED49  5004      JNC    LED4F
-0ED4B  12ec36    LCALL  sub_EC36
+0ED4B  12ec36    LCALL  sscanf_unget
 0ED4E  e4        CLR    A
 LED4F:
 0ED4F  ff        MOV    R7, A
 0ED50  20380e    JB     27.0, LED61
-0ED53  12ec10    LCALL  sub_EC10
+0ED53  12ec10    LCALL  sscanf_argument
 0ED56  e4        CLR    A
 0ED57  75f001    MOV    B, #01h
-0ED5A  12e412    LCALL  sub_E412
+0ED5A  12e412    LCALL  pointer_post_add
 0ED5D  ef        MOV    A, R7
-0ED5E  12e0a5    LCALL  sub_E0A5
+0ED5E  12e0a5    LCALL  write_byte_generic
 LED61:
 0ED61  ef        MOV    A, R7
 0ED62  70d8      JNZ    LED3C
@@ -29059,7 +29059,7 @@ LED6B:
 LED6D:
 0ED6D  303704    JNB    26.7, LED74
 0ED70  e4        CLR    A
-0ED71  12ec36    LCALL  sub_EC36
+0ED71  12ec36    LCALL  sscanf_unget
 LED74:
 0ED74  e57b      MOV    A, 7Bh
 0ED76  6003      JZ     LED7B
@@ -29073,21 +29073,21 @@ LED80:
 0ED82  6002      JZ     LED86
 0ED84  057a      INC    7Ah
 LED86:
-0ED86  12ec7d    LCALL  sub_EC7D
+0ED86  12ec7d    LCALL  sscanf_skip_space
 0ED89  d23a      SETB   27.2
 0ED8B  d239      SETB   27.1
 LED8D:
-0ED8D  12ec56    LCALL  sub_EC56
+0ED8D  12ec56    LCALL  sscanf_next_width
 0ED90  ef        MOV    A, R7
 0ED91  303a02    JNB    27.2, LED96
 0ED94  60d7      JZ     LED6D
 LED96:
 0ED96  c0e0      PUSH   ACC
-0ED98  12ec36    LCALL  sub_EC36
+0ED98  12ec36    LCALL  sscanf_unget
 0ED9B  d0e0      POP    ACC
-0ED9D  12efe2    LCALL  sub_EFE2
+0ED9D  12efe2    LCALL  sscanf_float
 0EDA0  5007      JNC    LEDA9
-0EDA2  12ec60    LCALL  sub_EC60
+0EDA2  12ec60    LCALL  sscanf_next
 0EDA5  c239      CLR    27.1
 0EDA7  80e4      SJMP   LED8D
 LEDA9:
@@ -29096,10 +29096,10 @@ LEDA9:
 0EDAF  202802    JB     25.0, LEDB4
 0EDB2  057b      INC    7Bh
 LEDB4:
-0EDB4  12ec10    LCALL  sub_EC10
-0EDB7  12e409    LCALL  sub_E409
+0EDB4  12ec10    LCALL  sscanf_argument
+0EDB7  12e409    LCALL  read_pointer_xdata
 0EDBA  0579      INC    79h
-0EDBC  12e388    LCALL  sub_E388
+0EDBC  12e388    LCALL  write_long_generic
 LEDBF:
 0EDBF  02eca1    LJMP   LECA1
 LEDC2:
@@ -29107,18 +29107,18 @@ LEDC2:
 0EDC4  803f      SJMP   LEE05
 LEDC6:
 0EDC6  ef        MOV    A, R7
-0EDC7  12ec36    LCALL  sub_EC36
+0EDC7  12ec36    LCALL  sscanf_unget
 LEDCA:
 0EDCA  7908      MOV    R1, #08h
 0EDCC  8037      SJMP   LEE05
 LEDCE:
-0EDCE  12ec7d    LCALL  sub_EC7D
-0EDD1  12ec60    LCALL  sub_EC60
+0EDCE  12ec7d    LCALL  sscanf_skip_space
+0EDD1  12ec60    LCALL  sscanf_next
 0EDD4  ef        MOV    A, R7
 LEDD5:
 0EDD5  6096      JZ     LED6D
 0EDD7  bf3017    CJNE   R7, #30h, LEDF1
-0EDDA  12ec60    LCALL  sub_EC60
+0EDDA  12ec60    LCALL  sscanf_next
 0EDDD  ef        MOV    A, R7
 0EDDE  608d      JZ     LED6D
 0EDE0  bf7802    CJNE   R7, #78h, LEDE5
@@ -29126,8 +29126,8 @@ LEDD5:
 LEDE5:
 0EDE5  bf58de    CJNE   R7, #58h, LEDC6
 LEDE8:
-0EDE8  12ec7d    LCALL  sub_EC7D
-0EDEB  12ec60    LCALL  sub_EC60
+0EDE8  12ec7d    LCALL  sscanf_skip_space
+0EDEB  12ec60    LCALL  sscanf_next
 0EDEE  ef        MOV    A, R7
 0EDEF  60e4      JZ     LEDD5
 LEDF1:
@@ -29140,7 +29140,7 @@ LEDFB:
 0EDFB  b42b02    CJNE   A, #2Bh, LEE00
 0EDFE  8014      SJMP   LEE14
 LEE00:
-0EE00  12ec36    LCALL  sub_EC36
+0EE00  12ec36    LCALL  sscanf_unget
 LEE03:
 0EE03  790a      MOV    R1, #0Ah
 LEE05:
@@ -29150,7 +29150,7 @@ LEE05:
 LEE0B:
 0EE0B  e9        MOV    A, R1
 0EE0C  c0e0      PUSH   ACC
-0EE0E  12ec7d    LCALL  sub_EC7D
+0EE0E  12ec7d    LCALL  sscanf_skip_space
 0EE11  d0e0      POP    ACC
 0EE13  f9        MOV    R1, A
 LEE14:
@@ -29163,11 +29163,11 @@ LEE14:
 LEE1B:
 0EE1B  e9        MOV    A, R1
 0EE1C  c0e0      PUSH   ACC
-0EE1E  12e449    LCALL  sub_E449
-0EE21  12ec56    LCALL  sub_EC56
+0EE1E  12e449    LCALL  long_push
+0EE21  12ec56    LCALL  sscanf_next_width
 0EE24  ef        MOV    A, R7
 0EE25  f8        MOV    R0, A
-0EE26  12e47a    LCALL  sub_E47A
+0EE26  12e47a    LCALL  long_quotient
 0EE29  d0f0      POP    B
 0EE2B  e8        MOV    A, R0
 0EE2C  604d      JZ     LEE7B
@@ -29231,40 +29231,40 @@ LEE7B:
 0EE81  203908    JB     27.1, LEE8C
 0EE84  057b      INC    7Bh
 0EE86  303603    JNB    26.6, LEE8C
-0EE89  12e308    LCALL  sub_E308
+0EE89  12e308    LCALL  long_negate
 LEE8C:
-0EE8C  12ec10    LCALL  sub_EC10
-0EE8F  12e409    LCALL  sub_E409
+0EE8C  12ec10    LCALL  sscanf_argument
+0EE8F  12e409    LCALL  read_pointer_xdata
 0EE92  0579      INC    79h
 0EE94  20340b    JB     26.4, LEEA2
 0EE97  20350d    JB     26.5, LEEA7
 0EE9A  ee        MOV    A, R6
 0EE9B  8ff0      MOV    B, R7
-0EE9D  12e203    LCALL  sub_E203
+0EE9D  12e203    LCALL  write_int_generic
 0EEA0  8009      SJMP   LEEAB
 LEEA2:
-0EEA2  12e388    LCALL  sub_E388
+0EEA2  12e388    LCALL  write_long_generic
 0EEA5  8004      SJMP   LEEAB
 LEEA7:
 0EEA7  ef        MOV    A, R7
-0EEA8  12e0a5    LCALL  sub_E0A5
+0EEA8  12e0a5    LCALL  write_byte_generic
 LEEAB:
 0EEAB  d0e0      POP    ACC
-0EEAD  12ec36    LCALL  sub_EC36
+0EEAD  12ec36    LCALL  sscanf_unget
 LEEB0:
 0EEB0  02eca1    LJMP   LECA1
 LEEB3:
 0EEB3  203810    JB     27.0, LEEC6
-0EEB6  12ec10    LCALL  sub_EC10
-0EEB9  12e409    LCALL  sub_E409
+0EEB6  12ec10    LCALL  sscanf_argument
+0EEB9  12e409    LCALL  read_pointer_xdata
 0EEBC  0579      INC    79h
 0EEBE  e57c      MOV    A, 7Ch
 0EEC0  857df0    MOV    B, 7Dh
-0EEC3  12e203    LCALL  sub_E203
+0EEC3  12e203    LCALL  write_int_generic
 LEEC6:
 0EEC6  80e8      SJMP   LEEB0
 LEEC8:
-0EEC8  12e4d5    LCALL  sub_E4D5
+0EEC8  12e4d5    LCALL  switch_char
 0EECB  ed3353    case 53 -> LED33
 0EECE  edc258    case 58 -> LEDC2
 0EED1  ece24c    case 4C -> LECE2
@@ -29286,23 +29286,23 @@ LEEC8:
 ; called from 783D
 fabs:
 0EEFC  903e8f    MOV    DPTR, #3E8Fh
-0EEFF  12e3c0    LCALL  sub_E3C0
+0EEFF  12e3c0    LCALL  write_long_xdata
 0EF02  7f00      MOV    R7, #00h
 0EF04  7e00      MOV    R6, #00h
 0EF06  7d00      MOV    R5, #00h
 0EF08  7c00      MOV    R4, #00h
-0EF0A  12e449    LCALL  sub_E449
+0EF0A  12e449    LCALL  long_push
 0EF0D  903e8f    MOV    DPTR, #3E8Fh
-0EF10  12e3a4    LCALL  sub_E3A4
-0EF13  12dc39    LCALL  sub_DC39
+0EF10  12e3a4    LCALL  read_long_xdata
+0EF13  12dc39    LCALL  float_compare
 0EF16  4008      JC     LEF20
 0EF18  903e8f    MOV    DPTR, #3E8Fh
-0EF1B  12e3a4    LCALL  sub_E3A4
+0EF1B  12e3a4    LCALL  read_long_xdata
 0EF1E  8009      SJMP   LEF29
 LEF20:
 0EF20  903e8f    MOV    DPTR, #3E8Fh
-0EF23  12e3a4    LCALL  sub_E3A4
-0EF26  12de09    LCALL  sub_DE09
+0EF23  12e3a4    LCALL  read_long_xdata
+0EF26  12de09    LCALL  float_negate
 LEF29:
 0EF29  22        RET    
 LEF2A:
@@ -29337,7 +29337,7 @@ sqrt:
 0EF4E  a883      MOV    R0, DPH
 0EF50  a982      MOV    R1, DPL
 0EF52  903e93    MOV    DPTR, #3E93h
-0EF55  12e3c0    LCALL  sub_E3C0
+0EF55  12e3c0    LCALL  write_long_xdata
 0EF58  8982      MOV    DPL, R1
 0EF5A  8883      MOV    DPH, R0
 0EF5C  ed        MOV    A, R5
@@ -29372,18 +29372,18 @@ LEF66:
 0EF87  7f3f      MOV    R7, #3Fh
 0EF89  758202    MOV    DPL, #02h
 LEF8C:
-0EF8C  12df79    LCALL  sub_DF79
-0EF8F  12e449    LCALL  sub_E449
+0EF8C  12df79    LCALL  float_temp_store
+0EF8F  12e449    LCALL  long_push
 0EF92  a883      MOV    R0, DPH
 0EF94  a982      MOV    R1, DPL
 0EF96  903e93    MOV    DPTR, #3E93h
-0EF99  12e3a4    LCALL  sub_E3A4
+0EF99  12e3a4    LCALL  read_long_xdata
 0EF9C  8883      MOV    DPH, R0
 0EF9E  8982      MOV    DPL, R1
-0EFA0  12db87    LCALL  sub_DB87
-0EFA3  12e449    LCALL  sub_E449
-0EFA6  12df62    LCALL  sub_DF62
-0EFA9  12da07    LCALL  sub_DA07
+0EFA0  12db87    LCALL  float_div_swapped
+0EFA3  12e449    LCALL  long_push
+0EFA6  12df62    LCALL  float_temp_load
+0EFA9  12da07    LCALL  float_add
 0EFAC  ee        MOV    A, R6
 0EFAD  6480      XRL    A, #80h
 0EFAF  fe        MOV    R6, A
@@ -29418,14 +29418,14 @@ LEFCA:
 0EFD7  fd        MOV    R5, A
 0EFD8  fe        MOV    R6, A
 0EFD9  ff        MOV    R7, A
-0EFDA  12e449    LCALL  sub_E449
+0EFDA  12e449    LCALL  long_push
 0EFDD  e9        MOV    A, R1
 0EFDE  c082      PUSH   DPL
 0EFE0  c083      PUSH   DPH
 
-; ---- sub_EFE2 ----
+; ---- sscanf_float ----
 ; called from ED9D
-sub_EFE2:
+sscanf_float:
 0EFE2  d083      POP    DPH
 0EFE4  d082      POP    DPL
 0EFE6  103ae1    JBC    27.2, LEFCA
@@ -29461,17 +29461,17 @@ LF019:
 0F019  d23c      SETB   27.4
 0F01B  fc        MOV    R4, A
 0F01C  e4        CLR    A
-0F01D  12dc92    LCALL  sub_DC92
-0F020  12e2f7    LCALL  sub_E2F7
-0F023  12e449    LCALL  sub_E449
+0F01D  12dc92    LCALL  char_to_float
+0F020  12e2f7    LCALL  long_swap
+0F023  12e449    LCALL  long_push
 0F026  e4        CLR    A
 0F027  fc        MOV    R4, A
 0F028  fd        MOV    R5, A
 0F029  7e20      MOV    R6, #20h
 0F02B  7f41      MOV    R7, #41h
-0F02D  12db12    LCALL  sub_DB12
-0F030  12da07    LCALL  sub_DA07
-0F033  12e449    LCALL  sub_E449
+0F02D  12db12    LCALL  float_mul
+0F030  12da07    LCALL  float_add
+0F033  12e449    LCALL  long_push
 0F036  303bb8    JNB    27.3, LEFF1
 0F039  157e      DEC    7Eh
 0F03B  80b4      SJMP   LEFF1
@@ -29503,7 +29503,7 @@ LF060:
 0F069  fd        MOV    R5, A
 0F06A  fe        MOV    R6, A
 0F06B  ff        MOV    R7, A
-0F06C  12e482    LCALL  sub_E482
+0F06C  12e482    LCALL  long_pop
 0F06F  8038      SJMP   LF0A9
 LF071:
 0F071  e4        CLR    A
@@ -29528,15 +29528,15 @@ LF090:
 0F090  b42600    CJNE   A, #26h, LF093
 LF093:
 0F093  50cb      JNC    LF060
-0F095  12dffb    LCALL  sub_DFFB
+0F095  12dffb    LCALL  float_times_power_of_10
 0F098  203e05    JB     27.6, LF0A0
-0F09B  12db12    LCALL  sub_DB12
+0F09B  12db12    LCALL  float_mul
 0F09E  8003      SJMP   LF0A3
 LF0A0:
-0F0A0  12db8a    LCALL  sub_DB8A
+0F0A0  12db8a    LCALL  float_div
 LF0A3:
 0F0A3  303d03    JNB    27.5, LF0A9
-0F0A6  12de09    LCALL  sub_DE09
+0F0A6  12de09    LCALL  float_negate
 LF0A9:
 0F0A9  c3        CLR    C
 0F0AA  e4        CLR    A
@@ -29566,14 +29566,14 @@ LF0C1:
 0F0C1  e56c      MOV    A, 6Ch
 0F0C3  30e705    JNB    ACC.7, LF0CB
 0F0C6  b2d5      CPL    F0
-0F0C8  12f0d1    LCALL  sub_F0D1
+0F0C8  12f0d1    LCALL  long_negate_second
 LF0CB:
-0F0CB  12e2ad    LCALL  sub_E2AD
+0F0CB  12e2ad    LCALL  long_div
 0F0CE  30d515    JNB    F0, LF0E6
 
-; ---- sub_F0D1 ----
+; ---- long_negate_second ----
 ; called from F0C8
-sub_F0D1:
+long_negate_second:
 0F0D1  e4        CLR    A
 0F0D2  c3        CLR    C
 0F0D3  956f      SUBB   A, 6Fh
@@ -29591,14 +29591,14 @@ LF0E6:
 0F0E6  22        RET    
 putchar:
 0F0E7  ef        MOV    A, R7
-0F0E8  b40a07    CJNE   A, #0Ah, sub_F0F2
+0F0E8  b40a07    CJNE   A, #0Ah, putchar_raw
 0F0EB  740d      MOV    A, #0Dh
-0F0ED  12f0f2    LCALL  sub_F0F2
+0F0ED  12f0f2    LCALL  putchar_raw
 0F0F0  740a      MOV    A, #0Ah
 
-; ---- sub_F0F2 ----
+; ---- putchar_raw ----  with XON/XOFF
 ; called from F0ED
-sub_F0F2:
+putchar_raw:
 0F0F2  309811    JNB    RI_0, LF106
 0F0F5  a899      MOV    R0, SBUF0
 0F0F7  b8130c    CJNE   R0, #13h, LF106
@@ -29706,7 +29706,7 @@ LF164:
 0F175  e0        MOVX   A, @DPTR
 0F176  f582      MOV    DPL, A
 0F178  8e83      MOV    DPH, R6
-0F17A  12e052    LCALL  sub_E052
+0F17A  12e052    LCALL  read_byte_generic_offset
 0F17D  6010      JZ     LF18F
 0F17F  903f23    MOV    DPTR, #3F23h
 0F182  e0        MOVX   A, @DPTR
@@ -29726,10 +29726,10 @@ LF18F:
 0F194  a3        INC    DPTR
 0F195  e4        CLR    A
 0F196  75f001    MOV    B, #01h
-0F199  12e186    LCALL  sub_E186
+0F199  12e186    LCALL  xdata_int_increment
 0F19C  a9f0      MOV    R1, B
 0F19E  fa        MOV    R2, A
-0F19F  12e037    LCALL  sub_E037
+0F19F  12e037    LCALL  read_byte_generic
 0F1A2  ff        MOV    R7, A
 0F1A3  903f1c    MOV    DPTR, #3F1Ch
 0F1A6  e0        MOVX   A, @DPTR
@@ -29743,11 +29743,11 @@ LF18F:
 0F1AE  903f22    MOV    DPTR, #3F22h
 0F1B1  e4        CLR    A
 0F1B2  75f001    MOV    B, #01h
-0F1B5  12e186    LCALL  sub_E186
+0F1B5  12e186    LCALL  xdata_int_increment
 0F1B8  85f082    MOV    DPL, B
 0F1BB  f583      MOV    DPH, A
 0F1BD  ef        MOV    A, R7
-0F1BE  12e0b9    LCALL  sub_E0B9
+0F1BE  12e0b9    LCALL  write_byte_generic_offset
 0F1C1  903f1f    MOV    DPTR, #3F1Fh
 0F1C4  e0        MOVX   A, @DPTR
 0F1C5  fb        MOV    R3, A
@@ -29757,7 +29757,7 @@ LF18F:
 0F1C9  a3        INC    DPTR
 0F1CA  e0        MOVX   A, @DPTR
 0F1CB  f9        MOV    R1, A
-0F1CC  12e037    LCALL  sub_E037
+0F1CC  12e037    LCALL  read_byte_generic
 0F1CF  70be      JNZ    LF18F
 0F1D1  903f1c    MOV    DPTR, #3F1Ch
 0F1D4  e0        MOVX   A, @DPTR
@@ -29776,7 +29776,7 @@ LF18F:
 0F1E3  f582      MOV    DPL, A
 0F1E5  8e83      MOV    DPH, R6
 0F1E7  e4        CLR    A
-0F1E8  12e0b9    LCALL  sub_E0B9
+0F1E8  12e0b9    LCALL  write_byte_generic_offset
 0F1EB  22        RET    
 
 ; ---- getkey ----
@@ -29905,8 +29905,8 @@ L100D8:
 100F4  e0        MOVX   A, @DPTR
 100F5  fd        MOV    R5, A
 100F6  e4        CLR    A
-100F7  121cae    LCALL  sub_11CAE
-100FA  12201f    LCALL  sub_1201F
+100F7  121cae    LCALL  int_to_float_b1
+100FA  12201f    LCALL  long_push_b1
 100FD  e52a      MOV    A, i
 100FF  75f004    MOV    B, #04h
 10102  a4        MUL    AB
@@ -29915,8 +29915,8 @@ L100D8:
 10107  e5f0      MOV    A, B
 10109  3406      ADDC   A, #06h
 1010B  f583      MOV    DPH, A
-1010D  122050    LCALL  sub_12050
-10110  121fb0    LCALL  sub_11FB0
+1010D  122050    LCALL  long_quotient_b1
+10110  121fb0    LCALL  write_long_xdata_b1
 10113  052a      INC    i
 10115  80c1      SJMP   L100D8
 L10117:
@@ -29978,7 +29978,7 @@ L10117:
 1016F  7905      MOV    R1, #05h
 10171  1201d6    LCALL  derivative
 10174  9013f1    MOV    DPTR, #f3
-10177  121fbc    LCALL  sub_11FBC
+10177  121fbc    LCALL  write_long_constant_b1
 1017A  00000000  DB     constant
 1017E  752a14    MOV    i, #14h
 L10181:
@@ -29987,8 +29987,8 @@ L10181:
 10184  94fa      SUBB   A, #FAh
 10186  5046      JNC    L101CE
 10188  9013f1    MOV    DPTR, #f3
-1018B  121f94    LCALL  sub_11F94
-1018E  12201f    LCALL  sub_1201F
+1018B  121f94    LCALL  read_long_xdata_b1
+1018E  12201f    LCALL  long_push_b1
 10191  e52a      MOV    A, i
 10193  75f004    MOV    B, #04h
 10196  a4        MUL    AB
@@ -29997,8 +29997,8 @@ L10181:
 1019B  e5f0      MOV    A, B
 1019D  3402      ADDC   A, #02h
 1019F  f583      MOV    DPH, A
-101A1  121f94    LCALL  sub_11F94
-101A4  121c59    LCALL  sub_11C59
+101A1  121f94    LCALL  read_long_xdata_b1
+101A4  121c59    LCALL  float_compare_b1
 101A7  6021      JZ     L101CA
 101A9  401f      JC     L101CA
 101AB  e52a      MOV    A, i
@@ -30009,9 +30009,9 @@ L10181:
 101B5  e5f0      MOV    A, B
 101B7  3402      ADDC   A, #02h
 101B9  f583      MOV    DPH, A
-101BB  121f94    LCALL  sub_11F94
+101BB  121f94    LCALL  read_long_xdata_b1
 101BE  9013f1    MOV    DPTR, #f3
-101C1  121fb0    LCALL  sub_11FB0
+101C1  121fb0    LCALL  write_long_xdata_b1
 101C4  752b00    MOV    top_ch, #00h
 101C7  852a2c    MOV    2Ch, i
 L101CA:
@@ -30060,7 +30060,7 @@ L101E6:
 10200  f9        MOV    R1, A
 10201  8f82      MOV    DPL, R7
 10203  85f083    MOV    DPH, B
-10206  121fed    LCALL  sub_11FED
+10206  121fed    LCALL  write_constant_generic_b1
 10209  00000000  DB     constant
 1020D  9014ae    MOV    DPTR, #filt_i
 10210  e0        MOVX   A, @DPTR
@@ -30095,7 +30095,7 @@ L10227:
 10238  f9        MOV    R1, A
 10239  8f82      MOV    DPL, R7
 1023B  85f083    MOV    DPH, B
-1023E  121fed    LCALL  sub_11FED
+1023E  121fed    LCALL  write_constant_generic_b1
 10241  00000000  DB     constant
 10245  90fe04    MOV    DPTR, #p_range
 10248  e0        MOVX   A, @DPTR
@@ -30152,8 +30152,8 @@ L10279:
 10292  c003      PUSH   03h
 10294  c002      PUSH   02h
 10296  c001      PUSH   01h
-10298  121efe    LCALL  sub_11EFE
-1029B  12201f    LCALL  sub_1201F
+10298  121efe    LCALL  read_long_generic_b1
+1029B  12201f    LCALL  long_push_b1
 1029E  901546    MOV    DPTR, #filt_coef
 102A1  e0        MOVX   A, @DPTR
 102A2  fb        MOV    R3, A
@@ -30186,12 +30186,12 @@ L10279:
 102CD  ee        MOV    A, R6
 102CE  3583      ADDC   A, DPH
 102D0  f583      MOV    DPH, A
-102D2  121ea5    LCALL  sub_11EA5
+102D2  121ea5    LCALL  read_int_generic_offset_b1
 102D5  fd        MOV    R5, A
 102D6  acf0      MOV    R4, B
 102D8  ec        MOV    A, R4
-102D9  121cae    LCALL  sub_11CAE
-102DC  12201f    LCALL  sub_1201F
+102D9  121cae    LCALL  int_to_float_b1
+102DC  12201f    LCALL  long_push_b1
 102DF  9014ae    MOV    DPTR, #filt_i
 102E2  e0        MOVX   A, @DPTR
 102E3  24fe      ADD    A, #FEh
@@ -30238,13 +30238,13 @@ L10305:
 10317  f9        MOV    R1, A
 10318  8f82      MOV    DPL, R7
 1031A  8e83      MOV    DPH, R6
-1031C  121f20    LCALL  sub_11F20
-1031F  121b32    LCALL  sub_11B32
-10322  121a27    LCALL  sub_11A27
+1031C  121f20    LCALL  read_long_generic_offset_b1
+1031F  121b32    LCALL  float_mul_b1
+10322  121a27    LCALL  float_add_b1
 10325  d001      POP    01h
 10327  d002      POP    02h
 10329  d003      POP    03h
-1032B  121f52    LCALL  sub_11F52
+1032B  121f52    LCALL  write_long_generic_b1
 1032E  9014af    MOV    DPTR, #filt_j
 10331  e0        MOVX   A, @DPTR
 10332  04        INC    A
@@ -30272,8 +30272,8 @@ L10337:
 10350  c003      PUSH   03h
 10352  c002      PUSH   02h
 10354  c001      PUSH   01h
-10356  121efe    LCALL  sub_11EFE
-10359  12201f    LCALL  sub_1201F
+10356  121efe    LCALL  read_long_generic_b1
+10359  12201f    LCALL  long_push_b1
 1035C  901546    MOV    DPTR, #filt_coef
 1035F  e0        MOVX   A, @DPTR
 10360  fb        MOV    R3, A
@@ -30306,16 +30306,16 @@ L10337:
 1038B  ee        MOV    A, R6
 1038C  3583      ADDC   A, DPH
 1038E  f583      MOV    DPH, A
-10390  121ea5    LCALL  sub_11EA5
+10390  121ea5    LCALL  read_int_generic_offset_b1
 10393  fd        MOV    R5, A
 10394  acf0      MOV    R4, B
 10396  ec        MOV    A, R4
-10397  121cae    LCALL  sub_11CAE
-1039A  121baa    LCALL  sub_11BAA
+10397  121cae    LCALL  int_to_float_b1
+1039A  121baa    LCALL  float_div_b1
 1039D  d001      POP    01h
 1039F  d002      POP    02h
 103A1  d003      POP    03h
-103A3  121f52    LCALL  sub_11F52
+103A3  121f52    LCALL  write_long_generic_b1
 103A6  9014ae    MOV    DPTR, #filt_i
 103A9  e0        MOVX   A, @DPTR
 103AA  04        INC    A
@@ -30367,8 +30367,8 @@ L103CE:
 103E4  f9        MOV    R1, A
 103E5  8f82      MOV    DPL, R7
 103E7  85f083    MOV    DPH, B
-103EA  121f20    LCALL  sub_11F20
-103ED  12201f    LCALL  sub_1201F
+103EA  121f20    LCALL  read_long_generic_offset_b1
+103ED  12201f    LCALL  long_push_b1
 103F0  9014ae    MOV    DPTR, #filt_i
 103F3  e0        MOVX   A, @DPTR
 103F4  75f004    MOV    B, #04h
@@ -30385,8 +30385,8 @@ L103CE:
 10403  f9        MOV    R1, A
 10404  8f82      MOV    DPL, R7
 10406  85f083    MOV    DPH, B
-10409  122050    LCALL  sub_12050
-1040C  121f6e    LCALL  sub_11F6E
+10409  122050    LCALL  long_quotient_b1
+1040C  121f6e    LCALL  write_long_generic_offset_b1
 1040F  020599    LJMP   L10599
 L10412:
 10412  90fe04    MOV    DPTR, #p_range
@@ -30421,8 +30421,8 @@ L10423:
 1043F  93        MOVC   A, @A+DPTR
 10440  fd        MOV    R5, A
 10441  e4        CLR    A
-10442  121cae    LCALL  sub_11CAE
-10445  12201f    LCALL  sub_1201F
+10442  121cae    LCALL  int_to_float_b1
+10445  12201f    LCALL  long_push_b1
 10448  9014ae    MOV    DPTR, #filt_i
 1044B  e0        MOVX   A, @DPTR
 1044C  75f004    MOV    B, #04h
@@ -30439,9 +30439,9 @@ L10423:
 1045B  f9        MOV    R1, A
 1045C  8f82      MOV    DPL, R7
 1045E  85f083    MOV    DPH, B
-10461  121f20    LCALL  sub_11F20
-10464  121b32    LCALL  sub_11B32
-10467  12201f    LCALL  sub_1201F
+10461  121f20    LCALL  read_long_generic_offset_b1
+10464  121b32    LCALL  float_mul_b1
+10467  12201f    LCALL  long_push_b1
 1046A  9014ae    MOV    DPTR, #filt_i
 1046D  e0        MOVX   A, @DPTR
 1046E  75f004    MOV    B, #04h
@@ -30458,8 +30458,8 @@ L10423:
 1047D  f9        MOV    R1, A
 1047E  8f82      MOV    DPL, R7
 10480  85f083    MOV    DPH, B
-10483  122050    LCALL  sub_12050
-10486  121f6e    LCALL  sub_11F6E
+10483  122050    LCALL  long_quotient_b1
+10486  121f6e    LCALL  write_long_generic_offset_b1
 10489  9014af    MOV    DPTR, #filt_j
 1048C  7401      MOV    A, #01h
 1048E  f0        MOVX   @DPTR, A
@@ -30496,8 +30496,8 @@ L104A0:
 104B9  c003      PUSH   03h
 104BB  c002      PUSH   02h
 104BD  c001      PUSH   01h
-104BF  121efe    LCALL  sub_11EFE
-104C2  12201f    LCALL  sub_1201F
+104BF  121efe    LCALL  read_long_generic_b1
+104C2  12201f    LCALL  long_push_b1
 104C5  9014af    MOV    DPTR, #filt_j
 104C8  e0        MOVX   A, @DPTR
 104C9  ff        MOV    R7, A
@@ -30529,8 +30529,8 @@ L104D6:
 104E8  f9        MOV    R1, A
 104E9  8f82      MOV    DPL, R7
 104EB  8e83      MOV    DPH, R6
-104ED  121f20    LCALL  sub_11F20
-104F0  12201f    LCALL  sub_1201F
+104ED  121f20    LCALL  read_long_generic_offset_b1
+104F0  12201f    LCALL  long_push_b1
 104F3  9014af    MOV    DPTR, #filt_j
 104F6  e0        MOVX   A, @DPTR
 104F7  ff        MOV    R7, A
@@ -30553,9 +30553,9 @@ L10506:
 1050B  d8f9      DJNZ   R0, L10506
 1050D  f582      MOV    DPL, A
 1050F  8e83      MOV    DPH, R6
-10511  121f20    LCALL  sub_11F20
-10514  121a27    LCALL  sub_11A27
-10517  12201f    LCALL  sub_1201F
+10511  121f20    LCALL  read_long_generic_offset_b1
+10514  121a27    LCALL  float_add_b1
+10517  12201f    LCALL  long_push_b1
 1051A  9014b0    MOV    DPTR, #filt_width
 1051D  e0        MOVX   A, @DPTR
 1051E  75f00e    MOV    B, #0Eh
@@ -30572,7 +30572,7 @@ L10506:
 10533  d082      POP    DPL
 10535  d083      POP    DPH
 10537  75f002    MOV    B, #02h
-1053A  122013    LCALL  sub_12013
+1053A  122013    LCALL  xdata_array_offset_b1
 1053D  e4        CLR    A
 1053E  93        MOVC   A, @A+DPTR
 1053F  fc        MOV    R4, A
@@ -30580,13 +30580,13 @@ L10506:
 10542  93        MOVC   A, @A+DPTR
 10543  fd        MOV    R5, A
 10544  e4        CLR    A
-10545  121cae    LCALL  sub_11CAE
-10548  121b32    LCALL  sub_11B32
-1054B  121a27    LCALL  sub_11A27
+10545  121cae    LCALL  int_to_float_b1
+10548  121b32    LCALL  float_mul_b1
+1054B  121a27    LCALL  float_add_b1
 1054E  d001      POP    01h
 10550  d002      POP    02h
 10552  d003      POP    03h
-10554  121f52    LCALL  sub_11F52
+10554  121f52    LCALL  write_long_generic_b1
 10557  9014af    MOV    DPTR, #filt_j
 1055A  e0        MOVX   A, @DPTR
 1055B  04        INC    A
@@ -30614,17 +30614,17 @@ L10560:
 10579  c003      PUSH   03h
 1057B  c002      PUSH   02h
 1057D  c001      PUSH   01h
-1057F  121efe    LCALL  sub_11EFE
-10582  12201f    LCALL  sub_1201F
+1057F  121efe    LCALL  read_long_generic_b1
+10582  12201f    LCALL  long_push_b1
 10585  7f46      MOV    R7, #46h
 10587  7e1c      MOV    R6, #1Ch
 10589  7d40      MOV    R5, #40h
 1058B  7c00      MOV    R4, #00h
-1058D  121baa    LCALL  sub_11BAA
+1058D  121baa    LCALL  float_div_b1
 10590  d001      POP    01h
 10592  d002      POP    02h
 10594  d003      POP    03h
-10596  121f52    LCALL  sub_11F52
+10596  121f52    LCALL  write_long_generic_b1
 L10599:
 10599  9014ae    MOV    DPTR, #filt_i
 1059C  e0        MOVX   A, @DPTR
@@ -30638,68 +30638,68 @@ L105A2:
 ; called from 1084F 11266
 channel_to_energy_b1:
 105A3  901542    MOV    DPTR, #1542h
-105A6  121fb0    LCALL  sub_11FB0
+105A6  121fb0    LCALL  write_long_xdata_b1
 105A9  90fe04    MOV    DPTR, #p_range
 105AC  e0        MOVX   A, @DPTR
 105AD  701a      JNZ    L105C9
 105AF  901542    MOV    DPTR, #1542h
-105B2  121f94    LCALL  sub_11F94
-105B5  12201f    LCALL  sub_1201F
+105B2  121f94    LCALL  read_long_xdata_b1
+105B5  12201f    LCALL  long_push_b1
 105B8  7f40      MOV    R7, #40h
 105BA  7e00      MOV    R6, #00h
 105BC  7d00      MOV    R5, #00h
 105BE  7c00      MOV    R4, #00h
-105C0  121baa    LCALL  sub_11BAA
+105C0  121baa    LCALL  float_div_b1
 105C3  901542    MOV    DPTR, #1542h
-105C6  121fb0    LCALL  sub_11FB0
+105C6  121fb0    LCALL  write_long_xdata_b1
 L105C9:
 105C9  90fe1a    MOV    DPTR, #p_e0
-105CC  121f94    LCALL  sub_11F94
+105CC  121f94    LCALL  read_long_xdata_b1
 105CF  9014aa    MOV    DPTR, #energy
-105D2  121fb0    LCALL  sub_11FB0
+105D2  121fb0    LCALL  write_long_xdata_b1
 105D5  9014aa    MOV    DPTR, #energy
-105D8  121f94    LCALL  sub_11F94
-105DB  12201f    LCALL  sub_1201F
+105D8  121f94    LCALL  read_long_xdata_b1
+105DB  12201f    LCALL  long_push_b1
 105DE  901542    MOV    DPTR, #1542h
-105E1  121f94    LCALL  sub_11F94
-105E4  12201f    LCALL  sub_1201F
+105E1  121f94    LCALL  read_long_xdata_b1
+105E4  12201f    LCALL  long_push_b1
 105E7  90fe1e    MOV    DPTR, #p_e1
-105EA  121f94    LCALL  sub_11F94
-105ED  121b32    LCALL  sub_11B32
-105F0  121a27    LCALL  sub_11A27
+105EA  121f94    LCALL  read_long_xdata_b1
+105ED  121b32    LCALL  float_mul_b1
+105F0  121a27    LCALL  float_add_b1
 105F3  9014aa    MOV    DPTR, #energy
-105F6  121fb0    LCALL  sub_11FB0
+105F6  121fb0    LCALL  write_long_xdata_b1
 105F9  9014aa    MOV    DPTR, #energy
-105FC  121f94    LCALL  sub_11F94
-105FF  12201f    LCALL  sub_1201F
+105FC  121f94    LCALL  read_long_xdata_b1
+105FF  12201f    LCALL  long_push_b1
 10602  901542    MOV    DPTR, #1542h
-10605  121f94    LCALL  sub_11F94
-10608  12201f    LCALL  sub_1201F
+10605  121f94    LCALL  read_long_xdata_b1
+10608  12201f    LCALL  long_push_b1
 1060B  90fe22    MOV    DPTR, #p_e2
-1060E  121f94    LCALL  sub_11F94
-10611  121b32    LCALL  sub_11B32
-10614  12201f    LCALL  sub_1201F
+1060E  121f94    LCALL  read_long_xdata_b1
+10611  121b32    LCALL  float_mul_b1
+10614  12201f    LCALL  long_push_b1
 10617  901542    MOV    DPTR, #1542h
-1061A  121f94    LCALL  sub_11F94
-1061D  121b32    LCALL  sub_11B32
-10620  121a27    LCALL  sub_11A27
+1061A  121f94    LCALL  read_long_xdata_b1
+1061D  121b32    LCALL  float_mul_b1
+10620  121a27    LCALL  float_add_b1
 10623  9014aa    MOV    DPTR, #energy
-10626  121fb0    LCALL  sub_11FB0
+10626  121fb0    LCALL  write_long_xdata_b1
 10629  7f00      MOV    R7, #00h
 1062B  7e00      MOV    R6, #00h
 1062D  7d00      MOV    R5, #00h
 1062F  7c00      MOV    R4, #00h
-10631  12201f    LCALL  sub_1201F
+10631  12201f    LCALL  long_push_b1
 10634  9014aa    MOV    DPTR, #energy
-10637  121f94    LCALL  sub_11F94
-1063A  121c59    LCALL  sub_11C59
+10637  121f94    LCALL  read_long_xdata_b1
+1063A  121c59    LCALL  float_compare_b1
 1063D  500a      JNC    L10649
 1063F  9014aa    MOV    DPTR, #energy
-10642  121fbc    LCALL  sub_11FBC
+10642  121fbc    LCALL  write_long_constant_b1
 10645  00000000  DB     constant
 L10649:
 10649  9014aa    MOV    DPTR, #energy
-1064C  121f94    LCALL  sub_11F94
+1064C  121f94    LCALL  read_long_xdata_b1
 1064F  22        RET    
 
 ; ---- peak_measure ----  centre, width and limits of one peak; 1 = rejected
@@ -30735,7 +30735,7 @@ L10676:
 10678  7e00      MOV    R6, #00h
 1067A  7d00      MOV    R5, #00h
 1067C  7c00      MOV    R4, #00h
-1067E  12201f    LCALL  sub_1201F
+1067E  12201f    LCALL  long_push_b1
 10681  e52a      MOV    A, i
 10683  75f004    MOV    B, #04h
 10686  a4        MUL    AB
@@ -30744,8 +30744,8 @@ L10676:
 1068B  e5f0      MOV    A, B
 1068D  340a      ADDC   A, #0Ah
 1068F  f583      MOV    DPH, A
-10691  121f94    LCALL  sub_11F94
-10694  121c59    LCALL  sub_11C59
+10691  121f94    LCALL  read_long_xdata_b1
+10694  121c59    LCALL  float_compare_b1
 10697  5003      JNC    L1069C
 10699  020763    LJMP   L10763
 L1069C:
@@ -30757,19 +30757,19 @@ L1069C:
 106A6  e5f0      MOV    A, B
 106A8  340a      ADDC   A, #0Ah
 106AA  f583      MOV    DPH, A
-106AC  121f94    LCALL  sub_11F94
-106AF  12201f    LCALL  sub_1201F
+106AC  121f94    LCALL  read_long_xdata_b1
+106AF  12201f    LCALL  long_push_b1
 106B2  7f00      MOV    R7, #00h
 106B4  7e00      MOV    R6, #00h
 106B6  7d00      MOV    R5, #00h
 106B8  7c00      MOV    R4, #00h
-106BA  121c59    LCALL  sub_11C59
+106BA  121c59    LCALL  float_compare_b1
 106BD  7024      JNZ    L106E3
 106BF  ff        MOV    R7, A
 106C0  fe        MOV    R6, A
 106C1  fd        MOV    R5, A
 106C2  fc        MOV    R4, A
-106C3  12201f    LCALL  sub_1201F
+106C3  12201f    LCALL  long_push_b1
 106C6  e52a      MOV    A, i
 106C8  75f004    MOV    B, #04h
 106CB  a4        MUL    AB
@@ -30778,8 +30778,8 @@ L1069C:
 106D0  e5f0      MOV    A, B
 106D2  340a      ADDC   A, #0Ah
 106D4  f583      MOV    DPH, A
-106D6  121f94    LCALL  sub_11F94
-106D9  121c59    LCALL  sub_11C59
+106D6  121f94    LCALL  read_long_xdata_b1
+106D9  121c59    LCALL  float_compare_b1
 106DC  603d      JZ     L1071B
 106DE  403b      JC     L1071B
 106E0  020763    LJMP   L10763
@@ -30788,7 +30788,7 @@ L106E3:
 106E5  7e00      MOV    R6, #00h
 106E7  7d00      MOV    R5, #00h
 106E9  7c00      MOV    R4, #00h
-106EB  12201f    LCALL  sub_1201F
+106EB  12201f    LCALL  long_push_b1
 106EE  e52a      MOV    A, i
 106F0  75f004    MOV    B, #04h
 106F3  a4        MUL    AB
@@ -30799,24 +30799,24 @@ L106E3:
 106FB  ea        MOV    A, R2
 106FC  340a      ADDC   A, #0Ah
 106FE  f583      MOV    DPH, A
-10700  121f94    LCALL  sub_11F94
-10703  12201f    LCALL  sub_1201F
+10700  121f94    LCALL  read_long_xdata_b1
+10703  12201f    LCALL  long_push_b1
 10706  7405      MOV    A, #05h
 10708  2b        ADD    A, R3
 10709  f582      MOV    DPL, A
 1070B  ea        MOV    A, R2
 1070C  340a      ADDC   A, #0Ah
 1070E  f583      MOV    DPH, A
-10710  121f94    LCALL  sub_11F94
-10713  121b32    LCALL  sub_11B32
-10716  121c59    LCALL  sub_11C59
+10710  121f94    LCALL  read_long_xdata_b1
+10713  121b32    LCALL  float_mul_b1
+10716  121c59    LCALL  float_compare_b1
 10719  5048      JNC    L10763
 L1071B:
 1071B  7f00      MOV    R7, #00h
 1071D  7e00      MOV    R6, #00h
 1071F  7d00      MOV    R5, #00h
 10721  7c00      MOV    R4, #00h
-10723  12201f    LCALL  sub_1201F
+10723  12201f    LCALL  long_push_b1
 10726  e52a      MOV    A, i
 10728  75f004    MOV    B, #04h
 1072B  a4        MUL    AB
@@ -30825,15 +30825,15 @@ L1071B:
 10730  e5f0      MOV    A, B
 10732  340a      ADDC   A, #0Ah
 10734  f583      MOV    DPH, A
-10736  121f94    LCALL  sub_11F94
-10739  121c59    LCALL  sub_11C59
+10736  121f94    LCALL  read_long_xdata_b1
+10739  121c59    LCALL  float_compare_b1
 1073C  6025      JZ     L10763
 1073E  4023      JC     L10763
 10740  7f00      MOV    R7, #00h
 10742  7e00      MOV    R6, #00h
 10744  7d00      MOV    R5, #00h
 10746  7c00      MOV    R4, #00h
-10748  12201f    LCALL  sub_1201F
+10748  12201f    LCALL  long_push_b1
 1074B  e52a      MOV    A, i
 1074D  75f004    MOV    B, #04h
 10750  a4        MUL    AB
@@ -30842,8 +30842,8 @@ L1071B:
 10755  e5f0      MOV    A, B
 10757  340a      ADDC   A, #0Ah
 10759  f583      MOV    DPH, A
-1075B  121f94    LCALL  sub_11F94
-1075E  121c59    LCALL  sub_11C59
+1075B  121f94    LCALL  read_long_xdata_b1
+1075E  121c59    LCALL  float_compare_b1
 10761  4005      JC     L10768
 L10763:
 10763  052a      INC    i
@@ -30876,9 +30876,9 @@ L10784:
 1078B  f0        MOVX   @DPTR, A
 1078C  ac2a      MOV    R4, i
 1078E  e4        CLR    A
-1078F  121cb2    LCALL  sub_11CB2
+1078F  121cb2    LCALL  char_to_float_b1
 10792  901255    MOV    DPTR, #this_ch
-10795  121fb0    LCALL  sub_11FB0
+10795  121fb0    LCALL  write_long_xdata_b1
 10798  e52a      MOV    A, i
 1079A  75f004    MOV    B, #04h
 1079D  a4        MUL    AB
@@ -30889,23 +30889,23 @@ L10784:
 107A5  ea        MOV    A, R2
 107A6  340a      ADDC   A, #0Ah
 107A8  f583      MOV    DPH, A
-107AA  121f94    LCALL  sub_11F94
-107AD  12201f    LCALL  sub_1201F
+107AA  121f94    LCALL  read_long_xdata_b1
+107AD  12201f    LCALL  long_push_b1
 107B0  7405      MOV    A, #05h
 107B2  2b        ADD    A, R3
 107B3  f582      MOV    DPL, A
 107B5  ea        MOV    A, R2
 107B6  340a      ADDC   A, #0Ah
 107B8  f583      MOV    DPH, A
-107BA  121f94    LCALL  sub_11F94
-107BD  121c59    LCALL  sub_11C59
+107BA  121f94    LCALL  read_long_xdata_b1
+107BD  121c59    LCALL  float_compare_b1
 107C0  7003      JNZ    L107C5
 107C2  7f01      MOV    R7, #01h
 107C4  22        RET    
 L107C5:
 107C5  901255    MOV    DPTR, #this_ch
-107C8  121f94    LCALL  sub_11F94
-107CB  12201f    LCALL  sub_1201F
+107C8  121f94    LCALL  read_long_xdata_b1
+107CB  12201f    LCALL  long_push_b1
 107CE  e52a      MOV    A, i
 107D0  75f004    MOV    B, #04h
 107D3  a4        MUL    AB
@@ -30916,16 +30916,16 @@ L107C5:
 107DB  ea        MOV    A, R2
 107DC  340a      ADDC   A, #0Ah
 107DE  f583      MOV    DPH, A
-107E0  121f94    LCALL  sub_11F94
-107E3  12201f    LCALL  sub_1201F
+107E0  121f94    LCALL  read_long_xdata_b1
+107E3  12201f    LCALL  long_push_b1
 107E6  7409      MOV    A, #09h
 107E8  2b        ADD    A, R3
 107E9  f582      MOV    DPL, A
 107EB  ea        MOV    A, R2
 107EC  340a      ADDC   A, #0Ah
 107EE  f583      MOV    DPH, A
-107F0  121f94    LCALL  sub_11F94
-107F3  12201f    LCALL  sub_1201F
+107F0  121f94    LCALL  read_long_xdata_b1
+107F3  12201f    LCALL  long_push_b1
 107F6  e52a      MOV    A, i
 107F8  75f004    MOV    B, #04h
 107FB  a4        MUL    AB
@@ -30934,39 +30934,39 @@ L107C5:
 10800  e5f0      MOV    A, B
 10802  340a      ADDC   A, #0Ah
 10804  f583      MOV    DPH, A
-10806  121f94    LCALL  sub_11F94
-10809  121a23    LCALL  sub_11A23
-1080C  121baa    LCALL  sub_11BAA
-1080F  121a27    LCALL  sub_11A27
+10806  121f94    LCALL  read_long_xdata_b1
+10809  121a23    LCALL  float_sub_b1
+1080C  121baa    LCALL  float_div_b1
+1080F  121a27    LCALL  float_add_b1
 10812  901255    MOV    DPTR, #this_ch
-10815  121fb0    LCALL  sub_11FB0
+10815  121fb0    LCALL  write_long_xdata_b1
 10818  7f40      MOV    R7, #40h
 1081A  7e00      MOV    R6, #00h
 1081C  7d00      MOV    R5, #00h
 1081E  7c00      MOV    R4, #00h
-10820  12201f    LCALL  sub_1201F
+10820  12201f    LCALL  long_push_b1
 10823  901255    MOV    DPTR, #this_ch
-10826  121f94    LCALL  sub_11F94
-10829  121c59    LCALL  sub_11C59
+10826  121f94    LCALL  read_long_xdata_b1
+10829  121c59    LCALL  float_compare_b1
 1082C  501b      JNC    L10849
 1082E  7f43      MOV    R7, #43h
 10830  7e7d      MOV    R6, #7Dh
 10832  7d00      MOV    R5, #00h
 10834  7c00      MOV    R4, #00h
-10836  12201f    LCALL  sub_1201F
+10836  12201f    LCALL  long_push_b1
 10839  901255    MOV    DPTR, #this_ch
-1083C  121f94    LCALL  sub_11F94
-1083F  121c59    LCALL  sub_11C59
+1083C  121f94    LCALL  read_long_xdata_b1
+1083F  121c59    LCALL  float_compare_b1
 10842  6005      JZ     L10849
 10844  4003      JC     L10849
 10846  7f01      MOV    R7, #01h
 10848  22        RET    
 L10849:
 10849  901255    MOV    DPTR, #this_ch
-1084C  121f94    LCALL  sub_11F94
+1084C  121f94    LCALL  read_long_xdata_b1
 1084F  1205a3    LCALL  channel_to_energy_b1
 10852  901471    MOV    DPTR, #f_target
-10855  121fb0    LCALL  sub_11FB0
+10855  121fb0    LCALL  write_long_xdata_b1
 10858  90fe04    MOV    DPTR, #p_range
 1085B  e0        MOVX   A, @DPTR
 1085C  25e0      ADD    A, ACC
@@ -30976,21 +30976,21 @@ L10849:
 10864  e4        CLR    A
 10865  3413      ADDC   A, #13h
 10867  f583      MOV    DPH, A
-10869  121f94    LCALL  sub_11F94
-1086C  12201f    LCALL  sub_1201F
+10869  121f94    LCALL  read_long_xdata_b1
+1086C  12201f    LCALL  long_push_b1
 1086F  901471    MOV    DPTR, #f_target
-10872  121f94    LCALL  sub_11F94
-10875  12211b    LCALL  sub_1211B
-10878  121baa    LCALL  sub_11BAA
-1087B  12201f    LCALL  sub_1201F
+10872  121f94    LCALL  read_long_xdata_b1
+10875  12211b    LCALL  sqrt_b1
+10878  121baa    LCALL  float_div_b1
+1087B  12201f    LCALL  long_push_b1
 1087E  901471    MOV    DPTR, #f_target
-10881  121f94    LCALL  sub_11F94
-10884  121b32    LCALL  sub_11B32
+10881  121f94    LCALL  read_long_xdata_b1
+10884  121b32    LCALL  float_mul_b1
 10887  901471    MOV    DPTR, #f_target
-1088A  121fb0    LCALL  sub_11FB0
+1088A  121fb0    LCALL  write_long_xdata_b1
 1088D  901471    MOV    DPTR, #f_target
-10890  121f94    LCALL  sub_11F94
-10893  12201f    LCALL  sub_1201F
+10890  121f94    LCALL  read_long_xdata_b1
+10893  12201f    LCALL  long_push_b1
 10896  90fe04    MOV    DPTR, #p_range
 10899  e0        MOVX   A, @DPTR
 1089A  ff        MOV    R7, A
@@ -31010,33 +31010,33 @@ L108A9:
 108AB  fd        MOV    R5, A
 108AC  ac06      MOV    R4, 06h
 108AE  ec        MOV    A, R4
-108AF  121cae    LCALL  sub_11CAE
-108B2  121baa    LCALL  sub_11BAA
+108AF  121cae    LCALL  int_to_float_b1
+108B2  121baa    LCALL  float_div_b1
 108B5  901471    MOV    DPTR, #f_target
-108B8  121fb0    LCALL  sub_11FB0
+108B8  121fb0    LCALL  write_long_xdata_b1
 108BB  901471    MOV    DPTR, #f_target
-108BE  121f94    LCALL  sub_11F94
-108C1  12201f    LCALL  sub_1201F
+108BE  121f94    LCALL  read_long_xdata_b1
+108C1  12201f    LCALL  long_push_b1
 108C4  7f3c      MOV    R7, #3Ch
 108C6  7e75      MOV    R6, #75h
 108C8  7dc2      MOV    R5, #C2h
 108CA  7c8f      MOV    R4, #8Fh
-108CC  121b32    LCALL  sub_11B32
+108CC  121b32    LCALL  float_mul_b1
 108CF  901471    MOV    DPTR, #f_target
-108D2  121fb0    LCALL  sub_11FB0
+108D2  121fb0    LCALL  write_long_xdata_b1
 108D5  901471    MOV    DPTR, #f_target
-108D8  121f94    LCALL  sub_11F94
-108DB  12201f    LCALL  sub_1201F
+108D8  121f94    LCALL  read_long_xdata_b1
+108DB  12201f    LCALL  long_push_b1
 108DE  7f3f      MOV    R7, #3Fh
 108E0  7e00      MOV    R6, #00h
 108E2  7d00      MOV    R5, #00h
 108E4  7c00      MOV    R4, #00h
-108E6  121a27    LCALL  sub_11A27
+108E6  121a27    LCALL  float_add_b1
 108E9  901471    MOV    DPTR, #f_target
-108EC  121fb0    LCALL  sub_11FB0
+108EC  121fb0    LCALL  write_long_xdata_b1
 108EF  901471    MOV    DPTR, #f_target
-108F2  121f94    LCALL  sub_11F94
-108F5  121ce6    LCALL  sub_11CE6
+108F2  121f94    LCALL  read_long_xdata_b1
+108F5  121ce6    LCALL  float_to_int_b1
 108F8  901475    MOV    DPTR, #search_width
 108FB  ef        MOV    A, R7
 108FC  f0        MOVX   @DPTR, A
@@ -31083,7 +31083,7 @@ L1091E:
 1093A  7e00      MOV    R6, #00h
 1093C  7d00      MOV    R5, #00h
 1093E  7c00      MOV    R4, #00h
-10940  12201f    LCALL  sub_1201F
+10940  12201f    LCALL  long_push_b1
 10943  e52a      MOV    A, i
 10945  75f004    MOV    B, #04h
 10948  a4        MUL    AB
@@ -31092,8 +31092,8 @@ L1091E:
 1094D  e5f0      MOV    A, B
 1094F  340a      ADDC   A, #0Ah
 10951  f583      MOV    DPH, A
-10953  121f94    LCALL  sub_11F94
-10956  121c59    LCALL  sub_11C59
+10953  121f94    LCALL  read_long_xdata_b1
+10956  121c59    LCALL  float_compare_b1
 10959  6002      JZ     L1095D
 1095B  5004      JNC    L10961
 L1095D:
@@ -31111,9 +31111,9 @@ L10961:
 10970  e5f0      MOV    A, B
 10972  3402      ADDC   A, #02h
 10974  f583      MOV    DPH, A
-10976  121f94    LCALL  sub_11F94
+10976  121f94    LCALL  read_long_xdata_b1
 10979  901476    MOV    DPTR, #bg_right
-1097C  121fb0    LCALL  sub_11FB0
+1097C  121fb0    LCALL  write_long_xdata_b1
 1097F  901475    MOV    DPTR, #search_width
 10982  e0        MOVX   A, @DPTR
 10983  ff        MOV    R7, A
@@ -31159,7 +31159,7 @@ L1099E:
 109BB  7e00      MOV    R6, #00h
 109BD  7d00      MOV    R5, #00h
 109BF  7c00      MOV    R4, #00h
-109C1  12201f    LCALL  sub_1201F
+109C1  12201f    LCALL  long_push_b1
 109C4  e52a      MOV    A, i
 109C6  75f004    MOV    B, #04h
 109C9  a4        MUL    AB
@@ -31168,8 +31168,8 @@ L1099E:
 109CE  e5f0      MOV    A, B
 109D0  340a      ADDC   A, #0Ah
 109D2  f583      MOV    DPH, A
-109D4  121f94    LCALL  sub_11F94
-109D7  121c59    LCALL  sub_11C59
+109D4  121f94    LCALL  read_long_xdata_b1
+109D7  121c59    LCALL  float_compare_b1
 109DA  4004      JC     L109E0
 109DC  152a      DEC    i
 109DE  80be      SJMP   L1099E
@@ -31186,9 +31186,9 @@ L109E0:
 109F0  e5f0      MOV    A, B
 109F2  3402      ADDC   A, #02h
 109F4  f583      MOV    DPH, A
-109F6  121f94    LCALL  sub_11F94
+109F6  121f94    LCALL  read_long_xdata_b1
 109F9  90147a    MOV    DPTR, #bg_left
-109FC  121fb0    LCALL  sub_11FB0
+109FC  121fb0    LCALL  write_long_xdata_b1
 109FF  9013f6    MOV    DPTR, #pk_right
 10A02  e0        MOVX   A, @DPTR
 10A03  ff        MOV    R7, A
@@ -31198,12 +31198,12 @@ L109E0:
 10A0A  22        RET    
 L10A0B:
 10A0B  90147a    MOV    DPTR, #bg_left
-10A0E  121f94    LCALL  sub_11F94
-10A11  12201f    LCALL  sub_1201F
+10A0E  121f94    LCALL  read_long_xdata_b1
+10A11  12201f    LCALL  long_push_b1
 10A14  901476    MOV    DPTR, #bg_right
-10A17  121f94    LCALL  sub_11F94
-10A1A  121a23    LCALL  sub_11A23
-10A1D  12201f    LCALL  sub_1201F
+10A17  121f94    LCALL  read_long_xdata_b1
+10A1A  121a23    LCALL  float_sub_b1
+10A1D  12201f    LCALL  long_push_b1
 10A20  9013f5    MOV    DPTR, #pk_left
 10A23  e0        MOVX   A, @DPTR
 10A24  ff        MOV    R7, A
@@ -31213,25 +31213,25 @@ L10A0B:
 10A2A  9f        SUBB   A, R7
 10A2B  fc        MOV    R4, A
 10A2C  e4        CLR    A
-10A2D  121cb2    LCALL  sub_11CB2
-10A30  121baa    LCALL  sub_11BAA
+10A2D  121cb2    LCALL  char_to_float_b1
+10A30  121baa    LCALL  float_div_b1
 10A33  90141d    MOV    DPTR, #bg_slope
-10A36  121fb0    LCALL  sub_11FB0
+10A36  121fb0    LCALL  write_long_xdata_b1
 10A39  9013f5    MOV    DPTR, #pk_left
 10A3C  e0        MOVX   A, @DPTR
 10A3D  fc        MOV    R4, A
 10A3E  e4        CLR    A
-10A3F  121cb2    LCALL  sub_11CB2
-10A42  12201f    LCALL  sub_1201F
+10A3F  121cb2    LCALL  char_to_float_b1
+10A42  12201f    LCALL  long_push_b1
 10A45  90141d    MOV    DPTR, #bg_slope
-10A48  121f94    LCALL  sub_11F94
-10A4B  121b32    LCALL  sub_11B32
-10A4E  12201f    LCALL  sub_1201F
+10A48  121f94    LCALL  read_long_xdata_b1
+10A4B  121b32    LCALL  float_mul_b1
+10A4E  12201f    LCALL  long_push_b1
 10A51  90147a    MOV    DPTR, #bg_left
-10A54  121f94    LCALL  sub_11F94
-10A57  121a23    LCALL  sub_11A23
+10A54  121f94    LCALL  read_long_xdata_b1
+10A57  121a23    LCALL  float_sub_b1
 10A5A  901419    MOV    DPTR, #bg_offset
-10A5D  121fb0    LCALL  sub_11FB0
+10A5D  121fb0    LCALL  write_long_xdata_b1
 10A60  901540    MOV    DPTR, #filt_src
 10A63  e0        MOVX   A, @DPTR
 10A64  fe        MOV    R6, A
@@ -31250,15 +31250,15 @@ L10A69:
 10A74  ee        MOV    A, R6
 10A75  340a      ADDC   A, #0Ah
 10A77  f583      MOV    DPH, A
-10A79  121f94    LCALL  sub_11F94
-10A7C  12201f    LCALL  sub_1201F
+10A79  121f94    LCALL  read_long_xdata_b1
+10A7C  12201f    LCALL  long_push_b1
 10A7F  7fbf      MOV    R7, #BFh
 10A81  7e80      MOV    R6, #80h
 10A83  7d00      MOV    R5, #00h
 10A85  7c00      MOV    R4, #00h
-10A87  121b32    LCALL  sub_11B32
+10A87  121b32    LCALL  float_mul_b1
 10A8A  90147e    MOV    DPTR, #step_a
-10A8D  121fb0    LCALL  sub_11FB0
+10A8D  121fb0    LCALL  write_long_xdata_b1
 10A90  901540    MOV    DPTR, #filt_src
 10A93  e0        MOVX   A, @DPTR
 10A94  fe        MOV    R6, A
@@ -31277,7 +31277,7 @@ L10A99:
 10AA4  ee        MOV    A, R6
 10AA5  340e      ADDC   A, #0Eh
 10AA7  f583      MOV    DPH, A
-10AA9  121f94    LCALL  sub_11F94
+10AA9  121f94    LCALL  read_long_xdata_b1
 10AAC  ec        MOV    A, R4
 10AAD  4d        ORL    A, R5
 10AAE  4e        ORL    A, R6
@@ -31287,8 +31287,8 @@ L10A99:
 10AB4  22        RET    
 L10AB5:
 10AB5  90147e    MOV    DPTR, #step_a
-10AB8  121f94    LCALL  sub_11F94
-10ABB  12201f    LCALL  sub_1201F
+10AB8  121f94    LCALL  read_long_xdata_b1
+10ABB  12201f    LCALL  long_push_b1
 10ABE  901540    MOV    DPTR, #filt_src
 10AC1  e0        MOVX   A, @DPTR
 10AC2  fe        MOV    R6, A
@@ -31307,10 +31307,10 @@ L10AC7:
 10AD2  ee        MOV    A, R6
 10AD3  340e      ADDC   A, #0Eh
 10AD5  f583      MOV    DPH, A
-10AD7  121f94    LCALL  sub_11F94
-10ADA  121baa    LCALL  sub_11BAA
+10AD7  121f94    LCALL  read_long_xdata_b1
+10ADA  121baa    LCALL  float_div_b1
 10ADD  90147e    MOV    DPTR, #step_a
-10AE0  121fb0    LCALL  sub_11FB0
+10AE0  121fb0    LCALL  write_long_xdata_b1
 10AE3  901540    MOV    DPTR, #filt_src
 10AE6  e0        MOVX   A, @DPTR
 10AE7  fe        MOV    R6, A
@@ -31329,18 +31329,18 @@ L10AEC:
 10AF7  ee        MOV    A, R6
 10AF8  340e      ADDC   A, #0Eh
 10AFA  f583      MOV    DPH, A
-10AFC  121f94    LCALL  sub_11F94
-10AFF  12201f    LCALL  sub_1201F
+10AFC  121f94    LCALL  read_long_xdata_b1
+10AFF  12201f    LCALL  long_push_b1
 10B02  90147e    MOV    DPTR, #step_a
-10B05  121f94    LCALL  sub_11F94
-10B08  121b32    LCALL  sub_11B32
-10B0B  12201f    LCALL  sub_1201F
+10B05  121f94    LCALL  read_long_xdata_b1
+10B08  121b32    LCALL  float_mul_b1
+10B0B  12201f    LCALL  long_push_b1
 10B0E  7f40      MOV    R7, #40h
 10B10  7e00      MOV    R6, #00h
 10B12  7d00      MOV    R5, #00h
 10B14  7c00      MOV    R4, #00h
-10B16  121baa    LCALL  sub_11BAA
-10B19  12201f    LCALL  sub_1201F
+10B16  121baa    LCALL  float_div_b1
+10B19  12201f    LCALL  long_push_b1
 10B1C  901540    MOV    DPTR, #filt_src
 10B1F  e0        MOVX   A, @DPTR
 10B20  fe        MOV    R6, A
@@ -31359,13 +31359,13 @@ L10B25:
 10B30  ee        MOV    A, R6
 10B31  340a      ADDC   A, #0Ah
 10B33  f583      MOV    DPH, A
-10B35  121f94    LCALL  sub_11F94
-10B38  121a27    LCALL  sub_11A27
-10B3B  12201f    LCALL  sub_1201F
+10B35  121f94    LCALL  read_long_xdata_b1
+10B38  121a27    LCALL  float_add_b1
+10B3B  12201f    LCALL  long_push_b1
 10B3E  90147e    MOV    DPTR, #step_a
-10B41  121f94    LCALL  sub_11F94
-10B44  121b32    LCALL  sub_11B32
-10B47  12201f    LCALL  sub_1201F
+10B41  121f94    LCALL  read_long_xdata_b1
+10B44  121b32    LCALL  float_mul_b1
+10B47  12201f    LCALL  long_push_b1
 10B4A  901540    MOV    DPTR, #filt_src
 10B4D  e0        MOVX   A, @DPTR
 10B4E  fe        MOV    R6, A
@@ -31384,10 +31384,10 @@ L10B53:
 10B5E  ee        MOV    A, R6
 10B5F  3402      ADDC   A, #02h
 10B61  f583      MOV    DPH, A
-10B63  121f94    LCALL  sub_11F94
-10B66  121a27    LCALL  sub_11A27
+10B63  121f94    LCALL  read_long_xdata_b1
+10B66  121a27    LCALL  float_add_b1
 10B69  901486    MOV    DPTR, #top_a
-10B6C  121fb0    LCALL  sub_11FB0
+10B6C  121fb0    LCALL  write_long_xdata_b1
 10B6F  901540    MOV    DPTR, #filt_src
 10B72  e0        MOVX   A, @DPTR
 10B73  fe        MOV    R6, A
@@ -31406,15 +31406,15 @@ L10B78:
 10B83  ee        MOV    A, R6
 10B84  340a      ADDC   A, #0Ah
 10B86  f583      MOV    DPH, A
-10B88  121f94    LCALL  sub_11F94
-10B8B  12201f    LCALL  sub_1201F
+10B88  121f94    LCALL  read_long_xdata_b1
+10B8B  12201f    LCALL  long_push_b1
 10B8E  7fbf      MOV    R7, #BFh
 10B90  7e80      MOV    R6, #80h
 10B92  7d00      MOV    R5, #00h
 10B94  7c00      MOV    R4, #00h
-10B96  121b32    LCALL  sub_11B32
+10B96  121b32    LCALL  float_mul_b1
 10B99  901482    MOV    DPTR, #step_b
-10B9C  121fb0    LCALL  sub_11FB0
+10B9C  121fb0    LCALL  write_long_xdata_b1
 10B9F  901540    MOV    DPTR, #filt_src
 10BA2  e0        MOVX   A, @DPTR
 10BA3  fe        MOV    R6, A
@@ -31433,7 +31433,7 @@ L10BA8:
 10BB3  ee        MOV    A, R6
 10BB4  340e      ADDC   A, #0Eh
 10BB6  f583      MOV    DPH, A
-10BB8  121f94    LCALL  sub_11F94
+10BB8  121f94    LCALL  read_long_xdata_b1
 10BBB  ec        MOV    A, R4
 10BBC  4d        ORL    A, R5
 10BBD  4e        ORL    A, R6
@@ -31443,8 +31443,8 @@ L10BA8:
 10BC3  22        RET    
 L10BC4:
 10BC4  901482    MOV    DPTR, #step_b
-10BC7  121f94    LCALL  sub_11F94
-10BCA  12201f    LCALL  sub_1201F
+10BC7  121f94    LCALL  read_long_xdata_b1
+10BCA  12201f    LCALL  long_push_b1
 10BCD  901540    MOV    DPTR, #filt_src
 10BD0  e0        MOVX   A, @DPTR
 10BD1  fe        MOV    R6, A
@@ -31463,10 +31463,10 @@ L10BD6:
 10BE1  ee        MOV    A, R6
 10BE2  340e      ADDC   A, #0Eh
 10BE4  f583      MOV    DPH, A
-10BE6  121f94    LCALL  sub_11F94
-10BE9  121baa    LCALL  sub_11BAA
+10BE6  121f94    LCALL  read_long_xdata_b1
+10BE9  121baa    LCALL  float_div_b1
 10BEC  901482    MOV    DPTR, #step_b
-10BEF  121fb0    LCALL  sub_11FB0
+10BEF  121fb0    LCALL  write_long_xdata_b1
 10BF2  901540    MOV    DPTR, #filt_src
 10BF5  e0        MOVX   A, @DPTR
 10BF6  fe        MOV    R6, A
@@ -31487,30 +31487,30 @@ L10BFB:
 10C09  ea        MOV    A, R2
 10C0A  3402      ADDC   A, #02h
 10C0C  f583      MOV    DPH, A
-10C0E  121f94    LCALL  sub_11F94
+10C0E  121f94    LCALL  read_long_xdata_b1
 10C11  90148a    MOV    DPTR, #top_b
-10C14  121fb0    LCALL  sub_11FB0
+10C14  121fb0    LCALL  write_long_xdata_b1
 10C17  90148a    MOV    DPTR, #top_b
-10C1A  121f94    LCALL  sub_11F94
-10C1D  12201f    LCALL  sub_1201F
+10C1A  121f94    LCALL  read_long_xdata_b1
+10C1D  12201f    LCALL  long_push_b1
 10C20  7409      MOV    A, #09h
 10C22  2b        ADD    A, R3
 10C23  f582      MOV    DPL, A
 10C25  ea        MOV    A, R2
 10C26  340e      ADDC   A, #0Eh
 10C28  f583      MOV    DPH, A
-10C2A  121f94    LCALL  sub_11F94
-10C2D  12201f    LCALL  sub_1201F
+10C2A  121f94    LCALL  read_long_xdata_b1
+10C2D  12201f    LCALL  long_push_b1
 10C30  901482    MOV    DPTR, #step_b
-10C33  121f94    LCALL  sub_11F94
-10C36  121b32    LCALL  sub_11B32
-10C39  12201f    LCALL  sub_1201F
+10C33  121f94    LCALL  read_long_xdata_b1
+10C36  121b32    LCALL  float_mul_b1
+10C39  12201f    LCALL  long_push_b1
 10C3C  7f40      MOV    R7, #40h
 10C3E  7e00      MOV    R6, #00h
 10C40  7d00      MOV    R5, #00h
 10C42  7c00      MOV    R4, #00h
-10C44  121baa    LCALL  sub_11BAA
-10C47  12201f    LCALL  sub_1201F
+10C44  121baa    LCALL  float_div_b1
+10C47  12201f    LCALL  long_push_b1
 10C4A  901540    MOV    DPTR, #filt_src
 10C4D  e0        MOVX   A, @DPTR
 10C4E  fe        MOV    R6, A
@@ -31529,72 +31529,72 @@ L10C53:
 10C5E  ee        MOV    A, R6
 10C5F  340a      ADDC   A, #0Ah
 10C61  f583      MOV    DPH, A
-10C63  121f94    LCALL  sub_11F94
-10C66  121a27    LCALL  sub_11A27
-10C69  12201f    LCALL  sub_1201F
+10C63  121f94    LCALL  read_long_xdata_b1
+10C66  121a27    LCALL  float_add_b1
+10C69  12201f    LCALL  long_push_b1
 10C6C  901482    MOV    DPTR, #step_b
-10C6F  121f94    LCALL  sub_11F94
-10C72  121b32    LCALL  sub_11B32
-10C75  121a27    LCALL  sub_11A27
+10C6F  121f94    LCALL  read_long_xdata_b1
+10C72  121b32    LCALL  float_mul_b1
+10C75  121a27    LCALL  float_add_b1
 10C78  90148a    MOV    DPTR, #top_b
-10C7B  121fb0    LCALL  sub_11FB0
+10C7B  121fb0    LCALL  write_long_xdata_b1
 10C7E  90147e    MOV    DPTR, #step_a
-10C81  121f94    LCALL  sub_11F94
+10C81  121f94    LCALL  read_long_xdata_b1
 10C84  1220e4    LCALL  fabs_b1
-10C87  12201f    LCALL  sub_1201F
+10C87  12201f    LCALL  long_push_b1
 10C8A  901482    MOV    DPTR, #step_b
-10C8D  121f94    LCALL  sub_11F94
+10C8D  121f94    LCALL  read_long_xdata_b1
 10C90  1220e4    LCALL  fabs_b1
-10C93  121c59    LCALL  sub_11C59
+10C93  121c59    LCALL  float_compare_b1
 10C96  504c      JNC    L10CE4
 10C98  7f3f      MOV    R7, #3Fh
 10C9A  7e80      MOV    R6, #80h
 10C9C  7d00      MOV    R5, #00h
 10C9E  7c00      MOV    R4, #00h
-10CA0  12201f    LCALL  sub_1201F
+10CA0  12201f    LCALL  long_push_b1
 10CA3  901255    MOV    DPTR, #this_ch
-10CA6  121f94    LCALL  sub_11F94
-10CA9  121a27    LCALL  sub_11A27
+10CA6  121f94    LCALL  read_long_xdata_b1
+10CA9  121a27    LCALL  float_add_b1
 10CAC  901415    MOV    DPTR, #pk_centre
-10CAF  121fb0    LCALL  sub_11FB0
+10CAF  121fb0    LCALL  write_long_xdata_b1
 10CB2  901415    MOV    DPTR, #pk_centre
-10CB5  121f94    LCALL  sub_11F94
-10CB8  12201f    LCALL  sub_1201F
+10CB5  121f94    LCALL  read_long_xdata_b1
+10CB8  12201f    LCALL  long_push_b1
 10CBB  90141d    MOV    DPTR, #bg_slope
-10CBE  121f94    LCALL  sub_11F94
-10CC1  121b32    LCALL  sub_11B32
-10CC4  12201f    LCALL  sub_1201F
+10CBE  121f94    LCALL  read_long_xdata_b1
+10CC1  121b32    LCALL  float_mul_b1
+10CC4  12201f    LCALL  long_push_b1
 10CC7  901419    MOV    DPTR, #bg_offset
-10CCA  121f94    LCALL  sub_11F94
-10CCD  12201f    LCALL  sub_1201F
+10CCA  121f94    LCALL  read_long_xdata_b1
+10CCD  12201f    LCALL  long_push_b1
 10CD0  90148a    MOV    DPTR, #top_b
-10CD3  121f94    LCALL  sub_11F94
-10CD6  121a23    LCALL  sub_11A23
-10CD9  121a23    LCALL  sub_11A23
+10CD3  121f94    LCALL  read_long_xdata_b1
+10CD6  121a23    LCALL  float_sub_b1
+10CD9  121a23    LCALL  float_sub_b1
 10CDC  901411    MOV    DPTR, #pk_height
-10CDF  121fb0    LCALL  sub_11FB0
+10CDF  121fb0    LCALL  write_long_xdata_b1
 10CE2  803c      SJMP   L10D20
 L10CE4:
 10CE4  901255    MOV    DPTR, #this_ch
-10CE7  121f94    LCALL  sub_11F94
+10CE7  121f94    LCALL  read_long_xdata_b1
 10CEA  901415    MOV    DPTR, #pk_centre
-10CED  121fb0    LCALL  sub_11FB0
+10CED  121fb0    LCALL  write_long_xdata_b1
 10CF0  901415    MOV    DPTR, #pk_centre
-10CF3  121f94    LCALL  sub_11F94
-10CF6  12201f    LCALL  sub_1201F
+10CF3  121f94    LCALL  read_long_xdata_b1
+10CF6  12201f    LCALL  long_push_b1
 10CF9  90141d    MOV    DPTR, #bg_slope
-10CFC  121f94    LCALL  sub_11F94
-10CFF  121b32    LCALL  sub_11B32
-10D02  12201f    LCALL  sub_1201F
+10CFC  121f94    LCALL  read_long_xdata_b1
+10CFF  121b32    LCALL  float_mul_b1
+10D02  12201f    LCALL  long_push_b1
 10D05  901419    MOV    DPTR, #bg_offset
-10D08  121f94    LCALL  sub_11F94
-10D0B  12201f    LCALL  sub_1201F
+10D08  121f94    LCALL  read_long_xdata_b1
+10D0B  12201f    LCALL  long_push_b1
 10D0E  901486    MOV    DPTR, #top_a
-10D11  121f94    LCALL  sub_11F94
-10D14  121a23    LCALL  sub_11A23
-10D17  121a23    LCALL  sub_11A23
+10D11  121f94    LCALL  read_long_xdata_b1
+10D14  121a23    LCALL  float_sub_b1
+10D17  121a23    LCALL  float_sub_b1
 10D1A  901411    MOV    DPTR, #pk_height
-10D1D  121fb0    LCALL  sub_11FB0
+10D1D  121fb0    LCALL  write_long_xdata_b1
 L10D20:
 10D20  901541    MOV    DPTR, #1541h
 10D23  e0        MOVX   A, @DPTR
@@ -31612,30 +31612,30 @@ L10D27:
 L10D35:
 10D35  ac2a      MOV    R4, i
 10D37  e4        CLR    A
-10D38  121cb2    LCALL  sub_11CB2
-10D3B  12201f    LCALL  sub_1201F
+10D38  121cb2    LCALL  char_to_float_b1
+10D3B  12201f    LCALL  long_push_b1
 10D3E  90141d    MOV    DPTR, #bg_slope
-10D41  121f94    LCALL  sub_11F94
-10D44  121b32    LCALL  sub_11B32
-10D47  12201f    LCALL  sub_1201F
+10D41  121f94    LCALL  read_long_xdata_b1
+10D44  121b32    LCALL  float_mul_b1
+10D47  12201f    LCALL  long_push_b1
 10D4A  901419    MOV    DPTR, #bg_offset
-10D4D  121f94    LCALL  sub_11F94
-10D50  121a27    LCALL  sub_11A27
-10D53  12201f    LCALL  sub_1201F
+10D4D  121f94    LCALL  read_long_xdata_b1
+10D50  121a27    LCALL  float_add_b1
+10D53  12201f    LCALL  long_push_b1
 10D56  901411    MOV    DPTR, #pk_height
-10D59  121f94    LCALL  sub_11F94
-10D5C  12201f    LCALL  sub_1201F
+10D59  121f94    LCALL  read_long_xdata_b1
+10D5C  12201f    LCALL  long_push_b1
 10D5F  7f40      MOV    R7, #40h
 10D61  7e00      MOV    R6, #00h
 10D63  7d00      MOV    R5, #00h
 10D65  7c00      MOV    R4, #00h
-10D67  121baa    LCALL  sub_11BAA
-10D6A  121a27    LCALL  sub_11A27
+10D67  121baa    LCALL  float_div_b1
+10D6A  121a27    LCALL  float_add_b1
 10D6D  90148e    MOV    DPTR, #half_level
-10D70  121fb0    LCALL  sub_11FB0
+10D70  121fb0    LCALL  write_long_xdata_b1
 10D73  90148e    MOV    DPTR, #half_level
-10D76  121f94    LCALL  sub_11F94
-10D79  12201f    LCALL  sub_1201F
+10D76  121f94    LCALL  read_long_xdata_b1
+10D79  12201f    LCALL  long_push_b1
 10D7C  e52a      MOV    A, i
 10D7E  75f004    MOV    B, #04h
 10D81  a4        MUL    AB
@@ -31644,8 +31644,8 @@ L10D35:
 10D86  e5f0      MOV    A, B
 10D88  3402      ADDC   A, #02h
 10D8A  f583      MOV    DPH, A
-10D8C  121f94    LCALL  sub_11F94
-10D8F  121c59    LCALL  sub_11C59
+10D8C  121f94    LCALL  read_long_xdata_b1
+10D8F  121c59    LCALL  float_compare_b1
 10D92  6002      JZ     L10D96
 10D94  5020      JNC    L10DB6
 L10D96:
@@ -31660,9 +31660,9 @@ L10D96:
 10DA5  e5f0      MOV    A, B
 10DA7  3402      ADDC   A, #02h
 10DA9  f583      MOV    DPH, A
-10DAB  121f94    LCALL  sub_11F94
+10DAB  121f94    LCALL  read_long_xdata_b1
 10DAE  901492    MOV    DPTR, #half_left_y
-10DB1  121fb0    LCALL  sub_11FB0
+10DB1  121fb0    LCALL  write_long_xdata_b1
 10DB4  8005      SJMP   L10DBB
 L10DB6:
 10DB6  152a      DEC    i
@@ -31684,30 +31684,30 @@ L10DC2:
 L10DD0:
 10DD0  ac2a      MOV    R4, i
 10DD2  e4        CLR    A
-10DD3  121cb2    LCALL  sub_11CB2
-10DD6  12201f    LCALL  sub_1201F
+10DD3  121cb2    LCALL  char_to_float_b1
+10DD6  12201f    LCALL  long_push_b1
 10DD9  90141d    MOV    DPTR, #bg_slope
-10DDC  121f94    LCALL  sub_11F94
-10DDF  121b32    LCALL  sub_11B32
-10DE2  12201f    LCALL  sub_1201F
+10DDC  121f94    LCALL  read_long_xdata_b1
+10DDF  121b32    LCALL  float_mul_b1
+10DE2  12201f    LCALL  long_push_b1
 10DE5  901419    MOV    DPTR, #bg_offset
-10DE8  121f94    LCALL  sub_11F94
-10DEB  121a27    LCALL  sub_11A27
-10DEE  12201f    LCALL  sub_1201F
+10DE8  121f94    LCALL  read_long_xdata_b1
+10DEB  121a27    LCALL  float_add_b1
+10DEE  12201f    LCALL  long_push_b1
 10DF1  901411    MOV    DPTR, #pk_height
-10DF4  121f94    LCALL  sub_11F94
-10DF7  12201f    LCALL  sub_1201F
+10DF4  121f94    LCALL  read_long_xdata_b1
+10DF7  12201f    LCALL  long_push_b1
 10DFA  7f40      MOV    R7, #40h
 10DFC  7e00      MOV    R6, #00h
 10DFE  7d00      MOV    R5, #00h
 10E00  7c00      MOV    R4, #00h
-10E02  121baa    LCALL  sub_11BAA
-10E05  121a27    LCALL  sub_11A27
+10E02  121baa    LCALL  float_div_b1
+10E05  121a27    LCALL  float_add_b1
 10E08  90148e    MOV    DPTR, #half_level
-10E0B  121fb0    LCALL  sub_11FB0
+10E0B  121fb0    LCALL  write_long_xdata_b1
 10E0E  90148e    MOV    DPTR, #half_level
-10E11  121f94    LCALL  sub_11F94
-10E14  12201f    LCALL  sub_1201F
+10E11  121f94    LCALL  read_long_xdata_b1
+10E14  12201f    LCALL  long_push_b1
 10E17  e52a      MOV    A, i
 10E19  75f004    MOV    B, #04h
 10E1C  a4        MUL    AB
@@ -31716,8 +31716,8 @@ L10DD0:
 10E21  e5f0      MOV    A, B
 10E23  3402      ADDC   A, #02h
 10E25  f583      MOV    DPH, A
-10E27  121f94    LCALL  sub_11F94
-10E2A  121c59    LCALL  sub_11C59
+10E27  121f94    LCALL  read_long_xdata_b1
+10E2A  121c59    LCALL  float_compare_b1
 10E2D  6002      JZ     L10E31
 10E2F  5020      JNC    L10E51
 L10E31:
@@ -31732,9 +31732,9 @@ L10E31:
 10E40  e5f0      MOV    A, B
 10E42  3402      ADDC   A, #02h
 10E44  f583      MOV    DPH, A
-10E46  121f94    LCALL  sub_11F94
+10E46  121f94    LCALL  read_long_xdata_b1
 10E49  901496    MOV    DPTR, #half_right_y
-10E4C  121fb0    LCALL  sub_11FB0
+10E4C  121fb0    LCALL  write_long_xdata_b1
 10E4F  8005      SJMP   L10E56
 L10E51:
 10E51  052a      INC    i
@@ -31745,34 +31745,34 @@ L10E56:
 10E5A  f52a      MOV    i, A
 10E5C  ac2a      MOV    R4, i
 10E5E  e4        CLR    A
-10E5F  121cb2    LCALL  sub_11CB2
-10E62  12201f    LCALL  sub_1201F
+10E5F  121cb2    LCALL  char_to_float_b1
+10E62  12201f    LCALL  long_push_b1
 10E65  90141d    MOV    DPTR, #bg_slope
-10E68  121f94    LCALL  sub_11F94
-10E6B  121b32    LCALL  sub_11B32
-10E6E  12201f    LCALL  sub_1201F
+10E68  121f94    LCALL  read_long_xdata_b1
+10E6B  121b32    LCALL  float_mul_b1
+10E6E  12201f    LCALL  long_push_b1
 10E71  901419    MOV    DPTR, #bg_offset
-10E74  121f94    LCALL  sub_11F94
-10E77  121a27    LCALL  sub_11A27
-10E7A  12201f    LCALL  sub_1201F
+10E74  121f94    LCALL  read_long_xdata_b1
+10E77  121a27    LCALL  float_add_b1
+10E7A  12201f    LCALL  long_push_b1
 10E7D  901411    MOV    DPTR, #pk_height
-10E80  121f94    LCALL  sub_11F94
-10E83  12201f    LCALL  sub_1201F
+10E80  121f94    LCALL  read_long_xdata_b1
+10E83  12201f    LCALL  long_push_b1
 10E86  7f40      MOV    R7, #40h
 10E88  7e00      MOV    R6, #00h
 10E8A  7d00      MOV    R5, #00h
 10E8C  7c00      MOV    R4, #00h
-10E8E  121baa    LCALL  sub_11BAA
-10E91  121a27    LCALL  sub_11A27
-10E94  12201f    LCALL  sub_1201F
+10E8E  121baa    LCALL  float_div_b1
+10E91  121a27    LCALL  float_add_b1
+10E94  12201f    LCALL  long_push_b1
 10E97  901492    MOV    DPTR, #half_left_y
-10E9A  121f94    LCALL  sub_11F94
-10E9D  121a23    LCALL  sub_11A23
+10E9A  121f94    LCALL  read_long_xdata_b1
+10E9D  121a23    LCALL  float_sub_b1
 10EA0  90149a    MOV    DPTR, #frac_left
-10EA3  121fb0    LCALL  sub_11FB0
+10EA3  121fb0    LCALL  write_long_xdata_b1
 10EA6  90141d    MOV    DPTR, #bg_slope
-10EA9  121f94    LCALL  sub_11F94
-10EAC  12201f    LCALL  sub_1201F
+10EA9  121f94    LCALL  read_long_xdata_b1
+10EAC  12201f    LCALL  long_push_b1
 10EAF  9013f7    MOV    DPTR, #half_left
 10EB2  e0        MOVX   A, @DPTR
 10EB3  75f004    MOV    B, #04h
@@ -31782,16 +31782,16 @@ L10E56:
 10EBB  e5f0      MOV    A, B
 10EBD  3402      ADDC   A, #02h
 10EBF  f583      MOV    DPH, A
-10EC1  121f94    LCALL  sub_11F94
-10EC4  12201f    LCALL  sub_1201F
+10EC1  121f94    LCALL  read_long_xdata_b1
+10EC4  12201f    LCALL  long_push_b1
 10EC7  901492    MOV    DPTR, #half_left_y
-10ECA  121f94    LCALL  sub_11F94
-10ECD  121a23    LCALL  sub_11A23
-10ED0  121a23    LCALL  sub_11A23
+10ECA  121f94    LCALL  read_long_xdata_b1
+10ECD  121a23    LCALL  float_sub_b1
+10ED0  121a23    LCALL  float_sub_b1
 10ED3  9013e9    MOV    DPTR, #f1
-10ED6  121fb0    LCALL  sub_11FB0
+10ED6  121fb0    LCALL  write_long_xdata_b1
 10ED9  9013e9    MOV    DPTR, #f1
-10EDC  121f94    LCALL  sub_11F94
+10EDC  121f94    LCALL  read_long_xdata_b1
 10EDF  ec        MOV    A, R4
 10EE0  4d        ORL    A, R5
 10EE1  4e        ORL    A, R6
@@ -31801,43 +31801,43 @@ L10E56:
 10EE7  22        RET    
 L10EE8:
 10EE8  90149a    MOV    DPTR, #frac_left
-10EEB  121f94    LCALL  sub_11F94
-10EEE  12201f    LCALL  sub_1201F
+10EEB  121f94    LCALL  read_long_xdata_b1
+10EEE  12201f    LCALL  long_push_b1
 10EF1  9013e9    MOV    DPTR, #f1
-10EF4  121f94    LCALL  sub_11F94
-10EF7  121baa    LCALL  sub_11BAA
+10EF4  121f94    LCALL  read_long_xdata_b1
+10EF7  121baa    LCALL  float_div_b1
 10EFA  90149a    MOV    DPTR, #frac_left
-10EFD  121fb0    LCALL  sub_11FB0
+10EFD  121fb0    LCALL  write_long_xdata_b1
 10F00  9013f8    MOV    DPTR, #half_right
 10F03  e0        MOVX   A, @DPTR
 10F04  f52a      MOV    i, A
 10F06  ac2a      MOV    R4, i
 10F08  e4        CLR    A
-10F09  121cb2    LCALL  sub_11CB2
-10F0C  12201f    LCALL  sub_1201F
+10F09  121cb2    LCALL  char_to_float_b1
+10F0C  12201f    LCALL  long_push_b1
 10F0F  90141d    MOV    DPTR, #bg_slope
-10F12  121f94    LCALL  sub_11F94
-10F15  121b32    LCALL  sub_11B32
-10F18  12201f    LCALL  sub_1201F
+10F12  121f94    LCALL  read_long_xdata_b1
+10F15  121b32    LCALL  float_mul_b1
+10F18  12201f    LCALL  long_push_b1
 10F1B  901419    MOV    DPTR, #bg_offset
-10F1E  121f94    LCALL  sub_11F94
-10F21  121a27    LCALL  sub_11A27
-10F24  12201f    LCALL  sub_1201F
+10F1E  121f94    LCALL  read_long_xdata_b1
+10F21  121a27    LCALL  float_add_b1
+10F24  12201f    LCALL  long_push_b1
 10F27  901411    MOV    DPTR, #pk_height
-10F2A  121f94    LCALL  sub_11F94
-10F2D  12201f    LCALL  sub_1201F
+10F2A  121f94    LCALL  read_long_xdata_b1
+10F2D  12201f    LCALL  long_push_b1
 10F30  7f40      MOV    R7, #40h
 10F32  7e00      MOV    R6, #00h
 10F34  7d00      MOV    R5, #00h
 10F36  7c00      MOV    R4, #00h
-10F38  121baa    LCALL  sub_11BAA
-10F3B  121a27    LCALL  sub_11A27
-10F3E  12201f    LCALL  sub_1201F
+10F38  121baa    LCALL  float_div_b1
+10F3B  121a27    LCALL  float_add_b1
+10F3E  12201f    LCALL  long_push_b1
 10F41  901496    MOV    DPTR, #half_right_y
-10F44  121f94    LCALL  sub_11F94
-10F47  121a23    LCALL  sub_11A23
+10F44  121f94    LCALL  read_long_xdata_b1
+10F47  121a23    LCALL  float_sub_b1
 10F4A  90149e    MOV    DPTR, #frac_right
-10F4D  121fb0    LCALL  sub_11FB0
+10F4D  121fb0    LCALL  write_long_xdata_b1
 10F50  9013f8    MOV    DPTR, #half_right
 10F53  e0        MOVX   A, @DPTR
 10F54  75f004    MOV    B, #04h
@@ -31847,19 +31847,19 @@ L10EE8:
 10F5C  e5f0      MOV    A, B
 10F5E  3402      ADDC   A, #02h
 10F60  f583      MOV    DPH, A
-10F62  121f94    LCALL  sub_11F94
-10F65  12201f    LCALL  sub_1201F
+10F62  121f94    LCALL  read_long_xdata_b1
+10F65  12201f    LCALL  long_push_b1
 10F68  901496    MOV    DPTR, #half_right_y
-10F6B  121f94    LCALL  sub_11F94
-10F6E  121a23    LCALL  sub_11A23
-10F71  12201f    LCALL  sub_1201F
+10F6B  121f94    LCALL  read_long_xdata_b1
+10F6E  121a23    LCALL  float_sub_b1
+10F71  12201f    LCALL  long_push_b1
 10F74  90141d    MOV    DPTR, #bg_slope
-10F77  121f94    LCALL  sub_11F94
-10F7A  121a27    LCALL  sub_11A27
+10F77  121f94    LCALL  read_long_xdata_b1
+10F7A  121a27    LCALL  float_add_b1
 10F7D  9013e9    MOV    DPTR, #f1
-10F80  121fb0    LCALL  sub_11FB0
+10F80  121fb0    LCALL  write_long_xdata_b1
 10F83  9013e9    MOV    DPTR, #f1
-10F86  121f94    LCALL  sub_11F94
+10F86  121f94    LCALL  read_long_xdata_b1
 10F89  ec        MOV    A, R4
 10F8A  4d        ORL    A, R5
 10F8B  4e        ORL    A, R6
@@ -31869,13 +31869,13 @@ L10EE8:
 10F91  22        RET    
 L10F92:
 10F92  90149e    MOV    DPTR, #frac_right
-10F95  121f94    LCALL  sub_11F94
-10F98  12201f    LCALL  sub_1201F
+10F95  121f94    LCALL  read_long_xdata_b1
+10F98  12201f    LCALL  long_push_b1
 10F9B  9013e9    MOV    DPTR, #f1
-10F9E  121f94    LCALL  sub_11F94
-10FA1  121baa    LCALL  sub_11BAA
+10F9E  121f94    LCALL  read_long_xdata_b1
+10FA1  121baa    LCALL  float_div_b1
 10FA4  90149e    MOV    DPTR, #frac_right
-10FA7  121fb0    LCALL  sub_11FB0
+10FA7  121fb0    LCALL  write_long_xdata_b1
 10FAA  9013f7    MOV    DPTR, #half_left
 10FAD  e0        MOVX   A, @DPTR
 10FAE  ff        MOV    R7, A
@@ -31885,17 +31885,17 @@ L10F92:
 10FB4  9f        SUBB   A, R7
 10FB5  fc        MOV    R4, A
 10FB6  e4        CLR    A
-10FB7  121cb2    LCALL  sub_11CB2
-10FBA  12201f    LCALL  sub_1201F
+10FB7  121cb2    LCALL  char_to_float_b1
+10FBA  12201f    LCALL  long_push_b1
 10FBD  90149a    MOV    DPTR, #frac_left
-10FC0  121f94    LCALL  sub_11F94
-10FC3  121a27    LCALL  sub_11A27
-10FC6  12201f    LCALL  sub_1201F
+10FC0  121f94    LCALL  read_long_xdata_b1
+10FC3  121a27    LCALL  float_add_b1
+10FC6  12201f    LCALL  long_push_b1
 10FC9  90149e    MOV    DPTR, #frac_right
-10FCC  121f94    LCALL  sub_11F94
-10FCF  121a27    LCALL  sub_11A27
+10FCC  121f94    LCALL  read_long_xdata_b1
+10FCF  121a27    LCALL  float_add_b1
 10FD2  9013f9    MOV    DPTR, #width_raw
-10FD5  121fb0    LCALL  sub_11FB0
+10FD5  121fb0    LCALL  write_long_xdata_b1
 10FD8  90fe04    MOV    DPTR, #p_range
 10FDB  e0        MOVX   A, @DPTR
 10FDC  ff        MOV    R7, A
@@ -31929,20 +31929,20 @@ L10FEE:
 11003  e4        CLR    A
 11004  3400      ADDC   A, #00h
 11006  f583      MOV    DPH, A
-11008  121fa0    LCALL  sub_11FA0
-1100B  12201f    LCALL  sub_1201F
+11008  121fa0    LCALL  read_long_code_b1
+1100B  12201f    LCALL  long_push_b1
 1100E  9013f9    MOV    DPTR, #width_raw
-11011  121f94    LCALL  sub_11F94
-11014  121b32    LCALL  sub_11B32
-11017  12201f    LCALL  sub_1201F
+11011  121f94    LCALL  read_long_xdata_b1
+11014  121b32    LCALL  float_mul_b1
+11017  12201f    LCALL  long_push_b1
 1101A  9013f9    MOV    DPTR, #width_raw
-1101D  121f94    LCALL  sub_11F94
-11020  121b32    LCALL  sub_11B32
+1101D  121f94    LCALL  read_long_xdata_b1
+11020  121b32    LCALL  float_mul_b1
 11023  9013e5    MOV    DPTR, #this_fwhm
-11026  121fb0    LCALL  sub_11FB0
+11026  121fb0    LCALL  write_long_xdata_b1
 11029  9013e5    MOV    DPTR, #this_fwhm
-1102C  121f94    LCALL  sub_11F94
-1102F  12201f    LCALL  sub_1201F
+1102C  121f94    LCALL  read_long_xdata_b1
+1102F  12201f    LCALL  long_push_b1
 11032  90fe04    MOV    DPTR, #p_range
 11035  e0        MOVX   A, @DPTR
 11036  ff        MOV    R7, A
@@ -31976,17 +31976,17 @@ L11048:
 1105D  e4        CLR    A
 1105E  3400      ADDC   A, #00h
 11060  f583      MOV    DPH, A
-11062  121fa0    LCALL  sub_11FA0
-11065  12201f    LCALL  sub_1201F
+11062  121fa0    LCALL  read_long_code_b1
+11065  12201f    LCALL  long_push_b1
 11068  9013f9    MOV    DPTR, #width_raw
-1106B  121f94    LCALL  sub_11F94
-1106E  121b32    LCALL  sub_11B32
-11071  121a27    LCALL  sub_11A27
+1106B  121f94    LCALL  read_long_xdata_b1
+1106E  121b32    LCALL  float_mul_b1
+11071  121a27    LCALL  float_add_b1
 11074  9013e5    MOV    DPTR, #this_fwhm
-11077  121fb0    LCALL  sub_11FB0
+11077  121fb0    LCALL  write_long_xdata_b1
 1107A  9013e5    MOV    DPTR, #this_fwhm
-1107D  121f94    LCALL  sub_11F94
-11080  12201f    LCALL  sub_1201F
+1107D  121f94    LCALL  read_long_xdata_b1
+11080  12201f    LCALL  long_push_b1
 11083  90fe04    MOV    DPTR, #p_range
 11086  e0        MOVX   A, @DPTR
 11087  ff        MOV    R7, A
@@ -32020,36 +32020,36 @@ L11099:
 110AE  e4        CLR    A
 110AF  3400      ADDC   A, #00h
 110B1  f583      MOV    DPH, A
-110B3  121fa0    LCALL  sub_11FA0
-110B6  121a27    LCALL  sub_11A27
+110B3  121fa0    LCALL  read_long_code_b1
+110B6  121a27    LCALL  float_add_b1
 110B9  9013e5    MOV    DPTR, #this_fwhm
-110BC  121fb0    LCALL  sub_11FB0
+110BC  121fb0    LCALL  write_long_xdata_b1
 110BF  9013e5    MOV    DPTR, #this_fwhm
-110C2  121f94    LCALL  sub_11F94
-110C5  12201f    LCALL  sub_1201F
+110C2  121f94    LCALL  read_long_xdata_b1
+110C5  12201f    LCALL  long_push_b1
 110C8  901255    MOV    DPTR, #this_ch
-110CB  121f94    LCALL  sub_11F94
-110CE  121baa    LCALL  sub_11BAA
+110CB  121f94    LCALL  read_long_xdata_b1
+110CE  121baa    LCALL  float_div_b1
 110D1  9013e5    MOV    DPTR, #this_fwhm
-110D4  121fb0    LCALL  sub_11FB0
+110D4  121fb0    LCALL  write_long_xdata_b1
 110D7  9013e5    MOV    DPTR, #this_fwhm
-110DA  121f94    LCALL  sub_11F94
-110DD  12201f    LCALL  sub_1201F
+110DA  121f94    LCALL  read_long_xdata_b1
+110DD  12201f    LCALL  long_push_b1
 110E0  7f42      MOV    R7, #42h
 110E2  7ec8      MOV    R6, #C8h
 110E4  7d00      MOV    R5, #00h
 110E6  7c00      MOV    R4, #00h
-110E8  121b32    LCALL  sub_11B32
+110E8  121b32    LCALL  float_mul_b1
 110EB  9013e5    MOV    DPTR, #this_fwhm
-110EE  121fb0    LCALL  sub_11FB0
+110EE  121fb0    LCALL  write_long_xdata_b1
 110F1  7f00      MOV    R7, #00h
 110F3  7e00      MOV    R6, #00h
 110F5  7d00      MOV    R5, #00h
 110F7  7c00      MOV    R4, #00h
-110F9  12201f    LCALL  sub_1201F
+110F9  12201f    LCALL  long_push_b1
 110FC  9013e5    MOV    DPTR, #this_fwhm
-110FF  121f94    LCALL  sub_11F94
-11102  121c59    LCALL  sub_11C59
+110FF  121f94    LCALL  read_long_xdata_b1
+11102  121c59    LCALL  float_compare_b1
 11105  6002      JZ     L11109
 11107  5003      JNC    L1110C
 L11109:
@@ -32067,19 +32067,19 @@ peak_search:
 11114  900004    MOV    DPTR, #nuclide_count
 11117  f0        MOVX   @DPTR, A
 11118  900605    MOV    DPTR, #raw_buf  ; bank 1: float[255], the spectrum as floats
-1111B  121fbc    LCALL  sub_11FBC
+1111B  121fbc    LCALL  write_long_constant_b1
 1111E  00000000  DB     constant
 11122  900609    MOV    DPTR, #0609h
-11125  121fbc    LCALL  sub_11FBC
+11125  121fbc    LCALL  write_long_constant_b1
 11128  00000000  DB     constant
 1112C  9009f9    MOV    DPTR, #09F9h
-1112F  121fbc    LCALL  sub_11FBC
+1112F  121fbc    LCALL  write_long_constant_b1
 11132  00000000  DB     constant
 11136  9009fd    MOV    DPTR, #09FDh
-11139  121fbc    LCALL  sub_11FBC
+11139  121fbc    LCALL  write_long_constant_b1
 1113C  00000000  DB     constant
 11140  900a01    MOV    DPTR, #0A01h
-11143  121fbc    LCALL  sub_11FBC
+11143  121fbc    LCALL  write_long_constant_b1
 11146  00000000  DB     constant
 1114A  752a02    MOV    i, #02h
 L1114D:
@@ -32105,8 +32105,8 @@ L1114D:
 11169  e0        MOVX   A, @DPTR
 1116A  fd        MOV    R5, A
 1116B  e4        CLR    A
-1116C  121cae    LCALL  sub_11CAE
-1116F  12201f    LCALL  sub_1201F
+1116C  121cae    LCALL  int_to_float_b1
+1116F  12201f    LCALL  long_push_b1
 11172  e52a      MOV    A, i
 11174  75f004    MOV    B, #04h
 11177  a4        MUL    AB
@@ -32115,8 +32115,8 @@ L1114D:
 1117C  e5f0      MOV    A, B
 1117E  3406      ADDC   A, #06h
 11180  f583      MOV    DPH, A
-11182  122050    LCALL  sub_12050
-11185  121fb0    LCALL  sub_11FB0
+11182  122050    LCALL  long_quotient_b1
+11185  121fb0    LCALL  write_long_xdata_b1
 11188  052a      INC    i
 1118A  80c1      SJMP   L1114D
 L1118C:
@@ -32190,7 +32190,7 @@ L111F8:
 111FA  7e00      MOV    R6, #00h
 111FC  7d00      MOV    R5, #00h
 111FE  7c00      MOV    R4, #00h
-11200  12201f    LCALL  sub_1201F
+11200  12201f    LCALL  long_push_b1
 11203  e528      MOV    A, k
 11205  75f004    MOV    B, #04h
 11208  a4        MUL    AB
@@ -32199,15 +32199,15 @@ L111F8:
 1120D  e5f0      MOV    A, B
 1120F  340a      ADDC   A, #0Ah
 11211  f583      MOV    DPH, A
-11213  121f94    LCALL  sub_11F94
-11216  121c59    LCALL  sub_11C59
+11213  121f94    LCALL  read_long_xdata_b1
+11216  121c59    LCALL  float_compare_b1
 11219  60d1      JZ     L111EC
 1121B  40cf      JC     L111EC
 1121D  7f00      MOV    R7, #00h
 1121F  7e00      MOV    R6, #00h
 11221  7d00      MOV    R5, #00h
 11223  7c00      MOV    R4, #00h
-11225  12201f    LCALL  sub_1201F
+11225  12201f    LCALL  long_push_b1
 11228  e528      MOV    A, k
 1122A  75f004    MOV    B, #04h
 1122D  a4        MUL    AB
@@ -32216,8 +32216,8 @@ L111F8:
 11232  e5f0      MOV    A, B
 11234  340a      ADDC   A, #0Ah
 11236  f583      MOV    DPH, A
-11238  121f94    LCALL  sub_11F94
-1123B  121c59    LCALL  sub_11C59
+11238  121f94    LCALL  read_long_xdata_b1
+1123B  121c59    LCALL  float_compare_b1
 1123E  6002      JZ     L11242
 11240  50aa      JNC    L111EC
 L11242:
@@ -32227,7 +32227,7 @@ L11242:
 11249  ef        MOV    A, R7
 1124A  70a0      JNZ    L111EC
 1124C  901255    MOV    DPTR, #this_ch
-1124F  121f94    LCALL  sub_11F94
+1124F  121f94    LCALL  read_long_xdata_b1
 11252  900003    MOV    DPTR, #peak_count
 11255  e0        MOVX   A, @DPTR
 11256  25e0      ADD    A, ACC
@@ -32237,7 +32237,7 @@ L11242:
 1125E  e4        CLR    A
 1125F  3412      ADDC   A, #12h
 11261  f583      MOV    DPH, A
-11263  121fb0    LCALL  sub_11FB0
+11263  121fb0    LCALL  write_long_xdata_b1
 11266  1205a3    LCALL  channel_to_energy_b1
 11269  900003    MOV    DPTR, #peak_count
 1126C  e0        MOVX   A, @DPTR
@@ -32249,12 +32249,12 @@ L11242:
 11276  e4        CLR    A
 11277  3412      ADDC   A, #12h
 11279  f583      MOV    DPH, A
-1127B  121fb0    LCALL  sub_11FB0
+1127B  121fb0    LCALL  write_long_xdata_b1
 1127E  7f00      MOV    R7, #00h
 11280  7e00      MOV    R6, #00h
 11282  7d00      MOV    R5, #00h
 11284  7c00      MOV    R4, #00h
-11286  12201f    LCALL  sub_1201F
+11286  12201f    LCALL  long_push_b1
 11289  eb        MOV    A, R3
 1128A  25e0      ADD    A, ACC
 1128C  25e0      ADD    A, ACC
@@ -32263,8 +32263,8 @@ L11242:
 11292  e4        CLR    A
 11293  3412      ADDC   A, #12h
 11295  f583      MOV    DPH, A
-11297  121f94    LCALL  sub_11F94
-1129A  121c59    LCALL  sub_11C59
+11297  121f94    LCALL  read_long_xdata_b1
+1129A  121c59    LCALL  float_compare_b1
 1129D  6002      JZ     L112A1
 1129F  5003      JNC    L112A4
 L112A1:
@@ -32279,12 +32279,12 @@ L112A4:
 112B0  e4        CLR    A
 112B1  3413      ADDC   A, #13h
 112B3  f583      MOV    DPH, A
-112B5  121f94    LCALL  sub_11F94
+112B5  121f94    LCALL  read_long_xdata_b1
 112B8  9013d5    MOV    DPTR, #width_expected
-112BB  121fb0    LCALL  sub_11FB0
+112BB  121fb0    LCALL  write_long_xdata_b1
 112BE  9013d5    MOV    DPTR, #width_expected
-112C1  121f94    LCALL  sub_11F94
-112C4  12201f    LCALL  sub_1201F
+112C1  121f94    LCALL  read_long_xdata_b1
+112C4  12201f    LCALL  long_push_b1
 112C7  900003    MOV    DPTR, #peak_count
 112CA  e0        MOVX   A, @DPTR
 112CB  25e0      ADD    A, ACC
@@ -32294,32 +32294,32 @@ L112A4:
 112D3  e4        CLR    A
 112D4  3412      ADDC   A, #12h
 112D6  f583      MOV    DPH, A
-112D8  121f94    LCALL  sub_11F94
-112DB  12211b    LCALL  sub_1211B
-112DE  121baa    LCALL  sub_11BAA
+112D8  121f94    LCALL  read_long_xdata_b1
+112DB  12211b    LCALL  sqrt_b1
+112DE  121baa    LCALL  float_div_b1
 112E1  9013d5    MOV    DPTR, #width_expected
-112E4  121fb0    LCALL  sub_11FB0
+112E4  121fb0    LCALL  write_long_xdata_b1
 112E7  9013e5    MOV    DPTR, #this_fwhm
-112EA  121f94    LCALL  sub_11F94
-112ED  12201f    LCALL  sub_1201F
+112EA  121f94    LCALL  read_long_xdata_b1
+112ED  12201f    LCALL  long_push_b1
 112F0  9013d5    MOV    DPTR, #width_expected
-112F3  121f94    LCALL  sub_11F94
-112F6  121a23    LCALL  sub_11A23
+112F3  121f94    LCALL  read_long_xdata_b1
+112F6  121a23    LCALL  float_sub_b1
 112F9  9013e1    MOV    DPTR, #width_error
-112FC  121fb0    LCALL  sub_11FB0
+112FC  121fb0    LCALL  write_long_xdata_b1
 112FF  9013e1    MOV    DPTR, #width_error
-11302  121f94    LCALL  sub_11F94
-11305  12201f    LCALL  sub_1201F
+11302  121f94    LCALL  read_long_xdata_b1
+11305  12201f    LCALL  long_push_b1
 11308  9013d5    MOV    DPTR, #width_expected
-1130B  121f94    LCALL  sub_11F94
-1130E  121baa    LCALL  sub_11BAA
+1130B  121f94    LCALL  read_long_xdata_b1
+1130E  121baa    LCALL  float_div_b1
 11311  9013e1    MOV    DPTR, #width_error
-11314  121fb0    LCALL  sub_11FB0
+11314  121fb0    LCALL  write_long_xdata_b1
 11317  7f43      MOV    R7, #43h
 11319  7e10      MOV    R6, #10h
 1131B  7d00      MOV    R5, #00h
 1131D  7c00      MOV    R4, #00h
-1131F  12201f    LCALL  sub_1201F
+1131F  12201f    LCALL  long_push_b1
 11322  900003    MOV    DPTR, #peak_count
 11325  e0        MOVX   A, @DPTR
 11326  25e0      ADD    A, ACC
@@ -32329,18 +32329,18 @@ L112A4:
 1132E  e4        CLR    A
 1132F  3412      ADDC   A, #12h
 11331  f583      MOV    DPH, A
-11333  121f94    LCALL  sub_11F94
-11336  121c59    LCALL  sub_11C59
+11333  121f94    LCALL  read_long_xdata_b1
+11336  121c59    LCALL  float_compare_b1
 11339  500a      JNC    L11345
 1133B  9013e1    MOV    DPTR, #width_error
-1133E  121fbc    LCALL  sub_11FBC
+1133E  121fbc    LCALL  write_long_constant_b1
 11341  00000000  DB     constant
 L11345:
 11345  7f43      MOV    R7, #43h
 11347  7e20      MOV    R6, #20h
 11349  7d00      MOV    R5, #00h
 1134B  7c00      MOV    R4, #00h
-1134D  12201f    LCALL  sub_1201F
+1134D  12201f    LCALL  long_push_b1
 11350  900003    MOV    DPTR, #peak_count
 11353  e0        MOVX   A, @DPTR
 11354  25e0      ADD    A, ACC
@@ -32350,23 +32350,23 @@ L11345:
 1135C  e4        CLR    A
 1135D  3412      ADDC   A, #12h
 1135F  f583      MOV    DPH, A
-11361  121f94    LCALL  sub_11F94
-11364  121c59    LCALL  sub_11C59
+11361  121f94    LCALL  read_long_xdata_b1
+11364  121c59    LCALL  float_compare_b1
 11367  500a      JNC    L11373
 11369  9013e1    MOV    DPTR, #width_error
-1136C  121fbc    LCALL  sub_11FBC
+1136C  121fbc    LCALL  write_long_constant_b1
 1136F  00000000  DB     constant
 L11373:
 11373  9013e1    MOV    DPTR, #width_error
-11376  121f94    LCALL  sub_11F94
+11376  121f94    LCALL  read_long_xdata_b1
 11379  1220e4    LCALL  fabs_b1
 1137C  9013e1    MOV    DPTR, #width_error
-1137F  121fb0    LCALL  sub_11FB0
+1137F  121fb0    LCALL  write_long_xdata_b1
 11382  7f43      MOV    R7, #43h
 11384  7e96      MOV    R6, #96h
 11386  7d00      MOV    R5, #00h
 11388  7c00      MOV    R4, #00h
-1138A  12201f    LCALL  sub_1201F
+1138A  12201f    LCALL  long_push_b1
 1138D  900003    MOV    DPTR, #peak_count
 11390  e0        MOVX   A, @DPTR
 11391  25e0      ADD    A, ACC
@@ -32376,24 +32376,24 @@ L11373:
 11399  e4        CLR    A
 1139A  3412      ADDC   A, #12h
 1139C  f583      MOV    DPH, A
-1139E  121f94    LCALL  sub_11F94
-113A1  121c59    LCALL  sub_11C59
+1139E  121f94    LCALL  read_long_xdata_b1
+113A1  121c59    LCALL  float_compare_b1
 113A4  500c      JNC    L113B2
 113A6  9013f1    MOV    DPTR, #f3
-113A9  121fbc    LCALL  sub_11FBC
+113A9  121fbc    LCALL  write_long_constant_b1
 113AC  3333b33e  DB     constant
 113B0  800a      SJMP   L113BC
 L113B2:
 113B2  9013f1    MOV    DPTR, #f3
-113B5  121fbc    LCALL  sub_11FBC
+113B5  121fbc    LCALL  write_long_constant_b1
 113B8  0000803e  DB     constant
 L113BC:
 113BC  9013f1    MOV    DPTR, #f3
-113BF  121f94    LCALL  sub_11F94
-113C2  12201f    LCALL  sub_1201F
+113BF  121f94    LCALL  read_long_xdata_b1
+113C2  12201f    LCALL  long_push_b1
 113C5  9013e1    MOV    DPTR, #width_error
-113C8  121f94    LCALL  sub_11F94
-113CB  121c59    LCALL  sub_11C59
+113C8  121f94    LCALL  read_long_xdata_b1
+113CB  121c59    LCALL  float_compare_b1
 113CE  4003      JC     L113D3
 113D0  0211ec    LJMP   L111EC
 L113D3:
@@ -32406,7 +32406,7 @@ L113D3:
 113DD  0211ec    LJMP   L111EC
 L113E0:
 113E0  9013e5    MOV    DPTR, #this_fwhm
-113E3  121f94    LCALL  sub_11F94
+113E3  121f94    LCALL  read_long_xdata_b1
 113E6  eb        MOV    A, R3
 113E7  25e0      ADD    A, ACC
 113E9  25e0      ADD    A, ACC
@@ -32415,7 +32415,7 @@ L113E0:
 113EF  e4        CLR    A
 113F0  3412      ADDC   A, #12h
 113F2  f583      MOV    DPH, A
-113F4  121fb0    LCALL  sub_11FB0
+113F4  121fb0    LCALL  write_long_xdata_b1
 113F7  eb        MOV    A, R3
 113F8  25e0      ADD    A, ACC
 113FA  25e0      ADD    A, ACC
@@ -32424,7 +32424,7 @@ L113E0:
 11400  e4        CLR    A
 11401  3412      ADDC   A, #12h
 11403  f583      MOV    DPH, A
-11405  121fbc    LCALL  sub_11FBC
+11405  121fbc    LCALL  write_long_constant_b1
 11408  00000000  DB     constant
 1140C  eb        MOV    A, R3
 1140D  25e0      ADD    A, ACC
@@ -32434,7 +32434,7 @@ L113E0:
 11415  e4        CLR    A
 11416  3413      ADDC   A, #13h
 11418  f583      MOV    DPH, A
-1141A  121fbc    LCALL  sub_11FBC
+1141A  121fbc    LCALL  write_long_constant_b1
 1141D  00000000  DB     constant
 11421  9013f5    MOV    DPTR, #pk_left
 11424  e0        MOVX   A, @DPTR
@@ -32467,8 +32467,8 @@ L11435:
 1144A  e0        MOVX   A, @DPTR
 1144B  fd        MOV    R5, A
 1144C  e4        CLR    A
-1144D  121cae    LCALL  sub_11CAE
-11450  12201f    LCALL  sub_1201F
+1144D  121cae    LCALL  int_to_float_b1
+11450  12201f    LCALL  long_push_b1
 11453  e529      MOV    A, j
 11455  75f004    MOV    B, #04h
 11458  a4        MUL    AB
@@ -32477,24 +32477,24 @@ L11435:
 1145D  e5f0      MOV    A, B
 1145F  3406      ADDC   A, #06h
 11461  f583      MOV    DPH, A
-11463  122050    LCALL  sub_12050
-11466  121fb0    LCALL  sub_11FB0
+11463  122050    LCALL  long_quotient_b1
+11466  121fb0    LCALL  write_long_xdata_b1
 11469  ac29      MOV    R4, j
 1146B  e4        CLR    A
-1146C  121cb2    LCALL  sub_11CB2
-1146F  12201f    LCALL  sub_1201F
+1146C  121cb2    LCALL  char_to_float_b1
+1146F  12201f    LCALL  long_push_b1
 11472  90141d    MOV    DPTR, #bg_slope
-11475  121f94    LCALL  sub_11F94
-11478  121b32    LCALL  sub_11B32
-1147B  12201f    LCALL  sub_1201F
+11475  121f94    LCALL  read_long_xdata_b1
+11478  121b32    LCALL  float_mul_b1
+1147B  12201f    LCALL  long_push_b1
 1147E  901419    MOV    DPTR, #bg_offset
-11481  121f94    LCALL  sub_11F94
-11484  121a27    LCALL  sub_11A27
+11481  121f94    LCALL  read_long_xdata_b1
+11484  121a27    LCALL  float_add_b1
 11487  90140d    MOV    DPTR, #line_y
-1148A  121fb0    LCALL  sub_11FB0
+1148A  121fb0    LCALL  write_long_xdata_b1
 1148D  90140d    MOV    DPTR, #line_y
-11490  121f94    LCALL  sub_11F94
-11493  12201f    LCALL  sub_1201F
+11490  121f94    LCALL  read_long_xdata_b1
+11493  12201f    LCALL  long_push_b1
 11496  e529      MOV    A, j
 11498  75f004    MOV    B, #04h
 1149B  a4        MUL    AB
@@ -32505,16 +32505,16 @@ L11435:
 114A4  f583      MOV    DPH, A
 114A6  c083      PUSH   DPH
 114A8  c082      PUSH   DPL
-114AA  121f94    LCALL  sub_11F94
-114AD  121a23    LCALL  sub_11A23
+114AA  121f94    LCALL  read_long_xdata_b1
+114AD  121a23    LCALL  float_sub_b1
 114B0  d082      POP    DPL
 114B2  d083      POP    DPH
-114B4  121fb0    LCALL  sub_11FB0
+114B4  121fb0    LCALL  write_long_xdata_b1
 114B7  7f00      MOV    R7, #00h
 114B9  7e00      MOV    R6, #00h
 114BB  7d00      MOV    R5, #00h
 114BD  7c00      MOV    R4, #00h
-114BF  12201f    LCALL  sub_1201F
+114BF  12201f    LCALL  long_push_b1
 114C2  e529      MOV    A, j
 114C4  75f004    MOV    B, #04h
 114C7  a4        MUL    AB
@@ -32523,8 +32523,8 @@ L11435:
 114CC  e5f0      MOV    A, B
 114CE  3406      ADDC   A, #06h
 114D0  f583      MOV    DPH, A
-114D2  121f94    LCALL  sub_11F94
-114D5  121c59    LCALL  sub_11C59
+114D2  121f94    LCALL  read_long_xdata_b1
+114D5  121c59    LCALL  float_compare_b1
 114D8  603a      JZ     L11514
 114DA  4038      JC     L11514
 114DC  900003    MOV    DPTR, #peak_count
@@ -32538,8 +32538,8 @@ L11435:
 114EB  f583      MOV    DPH, A
 114ED  c083      PUSH   DPH
 114EF  c082      PUSH   DPL
-114F1  121f94    LCALL  sub_11F94
-114F4  12201f    LCALL  sub_1201F
+114F1  121f94    LCALL  read_long_xdata_b1
+114F4  12201f    LCALL  long_push_b1
 114F7  e529      MOV    A, j
 114F9  75f004    MOV    B, #04h
 114FC  a4        MUL    AB
@@ -32548,11 +32548,11 @@ L11435:
 11501  e5f0      MOV    A, B
 11503  3406      ADDC   A, #06h
 11505  f583      MOV    DPH, A
-11507  121f94    LCALL  sub_11F94
-1150A  121a27    LCALL  sub_11A27
+11507  121f94    LCALL  read_long_xdata_b1
+1150A  121a27    LCALL  float_add_b1
 1150D  d082      POP    DPL
 1150F  d083      POP    DPH
-11511  121fb0    LCALL  sub_11FB0
+11511  121fb0    LCALL  write_long_xdata_b1
 L11514:
 11514  900003    MOV    DPTR, #peak_count
 11517  e0        MOVX   A, @DPTR
@@ -32565,8 +32565,8 @@ L11514:
 11523  f583      MOV    DPH, A
 11525  c083      PUSH   DPH
 11527  c082      PUSH   DPL
-11529  121f94    LCALL  sub_11F94
-1152C  12201f    LCALL  sub_1201F
+11529  121f94    LCALL  read_long_xdata_b1
+1152C  12201f    LCALL  long_push_b1
 1152F  e529      MOV    A, j
 11531  25e0      ADD    A, ACC
 11533  ff        MOV    R7, A
@@ -32585,11 +32585,11 @@ L11514:
 11544  e0        MOVX   A, @DPTR
 11545  fd        MOV    R5, A
 11546  e4        CLR    A
-11547  121cae    LCALL  sub_11CAE
-1154A  121a27    LCALL  sub_11A27
+11547  121cae    LCALL  int_to_float_b1
+1154A  121a27    LCALL  float_add_b1
 1154D  d082      POP    DPL
 1154F  d083      POP    DPH
-11551  121fb0    LCALL  sub_11FB0
+11551  121fb0    LCALL  write_long_xdata_b1
 11554  0529      INC    j
 11556  021427    LJMP   L11427
 L11559:
@@ -32602,14 +32602,14 @@ L11559:
 11565  e4        CLR    A
 11566  3413      ADDC   A, #13h
 11568  f583      MOV    DPH, A
-1156A  121f94    LCALL  sub_11F94
-1156D  12201f    LCALL  sub_1201F
+1156A  121f94    LCALL  read_long_xdata_b1
+1156D  12201f    LCALL  long_push_b1
 11570  7f40      MOV    R7, #40h
 11572  7e00      MOV    R6, #00h
 11574  7d00      MOV    R5, #00h
 11576  7c00      MOV    R4, #00h
-11578  121b32    LCALL  sub_11B32
-1157B  12201f    LCALL  sub_1201F
+11578  121b32    LCALL  float_mul_b1
+1157B  12201f    LCALL  long_push_b1
 1157E  900003    MOV    DPTR, #peak_count
 11581  e0        MOVX   A, @DPTR
 11582  25e0      ADD    A, ACC
@@ -32619,9 +32619,9 @@ L11559:
 1158A  e4        CLR    A
 1158B  3412      ADDC   A, #12h
 1158D  f583      MOV    DPH, A
-1158F  121f94    LCALL  sub_11F94
-11592  121a27    LCALL  sub_11A27
-11595  12211b    LCALL  sub_1211B
+1158F  121f94    LCALL  read_long_xdata_b1
+11592  121a27    LCALL  float_add_b1
+11595  12211b    LCALL  sqrt_b1
 11598  900003    MOV    DPTR, #peak_count
 1159B  e0        MOVX   A, @DPTR
 1159C  fb        MOV    R3, A
@@ -32632,7 +32632,7 @@ L11559:
 115A5  e4        CLR    A
 115A6  3414      ADDC   A, #14h
 115A8  f583      MOV    DPH, A
-115AA  121fb0    LCALL  sub_11FB0
+115AA  121fb0    LCALL  write_long_xdata_b1
 115AD  eb        MOV    A, R3
 115AE  25e0      ADD    A, ACC
 115B0  25e0      ADD    A, ACC
@@ -32641,13 +32641,13 @@ L11559:
 115B6  e4        CLR    A
 115B7  3412      ADDC   A, #12h
 115B9  f583      MOV    DPH, A
-115BB  121f94    LCALL  sub_11F94
-115BE  12201f    LCALL  sub_1201F
+115BB  121f94    LCALL  read_long_xdata_b1
+115BE  12201f    LCALL  long_push_b1
 115C1  7f00      MOV    R7, #00h
 115C3  7e00      MOV    R6, #00h
 115C5  7d00      MOV    R5, #00h
 115C7  7c00      MOV    R4, #00h
-115C9  121c59    LCALL  sub_11C59
+115C9  121c59    LCALL  float_compare_b1
 115CC  6039      JZ     L11607
 115CE  900003    MOV    DPTR, #peak_count
 115D1  e0        MOVX   A, @DPTR
@@ -32661,8 +32661,8 @@ L11559:
 115DE  f583      MOV    DPH, A
 115E0  c083      PUSH   DPH
 115E2  c082      PUSH   DPL
-115E4  121f94    LCALL  sub_11F94
-115E7  12201f    LCALL  sub_1201F
+115E4  121f94    LCALL  read_long_xdata_b1
+115E7  12201f    LCALL  long_push_b1
 115EA  eb        MOV    A, R3
 115EB  25e0      ADD    A, ACC
 115ED  25e0      ADD    A, ACC
@@ -32671,11 +32671,11 @@ L11559:
 115F3  e4        CLR    A
 115F4  3412      ADDC   A, #12h
 115F6  f583      MOV    DPH, A
-115F8  121f94    LCALL  sub_11F94
-115FB  121baa    LCALL  sub_11BAA
+115F8  121f94    LCALL  read_long_xdata_b1
+115FB  121baa    LCALL  float_div_b1
 115FE  d082      POP    DPL
 11600  d083      POP    DPH
-11602  121fb0    LCALL  sub_11FB0
+11602  121fb0    LCALL  write_long_xdata_b1
 11605  8018      SJMP   L1161F
 L11607:
 11607  900003    MOV    DPTR, #peak_count
@@ -32687,14 +32687,14 @@ L11607:
 11613  e4        CLR    A
 11614  3414      ADDC   A, #14h
 11616  f583      MOV    DPH, A
-11618  121fbc    LCALL  sub_11FBC
+11618  121fbc    LCALL  write_long_constant_b1
 1161B  00000000  DB     constant
 L1161F:
 1161F  7f00      MOV    R7, #00h
 11621  7e00      MOV    R6, #00h
 11623  7d00      MOV    R5, #00h
 11625  7c00      MOV    R4, #00h
-11627  12201f    LCALL  sub_1201F
+11627  12201f    LCALL  long_push_b1
 1162A  900003    MOV    DPTR, #peak_count
 1162D  e0        MOVX   A, @DPTR
 1162E  25e0      ADD    A, ACC
@@ -32704,8 +32704,8 @@ L1161F:
 11636  e4        CLR    A
 11637  3414      ADDC   A, #14h
 11639  f583      MOV    DPH, A
-1163B  121f94    LCALL  sub_11F94
-1163E  121c59    LCALL  sub_11C59
+1163B  121f94    LCALL  read_long_xdata_b1
+1163E  121c59    LCALL  float_compare_b1
 11641  6002      JZ     L11645
 11643  5018      JNC    L1165D
 L11645:
@@ -32718,14 +32718,14 @@ L11645:
 11651  e4        CLR    A
 11652  3414      ADDC   A, #14h
 11654  f583      MOV    DPH, A
-11656  121fbc    LCALL  sub_11FBC
+11656  121fbc    LCALL  write_long_constant_b1
 11659  804fc347  DB     constant
 L1165D:
 1165D  7f43      MOV    R7, #43h
 1165F  7e20      MOV    R6, #20h
 11661  7d00      MOV    R5, #00h
 11663  7c00      MOV    R4, #00h
-11665  12201f    LCALL  sub_1201F
+11665  12201f    LCALL  long_push_b1
 11668  900003    MOV    DPTR, #peak_count
 1166B  e0        MOVX   A, @DPTR
 1166C  25e0      ADD    A, ACC
@@ -32735,14 +32735,14 @@ L1165D:
 11674  e4        CLR    A
 11675  3412      ADDC   A, #12h
 11677  f583      MOV    DPH, A
-11679  121f94    LCALL  sub_11F94
-1167C  121c59    LCALL  sub_11C59
+11679  121f94    LCALL  read_long_xdata_b1
+1167C  121c59    LCALL  float_compare_b1
 1167F  503e      JNC    L116BF
 11681  7f43      MOV    R7, #43h
 11683  7e0c      MOV    R6, #0Ch
 11685  7d00      MOV    R5, #00h
 11687  7c00      MOV    R4, #00h
-11689  12201f    LCALL  sub_1201F
+11689  12201f    LCALL  long_push_b1
 1168C  900003    MOV    DPTR, #peak_count
 1168F  e0        MOVX   A, @DPTR
 11690  25e0      ADD    A, ACC
@@ -32752,8 +32752,8 @@ L1165D:
 11698  e4        CLR    A
 11699  3412      ADDC   A, #12h
 1169B  f583      MOV    DPH, A
-1169D  121f94    LCALL  sub_11F94
-116A0  121c59    LCALL  sub_11C59
+1169D  121f94    LCALL  read_long_xdata_b1
+116A0  121c59    LCALL  float_compare_b1
 116A3  601a      JZ     L116BF
 116A5  4018      JC     L116BF
 116A7  900003    MOV    DPTR, #peak_count
@@ -32765,14 +32765,14 @@ L1165D:
 116B3  e4        CLR    A
 116B4  3414      ADDC   A, #14h
 116B6  f583      MOV    DPH, A
-116B8  121fbc    LCALL  sub_11FBC
+116B8  121fbc    LCALL  write_long_constant_b1
 116BB  cdcccc3d  DB     constant
 L116BF:
 116BF  7f3e      MOV    R7, #3Eh
 116C1  7e4c      MOV    R6, #4Ch
 116C3  7dcc      MOV    R5, #CCh
 116C5  7ccd      MOV    R4, #CDh
-116C7  12201f    LCALL  sub_1201F
+116C7  12201f    LCALL  long_push_b1
 116CA  900003    MOV    DPTR, #peak_count
 116CD  e0        MOVX   A, @DPTR
 116CE  25e0      ADD    A, ACC
@@ -32782,8 +32782,8 @@ L116BF:
 116D6  e4        CLR    A
 116D7  3414      ADDC   A, #14h
 116D9  f583      MOV    DPH, A
-116DB  121f94    LCALL  sub_11F94
-116DE  121c59    LCALL  sub_11C59
+116DB  121f94    LCALL  read_long_xdata_b1
+116DE  121c59    LCALL  float_compare_b1
 116E1  5038      JNC    L1171B
 116E3  9013f5    MOV    DPTR, #pk_left
 116E6  e0        MOVX   A, @DPTR
@@ -32897,7 +32897,7 @@ L11A0F:
 L11A15:
 11A15  5005      JNC    L11A1C
 L11A17:
-11A17  021d9b    LJMP   sub_11D9B
+11A17  021d9b    LJMP   float_error_result_b1
 L11A1A:
 11A1A  922f      MOV    25.7, C
 L11A1C:
@@ -32906,18 +32906,18 @@ L11A1F:
 11A1F  d9f6      DJNZ   R1, L11A17
 11A21  80f9      SJMP   L11A1C
 
-; ---- sub_11A23 ----
+; ---- float_sub_b1 ----
 ; called from 10809 10A1A 10A57 10CD6 10CD9 10D14 10D17 10E9D 10ECD 10ED0 10F47 10F6E and 2 more
-sub_11A23:
+float_sub_b1:
 11A23  d22e      SETB   25.6
 11A25  8002      SJMP   L11A29
 
-; ---- sub_11A27 ----
+; ---- float_add_b1 ----
 ; called from 10322 10514 1054B 105F0 10620 1080F 108E6 10B38 10B66 10C66 10C75 10CA9 and 18 more
-sub_11A27:
+float_add_b1:
 11A27  c22e      CLR    25.6
 L11A29:
-11A29  121dcc    LCALL  sub_11DCC
+11A29  121dcc    LCALL  float_unpack_b1
 11A2C  302e06    JNB    25.6, L11A35
 11A2F  c8        XCH    A, R0
 11A30  6002      JZ     L11A34
@@ -32929,11 +32929,11 @@ L11A35:
 11A37  dad0      DJNZ   R2, L11A09
 11A39  d9e4      DJNZ   R1, L11A1F
 
-; ---- sub_11A3B ----
+; ---- float_add_core_b1 ----
 ; called from 11C90
-sub_11A3B:
+float_add_core_b1:
 11A3B  b8000a    CJNE   R0, #00h, L11A48
-11A3E  121e13    LCALL  sub_11E13
+11A3E  121e13    LCALL  float_swap_b1
 11A41  a22e      MOV    C, 25.6
 11A43  922f      MOV    25.7, C
 L11A45:
@@ -32943,7 +32943,7 @@ L11A48:
 11A4A  b50e00    CJNE   A, 0Eh, L11A4D
 L11A4D:
 11A4D  400f      JC     L11A5E
-11A4F  121e13    LCALL  sub_11E13
+11A4F  121e13    LCALL  float_swap_b1
 11A52  a22e      MOV    C, 25.6
 11A54  92f7      MOV    B.7, C
 11A56  a22f      MOV    C, 25.7
@@ -33090,7 +33090,7 @@ L11B21:
 11B21  da03      DJNZ   R2, L11B26
 11B23  b80003    CJNE   R0, #00h, L11B29
 L11B26:
-11B26  021d9b    LJMP   sub_11D9B
+11B26  021d9b    LJMP   float_error_result_b1
 L11B29:
 11B29  d902      DJNZ   R1, L11B2D
 11B2B  8002      SJMP   L11B2F
@@ -33099,10 +33099,10 @@ L11B2D:
 L11B2F:
 11B2F  021d87    LJMP   L11D87
 
-; ---- sub_11B32 ----
+; ---- float_mul_b1 ----
 ; called from 1031F 10464 10548 105ED 10611 1061D 10713 10884 108CC 10A4B 10A87 10B08 and 16 more
-sub_11B32:
-11B32  121dcc    LCALL  sub_11DCC
+float_mul_b1:
+11B32  121dcc    LCALL  float_unpack_b1
 11B35  302f01    JNB    25.7, L11B39
 11B38  b3        CPL    C
 L11B39:
@@ -33173,7 +33173,7 @@ L11B91:
 L11B94:
 11B94  b8fffa    CJNE   R0, #FFh, L11B91
 L11B97:
-11B97  021d9b    LJMP   sub_11D9B
+11B97  021d9b    LJMP   float_error_result_b1
 L11B9A:
 11B9A  d9fb      DJNZ   R1, L11B97
 L11B9C:
@@ -33184,15 +33184,15 @@ L11B9F:
 L11BA4:
 11BA4  021dc7    LJMP   L11DC7
 
-; ---- sub_11BA7 ----
+; ---- float_div_swapped_b1 ----
 ; called from 12188
-sub_11BA7:
-11BA7  121edf    LCALL  sub_11EDF
+float_div_swapped_b1:
+11BA7  121edf    LCALL  long_swap_b1
 
-; ---- sub_11BAA ----
+; ---- float_div_b1 ----
 ; called from 1039A 1058D 105C0 1080C 10878 108B2 10A30 10ADA 10B16 10BE9 10C44 10D67 and 9 more
-sub_11BAA:
-11BAA  121dcc    LCALL  sub_11DCC
+float_div_b1:
+11BAA  121dcc    LCALL  float_unpack_b1
 11BAD  302f01    JNB    25.7, L11BB1
 11BB0  b3        CPL    C
 L11BB1:
@@ -33277,7 +33277,7 @@ L11C26:
 L11C2E:
 11C2E  400a      JC     L11C3A
 L11C30:
-11C30  121d9b    LCALL  sub_11D9B
+11C30  121d9b    LCALL  float_error_result_b1
 11C33  7480      MOV    A, #80h
 11C35  22        RET    
 L11C36:
@@ -33289,7 +33289,7 @@ L11C3C:
 11C3C  922e      MOV    25.6, C
 11C3E  d082      POP    DPL
 11C40  d083      POP    DPH
-11C42  122058    LCALL  sub_12058
+11C42  122058    LCALL  long_pop_b1
 11C45  c083      PUSH   DPH
 11C47  c082      PUSH   DPL
 11C49  a22e      MOV    C, 25.6
@@ -33305,10 +33305,10 @@ L11C52:
 11C56  b3        CPL    C
 11C57  80e3      SJMP   L11C3C
 
-; ---- sub_11C59 ----
+; ---- float_compare_b1 ----
 ; called from 101A4 1063A 10694 106BA 106D9 10716 10739 1075E 107BD 10829 1083F 10956 and 19 more
-sub_11C59:
-11C59  121dcc    LCALL  sub_11DCC
+float_compare_b1:
+11C59  121dcc    LCALL  float_unpack_b1
 11C5C  922e      MOV    25.6, C
 11C5E  dad6      DJNZ   R2, L11C36
 11C60  d9f0      DJNZ   R1, L11C52
@@ -33346,7 +33346,7 @@ L11C86:
 11C8B  ee        MOV    A, R6
 11C8C  d083      POP    DPH
 11C8E  d082      POP    DPL
-11C90  121a3b    LCALL  sub_11A3B
+11C90  121a3b    LCALL  float_add_core_b1
 11C93  c082      PUSH   DPL
 11C95  c083      PUSH   DPH
 11C97  e8        MOV    A, R0
@@ -33366,15 +33366,15 @@ L11CA8:
 ; data 11CAA-11CAD
 11CAA  79 20 80 0c                                     |y ..|
 
-; ---- sub_11CAE ----
+; ---- int_to_float_b1 ----
 ; called from 100F7 102D9 10397 10442 10545 108AF 1116C 1144D 11547
-sub_11CAE:
+int_to_float_b1:
 11CAE  7910      MOV    R1, #10h
 11CB0  8004      SJMP   L11CB6
 
-; ---- sub_11CB2 ----
+; ---- char_to_float_b1 ----
 ; called from 1078F 10A2D 10A3F 10D38 10DD3 10E5F 10F09 10FB7 1146C
-sub_11CB2:
+char_to_float_b1:
 11CB2  7908      MOV    R1, #08h
 11CB4  7d00      MOV    R5, #00h
 L11CB6:
@@ -33383,7 +33383,7 @@ L11CB6:
 11CBA  33        RLC    A
 11CBB  92d5      MOV    F0, C
 11CBD  30d503    JNB    F0, L11CC3
-11CC0  121ef0    LCALL  sub_11EF0
+11CC0  121ef0    LCALL  long_negate_b1
 L11CC3:
 11CC3  ec        MOV    A, R4
 11CC4  33        RLC    A
@@ -33415,9 +33415,9 @@ L11CD6:
 11CE3  aef0      MOV    R6, B
 11CE5  22        RET    
 
-; ---- sub_11CE6 ----
+; ---- float_to_int_b1 ----
 ; called from 108F5
-sub_11CE6:
+float_to_int_b1:
 11CE6  ef        MOV    A, R7
 11CE7  8ef0      MOV    B, R6
 11CE9  a2f7      MOV    C, B.7
@@ -33469,7 +33469,7 @@ L11D0C:
 11D1E  daec      DJNZ   R2, L11D0C
 L11D20:
 11D20  30d5d7    JNB    F0, L11CFA
-11D23  021ef0    LJMP   sub_11EF0
+11D23  021ef0    LJMP   long_negate_b1
 L11D26:
 11D26  e515      MOV    A, 15h
 11D28  20e713    JB     ACC.7, L11D3E
@@ -33528,7 +33528,7 @@ L11D73:
 11D7F  92e7      MOV    ACC.7, C
 11D81  fe        MOV    R6, A
 11D82  a80e      MOV    R0, 0Eh
-11D84  022058    LJMP   sub_12058
+11D84  022058    LJMP   long_pop_b1
 L11D87:
 11D87  e4        CLR    A
 11D88  f50d      MOV    0Dh, A
@@ -33540,9 +33540,9 @@ L11D87:
 11D96  432505    ORL    25h, #05h
 11D99  80d8      SJMP   L11D73
 
-; ---- sub_11D9B ----
+; ---- float_error_result_b1 ----
 ; called from 11C30
-sub_11D9B:
+float_error_result_b1:
 11D9B  74ff      MOV    A, #FFh
 11D9D  f50d      MOV    0Dh, A
 11D9F  f50c      MOV    0Ch, A
@@ -33569,9 +33569,9 @@ L11DC7:
 11DC7  5325f0    ANL    25h, #F0h
 11DCA  80ec      SJMP   L11DB8
 
-; ---- sub_11DCC ----
+; ---- float_unpack_b1 ----
 ; called from 11A29 11B32 11BAA 11C59
-sub_11DCC:
+float_unpack_b1:
 11DCC  7901      MOV    R1, #01h
 11DCE  7a01      MOV    R2, #01h
 11DD0  850df0    MOV    B, 0Dh
@@ -33615,9 +33615,9 @@ L11E0F:
 11E0F  85f00a    MOV    0Ah, B
 11E12  22        RET    
 
-; ---- sub_11E13 ----
+; ---- float_swap_b1 ----
 ; called from 11A3E 11A4F
-sub_11E13:
+float_swap_b1:
 11E13  c8        XCH    A, R0
 11E14  880e      MOV    0Eh, R0
 11E16  c50d      XCH    A, 0Dh
@@ -33631,9 +33631,9 @@ sub_11E13:
 11E26  c50b      XCH    A, 0Bh
 11E28  22        RET    
 
-; ---- sub_11E29 ----
+; ---- float_negate_b1 ----
 ; called from 1210E
-sub_11E29:
+float_negate_b1:
 11E29  ee        MOV    A, R6
 11E2A  33        RLC    A
 11E2B  ef        MOV    A, R7
@@ -33651,9 +33651,9 @@ L11E37:
 L11E3B:
 11E3B  22        RET    
 
-; ---- sub_11E3C ----
+; ---- float_temp_load_b1 ----
 ; called from 1218E
-sub_11E3C:
+float_temp_load_b1:
 11E3C  a883      MOV    R0, DPH
 11E3E  a982      MOV    R1, DPL
 11E40  9014b3    MOV    DPTR, #14B3h
@@ -33672,9 +33672,9 @@ sub_11E3C:
 11E50  8883      MOV    DPH, R0
 11E52  22        RET    
 
-; ---- sub_11E53 ----
+; ---- float_temp_store_b1 ----
 ; called from 12174
-sub_11E53:
+float_temp_store_b1:
 11E53  a883      MOV    R0, DPH
 11E55  a982      MOV    R1, DPL
 11E57  9014b3    MOV    DPTR, #14B3h
@@ -33693,9 +33693,9 @@ sub_11E53:
 11E67  8883      MOV    DPH, R0
 11E69  22        RET    
 
-; ---- sub_11E6A ----
+; ---- sqrt_core_b1 ----
 ; called from 1211B
-sub_11E6A:
+sqrt_core_b1:
 11E6A  7901      MOV    R1, #01h
 11E6C  8ef0      MOV    B, R6
 11E6E  a2f7      MOV    C, B.7
@@ -33740,9 +33740,9 @@ L11E9B:
 11EA2  f525      MOV    25h, A
 11EA4  22        RET    
 
-; ---- sub_11EA5 ----
+; ---- read_int_generic_offset_b1 ----
 ; called from 102D2 10390
-sub_11EA5:
+read_int_generic_offset_b1:
 11EA5  bb0210    CJNE   R3, #02h, L11EB8
 11EA8  e582      MOV    A, DPL
 11EAA  29        ADD    A, R1
@@ -33788,9 +33788,9 @@ L11ED5:
 11EDD  e2        MOVX   A, @R0
 11EDE  22        RET    
 
-; ---- sub_11EDF ----
+; ---- long_swap_b1 ----
 ; called from 11BA7
-sub_11EDF:
+long_swap_b1:
 11EDF  cf        XCH    A, R7
 11EE0  c50e      XCH    A, 0Eh
 11EE2  cf        XCH    A, R7
@@ -33805,9 +33805,9 @@ sub_11EDF:
 11EEE  cc        XCH    A, R4
 11EEF  22        RET    
 
-; ---- sub_11EF0 ----
+; ---- long_negate_b1 ----
 ; called from 11CC0
-sub_11EF0:
+long_negate_b1:
 11EF0  c3        CLR    C
 11EF1  e4        CLR    A
 11EF2  9f        SUBB   A, R7
@@ -33823,13 +33823,13 @@ sub_11EF0:
 11EFC  fc        MOV    R4, A
 11EFD  22        RET    
 
-; ---- sub_11EFE ----
+; ---- read_long_generic_b1 ----
 ; called from 10298 10356 104BF 1057F
-sub_11EFE:
+read_long_generic_b1:
 11EFE  bb0207    CJNE   R3, #02h, L11F08
 11F01  8982      MOV    DPL, R1
 11F03  8a83      MOV    DPH, R2
-11F05  021f94    LJMP   sub_11F94
+11F05  021f94    LJMP   read_long_xdata_b1
 L11F08:
 11F08  4003      JC     L11F0D
 11F0A  bb0405    CJNE   R3, #04h, L11F12
@@ -33841,15 +33841,15 @@ L11F12:
 11F12  4007      JC     L11F1B
 11F14  8982      MOV    DPL, R1
 11F16  8a83      MOV    DPH, R2
-11F18  021fa0    LJMP   sub_11FA0
+11F18  021fa0    LJMP   read_long_code_b1
 L11F1B:
 11F1B  e9        MOV    A, R1
 11F1C  f8        MOV    R0, A
 11F1D  02208e    LJMP   L1208E
 
-; ---- sub_11F20 ----
+; ---- read_long_generic_offset_b1 ----
 ; called from 1031C 103EA 10461 104ED 10511
-sub_11F20:
+read_long_generic_offset_b1:
 11F20  bb020d    CJNE   R3, #02h, L11F30
 11F23  e582      MOV    A, DPL
 11F25  29        ADD    A, R1
@@ -33857,7 +33857,7 @@ sub_11F20:
 11F28  e583      MOV    A, DPH
 11F2A  3a        ADDC   A, R2
 11F2B  f583      MOV    DPH, A
-11F2D  021f94    LJMP   sub_11F94
+11F2D  021f94    LJMP   read_long_xdata_b1
 L11F30:
 11F30  4003      JC     L11F35
 11F32  bb0407    CJNE   R3, #04h, L11F3C
@@ -33874,20 +33874,20 @@ L11F3C:
 11F43  e583      MOV    A, DPH
 11F45  3a        ADDC   A, R2
 11F46  f583      MOV    DPH, A
-11F48  021fa0    LJMP   sub_11FA0
+11F48  021fa0    LJMP   read_long_code_b1
 L11F4B:
 11F4B  e9        MOV    A, R1
 11F4C  2582      ADD    A, DPL
 11F4E  f8        MOV    R0, A
 11F4F  02208e    LJMP   L1208E
 
-; ---- sub_11F52 ----
+; ---- write_long_generic_b1 ----
 ; called from 1032B 103A3 10554 10596
-sub_11F52:
+write_long_generic_b1:
 11F52  bb0207    CJNE   R3, #02h, L11F5C
 11F55  8982      MOV    DPL, R1
 11F57  8a83      MOV    DPH, R2
-11F59  021fb0    LJMP   sub_11FB0
+11F59  021fb0    LJMP   write_long_xdata_b1
 L11F5C:
 11F5C  4003      JC     L11F61
 11F5E  bb0405    CJNE   R3, #04h, L11F66
@@ -33903,9 +33903,9 @@ L11F69:
 11F6A  f8        MOV    R0, A
 11F6B  0220a6    LJMP   L120A6
 
-; ---- sub_11F6E ----
+; ---- write_long_generic_offset_b1 ----
 ; called from 1040C 10486
-sub_11F6E:
+write_long_generic_offset_b1:
 11F6E  bb020d    CJNE   R3, #02h, L11F7E
 11F71  e582      MOV    A, DPL
 11F73  29        ADD    A, R1
@@ -33913,7 +33913,7 @@ sub_11F6E:
 11F76  e583      MOV    A, DPH
 11F78  3a        ADDC   A, R2
 11F79  f583      MOV    DPH, A
-11F7B  021fb0    LJMP   sub_11FB0
+11F7B  021fb0    LJMP   write_long_xdata_b1
 L11F7E:
 11F7E  4003      JC     L11F83
 11F80  bb0407    CJNE   R3, #04h, L11F8A
@@ -33931,9 +33931,9 @@ L11F8D:
 11F90  f8        MOV    R0, A
 11F91  0220a6    LJMP   L120A6
 
-; ---- sub_11F94 ----
+; ---- read_long_xdata_b1 ----
 ; called from 1018B 101A1 101BB 105B2 105CC 105D8 105E1 105EA 105FC 10605 1060E 1061A and 146 more
-sub_11F94:
+read_long_xdata_b1:
 11F94  e0        MOVX   A, @DPTR
 11F95  fc        MOV    R4, A
 11F96  a3        INC    DPTR
@@ -33947,9 +33947,9 @@ sub_11F94:
 11F9E  ff        MOV    R7, A
 11F9F  22        RET    
 
-; ---- sub_11FA0 ----
+; ---- read_long_code_b1 ----
 ; called from 11008 11062 110B3
-sub_11FA0:
+read_long_code_b1:
 11FA0  e4        CLR    A
 11FA1  93        MOVC   A, @A+DPTR
 11FA2  fc        MOV    R4, A
@@ -33967,9 +33967,9 @@ sub_11FA0:
 11FAE  ff        MOV    R7, A
 11FAF  22        RET    
 
-; ---- sub_11FB0 ----
+; ---- write_long_xdata_b1 ----
 ; called from 10110 101C1 105A6 105C6 105D2 105F6 10626 10795 10815 10855 1088A 108B8 and 51 more
-sub_11FB0:
+write_long_xdata_b1:
 11FB0  ec        MOV    A, R4
 11FB1  f0        MOVX   @DPTR, A
 11FB2  a3        INC    DPTR
@@ -33983,23 +33983,23 @@ sub_11FB0:
 11FBA  f0        MOVX   @DPTR, A
 11FBB  22        RET    
 
-; ---- sub_11FBC ----
+; ---- write_long_constant_b1 ----
 ; called from 10177 10642 1111B 11125 1112F 11139 11143 1133E 1136C 113A9 113B5 11405 and 4 more
-sub_11FBC:
+write_long_constant_b1:
 11FBC  a882      MOV    R0, DPL
 11FBE  8583f0    MOV    B, DPH
 11FC1  d083      POP    DPH
 11FC3  d082      POP    DPL
-11FC5  121fd3    LCALL  sub_11FD3
-11FC8  121fd3    LCALL  sub_11FD3
-11FCB  121fd3    LCALL  sub_11FD3
-11FCE  121fd3    LCALL  sub_11FD3
+11FC5  121fd3    LCALL  copy_code_byte_to_xdata_b1
+11FC8  121fd3    LCALL  copy_code_byte_to_xdata_b1
+11FCB  121fd3    LCALL  copy_code_byte_to_xdata_b1
+11FCE  121fd3    LCALL  copy_code_byte_to_xdata_b1
 11FD1  e4        CLR    A
 11FD2  73        JMP    @A+DPTR
 
-; ---- sub_11FD3 ----
+; ---- copy_code_byte_to_xdata_b1 ----
 ; called from 11FC5 11FC8 11FCB 11FCE
-sub_11FD3:
+copy_code_byte_to_xdata_b1:
 11FD3  e4        CLR    A
 11FD4  93        MOVC   A, @A+DPTR
 11FD5  a3        INC    DPTR
@@ -34019,9 +34019,9 @@ sub_11FD3:
 11FEB  c8        XCH    A, R0
 11FEC  22        RET    
 
-; ---- sub_11FED ----
+; ---- write_constant_generic_b1 ----
 ; called from 10206 1023E
-sub_11FED:
+write_constant_generic_b1:
 11FED  bb020d    CJNE   R3, #02h, L11FFD
 11FF0  e582      MOV    A, DPL
 11FF2  29        ADD    A, R1
@@ -34029,7 +34029,7 @@ sub_11FED:
 11FF5  e583      MOV    A, DPH
 11FF7  3a        ADDC   A, R2
 11FF8  f583      MOV    DPH, A
-11FFA  021fbc    LJMP   sub_11FBC
+11FFA  021fbc    LJMP   write_long_constant_b1
 L11FFD:
 11FFD  4003      JC     L12002
 11FFF  bb0407    CJNE   R3, #04h, L12009
@@ -34047,9 +34047,9 @@ L1200C:
 1200F  f8        MOV    R0, A
 12010  0220cb    LJMP   L120CB
 
-; ---- sub_12013 ----
+; ---- xdata_array_offset_b1 ----
 ; called from 1053A
-sub_12013:
+xdata_array_offset_b1:
 12013  a4        MUL    AB
 12014  2582      ADD    A, DPL
 12016  f582      MOV    DPL, A
@@ -34058,9 +34058,9 @@ sub_12013:
 1201C  f583      MOV    DPH, A
 1201E  22        RET    
 
-; ---- sub_1201F ----
+; ---- long_push_b1 ----
 ; called from 100FA 1018E 1029B 102DC 10359 103ED 10445 10467 104C2 104F0 10517 10582 and 118 more
-sub_1201F:
+long_push_b1:
 1201F  e517      MOV    A, 17h
 12021  0517      INC    17h
 12023  6022      JZ     L12047
@@ -34093,17 +34093,17 @@ L12047:
 1204D  8c0b      MOV    0Bh, R4
 1204F  22        RET    
 
-; ---- sub_12050 ----
+; ---- long_quotient_b1 ----
 ; called from 1010D 10409 10483 11182 11463
-sub_12050:
+long_quotient_b1:
 12050  af0e      MOV    R7, 0Eh
 12052  ae0d      MOV    R6, 0Dh
 12054  ad0c      MOV    R5, 0Ch
 12056  ac0b      MOV    R4, 0Bh
 
-; ---- sub_12058 ----
+; ---- long_pop_b1 ----
 ; called from 11C42
-sub_12058:
+long_pop_b1:
 12058  e517      MOV    A, 17h
 1205A  14        DEC    A
 1205B  6022      JZ     L1207F
@@ -34229,23 +34229,23 @@ L120CB:
 ; called from 10C84 10C90 11379
 fabs_b1:
 120E4  901542    MOV    DPTR, #1542h
-120E7  121fb0    LCALL  sub_11FB0
+120E7  121fb0    LCALL  write_long_xdata_b1
 120EA  7f00      MOV    R7, #00h
 120EC  7e00      MOV    R6, #00h
 120EE  7d00      MOV    R5, #00h
 120F0  7c00      MOV    R4, #00h
-120F2  12201f    LCALL  sub_1201F
+120F2  12201f    LCALL  long_push_b1
 120F5  901542    MOV    DPTR, #1542h
-120F8  121f94    LCALL  sub_11F94
-120FB  121c59    LCALL  sub_11C59
+120F8  121f94    LCALL  read_long_xdata_b1
+120FB  121c59    LCALL  float_compare_b1
 120FE  4008      JC     L12108
 12100  901542    MOV    DPTR, #1542h
-12103  121f94    LCALL  sub_11F94
+12103  121f94    LCALL  read_long_xdata_b1
 12106  8009      SJMP   L12111
 L12108:
 12108  901542    MOV    DPTR, #1542h
-1210B  121f94    LCALL  sub_11F94
-1210E  121e29    LCALL  sub_11E29
+1210B  121f94    LCALL  read_long_xdata_b1
+1210E  121e29    LCALL  float_negate_b1
 L12111:
 12111  22        RET    
 L12112:
@@ -34256,10 +34256,10 @@ L12115:
 L1211A:
 1211A  22        RET    
 
-; ---- sub_1211B ----
+; ---- sqrt_b1 ----
 ; called from 10875 112DB 11595
-sub_1211B:
-1211B  121e6a    LCALL  sub_11E6A
+sqrt_b1:
+1211B  121e6a    LCALL  sqrt_core_b1
 1211E  40f2      JC     L12112
 12120  d9f3      DJNZ   R1, L12115
 12122  60f6      JZ     L1211A
@@ -34280,7 +34280,7 @@ sub_1211B:
 12136  a883      MOV    R0, DPH
 12138  a982      MOV    R1, DPL
 1213A  901542    MOV    DPTR, #1542h
-1213D  121fb0    LCALL  sub_11FB0
+1213D  121fb0    LCALL  write_long_xdata_b1
 12140  8982      MOV    DPL, R1
 12142  8883      MOV    DPH, R0
 12144  ed        MOV    A, R5
@@ -34315,18 +34315,18 @@ L1214E:
 1216F  7f3f      MOV    R7, #3Fh
 12171  758202    MOV    DPL, #02h
 L12174:
-12174  121e53    LCALL  sub_11E53
-12177  12201f    LCALL  sub_1201F
+12174  121e53    LCALL  float_temp_store_b1
+12177  12201f    LCALL  long_push_b1
 1217A  a883      MOV    R0, DPH
 1217C  a982      MOV    R1, DPL
 1217E  901542    MOV    DPTR, #1542h
-12181  121f94    LCALL  sub_11F94
+12181  121f94    LCALL  read_long_xdata_b1
 12184  8883      MOV    DPH, R0
 12186  8982      MOV    DPL, R1
-12188  121ba7    LCALL  sub_11BA7
-1218B  12201f    LCALL  sub_1201F
-1218E  121e3c    LCALL  sub_11E3C
-12191  121a27    LCALL  sub_11A27
+12188  121ba7    LCALL  float_div_swapped_b1
+1218B  12201f    LCALL  long_push_b1
+1218E  121e3c    LCALL  float_temp_load_b1
+12191  121a27    LCALL  float_add_b1
 12194  ee        MOV    A, R6
 12195  6480      XRL    A, #80h
 12197  fe        MOV    R6, A
