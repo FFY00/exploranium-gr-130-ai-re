@@ -18,6 +18,8 @@
 
 ## Stabilization fails or energies are wrong
 
+The [calibration guide](../../../Calibration/README.md) leads through all of this step by step.
+
 Stabilization puts the 662 keV peak at channel 110 (1.5 MeV range) or 55 (3 MeV range) by changing the electronic gain:
 
 new gain = (122 + gain) × target ÷ measured peak − 122

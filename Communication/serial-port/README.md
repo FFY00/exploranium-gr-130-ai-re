@@ -22,6 +22,8 @@ python3 gr130_format.py data.bin out
 
 **Settings and calibration:** `set` overwrites all 74 bytes, **including the energy and dose calibration**. Save them with `get` first. MAINTENANCE > DEFAULT brings back the factory values from the program chip.
 
+For a calibration, use [gr130_calibrate.py](../../Calibration/README.md) instead of `set`: it changes only the calibration, and compares afterwards. For libraries, [gr130_library.py](../../Library/README.md) also checks them first.
+
 ## Getting data out
 
 | What | Where |
@@ -89,7 +91,7 @@ The manual only mentions it. It makes the instrument obey a PC.
 | `M` | none | Main menu | *F, E* |
 | `R` | none | Leaves remote mode. SpecView sends it on CANCEL | *F, E, W* |
 
-The check is all sent bytes XORed together. The data must start soon after `*H` (about 0.4 s), and a pause of about 0.5 s ends it. **The instrument stores a library as it arrives and checks only afterwards**, so a failed upload leaves a damaged library until the next good one. There is also no length limit, and a very long library would overwrite other memory.
+The check is all sent bytes XORed together. The data must start soon after `*H` (about 0.4 s), and a pause of about 0.5 s ends it. **The instrument stores a library as it arrives and checks only afterwards**, so a failed upload leaves a damaged library until the next good one. **Long uploads often fail**, because the instrument loses count of the bytes: [numbers and the way around it](../../Library/README.md#long-libraries-often-fail-with-other-programs). There is also no length limit, and a very long library would overwrite other memory.
 
 The instrument also reports what it does: `*T` menu line (a line was chosen), `*E` menu line (a function started), `*S` in setup, `*X` a b (waits for button a or b), `*C` 00 key, and `*!` 00 n for errors: 1 measuring processor, 3 no counts, 4 gain, 5 no Cs-137 peak.
 

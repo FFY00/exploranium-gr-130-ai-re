@@ -54,6 +54,8 @@ The manual's Appendix C.5 lists region **ends** as a second set of starts. That 
 
 ## Library format
 
+To look at or change a library, use [gr130_library.py](../../../Library/README.md). At most 203 nuclides.
+
 17 bytes name with a zero at the end, then 20 bytes for each nuclide, then FFh.
 
 | Byte | Meaning |

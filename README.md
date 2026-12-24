@@ -20,6 +20,8 @@ The GR-130 miniSPEC is a handheld gamma spectrometer (NaI crystal, optional Geig
 | | |
 |---|---|
 | Get data off the instrument, or change its settings or library, from a PC | [Serial port](Communication/serial-port/README.md): formats, the undocumented remote mode, and tested programs |
+| **Calibrate it**, or check if that is needed | [Calibration guide and tool](Calibration/README.md) |
+| **Change the nuclide library** | [Library guide and tool](Library/README.md) |
 | Know what a healthy unit shows | [Results of a real GR-130](Boards/87020-cpu/GR130-V5V16F/4-firmware.md#against-the-display-of-a-real-instrument) |
 | Know how it finds peaks and names nuclides | [How the program works](Boards/87020-cpu/GR130-V5V16F/4-firmware.md) |
 | Run the firmware without the instrument | [Emulator](Boards/87020-cpu/GR130-V5V16F/README.md#run-it) |
@@ -31,6 +33,8 @@ The GR-130 miniSPEC is a handheld gamma spectrometer (NaI crystal, optional Geig
 |---|---|
 | [Boards](Boards/87020-cpu/README.md) | One folder for each board: [87020 CPU](Boards/87020-cpu/README.md), [87030 detector and converter](Boards/87030-mca/README.md), [87021 measuring processor](Boards/87021-processor/README.md) |
 | [Hardware](Hardware/README.md) | The whole instrument: boards, connectors, power, and [unit 1475](Hardware/unit-1475.md) |
+| [Calibration](Calibration/README.md) | Guide and tool for gain, energy and dose |
+| [Library](Library/README.md) | Guide and tool for nuclide libraries, and the factory ones |
 | [Communication](Communication/serial-port/README.md) | The serial port |
 | [Software](Software/README.md) | SpecView, Explore 4 and the other PC programs |
 | [Firmware](Firmware/README.md) | The dumps |

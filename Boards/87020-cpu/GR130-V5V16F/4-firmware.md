@@ -35,9 +35,10 @@ The library is worked through **from top to bottom**. Each entry has up to five 
 - A **negative** energy is a line that must be present. With several negative lines in one entry, only the last one decides.
 - **Peaks used by one nuclide are not offered to later ones.** So the order in the library changes the result.
 - What is left over is shown as "N.I." (not identified).
+- **5.15 has a mistake here, and 5.16F does not.** When a line that does not count toward the needed number was found, the next search can wipe its note, and the program then takes the lowest peak instead. The areas in the list are then wrong, and a peak can be used by a later nuclide too. *F: 2E27 in 5.16F, 2E31 in 5.15, E*
 - The list is sorted by area, not by certainty.
 
-Practical meaning: the instrument answers "which library entries can explain these peaks", not "what is this". A nuclide that is not in the library can be shown under another name with lines in the same windows.
+Practical meaning: the instrument answers "which library entries can explain these peaks", not "what is this". A nuclide that is not in the library can be shown under another name with lines in the same windows. The factory library of 5.16F can even [show iodine-131 as plutonium](../../../Library/README.md#watch-out-with-the-factory-library-fbi).
 
 ## Test with real spectra
 

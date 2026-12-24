@@ -53,19 +53,21 @@ class Remote:
         o=s.until(lambda o:h in o and len(o)>=o.index(h)+4+body,3); i=o.index(h)+4; return o[i:i+body]
     def version(s): return int(s.ask(b'V',4))/100
     def get(s): return s.ask(b'P',74)
-    def send(s,c,data):
+    def send(s,c,data,good=None):
         s.p.read(.05); s.p.write(c); s.until(lambda o:b'*H\0'+c in o,2); s.p.write(data)
         o=s.until(lambda o:(b'*K' in o and len(o)>=o.index(b'*K')+4) or (b'*!' in o and len(o)>=o.index(b'*!')+4),4+len(data)/900)
         if b'*!' in o: raise IOError('the instrument refused the data')
         k=o[o.index(b'*K')+3]
-        if k!=F.xor(data): raise IOError('checksum of the instrument %02X, expected %02X'%(k,F.xor(data)))
+        if k not in (good or [F.xor(data)]): raise IOError('checksum of the instrument %02X, expected %02X'%(k,F.xor(data)))
     def set(s,b):
         if len(b)!=74: raise ValueError('74 bytes needed')
         s.send(b'D',b)
     def library(s,b):
         F_=F.library(b)
         if F.pack_library(F_)[17:]!=b[17:]: raise ValueError('not a valid library')
-        s.send(b'L',b)
+        # The instrument can lose count of the last bytes (its receive counter is not protected against its own interrupt),
+        # so FF bytes follow the end. Up to 40 of them may stay unread, which changes the checksum only by FF.
+        s.send(b'L',b+b'\xff'*40,[F.xor(b),F.xor(b)^255])
     def key(s,name): s.p.write(bytes([KEYS[name]]))
     def capture(s,quiet=5,start=60):
         o=b''; n=0
