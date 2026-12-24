@@ -29,7 +29,7 @@ Both processors are 8051 types from Dallas. The CPU asks, and the measuring proc
 |---|---|
 | COM, 3.5 mm stereo jack behind the battery door | RS-232, 9600 baud. A user's guide measured about +7 V and −5 V. Which ring is which is not known |
 | 3VDC, 2.5 mm power jack, + in the center | Charger, or a 2 to 5 V supply **with the batteries removed**. *M* |
-| Three pins under the case | From left to right with the label readable: **GND, TD** (data out), **CH** (charger). From an annotated photo of another unit |
+| Three pins under the case | From left to right with the label readable: **GND, TD** (data out), **CH** (charger). From an annotated photo of another unit. **TD has TTL levels, not RS-232**, according to a [user's guide](https://www.wataugaskies.net/rad/GPS-DL/GPS-DL_DataLoggerGuide.pdf). Not measured here |
 
 **Never connect the charger with alkaline batteries fitted.** They can leak and damage the instrument. *M*
 

@@ -2,7 +2,7 @@
 
 RS-232, **9600 baud, 8 data bits, no parity, 1 stop bit**, no handshake. The jack and the bottom pins are described in [Hardware](../../Hardware/README.md#connectors).
 
-**How sure is this?** The formats were read in the firmware and agree with the manual's Appendix C. Exploranium's own SpecView 4.0 was then connected to the emulated instrument. It accepted the spectrum, and it loaded a library through the remote mode. **No real instrument has been used.**
+**How sure is this?** The formats were read in the firmware and agree with the manual's Appendix C. Exploranium's own SpecView 3.2 and 4.0 were then connected to the emulated instrument. They accepted the spectrum and loaded a library through the remote mode. The header also agrees with [Explore 4's own definition](../../Software/README.md#explore-4), and the place of the live time with [printed spectra](../../Research/README.md#real-spectra-from-serial-9955) of a real unit. **The programs here have not been used with a real instrument.**
 
 ## Programs
 
@@ -31,6 +31,8 @@ python3 gr130_format.py data.bin out
 | Live survey or dose values | SET UP > SURVEY or DOSE METER, output to PC |
 | Spectra as they are measured | SET UP > ANALYSIS, sampling REP-PC |
 
+**Opening files in InterSpec or Cambio:** the counts are right, but **do not trust the energies.** Their library, [SpecUtils](https://github.com/sandialabs/SpecUtils/blob/master/src/SpecFile_gr135.cpp), reads the calibration at byte 31, and the firmware writes it at 32. In a test record with the constants of unit 1502, the Cs-137 peak (662 keV) was shown at 40 keV with no warning. Use [gr130_format.py](gr130_format.py) for the energies.
+
 ## Record header, 47 bytes
 
 Every record starts with it. Numbers of two or four bytes have the **low byte first**.
@@ -53,7 +55,7 @@ Every record starts with it. Numbers of two or four bytes have the **low byte fi
 | 29 | word | Version, 516 = 5.16 |
 | 31 | byte | Modification, 0 |
 | 32 | 3 floats | **E0, E1, E2 of the energy calibration.** The manual calls these bytes "spare" |
-| 44 | 3 bytes | Not decoded |
+| 44 | 3 bytes | Always 0. *F: header_build* |
 
 Then:
 
@@ -103,6 +105,6 @@ Use an adapter with real RS-232 levels. RS-232 on the pins of a TTL adapter can 
 
 1. Is the output switched on (SET UP), or are you using DUMP or OUTPUT SPECTRUM?
 2. 9600 8N1, and the right wires: try the other ring of the jack for receive.
-3. The levels are RS-232. A 3.3 V or 5 V adapter needs a level converter, or it can be damaged.
-4. A user's guide says SpecView needs a built-in serial port and does not work with a USB adapter. In the test here SpecView 4.0 worked with an emulated port, so its own protocol is not the obstacle.
+3. The levels at the COM jack are RS-232. A 3.3 V or 5 V adapter needs a level converter, or it can be damaged. **The pins under the case are different:** a [user's guide](https://www.wataugaskies.net/rad/GPS-DL/GPS-DL_DataLoggerGuide.pdf) says that they have TTL levels. Do not connect RS-232 there.
+4. Try another adapter. With unit 1475 in 2024 a Prolific PL-2303 gave wrong data, and one with RS-232 levels worked. Another user's guide says that SpecView does not work with USB adapters at all, but in the test here it worked with an emulated port.
 5. The instrument only sends what you start. It does not answer anything outside REMOTE.

@@ -39,6 +39,23 @@ The library is worked through **from top to bottom**. Each entry has up to five 
 
 Practical meaning: the instrument answers "which library entries can explain these peaks", not "what is this". A nuclide that is not in the library can be shown under another name with lines in the same windows.
 
+## Test with real spectra
+
+SpecView 4.0 contains two spectra of a real GR-130 from 1998 (3 MeV range). [real_spectra.py](tools/real_spectra.py) gives them to the firmware as if the measuring processor had sent them. All 254 channels arrive in memory unchanged. *E*
+
+| Source | Peaks found, keV | Name shown |
+|---|---|---|
+| Co-57, 30 s, 6891 counts | 49, 119 | N.I. |
+| Th-232 with daughters, 100 s, 167924 counts | 90, 233, 325, 584, 724, 1588, 2130, 2620 | **Th-232**, and N.I. for the rest |
+
+![Screens of 5.16F with the two real spectra](images/real-spectra.png)
+
+- The thorium result is right. The lines at 239, 583, 727, 1588 and 2614 keV are all found, 2614 with a width of 3.4 %. 5.15 finds the same nuclide.
+- Cobalt is missed by 1 keV: the library line is 125 keV and the window begins at 120. The two spectra come from another unit and an older version, so this says little about 5.16F with its own detector.
+- The double line at 911 and 969 keV is too wide for one peak and is not listed. *I*
+
+This tests everything after the measuring processor. The dose, survey and stabilization functions have not seen real data.
+
 ## Dose *F: 5F56, A730*
 
 The dose meter always measures in the 3 MeV range, one block each second. "Live" is the live time of that block in ms, reported by the measuring processor.

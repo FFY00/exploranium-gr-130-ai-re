@@ -4,7 +4,7 @@
 
 | Message | Cause in the program | What to do |
 |---|---|---|
-| **ERROR #1, SWITCH OFF !** | The measuring processor did not answer correctly at start, or once during a measurement. There is no retry. *F: 00D5, 71D3, E* | Try fresh batteries first, then the connectors between the boards |
+| **ERROR #1, SWITCH OFF !** | The measuring processor did not answer correctly at start, or once during a measurement. There is no retry. *F: 00D5, 71D3, E* | Try fresh batteries first. Then press the boards together: [advice from Georadis](http://health.phys.iit.edu/archives/2010-June/028842.html) for a dropped GR-130. **Batteries out first, and mind the high voltage** |
 | ERROR #2 | **Never shown.** The text and "RAM TEST" are in the chip, but no code uses them. *F: AB70* | A bad memory chip will show itself as "DEFAULT LOADED" or strange settings instead |
 | ERROR #3 | Fewer than 2 counts in a survey sample. *F: 50F8* | Even background gives far more, so check the high voltage and the detector |
 | GAIN ERROR #4! | The gain needed is outside 10 to 250. *F: 71D3* | See below |

@@ -10,9 +10,9 @@
 | Is unit 1475's detector still drifting? Its gain ran out in 2024 and was set again with P4 | Plan, step 4 |
 | What happens on the 87030 board, and what do its trimmers other than P4 do? | Trace it from sharp photos of both sides |
 | Which relay state is which range? | Watch the peak move when the range changes |
-| What are the last 3 header bytes? | Not seen to be used |
-| What was 5V16 without "F"? Did other versions exist? | More dumps |
-| Does SpecView 3.2 also lose the minus sign? | Needs its LabVIEW 5.1 runtime |
+| What was different in the other versions? 3.10, 4.04 and 4.15G are known to have existed | More dumps |
+| What does a `.spe` file of SpecView 4.0 really contain? | Run "Save in IAEA format" under Windows |
+| What is `LUCINKAX206`, the text beside the font? *F: B07F* | Not seen to be used |
 | What do the models M and G, and the Geiger tubes GM-A and GM-B, change in the program? | No dump known. Both dumps are GM-B |
 
 ## Measurement plan
@@ -28,4 +28,4 @@
 4. **Stabilize** with the Cs-137 source. Note the gain, peak and width. Compare with 220 and 8.3 % from January 2023, before the repair, and with 6.3 % on the crystal label.
 5. **Analysis with Cs-137**, 60 s, then without a source. This tests the peak search on real data, including whether 5.16F shows a false peak at about 140 to 160 keV.
 
-Please send the captured files. A real spectrum is the first real check of everything here.
+Please send the captured files. They would be the first check with data from the instrument itself.
