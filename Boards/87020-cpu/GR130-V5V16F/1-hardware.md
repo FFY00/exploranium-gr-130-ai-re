@@ -54,9 +54,9 @@
 
 | Bit | Use |
 |---|---|
-| 4 | Screen light |
+| 4 | 0 while the processor sleeps, 1 when awake. What it switches is not known. *F: 1AC0, 1AEA* |
 | 5 | 100 ms pulse, range relay to 1.5 MeV |
-| 6 | Battery load or power, *I* |
+| 6 | **Screen light.** *F: A310, M 4.1.4* |
 | 7 | 100 ms pulse, range relay to 3 MeV |
 
 Which relay pulse belongs to which range follows from the program, not from the relay. *I*

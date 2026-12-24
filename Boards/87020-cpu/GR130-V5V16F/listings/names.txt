@@ -28,12 +28,12 @@ C:A27D bank0_write
 C:A2A0 bank0_read
 C:A2C3 nvram_clear
 C:A2E8 slave_reset
-C:A310 power_bit
+C:A310 backlight ; R7: 0 off, 1 on, 2 on if the button is still held after about 2.5 s
 C:A341 battery_measure
 C:A3E6 battery_draw
 C:A4BB battery_bitmap
 C:A582 restart_menu
-C:A5C6 latch1_bit4
+C:A5C6 awake_bit ; latch 1 bit 4, 0 while the processor sleeps
 C:A5D8 restore_settings
 C:A62E clock_read
 C:A657 latch1_bit5_pulse
@@ -111,7 +111,7 @@ C:15E1 power_off_countdown
 C:1682 remote_send4 ; send 4 bytes if in remote mode
 C:1690 load_defaults
 C:1959 state_default
-C:1ABE idle ; wait for a button; sleeps (PCON stop) after the backlight time
+C:1ABE idle ; wait for a button; sleeps (PCON stop) once idle_s is 0
 C:1B67 state_analysis
 C:1D0A stab_timeout_check
 C:1DC4 analysis_measure
@@ -146,7 +146,7 @@ X:20CB cursor_ch
 X:0005 spectrum ; word[256]
 X:2118 stab_time
 X:21B6 time_now
-X:2185 backlight_s
+X:2185 idle_s ; 60 at the start and counts down once: contrast can be set until it is 0, and idle sleeps after that
 X:FE00 p_contrast
 X:FE01 p_ana_time
 X:FE03 p_ana_livetime

@@ -36,6 +36,6 @@ Both processors are 8051 types from Dallas. The CPU asks, and the measuring proc
 ## Power
 
 - Two D cells. The program measures the voltage through a voltage-to-frequency converter. *F: A341*
-- It shows LOW BATTERY and then switches off when its reading is at the bottom of its table, about 1.55 V in the program's own units. The volts are calculated from the table and have not been measured. *E*
+- It shows LOW BATTERY and then switches off below **1.6 V (alkaline) or 2.0 V (NiCd)** for both cells together, in the program's own units. The volts are calculated from the table and have not been measured. *F: 044D, A35F*
 - Hold UP to switch off. A 3, 2, 1 countdown appears, and letting go cancels it. *F: 15E1, E*
 - High voltage for the photomultiplier is inside the instrument. **Do not touch the detector side of an open, powered unit.**

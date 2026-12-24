@@ -316,7 +316,7 @@ L00D5:
 001F7  9427      SUBB   A, #27h
 001F9  4005      JC     L0200
 001FB  7f02      MOV    R7, #02h
-001FD  12a310    LCALL  power_bit
+001FD  12a310    LCALL  backlight
 L0200:
 00200  12a0f3    LCALL  key_flush
 00203  12a784    LCALL  sel_ram
@@ -443,7 +443,7 @@ L02AC:
 002BE  756601    MOV    key_step, #01h
 002C1  c201      CLR    stab_ok
 002C3  d221      SETB   auto_scale
-002C5  902185    MOV    DPTR, #backlight_s
+002C5  902185    MOV    DPTR, #idle_s  ; 60 at the start and counts down once: contrast can be set until it is 0, and idle sleeps after that
 002C8  743c      MOV    A, #3Ch
 002CA  f0        MOVX   @DPTR, A
 002CB  90fe00    MOV    DPTR, #p_contrast
@@ -671,7 +671,7 @@ L0443:
 L044D:
 0044D  e4        CLR    A
 0044E  ff        MOV    R7, A
-0044F  12a310    LCALL  power_bit
+0044F  12a310    LCALL  backlight
 00452  e4        CLR    A
 00453  ff        MOV    R7, A
 00454  7d07      MOV    R5, #07h
@@ -927,7 +927,7 @@ L05FE:
 00602  d3        SETB   C
 00603  9419      SUBB   A, #19h
 00605  4017      JC     L061E
-00607  902185    MOV    DPTR, #backlight_s
+00607  902185    MOV    DPTR, #idle_s  ; 60 at the start and counts down once: contrast can be set until it is 0, and idle sleeps after that
 0060A  e0        MOVX   A, @DPTR
 0060B  6006      JZ     L0613
 0060D  90fe00    MOV    DPTR, #p_contrast
@@ -950,7 +950,7 @@ L0626:
 0062A  c3        CLR    C
 0062B  9427      SUBB   A, #27h
 0062D  5017      JNC    L0646
-0062F  902185    MOV    DPTR, #backlight_s
+0062F  902185    MOV    DPTR, #idle_s  ; 60 at the start and counts down once: contrast can be set until it is 0, and idle sleeps after that
 00632  e0        MOVX   A, @DPTR
 00633  6006      JZ     L063B
 00635  90fe00    MOV    DPTR, #p_contrast
@@ -4201,15 +4201,15 @@ L1A64:
 01ABA  129f3d    LCALL  goto_state
 01ABD  22        RET    
 
-; ---- idle ----  wait for a button; sleeps (PCON stop) after the backlight time
+; ---- idle ----  wait for a button; sleeps (PCON stop) once idle_s is 0
 ; called from 046A 0591 0C93 1D7F 28AA 3DA9 7254 7DC6 80A4 860E 9412
 idle:
 01ABE  7f01      MOV    R7, #01h
-01AC0  12a5c6    LCALL  latch1_bit4
+01AC0  12a5c6    LCALL  awake_bit
 L1AC3:
 01AC3  e538      MOV    A, key_count
 01AC5  7006      JNZ    L1ACD
-01AC7  902185    MOV    DPTR, #backlight_s
+01AC7  902185    MOV    DPTR, #idle_s  ; 60 at the start and counts down once: contrast can be set until it is 0, and idle sleeps after that
 01ACA  e0        MOVX   A, @DPTR
 01ACB  70f6      JNZ    L1AC3
 L1ACD:
@@ -4227,7 +4227,7 @@ L1ADF:
 01AE5  20000b    JB     remote, L1AF3
 01AE8  e4        CLR    A
 01AE9  ff        MOV    R7, A
-01AEA  12a5c6    LCALL  latch1_bit4
+01AEA  12a5c6    LCALL  awake_bit
 01AED  d2af      SETB   EA
 01AEF  438702    ORL    PCON, #02h
 01AF2  22        RET    
@@ -19092,7 +19092,7 @@ L8644:
 08648  6546      XRL    A, key
 0864A  70bf      JNZ    L860B
 0864C  7f01      MOV    R7, #01h
-0864E  12a5c6    LCALL  latch1_bit4
+0864E  12a5c6    LCALL  awake_bit
 08651  22        RET    
 
 ; ---- slave_hello ----  'U', answer 2Ah
@@ -20428,7 +20428,7 @@ L8EB4:
 08EBE  12c3ab    LCALL  gfx_show
 08EC1  12a2e8    LCALL  slave_reset
 08EC4  7f01      MOV    R7, #01h
-08EC6  12a310    LCALL  power_bit
+08EC6  12a310    LCALL  backlight
 08EC9  e4        CLR    A
 08ECA  ff        MOV    R7, A
 08ECB  7d05      MOV    R5, #05h
@@ -20532,7 +20532,7 @@ L8F46:
 08F78  6433      XRL    A, #33h
 08F7A  700d      JNZ    L8F89
 08F7C  ff        MOV    R7, A
-08F7D  12a310    LCALL  power_bit
+08F7D  12a310    LCALL  backlight
 08F80  7b02      MOV    R3, #02h
 08F82  7a1f      MOV    R2, #1Fh
 08F84  793c      MOV    R1, #3Ch
@@ -20560,7 +20560,7 @@ L8F9E:
 08FAB  12aa31    LCALL  print
 08FAE  e4        CLR    A
 08FAF  ff        MOV    R7, A
-08FB0  12a310    LCALL  power_bit
+08FB0  12a310    LCALL  backlight
 08FB3  7f53      MOV    R7, #53h
 08FB5  12a27a    LCALL  slave_cmd
 08FB8  7f01      MOV    R7, #01h
@@ -22167,7 +22167,7 @@ L9C16:
 09C16  754a14    MOV    tick20, #14h
 09C19  1568      DEC    stab_left
 09C1B  154b      DEC    timer1s
-09C1D  902185    MOV    DPTR, #backlight_s
+09C1D  902185    MOV    DPTR, #idle_s  ; 60 at the start and counts down once: contrast can be set until it is 0, and idle sleeps after that
 09C20  e0        MOVX   A, @DPTR
 09C21  6002      JZ     L9C25
 09C23  14        DEC    A
@@ -23235,9 +23235,9 @@ LA308:
 LA30F:
 0A30F  22        RET    
 
-; ---- power_bit ----
+; ---- backlight ----  R7: 0 off, 1 on, 2 on if the button is still held after about 2.5 s
 ; called from 01FD 044F 8EC6 8F7D 8FB0
-power_bit:
+backlight:
 0A310  ef        MOV    A, R7
 0A311  6020      JZ     LA333
 0A313  14        DEC    A
@@ -23534,9 +23534,9 @@ LA5C3:
 0A5C3  d2af      SETB   EA
 0A5C5  32        RETI   
 
-; ---- latch1_bit4 ----
+; ---- awake_bit ----  latch 1 bit 4, 0 while the processor sleeps
 ; called from 1AC0 1AEA 864E
-latch1_bit4:
+awake_bit:
 0A5C6  ef        MOV    A, R7
 0A5C7  c4        SWAP   A
 0A5C8  ff        MOV    R7, A
@@ -23920,7 +23920,7 @@ LA7B5:
 ; ---- contrast_set ----
 ; called from 02D0 0618 0640 1A1E
 contrast_set:
-0A7CD  902185    MOV    DPTR, #backlight_s
+0A7CD  902185    MOV    DPTR, #idle_s  ; 60 at the start and counts down once: contrast can be set until it is 0, and idle sleeps after that
 0A7D0  e0        MOVX   A, @DPTR
 0A7D1  6022      JZ     LA7F5
 0A7D3  12a77f    LCALL  sel_latch0

@@ -12,7 +12,7 @@
 | Which relay state is which range? | Watch the peak move when the range changes |
 | What was different in the other versions? 3.10, 4.04 and 4.15G are known to have existed | More dumps |
 | What does a `.spe` file of SpecView 4.0 really contain? | Run "Save in IAEA format" under Windows |
-| What is `LUCINKAX206`, the text beside the font? *F: B07F* | Not seen to be used |
+| What switches the unit off after 2.5 minutes, and what does bit 4 of latch 1 do? *F: A5C6* | Trace the power circuit of board 87020 |
 | What do the models M and G, and the Geiger tubes GM-A and GM-B, change in the program? | No dump known. Both dumps are GM-B |
 
 ## Measurement plan

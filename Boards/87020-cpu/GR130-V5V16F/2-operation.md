@@ -19,7 +19,7 @@ Joystick: short presses move, **a long press DOWN (about 1 s) enters**, holding 
 - **[A hidden service mode](#service-mode-for-the-gain)** shows gain, peak and width on a PC, again and again.
 - **The manual says the stabilization warning comes after 60 minutes. The program waits 4 hours** (14400 s). *F: 1D0A*
 - **That warning is unreliable at the end of a month.** The program counts time from the day of the month only, so when the month changes the elapsed time comes out wrong. *F: 903B, 1D0A*
-- **NiCd COND only works when BATTERY is set to NiCd.** Otherwise it returns to the menu at once. It then shows "NiCd DISCHARGING" and the voltage. *E*
+- **NiCd COND only works when BATTERY is set to NiCd.** Otherwise it returns to the menu at once. It then shows "NiCd DISCHARGING" and the voltage, **turns the screen light on to use up the battery**, and stops at 2.0 V. *F: 8EAB, E*
 - **DEFAULT and ERASE need three presses DOWN**, and each press adds a word at the bottom. UP cancels. *E*
 - **OUTPUT SPECTRUM waits for a press UP** before it sends. *E*
 - **REP-MEM and REP-PC** start again one REP.TIME after the last start, and show the time of the next one. *E*

@@ -39,7 +39,7 @@ void main(R0)
     battery_measure();
     R5 = BYTE2(t1);
     if ((0x27 < battery)) {
-      power_bit(2);
+      backlight(2);
     }
     key_flush();
     sel_ram();
@@ -89,7 +89,7 @@ L025A:
     key_step = 1;
     stab_ok = 0;
     auto_scale = 1;
-    backlight_s = 0x3C;
+    idle_s = 0x3C;
     contrast_set(p_contrast, R5);
     dac_write(0x2113, gain);
     p_roi_from[3] = 2;
@@ -288,7 +288,7 @@ void menu_run(R6)
     if (R7 == 0) {
       if ((battery < 0x20)) {
 L044D:
-        power_bit(0);
+        backlight(0);
         text_pos(0, 7);
         print("  LOW BATTERY!  ");
         gfx_show();
@@ -380,7 +380,7 @@ L05E5:
         goto L09CA;
 L05FE:
         if ((0x19 < p_contrast)) {
-          if (backlight_s != 0) {
+          if (idle_s != 0) {
             p_contrast--;
           }
           t10 = contrast_set(p_contrast, R5);
@@ -390,7 +390,7 @@ L05FE:
           goto L09CA;
 L0626:
           if ((p_contrast < 0x27)) {
-            if (backlight_s != 0) {
+            if (idle_s != 0) {
               p_contrast++;
             }
             t11 = contrast_set(p_contrast, R5);
@@ -1291,14 +1291,14 @@ void state_default()
   goto_state(&next_state);
 }
 
-/* 01ABE  wait for a button; sleeps (PCON stop) after the backlight time  called from 046A 0591 0C93 1D7F 28AA 3DA9 7254 7DC6 and 3 more */
+/* 01ABE  wait for a button; sleeps (PCON stop) once idle_s is 0  called from 046A 0591 0C93 1D7F 28AA 3DA9 7254 7DC6 and 3 more */
 R5R6 idle(R6, R5, R0)
 {
-  t1 = latch1_bit4(1);
+  t1 = awake_bit(1);
   R7 = t1;
   while (1) {
     if (key_count != 0) break;
-    if (backlight_s == 0) break;
+    if (idle_s == 0) break;
   }
   if (key_count == 0) {
     if (!key_scan) {
@@ -1313,7 +1313,7 @@ R5R6 idle(R6, R5, R0)
       TF0 = 0;
       IE1 = 0;
       if (!remote) {
-        latch1_bit4(0);
+        awake_bit(0);
         EA = 1;
         PCON = PCON | 2;
         return R4R5R6R7;
@@ -5308,7 +5308,7 @@ R5R6 wait_key(R6R7, R5, R0)
     }
     if (x3E3E == key) break;
   }
-  latch1_bit4(1);
+  awake_bit(1);
   return R4R5R6R7;
 }
 
@@ -5578,7 +5578,7 @@ void state_nicd_cond()
     gfx_clear();
     gfx_show();
     slave_reset();
-    power_bit(1);
+    backlight(1);
     text_pos(0, 5);
     print("NiCd DISCHARGING");
     while (1) {
@@ -5607,7 +5607,7 @@ void state_nicd_cond()
           sprintf(&msg_buf, "*C%c%c", 0, key);
           remote_send4(&msg_buf);
           if (key == 0x33) {
-            power_bit(key ^ 0x33);
+            backlight(key ^ 0x33);
             goto_state(&next_state);
           }
         }
@@ -5620,7 +5620,7 @@ void state_nicd_cond()
     }
     text_pos(4, 7);
     print("FINISHED");
-    power_bit(0);
+    backlight(0);
     slave_cmd(0x53);
     t2 = slave_read(1);
     R5 = BYTE2(t2);
@@ -6259,8 +6259,8 @@ L9C13:
     }
     stab_left--;
     tick20_w = timer1s - 1 + 0x1400;
-    if (backlight_s != 0) {
-      backlight_s--;
+    if (idle_s != 0) {
+      idle_s--;
     }
     if (ana_running) {
       if (p_ana_livetime == 0) {
@@ -6988,8 +6988,8 @@ void slave_reset(R0)
   }
 }
 
-/* 0A310  called from 01FD 044F 8EC6 8F7D 8FB0 */
-void power_bit(R7, R0)
+/* 0A310  R7: 0 off, 1 on, 2 on if the button is still held after about 2.5 s  called from 01FD 044F 8EC6 8F7D 8FB0 */
+void backlight(R7, R0)
 {
   if (R7 != 0) {
     if (R7 != 1) {
@@ -7185,8 +7185,8 @@ R7 restart_menu()
   return /*RETI*/;
 }
 
-/* 0A5C6  called from 1AC0 1AEA 864E */
-R7 latch1_bit4(R7, R0)
+/* 0A5C6  latch 1 bit 4, 0 while the processor sleeps  called from 1AC0 1AEA 864E */
+R7 awake_bit(R7, R0)
 {
   t1 = latch1_copy & 0xEF | swap(R7);
   sel_latch1();
@@ -7416,7 +7416,7 @@ R5 contrast_up(R5, R0, A)
 /* 0A7CD  called from 02D0 0618 0640 1A1E */
 R5 contrast_set(R7, R5, R0)
 {
-  if (backlight_s != 0) {
+  if (idle_s != 0) {
     sel_latch0();
     t1 = (latch0_copy | 0x40) & 0xDF;
     latch0_copy = (latch0_copy | 0x40) & 0xDF;

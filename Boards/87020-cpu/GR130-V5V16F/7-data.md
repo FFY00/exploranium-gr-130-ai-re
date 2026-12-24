@@ -8,7 +8,7 @@ Every byte of the 5.16F chip is accounted for on this page: code, texts, picture
 |---|---|
 | 00000 to 0AB5F | Program, with the formats and short texts of each function behind it |
 | 0AB60 to 0B07E | Screen texts |
-| 0B07F | `LUCINKAX206`. A copy at 2100 in the memory shows that the memory holds valid data |
+| 0B07F | `LUCINKAX206`. A copy at 2100 in the memory shows that the memory holds valid data. The start-up code compares it and loads the defaults if it differs. *F: 0214* |
 | 0B08A to 0C3AA | [Pictures](#pictures) |
 | 0C3AB to 0C618 | Program |
 | 0C619 to 0CB51 | [Menus](#menus) |

@@ -125,4 +125,9 @@ def _():
 @claim('Letting go of UP stops the switch-off countdown')
 def _():
     g = new(); g.key(UP, hold=2.5); g.go(3); return 'SET UP' in txt(g)
+@claim('Holding the button for 3 s at the start turns the screen light on, a short press does not')
+def _():
+    r = []
+    for hold in 1, 3: g = GR130(rom=ROM); g.m.keycode = DOWN << 6; g.m.keyint = 0; g.go(hold); g.m.keyint = 1; g.go(6); r.append(bool(g.m.latch1 & 0x40))
+    return r == [False, True], r
 print('%d of %d statements hold' % (sum(results), len(results))); sys.exit(not all(results))

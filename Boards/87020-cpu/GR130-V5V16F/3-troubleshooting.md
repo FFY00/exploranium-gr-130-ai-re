@@ -44,5 +44,6 @@ The DS1646 is out of production, and used ones are often old. A user on the Gamm
 
 ## Buttons or screen
 
-- Display dark but beeps: hold DOWN for the light, then change the contrast in the menu.
-- The screen light goes out after a time and the processor sleeps. A press wakes it.
+- **For the light, keep DOWN pressed for 3 s while switching on.** It cannot be turned on later, and not below 2 V (the manual says 2.2 V). *F: 01F1, M 4.1.4*
+- Display too pale or too dark: LEFT and RIGHT in a menu change the contrast, during the first minute after switching on. *M 3.4* The two ends are 25 and 39. *E*
+- From 1 minute after switching on, the processor sleeps whenever a menu waits for a button. A press wakes it. The manual says that the unit switches itself off after 2.5 minutes. The program has no code for that, so a circuit must do it. *F: 1ABC, E*
