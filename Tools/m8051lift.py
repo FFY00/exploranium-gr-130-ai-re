@@ -421,7 +421,7 @@ class Lift:
         return s.structure(f,B,S,body)
     def flush(s,need,term):
         s.term=term
-        ch=[r for r in need if s.st.get(r)!=('r',r)]
+        ch=[r for r in sorted(need) if s.st.get(r)!=('r',r)]
         if not ch: return
         chs=set(ch); 
         # old register values still needed by the condition
@@ -455,7 +455,7 @@ class Lift:
                     t=s.tmp(size(c0)); s.emit('set',t,c0); n=len(g)
                     for k,r in enumerate(g): s.st[r]=byte(t,n-1-k)
                     left-=set(g)
-        for r in left:
+        for r in sorted(left):
             c=s.st[r]
             for q,(e0,t) in list(s.done.items()) if 0 else []: pass
             t=s.tmp(1); s.emit('set',t,c)

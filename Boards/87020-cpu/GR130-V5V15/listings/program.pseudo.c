@@ -3504,11 +3504,11 @@ L56A8:
       }
       d51_l = cps_w;
       t17 = BYTE3(126 * d51_l / x38BB_w);
-      t18 = BYTE1(126 * d51_l / x38BB_w);
-      t19 = BYTE2(126 * d51_l / x38BB_w);
+      t18 = BYTE2(126 * d51_l / x38BB_w);
+      t19 = BYTE1(126 * d51_l / x38BB_w);
       d54 = LO(126 * d51_l / x38BB_w);
-      d53 = t18;
-      d52 = t19;
+      d53 = t19;
+      d52 = t18;
       d51 = t17;
       R6 = d53;
       if (d51_l != 126) {
@@ -3650,11 +3650,11 @@ L5ADF:
           x14C9 = 0x3B;
         }
         t28 = BYTE3(126 * d51_l / x38BB_w);
-        t29 = BYTE1(126 * d51_l / x38BB_w);
-        t30 = BYTE2(126 * d51_l / x38BB_w);
+        t29 = BYTE2(126 * d51_l / x38BB_w);
+        t30 = BYTE1(126 * d51_l / x38BB_w);
         d54 = LO(126 * d51_l / x38BB_w);
-        d53 = t29;
-        d52 = t30;
+        d53 = t30;
+        d52 = t29;
         d51 = t28;
         C = (d51_l < 126);
         if (d51_l != 126) {
@@ -3764,11 +3764,11 @@ L5CC3:
               while (1) {
                 if (i >= 0x0B) break;
                 t36 = BYTE3(d56_l + x[0x3DC9 + i * 2]_w);
-                t37 = HI(d58_w + x[0x3DC9 + i * 2]_w);
-                t38 = BYTE2(d57_p + x[0x3DC9 + i * 2]_w);
+                t37 = BYTE2(d57_p + x[0x3DC9 + i * 2]_w);
+                t38 = HI(d58_w + x[0x3DC9 + i * 2]_w);
                 d59 += x[0x3DCA + i * 2];
-                d58 = t37;
-                d57 = t38;
+                d58 = t38;
+                d57 = t37;
                 d56 = t36;
                 i++;
               }
@@ -4091,11 +4091,11 @@ L6266:
             d56 = t14;
           } else {
             t15 = BYTE3(d56_l * c[0xD501 + d5A_w * 2]_w);
-            t16 = BYTE1(d56_l * c[0xD501 + d5A_w * 2]_w);
-            t17 = BYTE2(d56_l * c[0xD501 + d5A_w * 2]_w);
+            t16 = BYTE2(d56_l * c[0xD501 + d5A_w * 2]_w);
+            t17 = BYTE1(d56_l * c[0xD501 + d5A_w * 2]_w);
             d59 = d59 * c[0xD502 + d5A_w * 2];
-            d58 = t16;
-            d57 = t17;
+            d58 = t17;
+            d57 = t16;
             d56 = t15;
           }
           x21AF_l = x21AF_l +. float(d56_l);
@@ -5890,8 +5890,8 @@ L9487:
           x2186_w = seconds_w;
           x3E06_l = x0007_w;
           x3E06_l = x3E06_l * 65536;
-          t13 = HI(x3E08_w + x0005_w);
-          t14 = BYTE2(x3E07_p + x0005_w);
+          t13 = BYTE2(x3E07_p + x0005_w);
+          t14 = HI(x3E08_w + x0005_w);
           x3E06_l += x0005_w;
           x0005_l = 0;
           x218C = i + 1;
@@ -5901,8 +5901,8 @@ L9487:
           26.2 = 1;
           x1F3D_w = 0x0206;
           goto_address(c:state_see_spectrum);
-          R5 = t14;
-          R6 = t13;
+          R5 = t13;
+          R6 = t14;
         }
       }
 L967A:
@@ -8057,250 +8057,9 @@ R7 bcd_to_bin(R7)
   return LO(R7 / 0x10 * 0x000A) + R7 % 0x10;
 }
 
-/* 0F933  called from FF37 */
-R2R4 sub_F933(R4R5, R3R2R1, R6, R0, A, C)
+/* 10000 */
+void sub_10000(R0)
 {
-  while (1) {
-    R7 = A;
-    if (!slave_first_done) {
-      if (slave_first_done) goto LFF26;
-      if (slave_first_done) goto LFF29;
-      if (slave_first_done) goto LFF2C;
-      if (slave_first_done) goto LFF2F;
-      if (slave_first_done) goto LFF32;
-      A = A | d58;
-      if (!C) goto LFF62;
-      seconds = seconds & (A | R7);
-      if (slave_first_done) goto LFF40;
-      A = (A | R7 | R6 | R1) & battery;
-      if (25.0) goto LFF86;
-    }
-    C = carry(A, R1);
-    A = A + R1;
-    if (!28.5) {
-      A = A & d[R0] | R1;
-LFF29:
-      if (28.2) goto LFF7E;
-LFF2C:
-      if (slave_first_done) goto LFF51;
-      A = A | R6 | R7;
-      if (slave_first_done) goto LFF54;
-      while (1) {
-        latch0_copy = latch0_copy & (A | d[R1]);
-        sub_F933(R4R5, R3R2R1, R6, A | d[R1]);
-        if (slave_first_done) {
-          if (slave_first_done) goto LFF5F;
-          if (slave_first_done) break;
-          if (!26.0) goto LFF76;
-          if (!26.7) goto LFF76;
-          return /*RETI*/;
-LFF51:
-          sub_F935(R4R5, R3R2R1, R6, A | R6 | R7);
-          return;
-LFF54:
-          sub_F935(R4R5, R3R2R1, R6, A);
-          if (!26.2) goto LFF79;
-          if (slave_first_done) goto LFF7C;
-        }
-        if (slave_first_done) goto LFF7F;
-LFF5F:
-        if (25.5) goto LFFA7;
-LFF62:
-        if (!25.5) goto LFF92;
-        A = HI({(((A | d31) + R5 + R5 | d32) + R5 + R5 ^ d30) + R5,((A | d31) + R5 + R5 | d32) + R5 + R5 ^ d30} + R3R5);
-        C = (d[R1] < 9);
-        if (d[R1] != 9) continue;
-      }
-      A = A | R1;
-    }
-  }
-LFF79:
-  A = d[R0] + R3 + CY(C) + R3 + CY(carry(d[R0], R3));
-LFF7C:
-LFF7E:
-  R4 = R4 + 1;
-LFF7F:
-  d48 = d48 | A;
-  t1 = d[R0];
-  d[R0] = A + R4;
-  t2 = d4C;
-  d4C = t1;
-  A = t2;
-LFF86:
-  if (R6 == 0x44) {
-    return /*RETI*/;
-  }
-  A = A ^ R3;
-LFF92:
-LFFA7:
-  P1.4 = 0;
-  P1.5 = 0;
-  x[R0] = 0xD5;
-  P1.4 = 1;
-  P1.5 = 1;
-  sub_10004();
-}
-
-/* 0F935  called from FF51 FF54 */
-R2R4 sub_F935(R4R5, R3R2R1, R6, R0, A, C)
-{
-  while (1) {
-    R7 = A;
-    if (!slave_first_done) {
-      if (slave_first_done) goto LFF26;
-      if (slave_first_done) goto LFF29;
-      if (slave_first_done) goto LFF2C;
-      if (slave_first_done) goto LFF2F;
-      if (slave_first_done) goto LFF32;
-      A = A | d58;
-      if (!C) goto LFF62;
-      seconds = seconds & (A | R7);
-      if (slave_first_done) goto LFF40;
-      A = (A | R7 | R6 | R1) & battery;
-      if (25.0) goto LFF86;
-    }
-    C = carry(A, R1);
-    A = A + R1;
-    if (!28.5) {
-      A = A & d[R0] | R1;
-LFF29:
-      if (28.2) goto LFF7E;
-LFF2C:
-      if (slave_first_done) goto LFF51;
-      A = A | R6 | R7;
-      if (slave_first_done) goto LFF54;
-      while (1) {
-        latch0_copy = latch0_copy & (A | d[R1]);
-        sub_F933(R4R5, R3R2R1, R6, A | d[R1]);
-        if (slave_first_done) {
-          if (slave_first_done) goto LFF5F;
-          if (slave_first_done) break;
-          if (!26.0) goto LFF76;
-          if (!26.7) goto LFF76;
-          return /*RETI*/;
-LFF51:
-          sub_F935(R4R5, R3R2R1, R6, A | R6 | R7);
-          return;
-LFF54:
-          sub_F935(R4R5, R3R2R1, R6, A);
-          if (!26.2) goto LFF79;
-          if (slave_first_done) goto LFF7C;
-        }
-        if (slave_first_done) goto LFF7F;
-LFF5F:
-        if (25.5) goto LFFA7;
-LFF62:
-        if (!25.5) goto LFF92;
-        A = HI({(((A | d31) + R5 + R5 | d32) + R5 + R5 ^ d30) + R5,((A | d31) + R5 + R5 | d32) + R5 + R5 ^ d30} + R3R5);
-        C = (d[R1] < 9);
-        if (d[R1] != 9) continue;
-      }
-      A = A | R1;
-    }
-  }
-LFF79:
-  A = d[R0] + R3 + CY(C) + R3 + CY(carry(d[R0], R3));
-LFF7C:
-LFF7E:
-  R4 = R4 + 1;
-LFF7F:
-  d48 = d48 | A;
-  t1 = d[R0];
-  d[R0] = A + R4;
-  t2 = d4C;
-  d4C = t1;
-  A = t2;
-LFF86:
-  if (R6 == 0x44) {
-    return /*RETI*/;
-  }
-  A = A ^ R3;
-LFF92:
-LFFA7:
-  P1.4 = 0;
-  P1.5 = 0;
-  x[R0] = 0xD5;
-  P1.4 = 1;
-  P1.5 = 1;
-  sub_10004();
-}
-
-/* 0FF16 */
-void sub_FF16(R4R5R6R7, R3R2R1, R0, A)
-{
-  while (1) {
-    R7 = A;
-    if (!slave_first_done) {
-      if (slave_first_done) goto LFF26;
-      if (slave_first_done) goto LFF29;
-      if (slave_first_done) goto LFF2C;
-      if (slave_first_done) goto LFF2F;
-      if (slave_first_done) goto LFF32;
-      A = A | d58;
-      if (!C) goto LFF62;
-      seconds = seconds & (A | R7);
-      if (slave_first_done) goto LFF40;
-      A = (A | R7 | R6 | R1) & battery;
-      if (25.0) goto LFF86;
-    }
-    C = carry(A, R1);
-    A = A + R1;
-    if (!28.5) {
-      A = A & d[R0] | R1;
-LFF29:
-      if (28.2) goto LFF7E;
-LFF2C:
-      if (slave_first_done) goto LFF51;
-      A = A | R6 | R7;
-      if (slave_first_done) goto LFF54;
-      while (1) {
-        latch0_copy = latch0_copy & (A | d[R1]);
-        sub_F933(R4R5, R3R2R1, R6, A | d[R1]);
-        if (slave_first_done) {
-          if (slave_first_done) goto LFF5F;
-          if (slave_first_done) break;
-          if (!26.0) goto LFF76;
-          if (!26.7) goto LFF76;
-          return /*RETI*/;
-LFF51:
-          sub_F935(R4R5, R3R2R1, R6, A | R6 | R7);
-          return;
-LFF54:
-          sub_F935(R4R5, R3R2R1, R6, A);
-          if (!26.2) goto LFF79;
-          if (slave_first_done) goto LFF7C;
-        }
-        if (slave_first_done) goto LFF7F;
-LFF5F:
-        if (25.5) goto LFFA7;
-LFF62:
-        if (!25.5) goto LFF92;
-        A = HI({(((A | d31) + R5 + R5 | d32) + R5 + R5 ^ d30) + R5,((A | d31) + R5 + R5 | d32) + R5 + R5 ^ d30} + R3R5);
-        C = (d[R1] < 9);
-        if (d[R1] != 9) continue;
-      }
-      A = A | R1;
-    }
-  }
-LFF79:
-  A = d[R0] + R3 + CY(C) + R3 + CY(carry(d[R0], R3));
-LFF7C:
-LFF7E:
-  R4 = R4 + 1;
-LFF7F:
-  d48 = d48 | A;
-  t1 = d[R0];
-  d[R0] = A + R4;
-  t2 = d4C;
-  d4C = t1;
-  A = t2;
-LFF86:
-  if (R6 == 0x44) {
-    return /*RETI*/;
-  }
-  A = A ^ R3;
-LFF92:
-LFFA7:
   P1.4 = 0;
   P1.5 = 0;
   x[R0] = 0xD5;

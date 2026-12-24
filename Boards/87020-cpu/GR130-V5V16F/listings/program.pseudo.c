@@ -3500,13 +3500,13 @@ L569D:
         x14C9 = x14C1 - 1;
       }
       d51_l = cps_w;
-      t17 = BYTE1(126 * d51_l / x38BB_w);
-      t18 = BYTE3(126 * d51_l / x38BB_w);
-      t19 = BYTE2(126 * d51_l / x38BB_w);
+      t17 = BYTE3(126 * d51_l / x38BB_w);
+      t18 = BYTE2(126 * d51_l / x38BB_w);
+      t19 = BYTE1(126 * d51_l / x38BB_w);
       d54 = LO(126 * d51_l / x38BB_w);
-      d53 = t17;
-      d52 = t19;
-      d51 = t18;
+      d53 = t19;
+      d52 = t18;
+      d51 = t17;
       R6 = d53;
       if (d51_l != 126) {
         if (d51_l >= 126) {
@@ -3646,13 +3646,13 @@ L5AD4:
         if ((t27 < 0 /*signed*/)) {
           x14C9 = 0x3B;
         }
-        t28 = BYTE1(126 * d51_l / x38BB_w);
-        t29 = BYTE3(126 * d51_l / x38BB_w);
-        t30 = BYTE2(126 * d51_l / x38BB_w);
+        t28 = BYTE3(126 * d51_l / x38BB_w);
+        t29 = BYTE2(126 * d51_l / x38BB_w);
+        t30 = BYTE1(126 * d51_l / x38BB_w);
         d54 = LO(126 * d51_l / x38BB_w);
-        d53 = t28;
-        d52 = t30;
-        d51 = t29;
+        d53 = t30;
+        d52 = t29;
+        d51 = t28;
         C = (d51_l < 126);
         if (d51_l != 126) {
           if (!C) {
@@ -3760,13 +3760,13 @@ L5CB8:
               i = 0;
               while (1) {
                 if (i >= 0x0B) break;
-                t36 = HI(d58_w + x[0x3DC9 + i * 2]_w);
-                t37 = BYTE3(d56_l + x[0x3DC9 + i * 2]_w);
-                t38 = BYTE2(d57_p + x[0x3DC9 + i * 2]_w);
+                t36 = BYTE3(d56_l + x[0x3DC9 + i * 2]_w);
+                t37 = BYTE2(d57_p + x[0x3DC9 + i * 2]_w);
+                t38 = HI(d58_w + x[0x3DC9 + i * 2]_w);
                 d59 += x[0x3DCA + i * 2];
-                d58 = t36;
-                d57 = t38;
-                d56 = t37;
+                d58 = t38;
+                d57 = t37;
+                d56 = t36;
                 i++;
               }
               t39 = d56_l;
@@ -4087,13 +4087,13 @@ L625B:
             d57 = BYTE2({d56,d57,x[0x2211 + d5A_w * 2],x[0x2212 + d5A_w * 2]} * c[0xD7E9 + d5A_w * 2]_w);
             d56 = t14;
           } else {
-            t15 = BYTE1(d56_l * c[0xD5EB + d5A_w * 2]_w);
-            t16 = BYTE3(d56_l * c[0xD5EB + d5A_w * 2]_w);
-            t17 = BYTE2(d56_l * c[0xD5EB + d5A_w * 2]_w);
+            t15 = BYTE3(d56_l * c[0xD5EB + d5A_w * 2]_w);
+            t16 = BYTE2(d56_l * c[0xD5EB + d5A_w * 2]_w);
+            t17 = BYTE1(d56_l * c[0xD5EB + d5A_w * 2]_w);
             d59 = d59 * c[0xD5EC + d5A_w * 2];
-            d58 = t15;
-            d57 = t17;
-            d56 = t16;
+            d58 = t17;
+            d57 = t16;
+            d56 = t15;
           }
           x21AF_l = x21AF_l +. float(d56_l);
           d5B++;
@@ -5891,8 +5891,8 @@ L9495:
           x2186_w = seconds_w;
           x3E06_l = x0007_w;
           x3E06_l = x3E06_l * 65536;
-          t13 = HI(x3E08_w + x0005_w);
-          t14 = BYTE2(x3E07_p + x0005_w);
+          t13 = BYTE2(x3E07_p + x0005_w);
+          t14 = HI(x3E08_w + x0005_w);
           x3E06_l += x0005_w;
           x0005_l = 0;
           x218C = i + 1;
@@ -5902,8 +5902,8 @@ L9495:
           26.2 = 1;
           x1F3D_w = 0x0206;
           goto_address(c:state_see_spectrum);
-          R5 = t14;
-          R6 = t13;
+          R5 = t13;
+          R6 = t14;
         }
       }
 L9688:
