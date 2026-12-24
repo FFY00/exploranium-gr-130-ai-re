@@ -21,7 +21,7 @@ In the emulator this always ended within about 90 s for starting gains from 100 
 ## Peak search *F: 1110F*
 
 1. Smooth the spectrum. *F: 103B0*
-2. Take first and second derivatives with a filter width that grows with energy. *F: 101D6*
+2. Take first and second derivatives with a [filter width](7-data.md#peak-search-filters) that grows with energy. *F: 101D6*
 3. At each candidate, fit a straight background line, and measure position, half height width and net area. *F: 10650*
 4. Keep the peak when the width is within 35 % (below 300 keV) or 25 % (above) of the expected one, **and** the relative error of the area is below 0.2. At most 20 peaks.
 
@@ -32,7 +32,7 @@ In the emulator this always ended within about 90 s for starting gains from 100 
 The library is worked through **from top to bottom**. Each entry has up to five lines, how many must be found, and how many leading ones count for that.
 
 - A peak matches a line within ±15 % below 100 keV, ±4 % from 100 to 300 keV, and ±3 % above. From 2000 keV the upper limit is twice as wide.
-- A **negative** energy is a line of which at least one must be present.
+- A **negative** energy is a line that must be present. With several negative lines in one entry, only the last one decides.
 - **Peaks used by one nuclide are not offered to later ones.** So the order in the library changes the result.
 - What is left over is shown as "N.I." (not identified).
 - The list is sorted by area, not by certainty.
@@ -41,14 +41,46 @@ Practical meaning: the instrument answers "which library entries can explain the
 
 ## Dose *F: 5F56, A730*
 
-- **NaI:** each channel's counts are multiplied by a weight for its energy (table at D5EB, for Sv at D7E9), added up, and multiplied by the NaI constant (35.0) and the percent value of the unit.
-- **Geiger tube:** a cubic polynomial of the 5 s average pulse rate, times its own percent value.
-- It changes to the Geiger tube when the live time drops below 300 ms per second, and back above 400 ms.
-- The percent value in SET UP > DOSE METER is applied on top. *I*
+The dose meter always measures in the 3 MeV range, one block each second. "Live" is the live time of that block in ms, reported by the measuring processor.
+
+**NaI crystal:**
+
+dose rate = sum of (counts × weight) × U × (1 − 0.000015 × counts) ÷ live × correction % × factory %
+
+- The [weights](7-data.md#dose-weights) are given for each channel from 5 to 254. The factory % is FF90.
+- For R, U is the NaI constant (35.0). For Gy it is 35.0 × 0.00875. Sv has its own weights and U is 3.6, **so the NaI constant is not used for Sv.**
+- The third term makes up for pulses that arrive together. It uses all counts of the block.
+
+**Geiger tube:**
+
+dose rate = (c0 + c1·p + c2·p² + c3·p³) × V × correction % × factory %
+
+- c0 to c3 are at FF80, the factory % is FF92. V is 100 for R (result in nR/h), 0.875 for Gy, and 1 for Sv.
+- p is an average pulse rate, but **not the true one: it is 4/5 of it.** The program keeps five places, writes only four of them in turn, and divides by five. *F: 6674 to 66FB* The factory constants were probably made with this in place, because then the result is right. Anyone who calculates dose from pulses must include the 0.8.
+- With the constants in the chip the result is 0 below about 9 pulses per second. The program then falls back to the crystal and shows "noGM".
+
+The result of zero below 9 pulses, and the shares above, are calculated from the program and not measured.
+
+**Which one is shown:** the Geiger tube takes over when the live time drops below 300 ms per second, and the crystal again above 400 ms. "GM DETECTOR OVERLOAD" comes at 10 R/h, 100 mSv/h or 87.5 mGy/h.
+
+**Alarm:** it compares each new value, not the average. Survey and dose alarms are silent while data goes to a PC or in remote mode.
 
 ## Survey *F: 50F8*
 
 Counts ÷ live time, so dead time is corrected. Below 2 counts it shows error 3.
+
+- The bar and the curve show the last 60 values. The scale can be fixed or automatic.
+- **Audio:** the clicks begin when the average of eleven 50 ms counts exceeds a level. With AUDIO "ON" the level is the background of the first period plus two times its square root, and with a number it is that count rate. The pitch rises with the rate. *F: 548B to 5EB1*
+
+## Counting in ANALYSIS *F: 231A*
+
+Each second the measuring processor hands over a block of 256 channels, and the program adds it up. When a channel would pass 65535 the measurement stops with TERMINATED BECAUSE OF OVERFLOW.
+
+**There is one exception, and it can falsify a spectrum.** If the first channel to overflow is one of 9 to 13 in the 1.5 MeV range (5 or 6 in the 3 MeV range), the program notes it and goes on. The channel starts again from about 0, and **from then on no other overflow is noticed either.** These channels are about 45 to 75 keV, where the 60 keV line of Am-241 is. It was probably done on purpose, so that a strong americium source does not end the measurement. *I* A deep hole in the spectrum there is this effect.
+
+## Spectrum record
+
+Channels 0 and 1 are not channels: while a spectrum is stored or sent, this place holds the live time or clock time in ms.
 
 ## Time limits that are easy to miss
 

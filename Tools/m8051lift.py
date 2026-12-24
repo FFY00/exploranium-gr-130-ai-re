@@ -826,7 +826,7 @@ class Lift:
         if c[0] in('lt','not','eq','bit','bitof'): return s.cond(c)
         return s.e(c)
     def structure(s,f,B,S,body):
-        order=sorted(B); idx={b:k for k,b in enumerate(order)}; lines=[]; used=set()
+        order=sorted(B); idx={b:k for k,b in enumerate(order)}; lines=[]; used=set(); alias={}; conds={}
         loops={}
         for b in order:
             for t in S[b]:
@@ -847,8 +847,10 @@ class Lift:
                 b=order[i]
                 if b in loops and b!=skip and idx[loops[b]]<j:
                     e=idx[loops[b]]+1; after=order[e] if e<len(order) else None
-                    out(d,'while (1) {',b); seq(i,e,d+1,b,after if e<len(order) else None,b,b); 
-                    out(d,'}'); 
+                    out(d,'while (1) {',b); seq(i,e,d+1,b,after,b,b)
+                    out(d,'}')
+                    if e==j and after is not None:
+                        g=go(after,d,nxt,brk,cont); g and out(d,g)
                     i=e
                     # falling out of the loop end
                     continue
@@ -872,9 +874,10 @@ class Lift:
                         used.add(t); out(d+1,'%s goto L%04X;'%(' '.join('default:' if x is None else 'case %s:'%(repr(chr(x)) if 32<x<127 else '0x%02X'%x) for x in v),t))
                     out(d,'}')
                 elif k=='if':
-                    c,t,nx=term[1],term[2],term[3]
+                    c,t,nx=term[1],term[2],term[3]; last=i+1==j
                     if c[0]=='eqb': cs=c[1][1]; ncs='!'+cs
                     else: cs=s.cond(c); ncs=s.cond(c,0,True)
+                    conds[b]=(cs,ncs,t,nx)
                     if type(t) is tuple:
                         out(d,'if (%s) return %s();'%(cs,s.pr.lab(t[1])))
                         if nx!=follow:
@@ -885,33 +888,99 @@ class Lift:
                         else:
                             T=idx.get(t,-1)
                             if t==nxt: T=j
+                            elif T==j: T=-1     # the text would go on at nxt, not at t
                             simple=go(t,d,None,brk,cont) if (t in(brk,cont)) else None
+                            if last and t==nxt and nx==brk: out(d,'if (%s) break;'%ncs); i+=1; continue
                             if simple and t!=follow: out(d,'if (%s) %s'%(cs,simple))
                             elif i<T<=j and T>i+1 and not any(q in loops and q!=skip and idx[loops[q]]>=T for q in order[i+1:T]):
                                 # if block, maybe with else
                                 lastb=order[T-1]; lt_=body[lastb][1]; el=None
                                 if lt_[0]=='goto' and T<j:
-                                    q=lt_[1]; E=j if q==nxt else idx.get(q,-1)
+                                    q=lt_[1]; E=j if q==nxt else idx.get(q,-1) if idx.get(q,-1)!=j else -1
                                     if T<E<=j and q not in(brk,cont) and not any(z in loops and idx[loops[z]]>=E for z in order[T:E]): el=E
                                 if el:
                                     fo=order[el] if el<j else nxt
                                     out(d,'if (%s) {'%ncs); q=len(lines); seq(i+1,T,d+1,fo,brk,cont)
                                     if any(l[1] for l in lines[q:]): out(d,'} else {')
-                                    else: lines[q-1]=(d,'if (%s) {'%cs,None)
+                                    else:
+                                        for l in lines[q:]: alias[l[2]]=fo
+                                        lines[q-1:]=[(d,'if (%s) {'%cs,None)]
                                     seq(T,el,d+1,fo,brk,cont); out(d,'}'); i=el; continue
                                 fo=order[T] if T<j else nxt
                                 out(d,'if (%s) {'%ncs); seq(i+1,T,d+1,fo,brk,cont); out(d,'}'); i=T; continue
                             else:
                                 g=go(t,d,follow if False else None,brk,cont)
                                 if t!=nx: out(d,'if (%s) %s'%(cs,g))
+                            if last and nx!=nxt: g=go(nx,d,nxt,brk,cont); g and out(d,g)
                 i+=1
         seq(0,len(order),1,None,None,None)
+        for k in alias:
+            while alias[k] in alias: alias[k]=alias[alias[k]]
+        if alias:
+            lines=[(d,t and re.sub(r'goto L([0-9A-F]+);',lambda m:'goto L%04X;'%(alias.get(int(m[1],16)) or int(m[1],16)),t),b) for d,t,b in lines]
+            used={alias.get(x) or x for x in used}
+        s.check(f,lines,body,conds,alias,fw)
         r=[]; pend=None; seen=set()
         for d,t,b in lines:
             if b is not None and b in used and b not in seen: r.append('L%04X:'%b); seen.add(b)
             if t: r.append('  '*d+t)
         return r
+    def check(s,f,lines,body,conds,alias,fw):
+        """read the text back: every block must lead to the same blocks as in the program"""
+        L=[l for l in lines if l[1] or l[2] is not None]; close={}; opn={}; st=[]; els={}
+        for i,(d,t,b) in enumerate(L):
+            if not t: continue
+            if t=='} else {': els[st[-1]]=i; opn[i]=st[-1]
+            elif t.endswith('{') and not t.startswith('/*'): st.append(i)
+            elif t=='}': o=st.pop(); close[o]=i; opn[i]=o
+        def encl(i):
+            n=0
+            while i>=0:
+                i-=1
+                t=L[i][1]
+                if t=='}': n+=1
+                elif t and t.endswith('{') and t!='} else {' and not t.startswith('/*'):
+                    if n: n-=1
+                    elif t=='while (1) {': return i
+        first={}
+        for i,(d,t,b) in enumerate(L):
+            if b is not None and t is None: first.setdefault(b,i)
+        def run(i):
+            n=0
+            while i<len(L):
+                n+=1
+                if n>2000: return 'loop'
+                d,t,b=L[i]
+                if t is None: return b
+                if t=='while (1) {': i+=1; continue
+                if t=='}': o=opn[i]; i=o if L[o][1]=='while (1) {' else i+1; continue
+                if t=='} else {': i=close[opn[i]]+1; continue
+                m=re.match(r'if \((.*)\) (\{|break;|continue;|goto L([0-9A-F]+);|return .*)$',t)
+                if m:
+                    if m[2]=='{': return ('if',m[1],run(i+1),run((els.get(i) or close[i])+1))
+                    return ('if',m[1],jump(m[2],i),run(i+1))
+                if t=='break;' or t=='continue;' or t.startswith('goto L') or t.startswith('return') or t.startswith('goto *') or t.startswith('switch'): return jump(t,i)
+                i+=1
+            return 'ret'
+        def jump(t,i):
+            if t=='break;': return run(close[encl(i)]+1)
+            if t=='continue;': return run(encl(i))
+            if t.startswith('goto L'): return int(t[6:-1],16)
+            return 'ret'
+        al=lambda x:alias.get(x) or x if type(x) is int else 'ret'
+        for b in body:
+            if b in alias: continue
+            term=body[b][1]
+            if b not in first: s.bad.append((f,b,'missing')); continue
+            r=run(first[b]+1)
+            if term[0]=='goto': ok=r==al(term[1])
+            elif term[0]=='if':
+                cs,ncs,t,nx=conds[b]; t,nx=al(t),al(nx)
+                ok=type(r) is tuple and ((r[1]==cs and (r[2],r[3])==(t,nx)) or (r[1]==ncs and (r[2],r[3])==(nx,t))) or t==nx==r
+            else: ok=type(r) is not int
+            if not ok: s.bad.append((f,b,term[0],[hex(x) if type(x) is int else x for x in (conds[b][2:] if b in conds else term[1:2])],r))
     def write(s,fo):
+        s.bad=[]
         s.returns(); 
         for f in sorted(s.fn):
             if f in s.rt or f in s.skip: continue
@@ -923,7 +992,23 @@ class Lift:
             c=sorted(s.p.calls.get(f,())); nm=s.pr.lab(f); cm=s.com.get(('C',f))
             fo.write('\n/* %05X%s%s */\n'%(f,'  '+cm if cm else '','  called from '+' '.join('%04X'%x for x in c[:8])+(' and %d more'%(len(c)-8) if len(c)>8 else '') if c else ''))
             rr=s.retregs.get(f,set()); rt='void' if not rr else ''.join(sorted(rr))
-            fo.write('%s %s(%s)\n{\n%s\n}\n'%(rt,nm,', '.join(a),'\n'.join(r)))
+            fo.write(s.parts('%s %s(%s)\n{\n%s\n}\n'%(rt,nm,', '.join(a),'\n'.join(r)),f&0x10000))
+    def parts(s,t,bank):
+        """x1F42 has a name and x1F43 has none: show the second as name[1] (up to 3 bytes on).
+        Constants in the program that have a name are shown by name too."""
+        def g(m):
+            a=int(m[2],16)
+            for i in range(9):
+                q=s.n['C'].get(a-i|bank,'')
+                if q.startswith('tab_'): return m[1]+(q if not i else '%s + %d'%(q,i))
+            return m[0]
+        t=re.sub(r'(c\[)0x([0-9A-F]{4})\b',g,t); t=re.sub(r'(\bc:)c([0-9A-F]{4})\b',g,t)
+        def f(m):
+            k=m[1].upper(); a=int(m[2],16)
+            for i in range(4):
+                if a-i in s.n[k]: return '%s[%d]%s'%(s.n[k][a-i],i,m[3] or '')
+            return m[0]
+        return re.sub(r'\b([xd])((?<=x)[0-9A-F]{4}|(?<=d)[0-9A-F]{2})(_w|_l|_p)?\b',f,t)
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -943,4 +1028,5 @@ def main():
     for r in o.skip:
         a,b=(int(x,16) for x in r.split('-')); s.skip|={f for f in p.funcs if a<=f<=b}
     with open(o.out,'w') as f: f.write('/* made by Tools/m8051lift.py, see there for the notation */\n'); s.write(f)
+    print('control flow check: %d wrong'%len(s.bad)); [print(' ',hex(b[0]),hex(b[1]),*b[2:]) for b in s.bad[:40]]
 if __name__=='__main__': main()

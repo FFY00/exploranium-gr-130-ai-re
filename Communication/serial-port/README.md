@@ -91,6 +91,14 @@ The instrument also reports what it does: `*T` menu line (a line was chosen), `*
 
 [Settings](../../Boards/87020-cpu/GR130-V5V16F/6-reference.md#settings) and [library format](../../Boards/87020-cpu/GR130-V5V16F/6-reference.md#library-format) are on the reference page.
 
+## Wrong data: A9 A9 A9 A9
+
+**If a record begins with `A9 A9 A9 A9` instead of `ZZZZ`, the signal is upside down, and nothing is wrong with the instrument.** The adapter then expects logic levels (TTL) and gets RS-232, which has the opposite polarity. A serial receiver that gets `ZZZZ` inverted reads exactly four times A9, and the bytes after that are garbage too. This was calculated bit by bit.
+
+Unit 1475 gave this in 2024, and it looked like a different protocol in 5.16F. It is not: the [firmware](../../Boards/87020-cpu/GR130-V5V16F/README.md) sends `ZZZZ`.
+
+Use an adapter with real RS-232 levels. RS-232 on the pins of a TTL adapter can also damage it.
+
 ## No data
 
 1. Is the output switched on (SET UP), or are you using DUMP or OUTPUT SPECTRUM?

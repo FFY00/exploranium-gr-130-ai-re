@@ -1,79 +1,79 @@
 
-; ---- sub_0000 ----
-sub_0000:
+; ---- main ----  reset vector: self test, checks of the memory, then the first menu
+main:
 00000  020066    LJMP   L0066
 
 ; data 00003-0000A
 00003  32 ff ff ff ff ff ff ff                         |2.......|
 
-; ---- sub_000B ----
-sub_000B:
+; ---- vec_timer0 ----
+vec_timer0:
 0000B  029a5a    LJMP   isr_tick
 
 0000E  empty (FF) to 00012
 
-; ---- sub_0013 ----
-sub_0013:
+; ---- vec_int1 ----
+vec_int1:
 00013  029e68    LJMP   isr_key
 
 00016  empty (FF) to 0001A
 
-; ---- sub_001B ----
-sub_001B:
+; ---- vec_timer1 ----  not used
+vec_timer1:
 0001B  32        RETI   
 
 0001C  empty (FF) to 00022
 
-; ---- sub_0023 ----
-sub_0023:
+; ---- vec_serial0 ----
+vec_serial0:
 00023  02991c    LJMP   isr_serial0
 
 00026  empty (FF) to 0002A
 
-; ---- sub_002B ----
-sub_002B:
+; ---- vec_timer2 ----  not used
+vec_timer2:
 0002B  32        RETI   
 
 0002C  empty (FF) to 00032
 
-; ---- sub_0033 ----
-sub_0033:
+; ---- vec_power_fail ----  not used
+vec_power_fail:
 00033  32        RETI   
 
 00034  empty (FF) to 0003A
 
-; ---- sub_003B ----
-sub_003B:
+; ---- vec_serial1 ----  not used, the slave port is polled
+vec_serial1:
 0003B  32        RETI   
 
 0003C  empty (FF) to 00042
 
-; ---- sub_0043 ----
-sub_0043:
+; ---- vec_int2 ----  not used
+vec_int2:
 00043  32        RETI   
 
 00044  empty (FF) to 0004A
 
-; ---- sub_004B ----
-sub_004B:
+; ---- vec_int3 ----  not used
+vec_int3:
 0004B  32        RETI   
 
 0004C  empty (FF) to 00052
 
-; ---- sub_0053 ----
-sub_0053:
+; ---- vec_int4 ----  not used
+vec_int4:
 00053  32        RETI   
 
 00054  empty (FF) to 0005A
 
-; ---- sub_005B ----
-sub_005B:
+; ---- vec_int5 ----  not used
+vec_int5:
 0005B  32        RETI   
 
 0005C  empty (FF) to 00062
 
-; ---- sub_0063 ----
-sub_0063:
+; ---- vec_watchdog ----
+vec_watchdog:
 00063  029e91    LJMP   isr_watchdog_beep
 L0066:
 00066  c294      CLR    P1.4
@@ -190,9 +190,9 @@ L00D5:
 0010B  7b05      MOV    R3, #05h
 0010D  7aff      MOV    R2, #FFh
 0010F  7950      MOV    R1, #50h
-00111  12ec8c    LCALL  sub_EC8C
+00111  12ec8c    LCALL  sscanf
 00114  e4        CLR    A
-00115  902209    MOV    DPTR, #2209h
+00115  902209    MOV    DPTR, #tick_word
 00118  f0        MOVX   @DPTR, A
 00119  a3        INC    DPTR
 0011A  f0        MOVX   @DPTR, A
@@ -352,7 +352,7 @@ L022F:
 00234  a3        INC    DPTR
 00235  e0        MOVX   A, @DPTR
 00236  ff        MOV    R7, A
-00237  901f95    MOV    DPTR, #1F95h
+00237  901f95    MOV    DPTR, #stored_version
 0023A  e0        MOVX   A, @DPTR
 0023B  b50619    CJNE   A, 06h, L0257
 0023E  a3        INC    DPTR
@@ -364,7 +364,7 @@ L022F:
 00248  a3        INC    DPTR
 00249  e0        MOVX   A, @DPTR
 0024A  ff        MOV    R7, A
-0024B  901f8c    MOV    DPTR, #1F8Ch
+0024B  901f8c    MOV    DPTR, #stored_serial
 0024E  e0        MOVX   A, @DPTR
 0024F  6e        XRL    A, R6
 00250  7003      JNZ    L0255
@@ -407,7 +407,7 @@ L0264:
 00285  f4        CPL    A
 L0286:
 00286  6014      JZ     L029C
-00288  901cda    MOV    DPTR, #1CDAh
+00288  901cda    MOV    DPTR, #screen_p
 0028B  eb        MOV    A, R3
 0028C  f0        MOVX   @DPTR, A
 0028D  a3        INC    DPTR
@@ -441,8 +441,8 @@ L02AC:
 002BA  90fff8    MOV    DPTR, #rtc_control
 002BD  f0        MOVX   @DPTR, A
 002BE  756601    MOV    key_step, #01h
-002C1  c201      CLR    20.1
-002C3  d221      SETB   24.1
+002C1  c201      CLR    stab_ok
+002C3  d221      SETB   auto_scale
 002C5  902185    MOV    DPTR, #backlight_s
 002C8  743c      MOV    A, #3Ch
 002CA  f0        MOVX   @DPTR, A
@@ -467,7 +467,7 @@ L02AC:
 002F0  74fe      MOV    A, #FEh
 002F2  f0        MOVX   @DPTR, A
 002F3  c200      CLR    remote
-002F5  c205      CLR    20.5
+002F5  c205      CLR    rx_commands
 002F7  12a2e8    LCALL  slave_reset
 002FA  12a22a    LCALL  slave_link_init
 002FD  128652    LCALL  slave_hello
@@ -518,7 +518,7 @@ L032B:
 0034C  f4        CPL    A
 L034D:
 0034D  6014      JZ     L0363
-0034F  901cda    MOV    DPTR, #1CDAh
+0034F  901cda    MOV    DPTR, #screen_p
 00352  eb        MOV    A, R3
 00353  f0        MOVX   @DPTR, A
 00354  a3        INC    DPTR
@@ -573,13 +573,13 @@ L03B1:
 003B2  901cd1    MOV    DPTR, #menu_no
 003B5  f0        MOVX   @DPTR, A
 L03B6:
-003B6  902186    MOV    DPTR, #2186h
+003B6  902186    MOV    DPTR, #last_seconds
 003B9  e0        MOVX   A, @DPTR
 003BA  fe        MOV    R6, A
 003BB  a3        INC    DPTR
 003BC  e0        MOVX   A, @DPTR
 003BD  8e41      MOV    seconds, R6
-003BF  f542      MOV    42h, A
+003BF  f542      MOV    seconds_lo, A
 003C1  d21d      SETB   batt_on
 003C3  c28b      CLR    IE1
 003C5  d2aa      SETB   EX1
@@ -619,7 +619,7 @@ L03E2:
 003F9  fa        MOV    R2, A
 003FA  7402      MOV    A, #02h
 003FC  93        MOVC   A, @A+DPTR
-003FD  901cda    MOV    DPTR, #1CDAh
+003FD  901cda    MOV    DPTR, #screen_p
 00400  c9        XCH    A, R1
 00401  f0        MOVX   @DPTR, A
 00402  a3        INC    DPTR
@@ -634,7 +634,7 @@ L03E2:
 0040F  ff        MOV    R7, A
 00410  fd        MOV    R5, A
 00411  12a903    LCALL  gfx_pos
-00414  901cda    MOV    DPTR, #1CDAh
+00414  901cda    MOV    DPTR, #screen_p
 00417  e0        MOVX   A, @DPTR
 00418  fb        MOV    R3, A
 00419  a3        INC    DPTR
@@ -694,7 +694,7 @@ L0478:
 00478  e4        CLR    A
 00479  f52a      MOV    i, A
 L047B:
-0047B  901cda    MOV    DPTR, #1CDAh
+0047B  901cda    MOV    DPTR, #screen_p
 0047E  e0        MOVX   A, @DPTR
 0047F  fb        MOV    R3, A
 00480  a3        INC    DPTR
@@ -710,9 +710,9 @@ L047B:
 0048F  c3        CLR    C
 00490  9f        SUBB   A, R7
 00491  504f      JNC    L04E2
-00493  755a00    MOV    5Ah, #00h
+00493  755a00    MOV    n1, #00h
 00496  852a5b    MOV    5Bh, i
-00499  ae5a      MOV    R6, 5Ah
+00499  ae5a      MOV    R6, n1
 0049B  af5b      MOV    R7, 5Bh
 0049D  7c00      MOV    R4, #00h
 0049F  7d1d      MOV    R5, #1Dh
@@ -723,7 +723,7 @@ L047B:
 004A7  ea        MOV    A, R2
 004A8  3e        ADDC   A, R6
 004A9  fa        MOV    R2, A
-004AA  901cd7    MOV    DPTR, #1CD7h
+004AA  901cd7    MOV    DPTR, #item_p
 004AD  eb        MOV    A, R3
 004AE  f0        MOVX   @DPTR, A
 004AF  a3        INC    DPTR
@@ -732,16 +732,16 @@ L047B:
 004B2  a3        INC    DPTR
 004B3  e9        MOV    A, R1
 004B4  f0        MOVX   @DPTR, A
-004B5  900005    MOV    DPTR, #0005h
+004B5  900005    MOV    DPTR, #spectrum  ; word[256]
 004B8  12e052    LCALL  sub_E052
-004BB  f565      MOV    65h, A
+004BB  f565      MOV    px, A
 004BD  900006    MOV    DPTR, #0006h
 004C0  12e052    LCALL  sub_E052
-004C3  f567      MOV    67h, A
-004C5  af65      MOV    R7, 65h
+004C3  f567      MOV    py, A
+004C5  af65      MOV    R7, px
 004C7  fd        MOV    R5, A
 004C8  12a8e7    LCALL  text_pos
-004CB  901cd7    MOV    DPTR, #1CD7h
+004CB  901cd7    MOV    DPTR, #item_p
 004CE  e0        MOVX   A, @DPTR
 004CF  fb        MOV    R3, A
 004D0  a3        INC    DPTR
@@ -758,7 +758,7 @@ L047B:
 004DE  052a      INC    i
 004E0  8099      SJMP   L047B
 L04E2:
-004E2  901cda    MOV    DPTR, #1CDAh
+004E2  901cda    MOV    DPTR, #screen_p
 004E5  e0        MOVX   A, @DPTR
 004E6  fb        MOV    R3, A
 004E7  a3        INC    DPTR
@@ -785,7 +785,7 @@ L04E2:
 00507  e4        CLR    A
 00508  f0        MOVX   @DPTR, A
 L0509:
-00509  901cda    MOV    DPTR, #1CDAh
+00509  901cda    MOV    DPTR, #screen_p
 0050C  e0        MOVX   A, @DPTR
 0050D  fb        MOV    R3, A
 0050E  a3        INC    DPTR
@@ -802,9 +802,9 @@ L0509:
 0051C  f583      MOV    DPH, A
 0051E  e0        MOVX   A, @DPTR
 0051F  f52a      MOV    i, A
-00521  755a00    MOV    5Ah, #00h
+00521  755a00    MOV    n1, #00h
 00524  f55b      MOV    5Bh, A
-00526  ae5a      MOV    R6, 5Ah
+00526  ae5a      MOV    R6, n1
 00528  af5b      MOV    R7, 5Bh
 0052A  7c00      MOV    R4, #00h
 0052C  7d1d      MOV    R5, #1Dh
@@ -815,7 +815,7 @@ L0509:
 00534  ea        MOV    A, R2
 00535  3e        ADDC   A, R6
 00536  fa        MOV    R2, A
-00537  901cd7    MOV    DPTR, #1CD7h
+00537  901cd7    MOV    DPTR, #item_p
 0053A  eb        MOV    A, R3
 0053B  f0        MOVX   @DPTR, A
 0053C  a3        INC    DPTR
@@ -824,22 +824,22 @@ L0509:
 0053F  a3        INC    DPTR
 00540  e9        MOV    A, R1
 00541  f0        MOVX   @DPTR, A
-00542  900005    MOV    DPTR, #0005h
+00542  900005    MOV    DPTR, #spectrum  ; word[256]
 00545  12e052    LCALL  sub_E052
-00548  f565      MOV    65h, A
+00548  f565      MOV    px, A
 0054A  900006    MOV    DPTR, #0006h
 0054D  12e052    LCALL  sub_E052
-00550  f567      MOV    67h, A
-00552  e565      MOV    A, 65h
+00550  f567      MOV    py, A
+00552  e565      MOV    A, px
 00554  14        DEC    A
 00555  ff        MOV    R7, A
-00556  ad67      MOV    R5, 67h
+00556  ad67      MOV    R5, py
 00558  12a903    LCALL  gfx_pos
 0055B  7f03      MOV    R7, #03h
 0055D  12a9a6    LCALL  gfx_row
 00560  752901    MOV    j, #01h
 L0563:
-00563  901cd7    MOV    DPTR, #1CD7h
+00563  901cd7    MOV    DPTR, #item_p
 00566  e0        MOVX   A, @DPTR
 00567  fb        MOV    R3, A
 00568  a3        INC    DPTR
@@ -874,8 +874,8 @@ L058E:
 00598  020a79    LJMP   L0A79
 L059B:
 0059B  e4        CLR    A
-0059C  f565      MOV    65h, A
-0059E  901cd7    MOV    DPTR, #1CD7h
+0059C  f565      MOV    px, A
+0059E  901cd7    MOV    DPTR, #item_p
 005A1  e0        MOVX   A, @DPTR
 005A2  fb        MOV    R3, A
 005A3  a3        INC    DPTR
@@ -886,8 +886,8 @@ L059B:
 005A8  f9        MOV    R1, A
 005A9  900006    MOV    DPTR, #0006h
 005AC  12e052    LCALL  sub_E052
-005AF  f567      MOV    67h, A
-005B1  af65      MOV    R7, 65h
+005AF  f567      MOV    py, A
+005B1  af65      MOV    R7, px
 005B3  fd        MOV    R5, A
 005B4  12a903    LCALL  gfx_pos
 005B7  12a0dc    LCALL  key_get
@@ -968,7 +968,7 @@ L0646:
 00648  12a12a    LCALL  beep
 0064B  0209ca    LJMP   L09CA
 L064E:
-0064E  901cda    MOV    DPTR, #1CDAh
+0064E  901cda    MOV    DPTR, #screen_p
 00651  e0        MOVX   A, @DPTR
 00652  fb        MOV    R3, A
 00653  a3        INC    DPTR
@@ -997,7 +997,7 @@ L0672:
 00676  152a      DEC    i
 00678  0209ca    LJMP   L09CA
 L067B:
-0067B  901cda    MOV    DPTR, #1CDAh
+0067B  901cda    MOV    DPTR, #screen_p
 0067E  e0        MOVX   A, @DPTR
 0067F  fb        MOV    R3, A
 00680  a3        INC    DPTR
@@ -1012,7 +1012,7 @@ L067B:
 0068D  f52a      MOV    i, A
 0068F  0209ca    LJMP   L09CA
 L0692:
-00692  901cd7    MOV    DPTR, #1CD7h
+00692  901cd7    MOV    DPTR, #item_p
 00695  e0        MOVX   A, @DPTR
 00696  fb        MOV    R3, A
 00697  a3        INC    DPTR
@@ -1106,7 +1106,7 @@ L0700:
 00736  121682    LCALL  remote_send4
 00739  0209ca    LJMP   L09CA
 L073C:
-0073C  901cd7    MOV    DPTR, #1CD7h
+0073C  901cd7    MOV    DPTR, #item_p
 0073F  e0        MOVX   A, @DPTR
 00740  fb        MOV    R3, A
 00741  a3        INC    DPTR
@@ -1134,7 +1134,7 @@ L073C:
 00767  f9        MOV    R1, A
 00768  129f3d    LCALL  goto_state
 L076B:
-0076B  901cd7    MOV    DPTR, #1CD7h
+0076B  901cd7    MOV    DPTR, #item_p
 0076E  e0        MOVX   A, @DPTR
 0076F  fb        MOV    R3, A
 00770  a3        INC    DPTR
@@ -1190,7 +1190,7 @@ L0790:
 007C4  12a1c9    LCALL  com_wait_tx
 007C7  0209ca    LJMP   L09CA
 L07CA:
-007CA  c205      CLR    20.5
+007CA  c205      CLR    rx_commands
 007CC  903e4d    MOV    DPTR, #3E4Dh
 007CF  7405      MOV    A, #05h
 007D1  f0        MOVX   @DPTR, A
@@ -1214,11 +1214,11 @@ L07CA:
 007EC  7a21      MOV    R2, #21h
 007EE  7992      MOV    R1, #92h
 007F0  121682    LCALL  remote_send4
-007F3  75610a    MOV    61h, #0Ah
+007F3  75610a    MOV    alarm_ticks, #0Ah
 L07F6:
 007F6  755502    MOV    timer55, #02h
 007F9  12a092    LCALL  wait_timer55
-007FC  1561      DEC    61h
+007FC  1561      DEC    alarm_ticks
 007FE  e4        CLR    A
 007FF  9014ca    MOV    DPTR, #checksum
 00802  f0        MOVX   @DPTR, A
@@ -1227,10 +1227,10 @@ L07F6:
 00807  c3        CLR    C
 00808  944a      SUBB   A, #4Ah
 0080A  5004      JNC    L0810
-0080C  e561      MOV    A, 61h
+0080C  e561      MOV    A, alarm_ticks
 0080E  70e6      JNZ    L07F6
 L0810:
-00810  e561      MOV    A, 61h
+00810  e561      MOV    A, alarm_ticks
 00812  6063      JZ     L0877
 00814  e4        CLR    A
 00815  f529      MOV    j, A
@@ -1322,13 +1322,13 @@ L0882:
 008A4  7992      MOV    R1, #92h
 008A6  121682    LCALL  remote_send4
 L08A9:
-008A9  d205      SETB   20.5
+008A9  d205      SETB   rx_commands
 008AB  0209ca    LJMP   L09CA
 L08AE:
 008AE  e4        CLR    A
 008AF  9014ca    MOV    DPTR, #checksum
 008B2  f0        MOVX   @DPTR, A
-008B3  c205      CLR    20.5
+008B3  c205      CLR    rx_commands
 008B5  903e4d    MOV    DPTR, #3E4Dh
 008B8  7405      MOV    A, #05h
 008BA  f0        MOVX   @DPTR, A
@@ -1352,9 +1352,9 @@ L08AE:
 008D5  7a21      MOV    R2, #21h
 008D7  7992      MOV    R1, #92h
 008D9  121682    LCALL  remote_send4
-008DC  756105    MOV    61h, #05h
+008DC  756105    MOV    alarm_ticks, #05h
 008DF  e4        CLR    A
-008E0  f55a      MOV    5Ah, A
+008E0  f55a      MOV    n1, A
 008E2  f55b      MOV    5Bh, A
 L08E4:
 008E4  9020fd    MOV    DPTR, #rx_count
@@ -1364,7 +1364,7 @@ L08E4:
 008ED  7400      MOV    A, #00h
 008EF  255b      ADD    A, 5Bh
 008F1  f582      MOV    DPL, A
-008F3  e55a      MOV    A, 5Ah
+008F3  e55a      MOV    A, n1
 008F5  34e0      ADDC   A, #E0h
 008F7  f583      MOV    DPH, A
 008F9  ef        MOV    A, R7
@@ -1375,7 +1375,7 @@ L08E4:
 00900  7400      MOV    A, #00h
 00902  255b      ADD    A, 5Bh
 00904  f582      MOV    DPL, A
-00906  e55a      MOV    A, 5Ah
+00906  e55a      MOV    A, n1
 00908  34e0      ADDC   A, #E0h
 0090A  f583      MOV    DPH, A
 0090C  e0        MOVX   A, @DPTR
@@ -1387,25 +1387,25 @@ L08E4:
 00914  055b      INC    5Bh
 00916  e55b      MOV    A, 5Bh
 00918  7002      JNZ    L091C
-0091A  055a      INC    5Ah
+0091A  055a      INC    n1
 L091C:
-0091C  756105    MOV    61h, #05h
+0091C  756105    MOV    alarm_ticks, #05h
 0091F  8008      SJMP   L0929
 L0921:
 00921  755502    MOV    timer55, #02h
 00924  12a092    LCALL  wait_timer55
-00927  1561      DEC    61h
+00927  1561      DEC    alarm_ticks
 L0929:
-00929  e561      MOV    A, 61h
+00929  e561      MOV    A, alarm_ticks
 0092B  70b7      JNZ    L08E4
-0092D  855a5c    MOV    5Ch, 5Ah
+0092D  855a5c    MOV    n2, n1
 00930  855b5d    MOV    5Dh, 5Bh
 L0933:
 00933  e55b      MOV    A, 5Bh
 00935  241e      ADD    A, #1Eh
 00937  ff        MOV    R7, A
 00938  e4        CLR    A
-00939  355a      ADDC   A, 5Ah
+00939  355a      ADDC   A, n1
 0093B  fe        MOV    R6, A
 0093C  c3        CLR    C
 0093D  e55d      MOV    A, 5Dh
@@ -1413,14 +1413,14 @@ L0933:
 00940  ee        MOV    A, R6
 00941  6480      XRL    A, #80h
 00943  f8        MOV    R0, A
-00944  e55c      MOV    A, 5Ch
+00944  e55c      MOV    A, n2
 00946  6480      XRL    A, #80h
 00948  98        SUBB   A, R0
 00949  5019      JNC    L0964
 0094B  7400      MOV    A, #00h
 0094D  255d      ADD    A, 5Dh
 0094F  f582      MOV    DPL, A
-00951  e55c      MOV    A, 5Ch
+00951  e55c      MOV    A, n2
 00953  34e0      ADDC   A, #E0h
 00955  f583      MOV    DPH, A
 00957  74ff      MOV    A, #FFh
@@ -1428,11 +1428,11 @@ L0933:
 0095A  055d      INC    5Dh
 0095C  e55d      MOV    A, 5Dh
 0095E  7002      JNZ    L0962
-00960  055c      INC    5Ch
+00960  055c      INC    n2
 L0962:
 00962  80cf      SJMP   L0933
 L0964:
-00964  d205      SETB   20.5
+00964  d205      SETB   rx_commands
 00966  903e4d    MOV    DPTR, #3E4Dh
 00969  7405      MOV    A, #05h
 0096B  f0        MOVX   @DPTR, A
@@ -1501,14 +1501,14 @@ L09D3:
 009D8  5003      JNC    L09DD
 009DA  020a79    LJMP   L0A79
 L09DD:
-009DD  755a00    MOV    5Ah, #00h
+009DD  755a00    MOV    n1, #00h
 009E0  852a5b    MOV    5Bh, i
-009E3  ae5a      MOV    R6, 5Ah
+009E3  ae5a      MOV    R6, n1
 009E5  af5b      MOV    R7, 5Bh
 009E7  7c00      MOV    R4, #00h
 009E9  7d1d      MOV    R5, #1Dh
 009EB  12e0dd    LCALL  sub_E0DD
-009EE  901cda    MOV    DPTR, #1CDAh
+009EE  901cda    MOV    DPTR, #screen_p
 009F1  e0        MOVX   A, @DPTR
 009F2  fb        MOV    R3, A
 009F3  a3        INC    DPTR
@@ -1521,7 +1521,7 @@ L09DD:
 009FA  ea        MOV    A, R2
 009FB  3e        ADDC   A, R6
 009FC  fa        MOV    R2, A
-009FD  901cd7    MOV    DPTR, #1CD7h
+009FD  901cd7    MOV    DPTR, #item_p
 00A00  eb        MOV    A, R3
 00A01  f0        MOVX   @DPTR, A
 00A02  a3        INC    DPTR
@@ -1530,22 +1530,22 @@ L09DD:
 00A05  a3        INC    DPTR
 00A06  e9        MOV    A, R1
 00A07  f0        MOVX   @DPTR, A
-00A08  900005    MOV    DPTR, #0005h
+00A08  900005    MOV    DPTR, #spectrum  ; word[256]
 00A0B  12e052    LCALL  sub_E052
-00A0E  f565      MOV    65h, A
+00A0E  f565      MOV    px, A
 00A10  900006    MOV    DPTR, #0006h
 00A13  12e052    LCALL  sub_E052
-00A16  f567      MOV    67h, A
-00A18  e565      MOV    A, 65h
+00A16  f567      MOV    py, A
+00A18  e565      MOV    A, px
 00A1A  14        DEC    A
 00A1B  ff        MOV    R7, A
-00A1C  ad67      MOV    R5, 67h
+00A1C  ad67      MOV    R5, py
 00A1E  12a903    LCALL  gfx_pos
 00A21  7f03      MOV    R7, #03h
 00A23  12a9a6    LCALL  gfx_row
 00A26  752901    MOV    j, #01h
 L0A29:
-00A29  901cd7    MOV    DPTR, #1CD7h
+00A29  901cd7    MOV    DPTR, #item_p
 00A2C  e0        MOVX   A, @DPTR
 00A2D  fb        MOV    R3, A
 00A2E  a3        INC    DPTR
@@ -1604,12 +1604,12 @@ L0A82:
 
 ; ---- setup_run ----  state S: show a settings screen
 setup_run:
-00A86  d20c      SETB   21.4
+00A86  d20c      SETB   setup_again
 00A88  12a8a2    LCALL  gfx_clear
 00A8B  12a887    LCALL  lcd_clear_text
 00A8E  12c3ab    LCALL  gfx_show
-00A91  303208    JNB    26.2, L0A9C
-00A94  901f3b    MOV    DPTR, #1F3Bh
+00A91  303208    JNB    stored_view, L0A9C
+00A94  901f3b    MOV    DPTR, #range_saved
 00A97  e0        MOVX   A, @DPTR
 00A98  90fe04    MOV    DPTR, #p_range
 00A9B  f0        MOVX   @DPTR, A
@@ -1631,7 +1631,7 @@ L0A9C:
 00AB3  fa        MOV    R2, A
 00AB4  7402      MOV    A, #02h
 00AB6  93        MOVC   A, @A+DPTR
-00AB7  901cda    MOV    DPTR, #1CDAh
+00AB7  901cda    MOV    DPTR, #screen_p
 00ABA  c9        XCH    A, R1
 00ABB  f0        MOVX   @DPTR, A
 00ABC  a3        INC    DPTR
@@ -1644,7 +1644,7 @@ L0A9C:
 00AC3  ff        MOV    R7, A
 00AC4  fd        MOV    R5, A
 00AC5  12a903    LCALL  gfx_pos
-00AC8  901cda    MOV    DPTR, #1CDAh
+00AC8  901cda    MOV    DPTR, #screen_p
 00ACB  e0        MOVX   A, @DPTR
 00ACC  fb        MOV    R3, A
 00ACD  a3        INC    DPTR
@@ -1663,7 +1663,7 @@ L0A9C:
 00AE1  79e6      MOV    R1, #E6h
 00AE3  12a9f9    LCALL  gfx_bitmap
 00AE6  12a3e6    LCALL  battery_draw
-00AE9  901cda    MOV    DPTR, #1CDAh
+00AE9  901cda    MOV    DPTR, #screen_p
 00AEC  e0        MOVX   A, @DPTR
 00AED  fb        MOV    R3, A
 00AEE  a3        INC    DPTR
@@ -1675,7 +1675,7 @@ L0A9C:
 00AF4  e4        CLR    A
 00AF5  fd        MOV    R5, A
 00AF6  1211bc    LCALL  setup_sync
-00AF9  901cda    MOV    DPTR, #1CDAh
+00AF9  901cda    MOV    DPTR, #screen_p
 00AFC  e0        MOVX   A, @DPTR
 00AFD  fb        MOV    R3, A
 00AFE  a3        INC    DPTR
@@ -1686,14 +1686,14 @@ L0A9C:
 00B03  f9        MOV    R1, A
 00B04  900006    MOV    DPTR, #0006h
 00B07  12e052    LCALL  sub_E052
-00B0A  903e0b    MOV    DPTR, #3E0Bh
+00B0A  903e0b    MOV    DPTR, #setup_items2
 00B0D  f0        MOVX   @DPTR, A
-00B0E  901f3f    MOV    DPTR, #1F3Fh
+00B0E  901f3f    MOV    DPTR, #setup_items
 00B11  f0        MOVX   @DPTR, A
 00B12  e4        CLR    A
 00B13  f52a      MOV    i, A
 L0B15:
-00B15  901f3f    MOV    DPTR, #1F3Fh
+00B15  901f3f    MOV    DPTR, #setup_items
 00B18  e0        MOVX   A, @DPTR
 00B19  ff        MOV    R7, A
 00B1A  e52a      MOV    A, i
@@ -1714,7 +1714,7 @@ L0B32:
 00B32  e4        CLR    A
 00B33  f52a      MOV    i, A
 L0B35:
-00B35  901f3f    MOV    DPTR, #1F3Fh
+00B35  901f3f    MOV    DPTR, #setup_items
 00B38  e0        MOVX   A, @DPTR
 00B39  ff        MOV    R7, A
 00B3A  e52a      MOV    A, i
@@ -1723,14 +1723,14 @@ L0B35:
 00B3E  4003      JC     L0B43
 00B40  020c27    LJMP   L0C27
 L0B43:
-00B43  755a00    MOV    5Ah, #00h
+00B43  755a00    MOV    n1, #00h
 00B46  852a5b    MOV    5Bh, i
-00B49  ae5a      MOV    R6, 5Ah
+00B49  ae5a      MOV    R6, n1
 00B4B  af5b      MOV    R7, 5Bh
 00B4D  7c00      MOV    R4, #00h
 00B4F  7d26      MOV    R5, #26h
 00B51  12e0dd    LCALL  sub_E0DD
-00B54  901cda    MOV    DPTR, #1CDAh
+00B54  901cda    MOV    DPTR, #screen_p
 00B57  e0        MOVX   A, @DPTR
 00B58  fb        MOV    R3, A
 00B59  a3        INC    DPTR
@@ -1743,7 +1743,7 @@ L0B43:
 00B60  ea        MOV    A, R2
 00B61  3e        ADDC   A, R6
 00B62  fa        MOV    R2, A
-00B63  901cd7    MOV    DPTR, #1CD7h
+00B63  901cd7    MOV    DPTR, #item_p
 00B66  eb        MOV    A, R3
 00B67  f0        MOVX   @DPTR, A
 00B68  a3        INC    DPTR
@@ -1773,7 +1773,7 @@ L0B43:
 00B8B  7003      JNZ    L0B90
 00B8D  020c22    LJMP   L0C22
 L0B90:
-00B90  901cd7    MOV    DPTR, #1CD7h
+00B90  901cd7    MOV    DPTR, #item_p
 00B93  e0        MOVX   A, @DPTR
 00B94  fb        MOV    R3, A
 00B95  a3        INC    DPTR
@@ -1797,7 +1797,7 @@ L0B90:
 00BAE  04        INC    A
 00BAF  fd        MOV    R5, A
 00BB0  12a06d    LCALL  table_value
-00BB3  8f28      MOV    28h, R7
+00BB3  8f28      MOV    k, R7
 00BB5  ef        MOV    A, R7
 00BB6  605d      JZ     L0C15
 00BB8  24fe      ADD    A, #FEh
@@ -1872,7 +1872,7 @@ L0C27:
 00C27  e4        CLR    A
 00C28  f52a      MOV    i, A
 L0C2A:
-00C2A  901f3f    MOV    DPTR, #1F3Fh
+00C2A  901f3f    MOV    DPTR, #setup_items
 00C2D  e0        MOVX   A, @DPTR
 00C2E  ff        MOV    R7, A
 00C2F  e52a      MOV    A, i
@@ -1887,7 +1887,7 @@ L0C2A:
 00C3E  f583      MOV    DPH, A
 00C40  e0        MOVX   A, @DPTR
 00C41  6010      JZ     L0C53
-00C43  901cda    MOV    DPTR, #1CDAh
+00C43  901cda    MOV    DPTR, #screen_p
 00C46  e0        MOVX   A, @DPTR
 00C47  fb        MOV    R3, A
 00C48  a3        INC    DPTR
@@ -1904,14 +1904,14 @@ L0C53:
 L0C57:
 00C57  e4        CLR    A
 00C58  f52a      MOV    i, A
-00C5A  f55a      MOV    5Ah, A
+00C5A  f55a      MOV    n1, A
 00C5C  852a5b    MOV    5Bh, i
-00C5F  ae5a      MOV    R6, 5Ah
+00C5F  ae5a      MOV    R6, n1
 00C61  af5b      MOV    R7, 5Bh
 00C63  fc        MOV    R4, A
 00C64  7d26      MOV    R5, #26h
 00C66  12e0dd    LCALL  sub_E0DD
-00C69  901cda    MOV    DPTR, #1CDAh
+00C69  901cda    MOV    DPTR, #screen_p
 00C6C  e0        MOVX   A, @DPTR
 00C6D  fb        MOV    R3, A
 00C6E  a3        INC    DPTR
@@ -1924,7 +1924,7 @@ L0C57:
 00C75  ea        MOV    A, R2
 00C76  3e        ADDC   A, R6
 00C77  fa        MOV    R2, A
-00C78  901cd7    MOV    DPTR, #1CD7h
+00C78  901cd7    MOV    DPTR, #item_p
 00C7B  eb        MOV    A, R3
 00C7C  f0        MOVX   @DPTR, A
 00C7D  a3        INC    DPTR
@@ -2036,7 +2036,7 @@ L0D1F:
 L0D22:
 00D22  020db0    LJMP   L0DB0
 L0D25:
-00D25  901cd7    MOV    DPTR, #1CD7h
+00D25  901cd7    MOV    DPTR, #item_p
 00D28  e0        MOVX   A, @DPTR
 00D29  fb        MOV    R3, A
 00D2A  a3        INC    DPTR
@@ -2064,7 +2064,7 @@ L0D39:
 00D4C  f0        MOVX   @DPTR, A
 00D4D  020e24    LJMP   L0E24
 L0D50:
-00D50  901cd7    MOV    DPTR, #1CD7h
+00D50  901cd7    MOV    DPTR, #item_p
 00D53  e0        MOVX   A, @DPTR
 00D54  fb        MOV    R3, A
 00D55  a3        INC    DPTR
@@ -2087,7 +2087,7 @@ L0D50:
 00D6F  f0        MOVX   @DPTR, A
 00D70  020e24    LJMP   L0E24
 L0D73:
-00D73  901cd7    MOV    DPTR, #1CD7h
+00D73  901cd7    MOV    DPTR, #item_p
 00D76  e0        MOVX   A, @DPTR
 00D77  fb        MOV    R3, A
 00D78  a3        INC    DPTR
@@ -2120,7 +2120,7 @@ L0D9C:
 00D9E  020e24    LJMP   L0E24
 L0DA1:
 00DA1  af2a      MOV    R7, i
-00DA3  901f3f    MOV    DPTR, #1F3Fh
+00DA3  901f3f    MOV    DPTR, #setup_items
 00DA6  e0        MOVX   A, @DPTR
 00DA7  14        DEC    A
 00DA8  fd        MOV    R5, A
@@ -2129,7 +2129,7 @@ L0DA1:
 00DAE  8074      SJMP   L0E24
 L0DB0:
 00DB0  af2a      MOV    R7, i
-00DB2  901f3f    MOV    DPTR, #1F3Fh
+00DB2  901f3f    MOV    DPTR, #setup_items
 00DB5  e0        MOVX   A, @DPTR
 00DB6  14        DEC    A
 00DB7  fd        MOV    R5, A
@@ -2137,7 +2137,7 @@ L0DB0:
 00DBB  8f2a      MOV    i, R7
 00DBD  8065      SJMP   L0E24
 L0DBF:
-00DBF  901cda    MOV    DPTR, #1CDAh
+00DBF  901cda    MOV    DPTR, #screen_p
 00DC2  e0        MOVX   A, @DPTR
 00DC3  fb        MOV    R3, A
 00DC4  a3        INC    DPTR
@@ -2152,14 +2152,14 @@ L0DBF:
 00DD2  7050      JNZ    L0E24
 00DD4  90fe03    MOV    DPTR, #p_ana_livetime
 00DD7  e0        MOVX   A, @DPTR
-00DD8  9021f8    MOV    DPTR, #21F8h
+00DD8  9021f8    MOV    DPTR, #livetime_saved
 00DDB  f0        MOVX   @DPTR, A
 00DDC  90fe01    MOV    DPTR, #p_ana_time
 00DDF  e0        MOVX   A, @DPTR
 00DE0  ff        MOV    R7, A
 00DE1  a3        INC    DPTR
 00DE2  e0        MOVX   A, @DPTR
-00DE3  903dfc    MOV    DPTR, #3DFCh
+00DE3  903dfc    MOV    DPTR, #ana_time_saved
 00DE6  cf        XCH    A, R7
 00DE7  f0        MOVX   @DPTR, A
 00DE8  a3        INC    DPTR
@@ -2167,10 +2167,10 @@ L0DBF:
 00DEA  f0        MOVX   @DPTR, A
 00DEB  90fe04    MOV    DPTR, #p_range
 00DEE  e0        MOVX   A, @DPTR
-00DEF  901f3b    MOV    DPTR, #1F3Bh
+00DEF  901f3b    MOV    DPTR, #range_saved
 00DF2  f0        MOVX   @DPTR, A
-00DF3  c232      CLR    26.2
-00DF5  900005    MOV    DPTR, #0005h
+00DF3  c232      CLR    stored_view
+00DF5  900005    MOV    DPTR, #spectrum  ; word[256]
 00DF8  12e052    LCALL  sub_E052
 00DFB  ff        MOV    R7, A
 00DFC  901cd1    MOV    DPTR, #menu_no
@@ -2239,14 +2239,14 @@ L0E5E:
 00E68  6003      JZ     L0E6D
 00E6A  021178    LJMP   L1178
 L0E6D:
-00E6D  755a00    MOV    5Ah, #00h
+00E6D  755a00    MOV    n1, #00h
 00E70  852a5b    MOV    5Bh, i
-00E73  ae5a      MOV    R6, 5Ah
+00E73  ae5a      MOV    R6, n1
 00E75  af5b      MOV    R7, 5Bh
 00E77  7c00      MOV    R4, #00h
 00E79  7d26      MOV    R5, #26h
 00E7B  12e0dd    LCALL  sub_E0DD
-00E7E  901cda    MOV    DPTR, #1CDAh
+00E7E  901cda    MOV    DPTR, #screen_p
 00E81  e0        MOVX   A, @DPTR
 00E82  fb        MOV    R3, A
 00E83  a3        INC    DPTR
@@ -2259,7 +2259,7 @@ L0E6D:
 00E8A  ea        MOV    A, R2
 00E8B  3e        ADDC   A, R6
 00E8C  fa        MOV    R2, A
-00E8D  901cd7    MOV    DPTR, #1CD7h
+00E8D  901cd7    MOV    DPTR, #item_p
 00E90  eb        MOV    A, R3
 00E91  f0        MOVX   @DPTR, A
 00E92  a3        INC    DPTR
@@ -2270,14 +2270,14 @@ L0E6D:
 00E97  f0        MOVX   @DPTR, A
 00E98  90001d    MOV    DPTR, #001Dh
 00E9B  12e052    LCALL  sub_E052
-00E9E  f565      MOV    65h, A
+00E9E  f565      MOV    px, A
 00EA0  90001e    MOV    DPTR, #001Eh
 00EA3  12e052    LCALL  sub_E052
-00EA6  f567      MOV    67h, A
-00EA8  af65      MOV    R7, 65h
+00EA6  f567      MOV    py, A
+00EA8  af65      MOV    R7, px
 00EAA  fd        MOV    R5, A
 00EAB  12a8e7    LCALL  text_pos
-00EAE  901cd7    MOV    DPTR, #1CD7h
+00EAE  901cd7    MOV    DPTR, #item_p
 00EB1  e0        MOVX   A, @DPTR
 00EB2  fb        MOV    R3, A
 00EB3  a3        INC    DPTR
@@ -2289,7 +2289,7 @@ L0E6D:
 00EB9  90001f    MOV    DPTR, #001Fh
 00EBC  12e052    LCALL  sub_E052
 00EBF  04        INC    A
-00EC0  f562      MOV    62h, A
+00EC0  f562      MOV    n4, A
 00EC2  e9        MOV    A, R1
 00EC3  2424      ADD    A, #24h
 00EC5  f9        MOV    R1, A
@@ -2304,13 +2304,13 @@ L0E6D:
 00ED2  f583      MOV    DPH, A
 00ED4  e0        MOVX   A, @DPTR
 00ED5  ff        MOV    R7, A
-00ED6  e562      MOV    A, 62h
+00ED6  e562      MOV    A, n4
 00ED8  8ff0      MOV    B, R7
 00EDA  a4        MUL    AB
 00EDB  fd        MOV    R5, A
 00EDC  12a057    LCALL  table_ptr
 00EDF  12aa31    LCALL  print
-00EE2  901cda    MOV    DPTR, #1CDAh
+00EE2  901cda    MOV    DPTR, #screen_p
 00EE5  e0        MOVX   A, @DPTR
 00EE6  fb        MOV    R3, A
 00EE7  a3        INC    DPTR
@@ -2321,19 +2321,19 @@ L0E6D:
 00EEC  f9        MOV    R1, A
 00EED  ad2a      MOV    R5, i
 00EEF  121509    LCALL  setup_store
-00EF2  9021a8    MOV    DPTR, #21A8h
+00EF2  9021a8    MOV    DPTR, #setup_item
 00EF5  e52a      MOV    A, i
 00EF7  f0        MOVX   @DPTR, A
 L0EF8:
-00EF8  c20c      CLR    21.4
-00EFA  755a00    MOV    5Ah, #00h
+00EF8  c20c      CLR    setup_again
+00EFA  755a00    MOV    n1, #00h
 00EFD  852a5b    MOV    5Bh, i
-00F00  ae5a      MOV    R6, 5Ah
+00F00  ae5a      MOV    R6, n1
 00F02  af5b      MOV    R7, 5Bh
 00F04  7c00      MOV    R4, #00h
 00F06  7d26      MOV    R5, #26h
 00F08  12e0dd    LCALL  sub_E0DD
-00F0B  901cda    MOV    DPTR, #1CDAh
+00F0B  901cda    MOV    DPTR, #screen_p
 00F0E  e0        MOVX   A, @DPTR
 00F0F  fb        MOV    R3, A
 00F10  a3        INC    DPTR
@@ -2346,7 +2346,7 @@ L0EF8:
 00F17  ea        MOV    A, R2
 00F18  3e        ADDC   A, R6
 00F19  fa        MOV    R2, A
-00F1A  901cd7    MOV    DPTR, #1CD7h
+00F1A  901cd7    MOV    DPTR, #item_p
 00F1D  eb        MOV    A, R3
 00F1E  f0        MOVX   @DPTR, A
 00F1F  a3        INC    DPTR
@@ -2376,8 +2376,8 @@ L0EF8:
 00F42  7003      JNZ    L0F47
 00F44  021141    LJMP   L1141
 L0F47:
-00F47  d20c      SETB   21.4
-00F49  901cd7    MOV    DPTR, #1CD7h
+00F47  d20c      SETB   setup_again
+00F49  901cd7    MOV    DPTR, #item_p
 00F4C  e0        MOVX   A, @DPTR
 00F4D  fb        MOV    R3, A
 00F4E  a3        INC    DPTR
@@ -2401,16 +2401,16 @@ L0F47:
 00F67  04        INC    A
 00F68  fd        MOV    R5, A
 00F69  12a06d    LCALL  table_value
-00F6C  8f28      MOV    28h, R7
+00F6C  8f28      MOV    k, R7
 00F6E  747b      MOV    A, #7Bh
 00F70  2529      ADD    A, j
 00F72  f582      MOV    DPL, A
 00F74  e4        CLR    A
 00F75  341f      ADDC   A, #1Fh
 00F77  f583      MOV    DPH, A
-00F79  e528      MOV    A, 28h
+00F79  e528      MOV    A, k
 00F7B  f0        MOVX   @DPTR, A
-00F7C  e528      MOV    A, 28h
+00F7C  e528      MOV    A, k
 00F7E  7003      JNZ    L0F83
 00F80  02103d    LJMP   L103D
 L0F83:
@@ -2426,7 +2426,7 @@ L0F90:
 00F92  6003      JZ     L0F97
 00F94  02113e    LJMP   L113E
 L0F97:
-00F97  901cda    MOV    DPTR, #1CDAh
+00F97  901cda    MOV    DPTR, #screen_p
 00F9A  e0        MOVX   A, @DPTR
 00F9B  fb        MOV    R3, A
 00F9C  a3        INC    DPTR
@@ -2447,7 +2447,7 @@ L0F97:
 00FB3  f0        MOVX   @DPTR, A
 00FB4  02113e    LJMP   L113E
 L0FB7:
-00FB7  901cda    MOV    DPTR, #1CDAh
+00FB7  901cda    MOV    DPTR, #screen_p
 00FBA  e0        MOVX   A, @DPTR
 00FBB  fb        MOV    R3, A
 00FBC  a3        INC    DPTR
@@ -2458,7 +2458,7 @@ L0FB7:
 00FC1  f9        MOV    R1, A
 00FC2  ad29      MOV    R5, j
 00FC4  12143b    LCALL  setup_draw_item
-00FC7  901cda    MOV    DPTR, #1CDAh
+00FC7  901cda    MOV    DPTR, #screen_p
 00FCA  e0        MOVX   A, @DPTR
 00FCB  fb        MOV    R3, A
 00FCC  a3        INC    DPTR
@@ -2471,7 +2471,7 @@ L0FB7:
 00FD4  121509    LCALL  setup_store
 00FD7  02113e    LJMP   L113E
 L0FDA:
-00FDA  901cda    MOV    DPTR, #1CDAh
+00FDA  901cda    MOV    DPTR, #screen_p
 00FDD  e0        MOVX   A, @DPTR
 00FDE  fb        MOV    R3, A
 00FDF  a3        INC    DPTR
@@ -2493,7 +2493,7 @@ L0FDA:
 00FF8  f583      MOV    DPH, A
 00FFA  e4        CLR    A
 00FFB  f0        MOVX   @DPTR, A
-00FFC  901cda    MOV    DPTR, #1CDAh
+00FFC  901cda    MOV    DPTR, #screen_p
 00FFF  e0        MOVX   A, @DPTR
 01000  fb        MOV    R3, A
 01001  a3        INC    DPTR
@@ -2523,7 +2523,7 @@ L0FDA:
 01025  7401      MOV    A, #01h
 01027  f0        MOVX   @DPTR, A
 01028  8f29      MOV    j, R7
-0102A  901cda    MOV    DPTR, #1CDAh
+0102A  901cda    MOV    DPTR, #screen_p
 0102D  e0        MOVX   A, @DPTR
 0102E  fb        MOV    R3, A
 0102F  a3        INC    DPTR
@@ -2536,7 +2536,7 @@ L0FDA:
 01037  121509    LCALL  setup_store
 0103A  02113e    LJMP   L113E
 L103D:
-0103D  901cda    MOV    DPTR, #1CDAh
+0103D  901cda    MOV    DPTR, #screen_p
 01040  e0        MOVX   A, @DPTR
 01041  fb        MOV    R3, A
 01042  a3        INC    DPTR
@@ -2549,20 +2549,20 @@ L103D:
 0104A  1214dd    LCALL  setup_clear_item
 0104D  02113e    LJMP   L113E
 L1050:
-01050  c20c      CLR    21.4
-01052  90fe06    MOV    DPTR, #FE06h
+01050  c20c      CLR    setup_again
+01052  90fe06    MOV    DPTR, #p_ana_repeat
 01055  e0        MOVX   A, @DPTR
 01056  7003      JNZ    L105B
 01058  02113e    LJMP   L113E
 L105B:
-0105B  755a00    MOV    5Ah, #00h
+0105B  755a00    MOV    n1, #00h
 0105E  755b01    MOV    5Bh, #01h
-01061  ae5a      MOV    R6, 5Ah
+01061  ae5a      MOV    R6, n1
 01063  af5b      MOV    R7, 5Bh
 01065  7c00      MOV    R4, #00h
 01067  7d26      MOV    R5, #26h
 01069  12e0dd    LCALL  sub_E0DD
-0106C  901cda    MOV    DPTR, #1CDAh
+0106C  901cda    MOV    DPTR, #screen_p
 0106F  e0        MOVX   A, @DPTR
 01070  fb        MOV    R3, A
 01071  a3        INC    DPTR
@@ -2594,16 +2594,16 @@ L105B:
 01090  25e0      ADD    A, ACC
 01092  fd        MOV    R5, A
 01093  12a06d    LCALL  table_value
-01096  8e5a      MOV    5Ah, R6
+01096  8e5a      MOV    n1, R6
 01098  8f5b      MOV    5Bh, R7
-0109A  755c00    MOV    5Ch, #00h
+0109A  755c00    MOV    n2, #00h
 0109D  755d06    MOV    5Dh, #06h
-010A0  ae5c      MOV    R6, 5Ch
+010A0  ae5c      MOV    R6, n2
 010A2  af5d      MOV    R7, 5Dh
 010A4  7c00      MOV    R4, #00h
 010A6  7d26      MOV    R5, #26h
 010A8  12e0dd    LCALL  sub_E0DD
-010AB  901cda    MOV    DPTR, #1CDAh
+010AB  901cda    MOV    DPTR, #screen_p
 010AE  e0        MOVX   A, @DPTR
 010AF  fb        MOV    R3, A
 010B0  a3        INC    DPTR
@@ -2635,20 +2635,20 @@ L105B:
 010CF  25e0      ADD    A, ACC
 010D1  fd        MOV    R5, A
 010D2  12a06d    LCALL  table_value
-010D5  8e5c      MOV    5Ch, R6
+010D5  8e5c      MOV    n2, R6
 010D7  8f5d      MOV    5Dh, R7
 010D9  7c00      MOV    R4, #00h
 010DB  7d3c      MOV    R5, #3Ch
 010DD  12e0dd    LCALL  sub_E0DD
-010E0  8e5c      MOV    5Ch, R6
+010E0  8e5c      MOV    n2, R6
 010E2  8f5d      MOV    5Dh, R7
 010E4  d3        SETB   C
 010E5  e55d      MOV    A, 5Dh
 010E7  955b      SUBB   A, 5Bh
-010E9  e55a      MOV    A, 5Ah
+010E9  e55a      MOV    A, n1
 010EB  6480      XRL    A, #80h
 010ED  f8        MOV    R0, A
-010EE  e55c      MOV    A, 5Ch
+010EE  e55c      MOV    A, n2
 010F0  6480      XRL    A, #80h
 010F2  98        SUBB   A, R0
 010F3  5029      JNC    L111E
@@ -2680,7 +2680,7 @@ L1116:
 0111A  f0        MOVX   @DPTR, A
 0111B  02105b    LJMP   L105B
 L111E:
-0111E  901cda    MOV    DPTR, #1CDAh
+0111E  901cda    MOV    DPTR, #screen_p
 01121  e0        MOVX   A, @DPTR
 01122  fb        MOV    R3, A
 01123  a3        INC    DPTR
@@ -2691,7 +2691,7 @@ L111E:
 01128  f9        MOV    R1, A
 01129  7d06      MOV    R5, #06h
 0112B  12143b    LCALL  setup_draw_item
-0112E  901cda    MOV    DPTR, #1CDAh
+0112E  901cda    MOV    DPTR, #screen_p
 01131  e0        MOVX   A, @DPTR
 01132  fb        MOV    R3, A
 01133  a3        INC    DPTR
@@ -2705,20 +2705,20 @@ L111E:
 L113E:
 0113E  85292a    MOV    i, j
 L1141:
-01141  300c03    JNB    21.4, L1147
+01141  300c03    JNB    setup_again, L1147
 01144  020ef8    LJMP   L0EF8
 L1147:
-01147  9021a8    MOV    DPTR, #21A8h
+01147  9021a8    MOV    DPTR, #setup_item
 0114A  e0        MOVX   A, @DPTR
 0114B  f52a      MOV    i, A
-0114D  755a00    MOV    5Ah, #00h
+0114D  755a00    MOV    n1, #00h
 01150  852a5b    MOV    5Bh, i
-01153  ae5a      MOV    R6, 5Ah
+01153  ae5a      MOV    R6, n1
 01155  af5b      MOV    R7, 5Bh
 01157  7c00      MOV    R4, #00h
 01159  7d26      MOV    R5, #26h
 0115B  12e0dd    LCALL  sub_E0DD
-0115E  901cda    MOV    DPTR, #1CDAh
+0115E  901cda    MOV    DPTR, #screen_p
 01161  e0        MOVX   A, @DPTR
 01162  fb        MOV    R3, A
 01163  a3        INC    DPTR
@@ -2731,7 +2731,7 @@ L1147:
 0116A  ea        MOV    A, R2
 0116B  3e        ADDC   A, R6
 0116C  fa        MOV    R2, A
-0116D  901cd7    MOV    DPTR, #1CD7h
+0116D  901cd7    MOV    DPTR, #item_p
 01170  eb        MOV    A, R3
 01171  f0        MOVX   @DPTR, A
 01172  a3        INC    DPTR
@@ -2749,14 +2749,14 @@ L1178:
 01182  6003      JZ     L1187
 01184  020c90    LJMP   L0C90
 L1187:
-01187  755a00    MOV    5Ah, #00h
+01187  755a00    MOV    n1, #00h
 0118A  852a5b    MOV    5Bh, i
-0118D  ae5a      MOV    R6, 5Ah
+0118D  ae5a      MOV    R6, n1
 0118F  af5b      MOV    R7, 5Bh
 01191  7c00      MOV    R4, #00h
 01193  7d26      MOV    R5, #26h
 01195  12e0dd    LCALL  sub_E0DD
-01198  901cda    MOV    DPTR, #1CDAh
+01198  901cda    MOV    DPTR, #screen_p
 0119B  e0        MOVX   A, @DPTR
 0119C  fb        MOV    R3, A
 0119D  a3        INC    DPTR
@@ -2769,7 +2769,7 @@ L1187:
 011A4  ea        MOV    A, R2
 011A5  3e        ADDC   A, R6
 011A6  fa        MOV    R2, A
-011A7  901cd7    MOV    DPTR, #1CD7h
+011A7  901cd7    MOV    DPTR, #item_p
 011AA  eb        MOV    A, R3
 011AB  f0        MOVX   @DPTR, A
 011AC  a3        INC    DPTR
@@ -2824,7 +2824,7 @@ L11CF:
 011E9  021357    LJMP   L1357
 L11EC:
 011EC  e0        MOVX   A, @DPTR
-011ED  755a00    MOV    5Ah, #00h
+011ED  755a00    MOV    n1, #00h
 011F0  f55b      MOV    5Bh, A
 011F2  241c      ADD    A, #1Ch
 011F4  f582      MOV    DPL, A
@@ -2833,7 +2833,7 @@ L11EC:
 011F9  f583      MOV    DPH, A
 011FB  e4        CLR    A
 011FC  f0        MOVX   @DPTR, A
-011FD  ae5a      MOV    R6, 5Ah
+011FD  ae5a      MOV    R6, n1
 011FF  af5b      MOV    R7, 5Bh
 01201  fc        MOV    R4, A
 01202  7d26      MOV    R5, #26h
@@ -2893,7 +2893,7 @@ L124B:
 01252  e4        CLR    A
 01253  fd        MOV    R5, A
 01254  12a057    LCALL  table_ptr
-01257  902130    MOV    DPTR, #2130h
+01257  902130    MOV    DPTR, #ptr1
 0125A  eb        MOV    A, R3
 0125B  f0        MOVX   @DPTR, A
 0125C  a3        INC    DPTR
@@ -2919,7 +2919,7 @@ L124B:
 01275  e0        MOVX   A, @DPTR
 01276  fd        MOV    R5, A
 01277  12a06d    LCALL  table_value
-0127A  902130    MOV    DPTR, #2130h
+0127A  902130    MOV    DPTR, #ptr1
 0127D  e0        MOVX   A, @DPTR
 0127E  fb        MOV    R3, A
 0127F  a3        INC    DPTR
@@ -2971,7 +2971,7 @@ L12B0:
 012C0  e4        CLR    A
 012C1  fd        MOV    R5, A
 012C2  12a057    LCALL  table_ptr
-012C5  90218f    MOV    DPTR, #218Fh
+012C5  90218f    MOV    DPTR, #ptr3
 012C8  eb        MOV    A, R3
 012C9  f0        MOVX   @DPTR, A
 012CA  a3        INC    DPTR
@@ -2998,7 +2998,7 @@ L12B0:
 012E4  25e0      ADD    A, ACC
 012E6  fd        MOV    R5, A
 012E7  12a06d    LCALL  table_value
-012EA  90218f    MOV    DPTR, #218Fh
+012EA  90218f    MOV    DPTR, #ptr3
 012ED  e0        MOVX   A, @DPTR
 012EE  fb        MOV    R3, A
 012EF  a3        INC    DPTR
@@ -3072,7 +3072,7 @@ L133B:
 L1357:
 01357  90fe04    MOV    DPTR, #p_range
 0135A  e0        MOVX   A, @DPTR
-0135B  901f3b    MOV    DPTR, #1F3Bh
+0135B  901f3b    MOV    DPTR, #range_saved
 0135E  f0        MOVX   @DPTR, A
 0135F  22        RET    
 
@@ -3090,14 +3090,14 @@ setup_mark:
 0136A  f0        MOVX   @DPTR, A
 0136B  90001d    MOV    DPTR, #001Dh
 0136E  12e052    LCALL  sub_E052
-01371  f565      MOV    65h, A
+01371  f565      MOV    px, A
 01373  90001e    MOV    DPTR, #001Eh
 01376  12e052    LCALL  sub_E052
-01379  f567      MOV    67h, A
-0137B  e565      MOV    A, 65h
+01379  f567      MOV    py, A
+0137B  e565      MOV    A, px
 0137D  14        DEC    A
 0137E  ff        MOV    R7, A
-0137F  ad67      MOV    R5, 67h
+0137F  ad67      MOV    R5, py
 01381  12a903    LCALL  gfx_pos
 01384  7f03      MOV    R7, #03h
 01386  12a9a6    LCALL  gfx_row
@@ -3147,11 +3147,11 @@ setup_unmark:
 013C2  90001d    MOV    DPTR, #001Dh
 013C5  12e052    LCALL  sub_E052
 013C8  14        DEC    A
-013C9  f565      MOV    65h, A
+013C9  f565      MOV    px, A
 013CB  90001e    MOV    DPTR, #001Eh
 013CE  12e052    LCALL  sub_E052
-013D1  f567      MOV    67h, A
-013D3  af65      MOV    R7, 65h
+013D1  f567      MOV    py, A
+013D3  af65      MOV    R7, px
 013D5  fd        MOV    R5, A
 013D6  12a903    LCALL  gfx_pos
 013D9  e4        CLR    A
@@ -3238,9 +3238,9 @@ setup_draw_item:
 0143E  ed        MOV    A, R5
 0143F  f0        MOVX   @DPTR, A
 01440  e0        MOVX   A, @DPTR
-01441  755a00    MOV    5Ah, #00h
+01441  755a00    MOV    n1, #00h
 01444  f55b      MOV    5Bh, A
-01446  ae5a      MOV    R6, 5Ah
+01446  ae5a      MOV    R6, n1
 01448  af5b      MOV    R7, 5Bh
 0144A  7c00      MOV    R4, #00h
 0144C  7d26      MOV    R5, #26h
@@ -3262,11 +3262,11 @@ setup_draw_item:
 0145F  f0        MOVX   @DPTR, A
 01460  900009    MOV    DPTR, #0009h
 01463  12e052    LCALL  sub_E052
-01466  f565      MOV    65h, A
+01466  f565      MOV    px, A
 01468  90000a    MOV    DPTR, #000Ah
 0146B  12e052    LCALL  sub_E052
-0146E  f567      MOV    67h, A
-01470  af65      MOV    R7, 65h
+0146E  f567      MOV    py, A
+01470  af65      MOV    R7, px
 01472  fd        MOV    R5, A
 01473  12a8e7    LCALL  text_pos
 01476  9014bc    MOV    DPTR, #14BCh
@@ -3294,11 +3294,11 @@ setup_draw_item:
 01493  f9        MOV    R1, A
 01494  90001d    MOV    DPTR, #001Dh
 01497  12e052    LCALL  sub_E052
-0149A  f565      MOV    65h, A
+0149A  f565      MOV    px, A
 0149C  90001e    MOV    DPTR, #001Eh
 0149F  12e052    LCALL  sub_E052
-014A2  f567      MOV    67h, A
-014A4  af65      MOV    R7, 65h
+014A2  f567      MOV    py, A
+014A4  af65      MOV    R7, px
 014A6  fd        MOV    R5, A
 014A7  12a8e7    LCALL  text_pos
 014AA  9014bc    MOV    DPTR, #14BCh
@@ -3350,11 +3350,11 @@ setup_clear_item:
 014EC  3e        ADDC   A, R6
 014ED  fa        MOV    R2, A
 014EE  e4        CLR    A
-014EF  f565      MOV    65h, A
+014EF  f565      MOV    px, A
 014F1  90000a    MOV    DPTR, #000Ah
 014F4  12e052    LCALL  sub_E052
-014F7  f567      MOV    67h, A
-014F9  af65      MOV    R7, 65h
+014F7  f567      MOV    py, A
+014F9  af65      MOV    R7, px
 014FB  fd        MOV    R5, A
 014FC  12a8e7    LCALL  text_pos
 014FF  7b05      MOV    R3, #05h
@@ -3414,7 +3414,7 @@ L1539:
 01549  e4        CLR    A
 0154A  fd        MOV    R5, A
 0154B  12a057    LCALL  table_ptr
-0154E  902130    MOV    DPTR, #2130h
+0154E  902130    MOV    DPTR, #ptr1
 01551  eb        MOV    A, R3
 01552  f0        MOVX   @DPTR, A
 01553  a3        INC    DPTR
@@ -3446,7 +3446,7 @@ L1539:
 01576  e0        MOVX   A, @DPTR
 01577  fd        MOV    R5, A
 01578  12a06d    LCALL  table_value
-0157B  902130    MOV    DPTR, #2130h
+0157B  902130    MOV    DPTR, #ptr1
 0157E  e0        MOVX   A, @DPTR
 0157F  fb        MOV    R3, A
 01580  a3        INC    DPTR
@@ -3475,7 +3475,7 @@ L158B:
 0159B  e4        CLR    A
 0159C  fd        MOV    R5, A
 0159D  12a057    LCALL  table_ptr
-015A0  90218f    MOV    DPTR, #218Fh
+015A0  90218f    MOV    DPTR, #ptr3
 015A3  eb        MOV    A, R3
 015A4  f0        MOVX   @DPTR, A
 015A5  a3        INC    DPTR
@@ -3508,7 +3508,7 @@ L158B:
 015C9  25e0      ADD    A, ACC
 015CB  fd        MOV    R5, A
 015CC  12a06d    LCALL  table_value
-015CF  90218f    MOV    DPTR, #218Fh
+015CF  90218f    MOV    DPTR, #ptr3
 015D2  e0        MOVX   A, @DPTR
 015D3  fb        MOV    R3, A
 015D4  a3        INC    DPTR
@@ -3538,13 +3538,13 @@ power_off_countdown:
 015F7  12c3ab    LCALL  gfx_show
 015FA  12a1be    LCALL  com_off
 015FD  c200      CLR    remote
-015FF  755e00    MOV    5Eh, #00h
+015FF  755e00    MOV    n3, #00h
 01602  755f03    MOV    5Fh, #03h
 L1605:
 01605  7f07      MOV    R7, #07h
 01607  7d08      MOV    R5, #08h
 01609  12a903    LCALL  gfx_pos
-0160C  ae5e      MOV    R6, 5Eh
+0160C  ae5e      MOV    R6, n3
 0160E  af5f      MOV    R7, 5Fh
 01610  7c00      MOV    R4, #00h
 01612  7d22      MOV    R5, #22h
@@ -3559,38 +3559,38 @@ L1605:
 01621  12a9f9    LCALL  gfx_bitmap
 01624  12c3ab    LCALL  gfx_show
 01627  e55f      MOV    A, 5Fh
-01629  455e      ORL    A, 5Eh
+01629  455e      ORL    A, n3
 0162B  6008      JZ     L1635
 0162D  e55f      MOV    A, 5Fh
 0162F  155f      DEC    5Fh
 01631  7002      JNZ    L1635
-01633  155e      DEC    5Eh
+01633  155e      DEC    n3
 L1635:
 01635  e4        CLR    A
-01636  f55c      MOV    5Ch, A
+01636  f55c      MOV    n2, A
 01638  f55d      MOV    5Dh, A
 L163A:
 0163A  c3        CLR    C
 0163B  e55d      MOV    A, 5Dh
 0163D  9403      SUBB   A, #03h
-0163F  e55c      MOV    A, 5Ch
+0163F  e55c      MOV    A, n2
 01641  6480      XRL    A, #80h
 01643  9480      SUBB   A, #80h
 01645  50be      JNC    L1605
 01647  e55d      MOV    A, 5Dh
 01649  6401      XRL    A, #01h
-0164B  455c      ORL    A, 5Ch
+0164B  455c      ORL    A, n2
 0164D  7002      JNZ    L1651
 0164F  c2ca      CLR    TR2
 L1651:
 01651  e4        CLR    A
-01652  f55a      MOV    5Ah, A
+01652  f55a      MOV    n1, A
 01654  f55b      MOV    5Bh, A
 L1656:
 01656  c3        CLR    C
 01657  e55b      MOV    A, 5Bh
 01659  9440      SUBB   A, #40h
-0165B  e55a      MOV    A, 5Ah
+0165B  e55a      MOV    A, n1
 0165D  949c      SUBB   A, #9Ch
 0165F  5016      JNC    L1677
 01661  30b309    JNB    P3.3, L166D
@@ -3603,14 +3603,14 @@ L166D:
 0166D  055b      INC    5Bh
 0166F  e55b      MOV    A, 5Bh
 01671  7002      JNZ    L1675
-01673  055a      INC    5Ah
+01673  055a      INC    n1
 L1675:
 01675  80df      SJMP   L1656
 L1677:
 01677  055d      INC    5Dh
 01679  e55d      MOV    A, 5Dh
 0167B  7002      JNZ    L167F
-0167D  055c      INC    5Ch
+0167D  055c      INC    n2
 L167F:
 0167F  80b9      SJMP   L163A
 
@@ -3708,7 +3708,7 @@ L16B5:
 0171A  a3        INC    DPTR
 0171B  743c      MOV    A, #3Ch
 0171D  f0        MOVX   @DPTR, A
-0171E  901f46    MOV    DPTR, #1F46h
+0171E  901f46    MOV    DPTR, #menu_pos  ; last line used in each menu
 01721  7405      MOV    A, #05h
 01723  f0        MOVX   @DPTR, A
 01724  e4        CLR    A
@@ -3724,7 +3724,7 @@ L16B5:
 01733  9020cb    MOV    DPTR, #cursor_ch
 01736  14        DEC    A
 01737  f0        MOVX   @DPTR, A
-01738  9021f3    MOV    DPTR, #21F3h
+01738  9021f3    MOV    DPTR, #segment  ; 0 all 256 channels in pairs, 1 to 3 a 128 channel part
 0173B  f0        MOVX   @DPTR, A
 0173C  902113    MOV    DPTR, #gain
 0173F  7480      MOV    A, #80h
@@ -3732,10 +3732,10 @@ L16B5:
 01742  901cd3    MOV    DPTR, #gain_f
 01745  12e3cc    LCALL  sub_E3CC
 01748  00000043  DB     constant
-0174C  902133    MOV    DPTR, #2133h
+0174C  902133    MOV    DPTR, #gain_saved
 0174F  7480      MOV    A, #80h
 01751  f0        MOVX   @DPTR, A
-01752  901d00    MOV    DPTR, #1D00h
+01752  901d00    MOV    DPTR, #gain_f_saved
 01755  12e3cc    LCALL  sub_E3CC
 01758  00000043  DB     constant
 0175C  e4        CLR    A
@@ -3752,7 +3752,7 @@ L16B5:
 0176B  a3        INC    DPTR
 0176C  e9        MOV    A, R1
 0176D  f0        MOVX   @DPTR, A
-0176E  901f68    MOV    DPTR, #1F68h
+0176E  901f68    MOV    DPTR, #rec_read_p
 01771  e4        CLR    A
 01772  f0        MOVX   @DPTR, A
 01773  a3        INC    DPTR
@@ -3779,7 +3779,7 @@ L16B5:
 01799  901f35    MOV    DPTR, #stab_fwhm
 0179C  12e3cc    LCALL  sub_E3CC
 0179F  00000000  DB     constant
-017A3  903e14    MOV    DPTR, #3E14h
+017A3  903e14    MOV    DPTR, #fwhm_ring  ; float[5]
 017A6  12e3cc    LCALL  sub_E3CC
 017A9  00000000  DB     constant
 017AD  903e18    MOV    DPTR, #3E18h
@@ -3795,11 +3795,11 @@ L16B5:
 017CE  12e3cc    LCALL  sub_E3CC
 017D1  00000000  DB     constant
 017D5  e4        CLR    A
-017D6  901f8e    MOV    DPTR, #1F8Eh
+017D6  901f8e    MOV    DPTR, #fwhm_n
 017D9  f0        MOVX   @DPTR, A
 017DA  a3        INC    DPTR
 017DB  f0        MOVX   @DPTR, A
-017DC  901f75    MOV    DPTR, #1F75h
+017DC  901f75    MOV    DPTR, #fwhm_pos
 017DF  f0        MOVX   @DPTR, A
 017E0  a3        INC    DPTR
 017E1  f0        MOVX   @DPTR, A
@@ -3817,7 +3817,7 @@ L16B5:
 01804  90fe00    MOV    DPTR, #p_contrast
 01807  7420      MOV    A, #20h
 01809  f0        MOVX   @DPTR, A
-0180A  901f97    MOV    DPTR, #1F97h
+0180A  901f97    MOV    DPTR, #stab_counts  ; 1024 counts wanted at the top of the peak
 0180D  7404      MOV    A, #04h
 0180F  f0        MOVX   @DPTR, A
 01810  a3        INC    DPTR
@@ -3858,24 +3858,24 @@ L16B5:
 01873  9013d9    MOV    DPTR, #res_const
 01876  12e3cc    LCALL  sub_E3CC
 01879  66e63343  DB     constant
-0187D  9013dd    MOV    DPTR, #13DDh
+0187D  9013dd    MOV    DPTR, #res_const_3mev
 01880  12e3cc    LCALL  sub_E3CC
 01883  66e63343  DB     constant
 01887  e4        CLR    A
-01888  f55a      MOV    5Ah, A
+01888  f55a      MOV    n1, A
 0188A  f55b      MOV    5Bh, A
 L188C:
 0188C  c3        CLR    C
 0188D  e55b      MOV    A, 5Bh
 0188F  9411      SUBB   A, #11h
-01891  e55a      MOV    A, 5Ah
+01891  e55a      MOV    A, n1
 01893  6480      XRL    A, #80h
 01895  9480      SUBB   A, #80h
 01897  5027      JNC    L18C0
 01899  744a      MOV    A, #4Ah
 0189B  255b      ADD    A, 5Bh
 0189D  f582      MOV    DPL, A
-0189F  e55a      MOV    A, 5Ah
+0189F  e55a      MOV    A, n1
 018A1  34d4      ADDC   A, #D4h
 018A3  f583      MOV    DPH, A
 018A5  e4        CLR    A
@@ -3884,7 +3884,7 @@ L188C:
 018A8  7400      MOV    A, #00h
 018AA  255b      ADD    A, 5Bh
 018AC  f582      MOV    DPL, A
-018AE  e55a      MOV    A, 5Ah
+018AE  e55a      MOV    A, n1
 018B0  34e0      ADDC   A, #E0h
 018B2  f583      MOV    DPH, A
 018B4  ef        MOV    A, R7
@@ -3892,14 +3892,14 @@ L188C:
 018B6  055b      INC    5Bh
 018B8  e55b      MOV    A, 5Bh
 018BA  7002      JNZ    L18BE
-018BC  055a      INC    5Ah
+018BC  055a      INC    n1
 L18BE:
 018BE  80cc      SJMP   L188C
 L18C0:
 018C0  744a      MOV    A, #4Ah
 018C2  255b      ADD    A, 5Bh
 018C4  f582      MOV    DPL, A
-018C6  e55a      MOV    A, 5Ah
+018C6  e55a      MOV    A, n1
 018C8  34d4      ADDC   A, #D4h
 018CA  f583      MOV    DPH, A
 018CC  e4        CLR    A
@@ -3918,7 +3918,7 @@ L18D4:
 018DF  252a      ADD    A, i
 018E1  ff        MOV    R7, A
 018E2  ee        MOV    A, R6
-018E3  355a      ADDC   A, 5Ah
+018E3  355a      ADDC   A, n1
 018E5  fe        MOV    R6, A
 018E6  744a      MOV    A, #4Ah
 018E8  2f        ADD    A, R7
@@ -3944,14 +3944,14 @@ L1903:
 01905  255b      ADD    A, 5Bh
 01907  f55b      MOV    5Bh, A
 01909  e4        CLR    A
-0190A  355a      ADDC   A, 5Ah
-0190C  f55a      MOV    5Ah, A
+0190A  355a      ADDC   A, n1
+0190C  f55a      MOV    n1, A
 0190E  80b0      SJMP   L18C0
 L1910:
 01910  7400      MOV    A, #00h
 01912  255b      ADD    A, 5Bh
 01914  f582      MOV    DPL, A
-01916  e55a      MOV    A, 5Ah
+01916  e55a      MOV    A, n1
 01918  34e0      ADDC   A, #E0h
 0191A  f583      MOV    DPH, A
 0191C  74ff      MOV    A, #FFh
@@ -3986,8 +3986,8 @@ L1910:
 01945  7b05      MOV    R3, #05h
 01947  7aff      MOV    R2, #FFh
 01949  7950      MOV    R1, #50h
-0194B  12ec8c    LCALL  sub_EC8C
-0194E  90212c    MOV    DPTR, #212Ch
+0194B  12ec8c    LCALL  sscanf
+0194E  90212c    MOV    DPTR, #unused_l
 01951  12e3cc    LCALL  sub_E3CC
 01954  00000000  DB     constant
 01958  22        RET    
@@ -4134,7 +4134,7 @@ L1A2C:
 01A4D  f4        CPL    A
 L1A4E:
 01A4E  6014      JZ     L1A64
-01A50  901cda    MOV    DPTR, #1CDAh
+01A50  901cda    MOV    DPTR, #screen_p
 01A53  eb        MOV    A, R3
 01A54  f0        MOVX   @DPTR, A
 01A55  a3        INC    DPTR
@@ -4154,13 +4154,13 @@ L1A64:
 01A69  a3        INC    DPTR
 01A6A  e0        MOVX   A, @DPTR
 01A6B  ff        MOV    R7, A
-01A6C  902186    MOV    DPTR, #2186h
+01A6C  902186    MOV    DPTR, #last_seconds
 01A6F  ee        MOV    A, R6
 01A70  f0        MOVX   @DPTR, A
 01A71  a3        INC    DPTR
 01A72  ef        MOV    A, R7
 01A73  f0        MOVX   @DPTR, A
-01A74  903dfc    MOV    DPTR, #3DFCh
+01A74  903dfc    MOV    DPTR, #ana_time_saved
 01A77  ee        MOV    A, R6
 01A78  f0        MOVX   @DPTR, A
 01A79  a3        INC    DPTR
@@ -4215,7 +4215,7 @@ L1AC3:
 L1ACD:
 01ACD  e538      MOV    A, key_count
 01ACF  702c      JNZ    L1AFD
-01AD1  200829    JB     21.0, L1AFD
+01AD1  200829    JB     key_scan, L1AFD
 01AD4  c2af      CLR    EA
 01AD6  301d06    JNB    batt_on, L1ADF
 01AD9  12a341    LCALL  battery_measure
@@ -4235,7 +4235,7 @@ L1AF3:
 01AF3  d2af      SETB   EA
 01AF5  438701    ORL    PCON, #01h
 01AF8  300002    JNB    remote, L1AFD
-01AFB  d205      SETB   20.5
+01AFB  d205      SETB   rx_commands
 L1AFD:
 01AFD  22        RET    
 
@@ -4257,11 +4257,11 @@ L1B5E:
 
 ; ---- state_analysis ----
 state_analysis:
-01B67  c232      CLR    26.2
+01B67  c232      CLR    stored_view
 01B69  12903b    LCALL  clock_seconds
 01B6C  9021b6    MOV    DPTR, #time_now
 01B6F  12e3c0    LCALL  sub_E3C0
-01B72  90fe06    MOV    DPTR, #FE06h
+01B72  90fe06    MOV    DPTR, #p_ana_repeat
 01B75  e0        MOVX   A, @DPTR
 01B76  7003      JNZ    L1B7B
 01B78  021d00    LJMP   L1D00
@@ -4298,11 +4298,11 @@ L1BA5:
 01BB1  ea        MOV    A, R2
 01BB2  94fd      SUBB   A, #FDh
 01BB4  500d      JNC    L1BC3
-01BB6  90fe06    MOV    DPTR, #FE06h
+01BB6  90fe06    MOV    DPTR, #p_ana_repeat
 01BB9  e0        MOVX   A, @DPTR
 01BBA  6401      XRL    A, #01h
 01BBC  701a      JNZ    L1BD8
-01BBE  12389c    LCALL  sub_389C
+01BBE  12389c    LCALL  spectrum_store
 01BC1  8015      SJMP   L1BD8
 L1BC3:
 01BC3  7f02      MOV    R7, #02h
@@ -4315,16 +4315,16 @@ L1BC3:
 01BD3  7f54      MOV    R7, #54h
 01BD5  12a12a    LCALL  beep
 L1BD8:
-01BD8  90fe06    MOV    DPTR, #FE06h
+01BD8  90fe06    MOV    DPTR, #p_ana_repeat
 01BDB  e0        MOVX   A, @DPTR
 01BDC  b40203    CJNE   A, #02h, L1BE2
-01BDF  123743    LCALL  sub_3743
+01BDF  123743    LCALL  spectrum_send
 L1BE2:
 01BE2  12a887    LCALL  lcd_clear_text
 01BE5  12a8a2    LCALL  gfx_clear
 01BE8  12c3ab    LCALL  gfx_show
 01BEB  12c5a9    LCALL  end_time
-01BEE  c223      CLR    24.3
+01BEE  c223      CLR    repeat_now
 01BF0  e4        CLR    A
 01BF1  ff        MOV    R7, A
 01BF2  7d05      MOV    R5, #05h
@@ -4356,7 +4356,7 @@ L1C12:
 01C22  e4        CLR    A
 01C23  90fff8    MOV    DPTR, #rtc_control
 01C26  f0        MOVX   @DPTR, A
-01C27  9038ce    MOV    DPTR, #38CEh
+01C27  9038ce    MOV    DPTR, #last_sec2
 01C2A  e0        MOVX   A, @DPTR
 01C2B  fd        MOV    R5, A
 01C2C  ee        MOV    A, R6
@@ -4366,7 +4366,7 @@ L1C12:
 L1C34:
 01C34  758c3c    MOV    TH0, #3Ch
 01C37  758ab5    MOV    TL0, #B5h
-01C3A  754a05    MOV    4Ah, #05h
+01C3A  754a05    MOV    tick20, #05h
 01C3D  d28c      SETB   TR0
 01C3F  90fff8    MOV    DPTR, #rtc_control
 01C42  74c0      MOV    A, #C0h
@@ -4397,7 +4397,7 @@ L1C34:
 01C6C  12e82a    LCALL  sprintf
 01C6F  90fff9    MOV    DPTR, #rtc_sec
 01C72  e0        MOVX   A, @DPTR
-01C73  9038ce    MOV    DPTR, #38CEh
+01C73  9038ce    MOV    DPTR, #last_sec2
 01C76  f0        MOVX   @DPTR, A
 01C77  e4        CLR    A
 01C78  90fff8    MOV    DPTR, #rtc_control
@@ -4418,15 +4418,15 @@ L1C34:
 01C96  a3        INC    DPTR
 01C97  7483      MOV    A, #83h
 01C99  f0        MOVX   @DPTR, A
-01C9A  9014cb    MOV    DPTR, #14CBh
+01C9A  9014cb    MOV    DPTR, #next_hour
 01C9D  e0        MOVX   A, @DPTR
 01C9E  903e50    MOV    DPTR, #3E50h
 01CA1  f0        MOVX   @DPTR, A
-01CA2  901cd2    MOV    DPTR, #1CD2h
+01CA2  901cd2    MOV    DPTR, #next_min
 01CA5  e0        MOVX   A, @DPTR
 01CA6  903e51    MOV    DPTR, #3E51h
 01CA9  f0        MOVX   @DPTR, A
-01CAA  9014bf    MOV    DPTR, #14BFh
+01CAA  9014bf    MOV    DPTR, #next_sec
 01CAD  e0        MOVX   A, @DPTR
 01CAE  903e52    MOV    DPTR, #3E52h
 01CB1  f0        MOVX   @DPTR, A
@@ -4450,9 +4450,9 @@ L1C34:
 01CD7  12e682    LCALL  memcmp
 01CDA  ef        MOV    A, R7
 01CDB  7002      JNZ    L1CDF
-01CDD  d223      SETB   24.3
+01CDD  d223      SETB   repeat_now
 L1CDF:
-01CDF  202307    JB     24.3, L1CE9
+01CDF  202307    JB     repeat_now, L1CE9
 01CE2  e538      MOV    A, key_count
 01CE4  7003      JNZ    L1CE9
 01CE6  021c10    LJMP   L1C10
@@ -4583,7 +4583,7 @@ L1DC1:
 ; ---- analysis_measure ----
 ; called from 1B82
 analysis_measure:
-01DC4  90fe07    MOV    DPTR, #FE07h
+01DC4  90fe07    MOV    DPTR, #p_ana_zoom
 01DC7  e0        MOVX   A, @DPTR
 01DC8  ff        MOV    R7, A
 01DC9  6020      JZ     L1DEB
@@ -4593,7 +4593,7 @@ analysis_measure:
 01DD0  c3        CLR    C
 01DD1  9440      SUBB   A, #40h
 01DD3  5008      JNC    L1DDD
-01DD5  9021f3    MOV    DPTR, #21F3h
+01DD5  9021f3    MOV    DPTR, #segment  ; 0 all 256 channels in pairs, 1 to 3 a 128 channel part
 01DD8  7401      MOV    A, #01h
 01DDA  f0        MOVX   @DPTR, A
 01DDB  800e      SJMP   L1DEB
@@ -4606,10 +4606,10 @@ L1DDD:
 01DE3  13        RRC    A
 01DE4  5403      ANL    A, #03h
 01DE6  04        INC    A
-01DE7  9021f3    MOV    DPTR, #21F3h
+01DE7  9021f3    MOV    DPTR, #segment  ; 0 all 256 channels in pairs, 1 to 3 a 128 channel part
 01DEA  f0        MOVX   @DPTR, A
 L1DEB:
-01DEB  9021f3    MOV    DPTR, #21F3h
+01DEB  9021f3    MOV    DPTR, #segment  ; 0 all 256 channels in pairs, 1 to 3 a 128 channel part
 01DEE  e0        MOVX   A, @DPTR
 01DEF  8ff0      MOV    B, R7
 01DF1  a4        MUL    AB
@@ -4619,15 +4619,15 @@ L1DEB:
 01DF7  f0        MOVX   @DPTR, A
 01DF8  900004    MOV    DPTR, #nuclide_count
 01DFB  f0        MOVX   @DPTR, A
-01DFC  c224      CLR    24.4
-01DFE  f54c      MOV    4Ch, A
-01E00  9021b5    MOV    DPTR, #21B5h
+01DFC  c224      CLR    overflow
+01DFE  f54c      MOV    peak_col, A
+01E00  9021b5    MOV    DPTR, #overflow_ch
 01E03  f0        MOVX   @DPTR, A
 01E04  7b05      MOV    R3, #05h
 01E06  7ab3      MOV    R2, #B3h
 01E08  79c4      MOV    R1, #C4h
 01E0A  128599    LCALL  screen_title
-01E0D  122998    LCALL  sub_2998
+01E0D  122998    LCALL  spectrum_box
 01E10  12c3ab    LCALL  gfx_show
 01E13  121d0a    LCALL  stab_timeout_check
 01E16  ef        MOV    A, R7
@@ -4641,10 +4641,10 @@ L1DEB:
 01E23  f0        MOVX   @DPTR, A
 01E24  a3        INC    DPTR
 01E25  f0        MOVX   @DPTR, A
-01E26  901f46    MOV    DPTR, #1F46h
+01E26  901f46    MOV    DPTR, #menu_pos  ; last line used in each menu
 01E29  04        INC    A
 01E2A  f0        MOVX   @DPTR, A
-01E2B  90fe06    MOV    DPTR, #FE06h
+01E2B  90fe06    MOV    DPTR, #p_ana_repeat
 01E2E  e0        MOVX   A, @DPTR
 01E2F  6004      JZ     L1E35
 01E31  1581      DEC    SP
@@ -4659,7 +4659,7 @@ L1E3E:
 01E41  e0        MOVX   A, @DPTR
 01E42  ff        MOV    R7, A
 01E43  12a695    LCALL  dac_write
-01E46  901f3b    MOV    DPTR, #1F3Bh
+01E46  901f3b    MOV    DPTR, #range_saved
 01E49  e0        MOVX   A, @DPTR
 01E4A  ff        MOV    R7, A
 01E4B  90fe04    MOV    DPTR, #p_range
@@ -4714,7 +4714,7 @@ L1E6D:
 L1EA5:
 01EA5  e4        CLR    A
 01EA6  f541      MOV    seconds, A
-01EA8  f542      MOV    42h, A
+01EA8  f542      MOV    seconds_lo, A
 01EAA  ff        MOV    R7, A
 01EAB  7d0c      MOV    R5, #0Ch
 01EAD  12a8e7    LCALL  text_pos
@@ -4811,7 +4811,7 @@ L1F0B:
 01F69  7fb2      MOV    R7, #B2h
 01F6B  1285d8    LCALL  wait_key
 01F6E  c20e      CLR    clock_on
-01F70  90fe06    MOV    DPTR, #FE06h
+01F70  90fe06    MOV    DPTR, #p_ana_repeat
 01F73  e0        MOVX   A, @DPTR
 01F74  6003      JZ     L1F79
 01F76  022319    LJMP   L2319
@@ -4826,15 +4826,15 @@ L1F79:
 01F87  129f3d    LCALL  goto_state
 L1F8A:
 01F8A  12a62e    LCALL  clock_read
-01F8D  d221      SETB   24.1
+01F8D  d221      SETB   auto_scale
 01F8F  d20e      SETB   clock_on
 01F91  c210      CLR    second_flag
-01F93  d218      SETB   23.0
+01F93  d218      SETB   first_block
 01F95  c220      CLR    slave_first_done
-01F97  c21c      CLR    23.4
+01F97  c21c      CLR    slave_started
 01F99  d20a      SETB   ana_running
 L1F9B:
-01F9B  301cfd    JNB    23.4, L1F9B
+01F9B  301cfd    JNB    slave_started, L1F9B
 L1F9E:
 01F9E  200a03    JB     ana_running, L1FA4
 01FA1  0222d9    LJMP   L22D9
@@ -4892,13 +4892,13 @@ L1FAB:
 02007  7fb2      MOV    R7, #B2h
 02009  1285d8    LCALL  wait_key
 0200C  c20e      CLR    clock_on
-0200E  902186    MOV    DPTR, #2186h
+0200E  902186    MOV    DPTR, #last_seconds
 02011  e541      MOV    A, seconds
 02013  f0        MOVX   @DPTR, A
 02014  a3        INC    DPTR
-02015  e542      MOV    A, 42h
+02015  e542      MOV    A, seconds_lo
 02017  f0        MOVX   @DPTR, A
-02018  90fe06    MOV    DPTR, #FE06h
+02018  90fe06    MOV    DPTR, #p_ana_repeat
 0201B  e0        MOVX   A, @DPTR
 0201C  6003      JZ     L2021
 0201E  022319    LJMP   L2319
@@ -4913,10 +4913,10 @@ L2021:
 0202F  129f3d    LCALL  goto_state
 02032  8039      SJMP   L206D
 L2034:
-02034  301833    JNB    23.0, L206A
-02037  c218      CLR    23.0
+02034  301833    JNB    first_block, L206A
+02037  c218      CLR    first_block
 02039  e4        CLR    A
-0203A  f548      MOV    48h, A
+0203A  f548      MOV    top_count, A
 0203C  f549      MOV    49h, A
 0203E  90220b    MOV    DPTR, #dead_time
 02041  7403      MOV    A, #03h
@@ -4924,21 +4924,21 @@ L2034:
 02044  a3        INC    DPTR
 02045  74e8      MOV    A, #E8h
 02047  f0        MOVX   @DPTR, A
-02048  903e06    MOV    DPTR, #3E06h
+02048  903e06    MOV    DPTR, #dead_sum
 0204B  12e3cc    LCALL  sub_E3CC
 0204E  00000000  DB     constant
 02052  90220d    MOV    DPTR, #pulses_total
 02055  12e3a4    LCALL  sub_E3A4
-02058  903e02    MOV    DPTR, #3E02h
+02058  903e02    MOV    DPTR, #pulses_base
 0205B  12e3c0    LCALL  sub_E3C0
-0205E  901f99    MOV    DPTR, #1F99h
+0205E  901f99    MOV    DPTR, #pulses_block
 02061  12e3cc    LCALL  sub_E3CC
 02064  00000000  DB     constant
 02068  8003      SJMP   L206D
 L206A:
 0206A  12231a    LCALL  analysis_accumulate
 L206D:
-0206D  302450    JNB    24.4, L20C0
+0206D  302450    JNB    overflow, L20C0
 02070  12c40a    LCALL  spectrum_frame
 02073  12c3ab    LCALL  gfx_show
 02076  e4        CLR    A
@@ -4963,12 +4963,12 @@ L206D:
 020A0  c28b      CLR    IE1
 020A2  d2aa      SETB   EX1
 020A4  5389f7    ANL    TMOD, #F7h
-020A7  e542      MOV    A, 42h
-020A9  1542      DEC    42h
+020A7  e542      MOV    A, seconds_lo
+020A9  1542      DEC    seconds_lo
 020AB  7002      JNZ    L20AF
 020AD  1541      DEC    seconds
 L20AF:
-020AF  90fe06    MOV    DPTR, #FE06h
+020AF  90fe06    MOV    DPTR, #p_ana_repeat
 020B2  e0        MOVX   A, @DPTR
 020B3  6003      JZ     L20B8
 020B5  0222d9    LJMP   L22D9
@@ -4996,12 +4996,12 @@ L20CD:
 020D6  8f40      MOV    40h, R7
 020D8  8e3f      MOV    3Fh, R6
 020DA  f53e      MOV    3Eh, A
-020DC  f53d      MOV    3Dh, A
+020DC  f53d      MOV    dead_ms, A
 020DE  90fe03    MOV    DPTR, #p_ana_livetime
 020E1  e0        MOVX   A, @DPTR
 020E2  602c      JZ     L2110
 020E4  ad3e      MOV    R5, 3Eh
-020E6  ac3d      MOV    R4, 3Dh
+020E6  ac3d      MOV    R4, dead_ms
 020E8  e4        CLR    A
 020E9  12dc8a    LCALL  sub_DC8A
 020EC  12e449    LCALL  sub_E449
@@ -5016,14 +5016,14 @@ L20CD:
 02101  7d00      MOV    R5, #00h
 02103  7c00      MOV    R4, #00h
 02105  12db8a    LCALL  sub_DB8A
-02108  9021ee    MOV    DPTR, #21EEh
+02108  9021ee    MOV    DPTR, #f4
 0210B  12e3c0    LCALL  sub_E3C0
 0210E  804c      SJMP   L215C
 L2110:
 02110  af40      MOV    R7, 40h
 02112  ae3f      MOV    R6, 3Fh
 02114  ad3e      MOV    R5, 3Eh
-02116  ac3d      MOV    R4, 3Dh
+02116  ac3d      MOV    R4, dead_ms
 02118  e4        CLR    A
 02119  12dc8a    LCALL  sub_DC8A
 0211C  12e449    LCALL  sub_E449
@@ -5038,22 +5038,22 @@ L2110:
 02131  7d00      MOV    R5, #00h
 02133  7c00      MOV    R4, #00h
 02135  12db12    LCALL  sub_DB12
-02138  9021ee    MOV    DPTR, #21EEh
+02138  9021ee    MOV    DPTR, #f4
 0213B  12e3c0    LCALL  sub_E3C0
-0213E  9021ee    MOV    DPTR, #21EEh
+0213E  9021ee    MOV    DPTR, #f4
 02141  12e3a4    LCALL  sub_E3A4
 02144  12e449    LCALL  sub_E449
 02147  af40      MOV    R7, 40h
 02149  ae3f      MOV    R6, 3Fh
 0214B  ad3e      MOV    R5, 3Eh
-0214D  ac3d      MOV    R4, 3Dh
+0214D  ac3d      MOV    R4, dead_ms
 0214F  e4        CLR    A
 02150  12dc8a    LCALL  sub_DC8A
 02153  12db8a    LCALL  sub_DB8A
-02156  9021ee    MOV    DPTR, #21EEh
+02156  9021ee    MOV    DPTR, #f4
 02159  12e3c0    LCALL  sub_E3C0
 L215C:
-0215C  9021ee    MOV    DPTR, #21EEh
+0215C  9021ee    MOV    DPTR, #f4
 0215F  12e3a4    LCALL  sub_E3A4
 02162  12e449    LCALL  sub_E449
 02165  7f3f      MOV    R7, #3Fh
@@ -5061,18 +5061,18 @@ L215C:
 02169  7d00      MOV    R5, #00h
 0216B  7c00      MOV    R4, #00h
 0216D  12da07    LCALL  sub_DA07
-02170  9021ee    MOV    DPTR, #21EEh
+02170  9021ee    MOV    DPTR, #f4
 02173  12e3c0    LCALL  sub_E3C0
 02176  7f00      MOV    R7, #00h
 02178  7e00      MOV    R6, #00h
 0217A  7d00      MOV    R5, #00h
 0217C  7c00      MOV    R4, #00h
 0217E  12e449    LCALL  sub_E449
-02181  9021ee    MOV    DPTR, #21EEh
+02181  9021ee    MOV    DPTR, #f4
 02184  12e3a4    LCALL  sub_E3A4
 02187  12dc39    LCALL  sub_DC39
 0218A  500a      JNC    L2196
-0218C  9021ee    MOV    DPTR, #21EEh
+0218C  9021ee    MOV    DPTR, #f4
 0218F  12e3cc    LCALL  sub_E3CC
 02192  00000000  DB     constant
 L2196:
@@ -5085,7 +5085,7 @@ L2196:
 021A0  a3        INC    DPTR
 021A1  74c6      MOV    A, #C6h
 021A3  f0        MOVX   @DPTR, A
-021A4  9021ee    MOV    DPTR, #21EEh
+021A4  9021ee    MOV    DPTR, #f4
 021A7  12e3a4    LCALL  sub_E3A4
 021AA  903e50    MOV    DPTR, #3E50h
 021AD  12e3c0    LCALL  sub_E3C0
@@ -5121,7 +5121,7 @@ L21D2:
 021E8  e541      MOV    A, seconds
 021EA  f0        MOVX   @DPTR, A
 021EB  a3        INC    DPTR
-021EC  e542      MOV    A, 42h
+021EC  e542      MOV    A, seconds_lo
 021EE  f0        MOVX   @DPTR, A
 021EF  7b02      MOV    R3, #02h
 021F1  7a24      MOV    R2, #24h
@@ -5132,12 +5132,12 @@ L21D2:
 021FC  7917      MOV    R1, #17h
 021FE  12aa31    LCALL  print
 02201  12c40a    LCALL  spectrum_frame
-02204  9021f3    MOV    DPTR, #21F3h
+02204  9021f3    MOV    DPTR, #segment  ; 0 all 256 channels in pairs, 1 to 3 a 128 channel part
 02207  e0        MOVX   A, @DPTR
 02208  ff        MOV    R7, A
 02209  12c4ff    LCALL  spectrum_fold
-0220C  1228ea    LCALL  sub_28EA
-0220F  12296b    LCALL  sub_296B
+0220C  1228ea    LCALL  cursor_place
+0220F  12296b    LCALL  cursor_draw
 02212  1248f7    LCALL  roi_sums
 02215  12420a    LCALL  draw_info_lines
 02218  e4        CLR    A
@@ -5186,7 +5186,7 @@ L21D2:
 0225C  7a24      MOV    R2, #24h
 0225E  7917      MOV    R1, #17h
 02260  12aa31    LCALL  print
-02263  1229d1    LCALL  sub_29D1
+02263  1229d1    LCALL  spectrum_plot
 02266  7f0d      MOV    R7, #0Dh
 02268  7d0c      MOV    R5, #0Ch
 0226A  12a8e7    LCALL  text_pos
@@ -5219,13 +5219,13 @@ L2280:
 022A4  12a0f3    LCALL  key_flush
 022A7  c28b      CLR    IE1
 022A9  d2aa      SETB   EX1
-022AB  902186    MOV    DPTR, #2186h
+022AB  902186    MOV    DPTR, #last_seconds
 022AE  e541      MOV    A, seconds
 022B0  f0        MOVX   @DPTR, A
 022B1  a3        INC    DPTR
-022B2  e542      MOV    A, 42h
+022B2  e542      MOV    A, seconds_lo
 022B4  f0        MOVX   @DPTR, A
-022B5  90fe06    MOV    DPTR, #FE06h
+022B5  90fe06    MOV    DPTR, #p_ana_repeat
 022B8  e0        MOVX   A, @DPTR
 022B9  6004      JZ     L22BF
 022BB  7546b2    MOV    key, #B2h
@@ -5251,22 +5251,22 @@ L22D9:
 022DE  a3        INC    DPTR
 022DF  e0        MOVX   A, @DPTR
 022E0  ff        MOV    R7, A
-022E1  e542      MOV    A, 42h
+022E1  e542      MOV    A, seconds_lo
 022E3  b50708    CJNE   A, 07h, L22EE
 022E6  e541      MOV    A, seconds
 022E8  b50603    CJNE   A, 06h, L22EE
 022EB  12231a    LCALL  analysis_accumulate
 L22EE:
-022EE  902186    MOV    DPTR, #2186h
+022EE  902186    MOV    DPTR, #last_seconds
 022F1  e541      MOV    A, seconds
 022F3  f0        MOVX   @DPTR, A
 022F4  a3        INC    DPTR
-022F5  e542      MOV    A, 42h
+022F5  e542      MOV    A, seconds_lo
 022F7  f0        MOVX   @DPTR, A
 022F8  7f53      MOV    R7, #53h
 022FA  12a27a    LCALL  slave_cmd
 022FD  c20e      CLR    clock_on
-022FF  90fe06    MOV    DPTR, #FE06h
+022FF  90fe06    MOV    DPTR, #p_ana_repeat
 02302  e0        MOVX   A, @DPTR
 02303  7014      JNZ    L2319
 02305  901f4f    MOV    DPTR, #1F4Fh
@@ -5284,11 +5284,11 @@ L2319:
 ; ---- analysis_accumulate ----
 ; called from 206A 22EB
 analysis_accumulate:
-0231A  755e00    MOV    5Eh, #00h
+0231A  755e00    MOV    n3, #00h
 0231D  755f02    MOV    5Fh, #02h
 L2320:
 02320  c3        CLR    C
-02321  e55e      MOV    A, 5Eh
+02321  e55e      MOV    A, n3
 02323  9401      SUBB   A, #01h
 02325  4003      JC     L232A
 02327  0223dc    LJMP   L23DC
@@ -5296,7 +5296,7 @@ L232A:
 0232A  e55f      MOV    A, 5Fh
 0232C  25e0      ADD    A, ACC
 0232E  ff        MOV    R7, A
-0232F  e55e      MOV    A, 5Eh
+0232F  e55e      MOV    A, n3
 02331  33        RLC    A
 02332  fe        MOV    R6, A
 02333  7405      MOV    A, #05h
@@ -5328,7 +5328,7 @@ L232A:
 02355  e55f      MOV    A, 5Fh
 02357  25e0      ADD    A, ACC
 02359  ff        MOV    R7, A
-0235A  e55e      MOV    A, 5Eh
+0235A  e55e      MOV    A, n3
 0235C  33        RLC    A
 0235D  fe        MOV    R6, A
 0235E  7411      MOV    A, #11h
@@ -5354,69 +5354,69 @@ L232A:
 0237A  d3        SETB   C
 0237B  e55f      MOV    A, 5Fh
 0237D  9408      SUBB   A, #08h
-0237F  e55e      MOV    A, 5Eh
+0237F  e55e      MOV    A, n3
 02381  9400      SUBB   A, #00h
 02383  4043      JC     L23C8
 02385  c3        CLR    C
 02386  e55f      MOV    A, 5Fh
 02388  940e      SUBB   A, #0Eh
-0238A  e55e      MOV    A, 5Eh
+0238A  e55e      MOV    A, n3
 0238C  9400      SUBB   A, #00h
 0238E  5038      JNC    L23C8
-02390  9021b5    MOV    DPTR, #21B5h
+02390  9021b5    MOV    DPTR, #overflow_ch
 02393  e0        MOVX   A, @DPTR
 02394  7032      JNZ    L23C8
 02396  e55f      MOV    A, 5Fh
 02398  f0        MOVX   @DPTR, A
-02399  755e00    MOV    5Eh, #00h
+02399  755e00    MOV    n3, #00h
 0239C  755fff    MOV    5Fh, #FFh
 0239F  8030      SJMP   L23D1
 L23A1:
 023A1  d3        SETB   C
 023A2  e55f      MOV    A, 5Fh
 023A4  9404      SUBB   A, #04h
-023A6  e55e      MOV    A, 5Eh
+023A6  e55e      MOV    A, n3
 023A8  9400      SUBB   A, #00h
 023AA  401c      JC     L23C8
 023AC  c3        CLR    C
 023AD  e55f      MOV    A, 5Fh
 023AF  9407      SUBB   A, #07h
-023B1  e55e      MOV    A, 5Eh
+023B1  e55e      MOV    A, n3
 023B3  9400      SUBB   A, #00h
 023B5  5011      JNC    L23C8
-023B7  9021b5    MOV    DPTR, #21B5h
+023B7  9021b5    MOV    DPTR, #overflow_ch
 023BA  e0        MOVX   A, @DPTR
 023BB  700b      JNZ    L23C8
 023BD  e55f      MOV    A, 5Fh
 023BF  f0        MOVX   @DPTR, A
-023C0  755e00    MOV    5Eh, #00h
+023C0  755e00    MOV    n3, #00h
 023C3  755fff    MOV    5Fh, #FFh
 023C6  8009      SJMP   L23D1
 L23C8:
-023C8  9021b5    MOV    DPTR, #21B5h
+023C8  9021b5    MOV    DPTR, #overflow_ch
 023CB  e0        MOVX   A, @DPTR
 023CC  7003      JNZ    L23D1
-023CE  d224      SETB   24.4
+023CE  d224      SETB   overflow
 023D0  22        RET    
 L23D1:
 023D1  055f      INC    5Fh
 023D3  e55f      MOV    A, 5Fh
 023D5  7002      JNZ    L23D9
-023D7  055e      INC    5Eh
+023D7  055e      INC    n3
 L23D9:
 023D9  022320    LJMP   L2320
 L23DC:
-023DC  755e00    MOV    5Eh, #00h
+023DC  755e00    MOV    n3, #00h
 023DF  755f02    MOV    5Fh, #02h
 L23E2:
 023E2  c3        CLR    C
-023E3  e55e      MOV    A, 5Eh
+023E3  e55e      MOV    A, n3
 023E5  9401      SUBB   A, #01h
 023E7  5054      JNC    L243D
 023E9  e55f      MOV    A, 5Fh
 023EB  25e0      ADD    A, ACC
 023ED  ff        MOV    R7, A
-023EE  e55e      MOV    A, 5Eh
+023EE  e55e      MOV    A, n3
 023F0  33        RLC    A
 023F1  fe        MOV    R6, A
 023F2  7411      MOV    A, #11h
@@ -5453,22 +5453,22 @@ L23E2:
 02420  c3        CLR    C
 02421  e549      MOV    A, 49h
 02423  9f        SUBB   A, R7
-02424  e548      MOV    A, 48h
+02424  e548      MOV    A, top_count
 02426  9e        SUBB   A, R6
 02427  500a      JNC    L2433
-02429  8e48      MOV    48h, R6
+02429  8e48      MOV    top_count, R6
 0242B  8f49      MOV    49h, R7
-0242D  855e2b    MOV    2Bh, 5Eh
+0242D  855e2b    MOV    top_ch, n3
 02430  855f2c    MOV    2Ch, 5Fh
 L2433:
 02433  055f      INC    5Fh
 02435  e55f      MOV    A, 5Fh
 02437  7002      JNZ    L243B
-02439  055e      INC    5Eh
+02439  055e      INC    n3
 L243B:
 0243B  80a5      SJMP   L23E2
 L243D:
-0243D  903e06    MOV    DPTR, #3E06h
+0243D  903e06    MOV    DPTR, #dead_sum
 02440  12e3a4    LCALL  sub_E3A4
 02443  12e449    LCALL  sub_E449
 02446  90220b    MOV    DPTR, #dead_time
@@ -5481,15 +5481,15 @@ L243D:
 0244F  fc        MOV    R4, A
 02450  fd        MOV    R5, A
 02451  12e224    LCALL  sub_E224
-02454  903e06    MOV    DPTR, #3E06h
+02454  903e06    MOV    DPTR, #dead_sum
 02457  12e3c0    LCALL  sub_E3C0
-0245A  903e02    MOV    DPTR, #3E02h
+0245A  903e02    MOV    DPTR, #pulses_base
 0245D  12e3a4    LCALL  sub_E3A4
 02460  12e449    LCALL  sub_E449
 02463  90220d    MOV    DPTR, #pulses_total
 02466  12e3a4    LCALL  sub_E3A4
 02469  12e237    LCALL  sub_E237
-0246C  901f99    MOV    DPTR, #1F99h
+0246C  901f99    MOV    DPTR, #pulses_block
 0246F  12e3c0    LCALL  sub_E3C0
 02472  22        RET    
 
@@ -5522,12 +5522,12 @@ L247D:
 0249A  2423      ADD    A, #23h
 0249C  7039      JNZ    L24D7
 L249E:
-0249E  122933    LCALL  sub_2933
+0249E  122933    LCALL  cursor_erase
 024A1  12c3db    LCALL  spectrum_show
 024A4  8031      SJMP   L24D7
 L24A6:
-024A6  c221      CLR    24.1
-024A8  122933    LCALL  sub_2933
+024A6  c221      CLR    auto_scale
+024A8  122933    LCALL  cursor_erase
 024AB  12c40a    LCALL  spectrum_frame
 024AE  12c3db    LCALL  spectrum_show
 024B1  8024      SJMP   L24D7
@@ -5564,7 +5564,7 @@ L24D7:
 024E1  6003      JZ     L24E6
 024E3  022648    LJMP   L2648
 L24E6:
-024E6  90fe07    MOV    DPTR, #FE07h
+024E6  90fe07    MOV    DPTR, #p_ana_zoom
 024E9  e0        MOVX   A, @DPTR
 024EA  7003      JNZ    L24EF
 024EC  022571    LJMP   L2571
@@ -5578,19 +5578,19 @@ L24F8:
 024FB  e0        MOVX   A, @DPTR
 024FC  ff        MOV    R7, A
 024FD  b4ff09    CJNE   A, #FFh, L2509
-02500  9021f3    MOV    DPTR, #21F3h
+02500  9021f3    MOV    DPTR, #segment  ; 0 all 256 channels in pairs, 1 to 3 a 128 channel part
 02503  7403      MOV    A, #03h
 02505  f0        MOVX   @DPTR, A
 02506  022571    LJMP   L2571
 L2509:
 02509  ef        MOV    A, R7
 0250A  b40108    CJNE   A, #01h, L2515
-0250D  9021f3    MOV    DPTR, #21F3h
+0250D  9021f3    MOV    DPTR, #segment  ; 0 all 256 channels in pairs, 1 to 3 a 128 channel part
 02510  7401      MOV    A, #01h
 02512  f0        MOVX   @DPTR, A
 02513  805c      SJMP   L2571
 L2515:
-02515  9021f3    MOV    DPTR, #21F3h
+02515  9021f3    MOV    DPTR, #segment  ; 0 all 256 channels in pairs, 1 to 3 a 128 channel part
 02518  e0        MOVX   A, @DPTR
 02519  fe        MOV    R6, A
 0251A  90d43c    MOV    DPTR, #D43Ch
@@ -5602,17 +5602,17 @@ L2515:
 02522  5012      JNC    L2536
 02524  ee        MOV    A, R6
 02525  b40108    CJNE   A, #01h, L2530
-02528  9021f3    MOV    DPTR, #21F3h
+02528  9021f3    MOV    DPTR, #segment  ; 0 all 256 channels in pairs, 1 to 3 a 128 channel part
 0252B  7403      MOV    A, #03h
 0252D  f0        MOVX   @DPTR, A
 0252E  8006      SJMP   L2536
 L2530:
-02530  9021f3    MOV    DPTR, #21F3h
+02530  9021f3    MOV    DPTR, #segment  ; 0 all 256 channels in pairs, 1 to 3 a 128 channel part
 02533  e0        MOVX   A, @DPTR
 02534  14        DEC    A
 02535  f0        MOVX   @DPTR, A
 L2536:
-02536  9021f3    MOV    DPTR, #21F3h
+02536  9021f3    MOV    DPTR, #segment  ; 0 all 256 channels in pairs, 1 to 3 a 128 channel part
 02539  e0        MOVX   A, @DPTR
 0253A  fe        MOV    R6, A
 0253B  90d440    MOV    DPTR, #D440h
@@ -5624,17 +5624,17 @@ L2536:
 02543  4012      JC     L2557
 02545  ee        MOV    A, R6
 02546  b40308    CJNE   A, #03h, L2551
-02549  9021f3    MOV    DPTR, #21F3h
+02549  9021f3    MOV    DPTR, #segment  ; 0 all 256 channels in pairs, 1 to 3 a 128 channel part
 0254C  7401      MOV    A, #01h
 0254E  f0        MOVX   @DPTR, A
 0254F  8006      SJMP   L2557
 L2551:
-02551  9021f3    MOV    DPTR, #21F3h
+02551  9021f3    MOV    DPTR, #segment  ; 0 all 256 channels in pairs, 1 to 3 a 128 channel part
 02554  e0        MOVX   A, @DPTR
 02555  04        INC    A
 02556  f0        MOVX   @DPTR, A
 L2557:
-02557  9021f3    MOV    DPTR, #21F3h
+02557  9021f3    MOV    DPTR, #segment  ; 0 all 256 channels in pairs, 1 to 3 a 128 channel part
 0255A  e0        MOVX   A, @DPTR
 0255B  fe        MOV    R6, A
 0255C  90d43c    MOV    DPTR, #D43Ch
@@ -5653,15 +5653,15 @@ L2557:
 0256E  9e        SUBB   A, R6
 0256F  5087      JNC    L24F8
 L2571:
-02571  903dc8    MOV    DPTR, #3DC8h
+02571  903dc8    MOV    DPTR, #segment_prev
 02574  e0        MOVX   A, @DPTR
 02575  ff        MOV    R7, A
-02576  9021f3    MOV    DPTR, #21F3h
+02576  9021f3    MOV    DPTR, #segment  ; 0 all 256 channels in pairs, 1 to 3 a 128 channel part
 02579  e0        MOVX   A, @DPTR
 0257A  6f        XRL    A, R7
 0257B  6030      JZ     L25AD
 0257D  12c40a    LCALL  spectrum_frame
-02580  9021f3    MOV    DPTR, #21F3h
+02580  9021f3    MOV    DPTR, #segment  ; 0 all 256 channels in pairs, 1 to 3 a 128 channel part
 02583  e0        MOVX   A, @DPTR
 02584  ff        MOV    R7, A
 02585  12c4ff    LCALL  spectrum_fold
@@ -5678,18 +5678,18 @@ L2571:
 0259C  fa        MOV    R2, A
 0259D  7b05      MOV    R3, #05h
 0259F  12aa31    LCALL  print
-025A2  1228ea    LCALL  sub_28EA
-025A5  12296b    LCALL  sub_296B
-025A8  1229d1    LCALL  sub_29D1
+025A2  1228ea    LCALL  cursor_place
+025A5  12296b    LCALL  cursor_draw
+025A8  1229d1    LCALL  spectrum_plot
 025AB  8009      SJMP   L25B6
 L25AD:
-025AD  1228ea    LCALL  sub_28EA
-025B0  12296b    LCALL  sub_296B
+025AD  1228ea    LCALL  cursor_place
+025B0  12296b    LCALL  cursor_draw
 025B3  12c3db    LCALL  spectrum_show
 L25B6:
-025B6  9021f3    MOV    DPTR, #21F3h
+025B6  9021f3    MOV    DPTR, #segment  ; 0 all 256 channels in pairs, 1 to 3 a 128 channel part
 025B9  e0        MOVX   A, @DPTR
-025BA  903dc8    MOV    DPTR, #3DC8h
+025BA  903dc8    MOV    DPTR, #segment_prev
 025BD  f0        MOVX   @DPTR, A
 025BE  e4        CLR    A
 025BF  ff        MOV    R7, A
@@ -5775,9 +5775,9 @@ L2648:
 0264E  e546      MOV    A, key
 02650  b43309    CJNE   A, #33h, L265C
 L2653:
-02653  1228ea    LCALL  sub_28EA
-02656  12296b    LCALL  sub_296B
-02659  1229d1    LCALL  sub_29D1
+02653  1228ea    LCALL  cursor_place
+02656  12296b    LCALL  cursor_draw
+02659  1229d1    LCALL  spectrum_plot
 L265C:
 0265C  903e4d    MOV    DPTR, #3E4Dh
 0265F  7405      MOV    A, #05h
@@ -5812,7 +5812,7 @@ state_see_spectrum:
 02688  7ab3      MOV    R2, #B3h
 0268A  79c4      MOV    R1, #C4h
 0268C  128599    LCALL  screen_title
-0268F  90fe07    MOV    DPTR, #FE07h
+0268F  90fe07    MOV    DPTR, #p_ana_zoom
 02692  e0        MOVX   A, @DPTR
 02693  ff        MOV    R7, A
 02694  6020      JZ     L26B6
@@ -5822,7 +5822,7 @@ state_see_spectrum:
 0269B  c3        CLR    C
 0269C  9440      SUBB   A, #40h
 0269E  5008      JNC    L26A8
-026A0  9021f3    MOV    DPTR, #21F3h
+026A0  9021f3    MOV    DPTR, #segment  ; 0 all 256 channels in pairs, 1 to 3 a 128 channel part
 026A3  7401      MOV    A, #01h
 026A5  f0        MOVX   @DPTR, A
 026A6  800e      SJMP   L26B6
@@ -5835,15 +5835,15 @@ L26A8:
 026AE  13        RRC    A
 026AF  5403      ANL    A, #03h
 026B1  04        INC    A
-026B2  9021f3    MOV    DPTR, #21F3h
+026B2  9021f3    MOV    DPTR, #segment  ; 0 all 256 channels in pairs, 1 to 3 a 128 channel part
 026B5  f0        MOVX   @DPTR, A
 L26B6:
-026B6  9021f3    MOV    DPTR, #21F3h
+026B6  9021f3    MOV    DPTR, #segment  ; 0 all 256 channels in pairs, 1 to 3 a 128 channel part
 026B9  e0        MOVX   A, @DPTR
 026BA  8ff0      MOV    B, R7
 026BC  a4        MUL    AB
 026BD  f0        MOVX   @DPTR, A
-026BE  122998    LCALL  sub_2998
+026BE  122998    LCALL  spectrum_box
 026C1  12c3ab    LCALL  gfx_show
 026C4  7f0c      MOV    R7, #0Ch
 026C6  7d02      MOV    R5, #02h
@@ -5862,7 +5862,7 @@ L26DC:
 026DE  7f07      MOV    R7, #07h
 026E0  7d02      MOV    R5, #02h
 026E2  12a8e7    LCALL  text_pos
-026E5  303228    JNB    26.2, L2710
+026E5  303228    JNB    stored_view, L2710
 026E8  903e4d    MOV    DPTR, #3E4Dh
 026EB  7405      MOV    A, #05h
 026ED  f0        MOVX   @DPTR, A
@@ -5872,7 +5872,7 @@ L26DC:
 026F2  a3        INC    DPTR
 026F3  74a9      MOV    A, #A9h
 026F5  f0        MOVX   @DPTR, A
-026F6  90218b    MOV    DPTR, #218Bh
+026F6  90218b    MOV    DPTR, #view_no
 026F9  e0        MOVX   A, @DPTR
 026FA  ff        MOV    R7, A
 026FB  a3        INC    DPTR
@@ -5970,14 +5970,14 @@ L2786:
 0279E  7a24      MOV    R2, #24h
 027A0  7917      MOV    R1, #17h
 027A2  12aa31    LCALL  print
-027A5  20320b    JB     26.2, L27B3
-027A8  902186    MOV    DPTR, #2186h
+027A5  20320b    JB     stored_view, L27B3
+027A8  902186    MOV    DPTR, #last_seconds
 027AB  e0        MOVX   A, @DPTR
 027AC  fe        MOV    R6, A
 027AD  a3        INC    DPTR
 027AE  e0        MOVX   A, @DPTR
 027AF  8e41      MOV    seconds, R6
-027B1  f542      MOV    42h, A
+027B1  f542      MOV    seconds_lo, A
 L27B3:
 027B3  e4        CLR    A
 027B4  ff        MOV    R7, A
@@ -5989,12 +5989,12 @@ L27B3:
 027C1  7917      MOV    R1, #17h
 027C3  12aa31    LCALL  print
 027C6  1248f7    LCALL  roi_sums
-027C9  9021f3    MOV    DPTR, #21F3h
+027C9  9021f3    MOV    DPTR, #segment  ; 0 all 256 channels in pairs, 1 to 3 a 128 channel part
 027CC  e0        MOVX   A, @DPTR
 027CD  ff        MOV    R7, A
 027CE  12c4ff    LCALL  spectrum_fold
-027D1  1228ea    LCALL  sub_28EA
-027D4  12296b    LCALL  sub_296B
+027D1  1228ea    LCALL  cursor_place
+027D4  12296b    LCALL  cursor_draw
 027D7  e4        CLR    A
 027D8  ff        MOV    R7, A
 027D9  7d0d      MOV    R5, #0Dh
@@ -6041,7 +6041,7 @@ L27B3:
 0281B  7a24      MOV    R2, #24h
 0281D  7917      MOV    R1, #17h
 0281F  12aa31    LCALL  print
-02822  1229d1    LCALL  sub_29D1
+02822  1229d1    LCALL  spectrum_plot
 02825  12420a    LCALL  draw_info_lines
 02828  7f0d      MOV    R7, #0Dh
 0282A  7d0c      MOV    R5, #0Ch
@@ -6057,17 +6057,17 @@ L27B3:
 0283D  7b05      MOV    R3, #05h
 0283F  12aa31    LCALL  print
 02842  d20e      SETB   clock_on
-02844  755e00    MOV    5Eh, #00h
+02844  755e00    MOV    n3, #00h
 02847  755f02    MOV    5Fh, #02h
 L284A:
 0284A  c3        CLR    C
-0284B  e55e      MOV    A, 5Eh
+0284B  e55e      MOV    A, n3
 0284D  9401      SUBB   A, #01h
 0284F  5052      JNC    L28A3
 02851  e55f      MOV    A, 5Fh
 02853  25e0      ADD    A, ACC
 02855  ff        MOV    R7, A
-02856  e55e      MOV    A, 5Eh
+02856  e55e      MOV    A, n3
 02858  33        RLC    A
 02859  fe        MOV    R6, A
 0285A  7405      MOV    A, #05h
@@ -6112,7 +6112,7 @@ L2899:
 02899  055f      INC    5Fh
 0289B  e55f      MOV    A, 5Fh
 0289D  7002      JNZ    L28A1
-0289F  055e      INC    5Eh
+0289F  055e      INC    n3
 L28A1:
 028A1  80a7      SJMP   L284A
 L28A3:
@@ -6154,10 +6154,10 @@ L28D8:
 028E6  129f3d    LCALL  goto_state
 028E9  22        RET    
 
-; ---- sub_28EA ----
+; ---- cursor_place ----  screen column and height of the channel cursor
 ; called from 220C 25A2 25AD 2653 27D1
-sub_28EA:
-028EA  90fe07    MOV    DPTR, #FE07h
+cursor_place:
+028EA  90fe07    MOV    DPTR, #p_ana_zoom
 028ED  e0        MOVX   A, @DPTR
 028EE  ff        MOV    R7, A
 028EF  c3        CLR    C
@@ -6168,13 +6168,13 @@ sub_28EA:
 028F7  e0        MOVX   A, @DPTR
 028F8  8ff0      MOV    B, R7
 028FA  84        DIV    AB
-028FB  9038d1    MOV    DPTR, #38D1h
+028FB  9038d1    MOV    DPTR, #cursor_x
 028FE  f0        MOVX   @DPTR, A
-028FF  9021f3    MOV    DPTR, #21F3h
+028FF  9021f3    MOV    DPTR, #segment  ; 0 all 256 channels in pairs, 1 to 3 a 128 channel part
 02902  e0        MOVX   A, @DPTR
 02903  ff        MOV    R7, A
 02904  6010      JZ     L2916
-02906  9038d1    MOV    DPTR, #38D1h
+02906  9038d1    MOV    DPTR, #cursor_x
 02909  e0        MOVX   A, @DPTR
 0290A  fe        MOV    R6, A
 0290B  ef        MOV    A, R7
@@ -6187,7 +6187,7 @@ sub_28EA:
 02914  9f        SUBB   A, R7
 02915  f0        MOVX   @DPTR, A
 L2916:
-02916  9038d1    MOV    DPTR, #38D1h
+02916  9038d1    MOV    DPTR, #cursor_x
 02919  e0        MOVX   A, @DPTR
 0291A  25e0      ADD    A, ACC
 0291C  247f      ADD    A, #7Fh
@@ -6201,82 +6201,82 @@ L2916:
 02928  e0        MOVX   A, @DPTR
 02929  ff        MOV    R7, A
 0292A  12c4de    LCALL  counts_to_y
-0292D  9020cc    MOV    DPTR, #20CCh
+0292D  9020cc    MOV    DPTR, #cursor_y
 02930  ef        MOV    A, R7
 02931  f0        MOVX   @DPTR, A
 02932  22        RET    
 
-; ---- sub_2933 ----
+; ---- cursor_erase ----
 ; called from 249E 24A8
-sub_2933:
-02933  9038d1    MOV    DPTR, #38D1h
+cursor_erase:
+02933  9038d1    MOV    DPTR, #cursor_x
 02936  e0        MOVX   A, @DPTR
 02937  ff        MOV    R7, A
 02938  6030      JZ     L296A
 0293A  647f      XRL    A, #7Fh
 0293C  602c      JZ     L296A
-0293E  9020cc    MOV    DPTR, #20CCh
+0293E  9020cc    MOV    DPTR, #cursor_y
 02941  e0        MOVX   A, @DPTR
 02942  24fd      ADD    A, #FDh
-02944  f567      MOV    67h, A
+02944  f567      MOV    py, A
 L2946:
-02946  9020cc    MOV    DPTR, #20CCh
+02946  9020cc    MOV    DPTR, #cursor_y
 02949  e0        MOVX   A, @DPTR
 0294A  24f6      ADD    A, #F6h
 0294C  ff        MOV    R7, A
-0294D  e567      MOV    A, 67h
+0294D  e567      MOV    A, py
 0294F  d3        SETB   C
 02950  9f        SUBB   A, R7
 02951  4017      JC     L296A
 02953  c3        CLR    C
-02954  e567      MOV    A, 67h
+02954  e567      MOV    A, py
 02956  6480      XRL    A, #80h
 02958  949c      SUBB   A, #9Ch
 0295A  400e      JC     L296A
-0295C  9038d1    MOV    DPTR, #38D1h
+0295C  9038d1    MOV    DPTR, #cursor_x
 0295F  e0        MOVX   A, @DPTR
 02960  ff        MOV    R7, A
-02961  ad67      MOV    R5, 67h
+02961  ad67      MOV    R5, py
 02963  12a962    LCALL  pixel_clear
-02966  1567      DEC    67h
+02966  1567      DEC    py
 02968  80dc      SJMP   L2946
 L296A:
 0296A  22        RET    
 
-; ---- sub_296B ----
+; ---- cursor_draw ----
 ; called from 220F 25A5 25B0 2656 27D4
-sub_296B:
-0296B  9020cc    MOV    DPTR, #20CCh
+cursor_draw:
+0296B  9020cc    MOV    DPTR, #cursor_y
 0296E  e0        MOVX   A, @DPTR
 0296F  24fd      ADD    A, #FDh
-02971  f567      MOV    67h, A
+02971  f567      MOV    py, A
 L2973:
-02973  9020cc    MOV    DPTR, #20CCh
+02973  9020cc    MOV    DPTR, #cursor_y
 02976  e0        MOVX   A, @DPTR
 02977  24f6      ADD    A, #F6h
 02979  ff        MOV    R7, A
-0297A  e567      MOV    A, 67h
+0297A  e567      MOV    A, py
 0297C  d3        SETB   C
 0297D  9f        SUBB   A, R7
 0297E  4017      JC     L2997
 02980  c3        CLR    C
-02981  e567      MOV    A, 67h
+02981  e567      MOV    A, py
 02983  6480      XRL    A, #80h
 02985  949c      SUBB   A, #9Ch
 02987  400e      JC     L2997
-02989  9038d1    MOV    DPTR, #38D1h
+02989  9038d1    MOV    DPTR, #cursor_x
 0298C  e0        MOVX   A, @DPTR
 0298D  ff        MOV    R7, A
-0298E  ad67      MOV    R5, 67h
+0298E  ad67      MOV    R5, py
 02990  12a91e    LCALL  pixel_set
-02993  1567      DEC    67h
+02993  1567      DEC    py
 02995  80dc      SJMP   L2973
 L2997:
 02997  22        RET    
 
-; ---- sub_2998 ----
+; ---- spectrum_box ----
 ; called from 1E0D 26BE
-sub_2998:
+spectrum_box:
 02998  e4        CLR    A
 02999  f52a      MOV    i, A
 L299B:
@@ -6311,10 +6311,10 @@ L29B7:
 L29D0:
 029D0  22        RET    
 
-; ---- sub_29D1 ----
+; ---- spectrum_plot ----
 ; called from 2263 25A8 2659 2822
-sub_29D1:
-029D1  75285a    MOV    28h, #5Ah
+spectrum_plot:
+029D1  75285a    MOV    k, #5Ah
 029D4  7529ff    MOV    j, #FFh
 029D7  e4        CLR    A
 029D8  f52a      MOV    i, A
@@ -6325,7 +6325,7 @@ L29DA:
 029DF  4003      JC     L29E4
 029E1  022a5c    LJMP   L2A5C
 L29E4:
-029E4  852818    MOV    18h, 28h
+029E4  852818    MOV    y_prev, k
 029E7  e52a      MOV    A, i
 029E9  25e0      ADD    A, ACC
 029EB  247f      ADD    A, #7Fh
@@ -6339,51 +6339,51 @@ L29E4:
 029F7  e0        MOVX   A, @DPTR
 029F8  ff        MOV    R7, A
 029F9  12c4de    LCALL  counts_to_y
-029FC  8f28      MOV    28h, R7
-029FE  e528      MOV    A, 28h
+029FC  8f28      MOV    k, R7
+029FE  e528      MOV    A, k
 02A00  d3        SETB   C
-02A01  9518      SUBB   A, 18h
+02A01  9518      SUBB   A, y_prev
 02A03  4020      JC     L2A25
-02A05  851862    MOV    62h, 18h
+02A05  851862    MOV    n4, y_prev
 L2A08:
-02A08  e562      MOV    A, 62h
+02A08  e562      MOV    A, n4
 02A0A  d3        SETB   C
-02A0B  9528      SUBB   A, 28h
+02A0B  9528      SUBB   A, k
 02A0D  500b      JNC    L2A1A
 02A0F  af29      MOV    R7, j
-02A11  ad62      MOV    R5, 62h
+02A11  ad62      MOV    R5, n4
 02A13  12a91e    LCALL  pixel_set
-02A16  0562      INC    62h
+02A16  0562      INC    n4
 02A18  80ee      SJMP   L2A08
 L2A1A:
 02A1A  0529      INC    j
 02A1C  af29      MOV    R7, j
-02A1E  ad28      MOV    R5, 28h
+02A1E  ad28      MOV    R5, k
 02A20  12a91e    LCALL  pixel_set
 02A23  8032      SJMP   L2A57
 L2A25:
-02A25  e528      MOV    A, 28h
+02A25  e528      MOV    A, k
 02A27  c3        CLR    C
-02A28  9518      SUBB   A, 18h
+02A28  9518      SUBB   A, y_prev
 02A2A  501e      JNC    L2A4A
 02A2C  0529      INC    j
 02A2E  af29      MOV    R7, j
-02A30  ad18      MOV    R5, 18h
+02A30  ad18      MOV    R5, y_prev
 02A32  12a91e    LCALL  pixel_set
-02A35  851862    MOV    62h, 18h
+02A35  851862    MOV    n4, y_prev
 L2A38:
-02A38  e562      MOV    A, 62h
+02A38  e562      MOV    A, n4
 02A3A  c3        CLR    C
-02A3B  9528      SUBB   A, 28h
+02A3B  9528      SUBB   A, k
 02A3D  4018      JC     L2A57
 02A3F  af29      MOV    R7, j
-02A41  ad62      MOV    R5, 62h
+02A41  ad62      MOV    R5, n4
 02A43  12a91e    LCALL  pixel_set
-02A46  1562      DEC    62h
+02A46  1562      DEC    n4
 02A48  80ee      SJMP   L2A38
 L2A4A:
-02A4A  e528      MOV    A, 28h
-02A4C  b51808    CJNE   A, 18h, L2A57
+02A4A  e528      MOV    A, k
+02A4C  b51808    CJNE   A, y_prev, L2A57
 02A4F  0529      INC    j
 02A51  af29      MOV    R7, j
 02A53  fd        MOV    R5, A
@@ -6396,15 +6396,15 @@ L2A5C:
 02A5F  900003    MOV    DPTR, #peak_count
 02A62  e0        MOVX   A, @DPTR
 02A63  7005      JNZ    L2A6A
-02A65  122ad3    LCALL  sub_2AD3
+02A65  122ad3    LCALL  roi_fill
 02A68  8003      SJMP   L2A6D
 L2A6A:
-02A6A  122bad    LCALL  sub_2BAD
+02A6A  122bad    LCALL  peaks_fill
 L2A6D:
 02A6D  7f05      MOV    R7, #05h
 02A6F  7d02      MOV    R5, #02h
 02A71  12a903    LCALL  gfx_pos
-02A74  9021f3    MOV    DPTR, #21F3h
+02A74  9021f3    MOV    DPTR, #segment  ; 0 all 256 channels in pairs, 1 to 3 a 128 channel part
 02A77  e0        MOVX   A, @DPTR
 02A78  24fe      ADD    A, #FEh
 02A7A  6017      JZ     L2A93
@@ -6412,7 +6412,7 @@ L2A6D:
 02A7D  6024      JZ     L2AA3
 02A7F  2402      ADD    A, #02h
 02A81  7030      JNZ    L2AB3
-02A83  902130    MOV    DPTR, #2130h
+02A83  902130    MOV    DPTR, #ptr1
 02A86  7405      MOV    A, #05h
 02A88  f0        MOVX   @DPTR, A
 02A89  a3        INC    DPTR
@@ -6423,7 +6423,7 @@ L2A6D:
 02A90  f0        MOVX   @DPTR, A
 02A91  802e      SJMP   L2AC1
 L2A93:
-02A93  902130    MOV    DPTR, #2130h
+02A93  902130    MOV    DPTR, #ptr1
 02A96  7405      MOV    A, #05h
 02A98  f0        MOVX   @DPTR, A
 02A99  a3        INC    DPTR
@@ -6434,7 +6434,7 @@ L2A93:
 02AA0  f0        MOVX   @DPTR, A
 02AA1  801e      SJMP   L2AC1
 L2AA3:
-02AA3  902130    MOV    DPTR, #2130h
+02AA3  902130    MOV    DPTR, #ptr1
 02AA6  7405      MOV    A, #05h
 02AA8  f0        MOVX   @DPTR, A
 02AA9  a3        INC    DPTR
@@ -6445,7 +6445,7 @@ L2AA3:
 02AB0  f0        MOVX   @DPTR, A
 02AB1  800e      SJMP   L2AC1
 L2AB3:
-02AB3  902130    MOV    DPTR, #2130h
+02AB3  902130    MOV    DPTR, #ptr1
 02AB6  7405      MOV    A, #05h
 02AB8  f0        MOVX   @DPTR, A
 02AB9  a3        INC    DPTR
@@ -6455,7 +6455,7 @@ L2AB3:
 02ABE  7491      MOV    A, #91h
 02AC0  f0        MOVX   @DPTR, A
 L2AC1:
-02AC1  902130    MOV    DPTR, #2130h
+02AC1  902130    MOV    DPTR, #ptr1
 02AC4  e0        MOVX   A, @DPTR
 02AC5  fb        MOV    R3, A
 02AC6  a3        INC    DPTR
@@ -6468,16 +6468,16 @@ L2AC1:
 02ACF  12c3ab    LCALL  gfx_show
 02AD2  22        RET    
 
-; ---- sub_2AD3 ----
+; ---- roi_fill ----  hatch the three regions under the curve
 ; called from 2A65
-sub_2AD3:
-02AD3  9021f3    MOV    DPTR, #21F3h
+roi_fill:
+02AD3  9021f3    MOV    DPTR, #segment  ; 0 all 256 channels in pairs, 1 to 3 a 128 channel part
 02AD6  e0        MOVX   A, @DPTR
 02AD7  90d43c    MOV    DPTR, #D43Ch
 02ADA  93        MOVC   A, @A+DPTR
 02ADB  f52a      MOV    i, A
 L2ADD:
-02ADD  9021f3    MOV    DPTR, #21F3h
+02ADD  9021f3    MOV    DPTR, #segment  ; 0 all 256 channels in pairs, 1 to 3 a 128 channel part
 02AE0  e0        MOVX   A, @DPTR
 02AE1  90d440    MOV    DPTR, #D440h
 02AE4  93        MOVC   A, @A+DPTR
@@ -6489,16 +6489,16 @@ L2ADD:
 02AEC  022bac    LJMP   L2BAC
 L2AEF:
 02AEF  e4        CLR    A
-02AF0  f565      MOV    65h, A
+02AF0  f565      MOV    px, A
 L2AF2:
 02AF2  c3        CLR    C
-02AF3  e565      MOV    A, 65h
+02AF3  e565      MOV    A, px
 02AF5  6480      XRL    A, #80h
 02AF7  9483      SUBB   A, #83h
 02AF9  4003      JC     L2AFE
 02AFB  022ba7    LJMP   L2BA7
 L2AFE:
-02AFE  af65      MOV    R7, 65h
+02AFE  af65      MOV    R7, px
 02B00  ef        MOV    A, R7
 02B01  33        RLC    A
 02B02  95e0      SUBB   A, ACC
@@ -6548,7 +6548,7 @@ L2B2D:
 02B49  d3        SETB   C
 02B4A  9f        SUBB   A, R7
 02B4B  5055      JNC    L2BA2
-02B4D  90fe07    MOV    DPTR, #FE07h
+02B4D  90fe07    MOV    DPTR, #p_ana_zoom
 02B50  e0        MOVX   A, @DPTR
 02B51  ff        MOV    R7, A
 02B52  c3        CLR    C
@@ -6558,8 +6558,8 @@ L2B2D:
 02B57  e52a      MOV    A, i
 02B59  8ff0      MOV    B, R7
 02B5B  84        DIV    AB
-02B5C  f528      MOV    28h, A
-02B5E  9021f3    MOV    DPTR, #21F3h
+02B5C  f528      MOV    k, A
+02B5E  9021f3    MOV    DPTR, #segment  ; 0 all 256 channels in pairs, 1 to 3 a 128 channel part
 02B61  e0        MOVX   A, @DPTR
 02B62  ff        MOV    R7, A
 02B63  600e      JZ     L2B73
@@ -6568,14 +6568,14 @@ L2B2D:
 02B69  a4        MUL    AB
 02B6A  ff        MOV    R7, A
 02B6B  c3        CLR    C
-02B6C  e528      MOV    A, 28h
+02B6C  e528      MOV    A, k
 02B6E  9f        SUBB   A, R7
-02B6F  f528      MOV    28h, A
+02B6F  f528      MOV    k, A
 02B71  8002      SJMP   L2B75
 L2B73:
 02B73  052a      INC    i
 L2B75:
-02B75  e528      MOV    A, 28h
+02B75  e528      MOV    A, k
 02B77  25e0      ADD    A, ACC
 02B79  247f      ADD    A, #7Fh
 02B7B  f582      MOV    DPL, A
@@ -6589,20 +6589,20 @@ L2B75:
 02B86  ff        MOV    R7, A
 02B87  12c4de    LCALL  counts_to_y
 02B8A  8f29      MOV    j, R7
-02B8C  8f67      MOV    67h, R7
+02B8C  8f67      MOV    py, R7
 L2B8E:
 02B8E  d3        SETB   C
-02B8F  e567      MOV    A, 67h
+02B8F  e567      MOV    A, py
 02B91  6480      XRL    A, #80h
 02B93  94da      SUBB   A, #DAh
 02B95  500b      JNC    L2BA2
-02B97  af28      MOV    R7, 28h
-02B99  ad67      MOV    R5, 67h
+02B97  af28      MOV    R7, k
+02B99  ad67      MOV    R5, py
 02B9B  12a91e    LCALL  pixel_set
-02B9E  0567      INC    67h
+02B9E  0567      INC    py
 02BA0  80ec      SJMP   L2B8E
 L2BA2:
-02BA2  0565      INC    65h
+02BA2  0565      INC    px
 02BA4  022af2    LJMP   L2AF2
 L2BA7:
 02BA7  052a      INC    i
@@ -6610,9 +6610,9 @@ L2BA7:
 L2BAC:
 02BAC  22        RET    
 
-; ---- sub_2BAD ----
+; ---- peaks_fill ----  hatch the found peaks above their background line
 ; called from 2A6A
-sub_2BAD:
+peaks_fill:
 02BAD  e4        CLR    A
 02BAE  f52a      MOV    i, A
 L2BB0:
@@ -6625,7 +6625,7 @@ L2BB0:
 02BB9  4003      JC     L2BBE
 02BBB  022d4f    LJMP   L2D4F
 L2BBE:
-02BBE  9021f3    MOV    DPTR, #21F3h
+02BBE  9021f3    MOV    DPTR, #segment  ; 0 all 256 channels in pairs, 1 to 3 a 128 channel part
 02BC1  e0        MOVX   A, @DPTR
 02BC2  ff        MOV    R7, A
 02BC3  90d43c    MOV    DPTR, #D43Ch
@@ -6661,7 +6661,7 @@ L2BDC:
 02BF1  4003      JC     L2BF6
 02BF3  022d4a    LJMP   L2D4A
 L2BF6:
-02BF6  90fe07    MOV    DPTR, #FE07h
+02BF6  90fe07    MOV    DPTR, #p_ana_zoom
 02BF9  e0        MOVX   A, @DPTR
 02BFA  fe        MOV    R6, A
 02BFB  c3        CLR    C
@@ -6671,7 +6671,7 @@ L2BF6:
 02C00  ed        MOV    A, R5
 02C01  8ef0      MOV    B, R6
 02C03  84        DIV    AB
-02C04  f528      MOV    28h, A
+02C04  f528      MOV    k, A
 02C06  ef        MOV    A, R7
 02C07  600c      JZ     L2C15
 02C09  14        DEC    A
@@ -6679,15 +6679,15 @@ L2BF6:
 02C0D  a4        MUL    AB
 02C0E  ff        MOV    R7, A
 02C0F  c3        CLR    C
-02C10  e528      MOV    A, 28h
+02C10  e528      MOV    A, k
 02C12  9f        SUBB   A, R7
-02C13  f528      MOV    28h, A
+02C13  f528      MOV    k, A
 L2C15:
 02C15  e9        MOV    A, R1
 02C16  8ef0      MOV    B, R6
 02C18  84        DIV    AB
 02C19  f529      MOV    j, A
-02C1B  9021f3    MOV    DPTR, #21F3h
+02C1B  9021f3    MOV    DPTR, #segment  ; 0 all 256 channels in pairs, 1 to 3 a 128 channel part
 02C1E  e0        MOVX   A, @DPTR
 02C1F  ff        MOV    R7, A
 02C20  600c      JZ     L2C2E
@@ -6700,7 +6700,7 @@ L2C15:
 02C2B  9f        SUBB   A, R7
 02C2C  f529      MOV    j, A
 L2C2E:
-02C2E  e528      MOV    A, 28h
+02C2E  e528      MOV    A, k
 02C30  25e0      ADD    A, ACC
 02C32  247f      ADD    A, #7Fh
 02C34  f582      MOV    DPL, A
@@ -6714,7 +6714,7 @@ L2C2E:
 02C3F  fd        MOV    R5, A
 02C40  e4        CLR    A
 02C41  12dc8e    LCALL  sub_DC8E
-02C44  9013fd    MOV    DPTR, #13FDh
+02C44  9013fd    MOV    DPTR, #line_y1
 02C47  12e3c0    LCALL  sub_E3C0
 02C4A  e529      MOV    A, j
 02C4C  25e0      ADD    A, ACC
@@ -6730,77 +6730,77 @@ L2C2E:
 02C5B  fd        MOV    R5, A
 02C5C  e4        CLR    A
 02C5D  12dc8e    LCALL  sub_DC8E
-02C60  901401    MOV    DPTR, #1401h
+02C60  901401    MOV    DPTR, #line_y2
 02C63  12e3c0    LCALL  sub_E3C0
 02C66  c3        CLR    C
 02C67  e529      MOV    A, j
-02C69  9528      SUBB   A, 28h
+02C69  9528      SUBB   A, k
 02C6B  fd        MOV    R5, A
 02C6C  e4        CLR    A
 02C6D  9400      SUBB   A, #00h
 02C6F  fc        MOV    R4, A
 02C70  12dc8e    LCALL  sub_DC8E
-02C73  901405    MOV    DPTR, #1405h
+02C73  901405    MOV    DPTR, #line_dx
 02C76  12e3c0    LCALL  sub_E3C0
-02C79  9013fd    MOV    DPTR, #13FDh
+02C79  9013fd    MOV    DPTR, #line_y1
 02C7C  12e3a4    LCALL  sub_E3A4
 02C7F  12e449    LCALL  sub_E449
-02C82  901401    MOV    DPTR, #1401h
+02C82  901401    MOV    DPTR, #line_y2
 02C85  12e3a4    LCALL  sub_E3A4
 02C88  12da03    LCALL  sub_DA03
-02C8B  901f77    MOV    DPTR, #1F77h
+02C8B  901f77    MOV    DPTR, #line_slope
 02C8E  12e3c0    LCALL  sub_E3C0
-02C91  901f77    MOV    DPTR, #1F77h
+02C91  901f77    MOV    DPTR, #line_slope
 02C94  12e3a4    LCALL  sub_E3A4
 02C97  12e449    LCALL  sub_E449
-02C9A  901405    MOV    DPTR, #1405h
+02C9A  901405    MOV    DPTR, #line_dx
 02C9D  12e3a4    LCALL  sub_E3A4
 02CA0  12db8a    LCALL  sub_DB8A
-02CA3  901f77    MOV    DPTR, #1F77h
+02CA3  901f77    MOV    DPTR, #line_slope
 02CA6  12e3c0    LCALL  sub_E3C0
-02CA9  9013fd    MOV    DPTR, #13FDh
+02CA9  9013fd    MOV    DPTR, #line_y1
 02CAC  12e3a4    LCALL  sub_E3A4
-02CAF  901f71    MOV    DPTR, #1F71h
+02CAF  901f71    MOV    DPTR, #line_offset
 02CB2  12e3c0    LCALL  sub_E3C0
-02CB5  ac28      MOV    R4, 28h
+02CB5  ac28      MOV    R4, k
 02CB7  e4        CLR    A
 02CB8  12dc92    LCALL  sub_DC92
 02CBB  12e449    LCALL  sub_E449
-02CBE  901f77    MOV    DPTR, #1F77h
+02CBE  901f77    MOV    DPTR, #line_slope
 02CC1  12e3a4    LCALL  sub_E3A4
 02CC4  12db12    LCALL  sub_DB12
 02CC7  12e449    LCALL  sub_E449
-02CCA  901f71    MOV    DPTR, #1F71h
+02CCA  901f71    MOV    DPTR, #line_offset
 02CCD  12e3a4    LCALL  sub_E3A4
 02CD0  12da03    LCALL  sub_DA03
-02CD3  901f71    MOV    DPTR, #1F71h
+02CD3  901f71    MOV    DPTR, #line_offset
 02CD6  12e3c0    LCALL  sub_E3C0
-02CD9  852865    MOV    65h, 28h
+02CD9  852865    MOV    px, k
 L2CDC:
-02CDC  e565      MOV    A, 65h
+02CDC  e565      MOV    A, px
 02CDE  d3        SETB   C
 02CDF  9529      SUBB   A, j
 02CE1  5067      JNC    L2D4A
-02CE3  ac65      MOV    R4, 65h
+02CE3  ac65      MOV    R4, px
 02CE5  ec        MOV    A, R4
 02CE6  12dc92    LCALL  sub_DC92
 02CE9  12e449    LCALL  sub_E449
-02CEC  901f77    MOV    DPTR, #1F77h
+02CEC  901f77    MOV    DPTR, #line_slope
 02CEF  12e3a4    LCALL  sub_E3A4
 02CF2  12db12    LCALL  sub_DB12
 02CF5  12e449    LCALL  sub_E449
-02CF8  901f71    MOV    DPTR, #1F71h
+02CF8  901f71    MOV    DPTR, #line_offset
 02CFB  12e3a4    LCALL  sub_E3A4
 02CFE  12da07    LCALL  sub_DA07
-02D01  90140d    MOV    DPTR, #140Dh
+02D01  90140d    MOV    DPTR, #line_y
 02D04  12e3c0    LCALL  sub_E3C0
-02D07  90140d    MOV    DPTR, #140Dh
+02D07  90140d    MOV    DPTR, #line_y
 02D0A  12e3a4    LCALL  sub_E3A4
 02D0D  12dcc6    LCALL  sub_DCC6
 02D10  12c4de    LCALL  counts_to_y
-02D13  8f67      MOV    67h, R7
+02D13  8f67      MOV    py, R7
 L2D15:
-02D15  af65      MOV    R7, 65h
+02D15  af65      MOV    R7, px
 02D17  ef        MOV    A, R7
 02D18  33        RLC    A
 02D19  95e0      SUBB   A, ACC
@@ -6823,17 +6823,17 @@ L2D15:
 02D30  e0        MOVX   A, @DPTR
 02D31  ff        MOV    R7, A
 02D32  12c4de    LCALL  counts_to_y
-02D35  e567      MOV    A, 67h
+02D35  e567      MOV    A, py
 02D37  c3        CLR    C
 02D38  9f        SUBB   A, R7
 02D39  400b      JC     L2D46
-02D3B  af65      MOV    R7, 65h
-02D3D  ad67      MOV    R5, 67h
+02D3B  af65      MOV    R7, px
+02D3D  ad67      MOV    R5, py
 02D3F  12a91e    LCALL  pixel_set
-02D42  1567      DEC    67h
+02D42  1567      DEC    py
 02D44  80cf      SJMP   L2D15
 L2D46:
-02D46  0565      INC    65h
+02D46  0565      INC    px
 02D48  8092      SJMP   L2CDC
 L2D4A:
 02D4A  052a      INC    i
@@ -6866,15 +6866,15 @@ state_nuclide_ident:
 02D7A  7003      JNZ    L2D7F
 02D7C  022fa8    LJMP   L2FA8
 L2D7F:
-02D7F  755a00    MOV    5Ah, #00h
+02D7F  755a00    MOV    n1, #00h
 02D82  755b11    MOV    5Bh, #11h
 02D85  e4        CLR    A
-02D86  f562      MOV    62h, A
+02D86  f562      MOV    n4, A
 L2D88:
 02D88  7400      MOV    A, #00h
 02D8A  255b      ADD    A, 5Bh
 02D8C  f582      MOV    DPL, A
-02D8E  e55a      MOV    A, 5Ah
+02D8E  e55a      MOV    A, n1
 02D90  34e0      ADDC   A, #E0h
 02D92  f583      MOV    DPH, A
 02D94  e0        MOVX   A, @DPTR
@@ -6883,10 +6883,10 @@ L2D88:
 02D98  022fa8    LJMP   L2FA8
 L2D9B:
 02D9B  e4        CLR    A
-02D9C  f55e      MOV    5Eh, A
+02D9C  f55e      MOV    n3, A
 02D9E  f55f      MOV    5Fh, A
-02DA0  f528      MOV    28h, A
-02DA2  901f50    MOV    DPTR, #1F50h
+02DA0  f528      MOV    k, A
+02DA2  901f50    MOV    DPTR, #must_have_ok
 02DA5  04        INC    A
 02DA6  f0        MOVX   @DPTR, A
 02DA7  e4        CLR    A
@@ -6903,7 +6903,7 @@ L2DB4:
 02DB9  a4        MUL    AB
 02DBA  255b      ADD    A, 5Bh
 02DBC  f582      MOV    DPL, A
-02DBE  e55a      MOV    A, 5Ah
+02DBE  e55a      MOV    A, n1
 02DC0  35f0      ADDC   A, B
 02DC2  f583      MOV    DPH, A
 02DC4  e582      MOV    A, DPL
@@ -6926,19 +6926,19 @@ L2DDB:
 02DDD  6480      XRL    A, #80h
 02DDF  9480      SUBB   A, #80h
 02DE1  500d      JNC    L2DF0
-02DE3  9020cd    MOV    DPTR, #20CDh
+02DE3  9020cd    MOV    DPTR, #line_sign
 02DE6  74ff      MOV    A, #FFh
 02DE8  f0        MOVX   @DPTR, A
 02DE9  e4        CLR    A
-02DEA  901f50    MOV    DPTR, #1F50h
+02DEA  901f50    MOV    DPTR, #must_have_ok
 02DED  f0        MOVX   @DPTR, A
 02DEE  8006      SJMP   L2DF6
 L2DF0:
-02DF0  9020cd    MOV    DPTR, #20CDh
+02DF0  9020cd    MOV    DPTR, #line_sign
 02DF3  7401      MOV    A, #01h
 02DF5  f0        MOVX   @DPTR, A
 L2DF6:
-02DF6  9020cd    MOV    DPTR, #20CDh
+02DF6  9020cd    MOV    DPTR, #line_sign
 02DF9  e0        MOVX   A, @DPTR
 02DFA  ff        MOV    R7, A
 02DFB  33        RLC    A
@@ -6969,7 +6969,7 @@ L2E16:
 02E24  022ebd    LJMP   L2EBD
 L2E27:
 02E27  74cc      MOV    A, #CCh
-02E29  2528      ADD    A, 28h
+02E29  2528      ADD    A, k
 02E2B  f582      MOV    DPL, A
 02E2D  e4        CLR    A
 02E2E  341c      ADDC   A, #1Ch
@@ -7018,26 +7018,26 @@ L2E27:
 02E7E  6002      JZ     L2E82
 02E80  503b      JNC    L2EBD
 L2E82:
-02E82  9020cd    MOV    DPTR, #20CDh
+02E82  9020cd    MOV    DPTR, #line_sign
 02E85  e0        MOVX   A, @DPTR
 02E86  b4ff06    CJNE   A, #FFh, L2E8F
-02E89  901f50    MOV    DPTR, #1F50h
+02E89  901f50    MOV    DPTR, #must_have_ok
 02E8C  7401      MOV    A, #01h
 02E8E  f0        MOVX   @DPTR, A
 L2E8F:
 02E8F  74cc      MOV    A, #CCh
-02E91  2528      ADD    A, 28h
+02E91  2528      ADD    A, k
 02E93  f582      MOV    DPL, A
 02E95  e4        CLR    A
 02E96  341c      ADDC   A, #1Ch
 02E98  f583      MOV    DPH, A
 02E9A  e52a      MOV    A, i
 02E9C  f0        MOVX   @DPTR, A
-02E9D  0528      INC    28h
+02E9D  0528      INC    k
 02E9F  7401      MOV    A, #01h
 02EA1  255b      ADD    A, 5Bh
 02EA3  f582      MOV    DPL, A
-02EA5  e55a      MOV    A, 5Ah
+02EA5  e55a      MOV    A, n1
 02EA7  34e0      ADDC   A, #E0h
 02EA9  f583      MOV    DPH, A
 02EAB  e0        MOVX   A, @DPTR
@@ -7049,7 +7049,7 @@ L2E8F:
 02EB3  055f      INC    5Fh
 02EB5  e55f      MOV    A, 5Fh
 02EB7  7002      JNZ    L2EBB
-02EB9  055e      INC    5Eh
+02EB9  055e      INC    n3
 L2EBB:
 02EBB  8005      SJMP   L2EC2
 L2EBD:
@@ -7062,7 +7062,7 @@ L2EC7:
 02EC7  7400      MOV    A, #00h
 02EC9  255b      ADD    A, 5Bh
 02ECB  f582      MOV    DPL, A
-02ECD  e55a      MOV    A, 5Ah
+02ECD  e55a      MOV    A, n1
 02ECF  34e0      ADDC   A, #E0h
 02ED1  f583      MOV    DPH, A
 02ED3  e0        MOVX   A, @DPTR
@@ -7070,12 +7070,12 @@ L2EC7:
 02ED5  c3        CLR    C
 02ED6  e55f      MOV    A, 5Fh
 02ED8  9f        SUBB   A, R7
-02ED9  e55e      MOV    A, 5Eh
+02ED9  e55e      MOV    A, n3
 02EDB  9400      SUBB   A, #00h
 02EDD  5003      JNC    L2EE2
 02EDF  022f9a    LJMP   L2F9A
 L2EE2:
-02EE2  901f50    MOV    DPTR, #1F50h
+02EE2  901f50    MOV    DPTR, #must_have_ok
 02EE5  e0        MOVX   A, @DPTR
 02EE6  7003      JNZ    L2EEB
 02EE8  022f9a    LJMP   L2F9A
@@ -7096,7 +7096,7 @@ L2EEB:
 L2F06:
 02F06  e52a      MOV    A, i
 02F08  c3        CLR    C
-02F09  9528      SUBB   A, 28h
+02F09  9528      SUBB   A, k
 02F0B  505d      JNC    L2F6A
 02F0D  74cc      MOV    A, #CCh
 02F0F  252a      ADD    A, i
@@ -7175,7 +7175,7 @@ L2F6A:
 02F8F  ee        MOV    A, R6
 02F90  3421      ADDC   A, #21h
 02F92  f583      MOV    DPH, A
-02F94  e55a      MOV    A, 5Ah
+02F94  e55a      MOV    A, n1
 02F96  f0        MOVX   @DPTR, A
 02F97  a3        INC    DPTR
 02F98  ed        MOV    A, R5
@@ -7185,8 +7185,8 @@ L2F9A:
 02F9C  255b      ADD    A, 5Bh
 02F9E  f55b      MOV    5Bh, A
 02FA0  e4        CLR    A
-02FA1  355a      ADDC   A, 5Ah
-02FA3  f55a      MOV    5Ah, A
+02FA1  355a      ADDC   A, n1
+02FA3  f55a      MOV    n1, A
 02FA5  022d88    LJMP   L2D88
 L2FA8:
 02FA8  900004    MOV    DPTR, #nuclide_count
@@ -7297,7 +7297,7 @@ L3017:
 0305E  f0        MOVX   @DPTR, A
 L305F:
 0305F  e4        CLR    A
-03060  f528      MOV    28h, A
+03060  f528      MOV    k, A
 03062  752a01    MOV    i, #01h
 L3065:
 03065  900004    MOV    DPTR, #nuclide_count
@@ -7342,7 +7342,7 @@ L3073:
 030AB  12e3a4    LCALL  sub_E3A4
 030AE  12dc39    LCALL  sub_DC39
 030B1  5039      JNC    L30EC
-030B3  752801    MOV    28h, #01h
+030B3  752801    MOV    k, #01h
 030B6  74b3      MOV    A, #B3h
 030B8  252a      ADD    A, i
 030BA  f582      MOV    DPL, A
@@ -7379,13 +7379,13 @@ L30EC:
 030EC  052a      INC    i
 030EE  023065    LJMP   L3065
 L30F1:
-030F1  e528      MOV    A, 28h
+030F1  e528      MOV    A, k
 030F3  6003      JZ     L30F8
 030F5  02305f    LJMP   L305F
 L30F8:
-030F8  9021f2    MOV    DPTR, #21F2h
+030F8  9021f2    MOV    DPTR, #list_next
 030FB  f0        MOVX   @DPTR, A
-030FC  9020ff    MOV    DPTR, #20FFh
+030FC  9020ff    MOV    DPTR, #list_page
 030FF  f0        MOVX   @DPTR, A
 03100  900004    MOV    DPTR, #nuclide_count
 03103  e0        MOVX   A, @DPTR
@@ -7396,7 +7396,7 @@ L30F8:
 03108  5021      JNC    L312B
 0310A  901f3c    MOV    DPTR, #next_state
 0310D  e0        MOVX   A, @DPTR
-0310E  902188    MOV    DPTR, #2188h
+0310E  902188    MOV    DPTR, #list_return
 03111  f0        MOVX   @DPTR, A
 03112  901f3d    MOV    DPTR, #1F3Dh
 03115  e0        MOVX   A, @DPTR
@@ -7459,11 +7459,11 @@ L315D:
 03178  052a      INC    i
 0317A  80e1      SJMP   L315D
 L317C:
-0317C  752808    MOV    28h, #08h
+0317C  752808    MOV    k, #08h
 0317F  e4        CLR    A
 03180  f52a      MOV    i, A
 L3182:
-03182  9021f2    MOV    DPTR, #21F2h
+03182  9021f2    MOV    DPTR, #list_next
 03185  e0        MOVX   A, @DPTR
 03186  24b4      ADD    A, #B4h
 03188  f582      MOV    DPL, A
@@ -7485,7 +7485,7 @@ L3182:
 031A0  f4        CPL    A
 031A1  4c        ORL    A, R4
 031A2  7037      JNZ    L31DB
-031A4  e528      MOV    A, 28h
+031A4  e528      MOV    A, k
 031A6  7c00      MOV    R4, #00h
 031A8  2400      ADD    A, #00h
 031AA  f9        MOV    R1, A
@@ -7518,7 +7518,7 @@ L3182:
 L31DB:
 031DB  7e00      MOV    R6, #00h
 031DD  7400      MOV    A, #00h
-031DF  2528      ADD    A, 28h
+031DF  2528      ADD    A, k
 031E1  f9        MOV    R1, A
 031E2  ee        MOV    A, R6
 031E3  34f0      ADDC   A, #F0h
@@ -7536,7 +7536,7 @@ L31DB:
 031F8  a3        INC    DPTR
 031F9  7402      MOV    A, #02h
 031FB  f0        MOVX   @DPTR, A
-031FC  9021f2    MOV    DPTR, #21F2h
+031FC  9021f2    MOV    DPTR, #list_next
 031FF  e0        MOVX   A, @DPTR
 03200  24b4      ADD    A, #B4h
 03202  f582      MOV    DPL, A
@@ -7586,10 +7586,10 @@ L31DB:
 03249  12e82a    LCALL  sprintf
 L324C:
 0324C  741d      MOV    A, #1Dh
-0324E  2528      ADD    A, 28h
-03250  f528      MOV    28h, A
+0324E  2528      ADD    A, k
+03250  f528      MOV    k, A
 03252  052a      INC    i
-03254  9021f2    MOV    DPTR, #21F2h
+03254  9021f2    MOV    DPTR, #list_next
 03257  e0        MOVX   A, @DPTR
 03258  04        INC    A
 03259  f0        MOVX   @DPTR, A
@@ -7599,7 +7599,7 @@ L324C:
 03260  900004    MOV    DPTR, #nuclide_count
 03263  e0        MOVX   A, @DPTR
 03264  ff        MOV    R7, A
-03265  9021f2    MOV    DPTR, #21F2h
+03265  9021f2    MOV    DPTR, #list_next
 03268  e0        MOVX   A, @DPTR
 03269  6f        XRL    A, R7
 0326A  6003      JZ     L326F
@@ -7610,7 +7610,7 @@ L326F:
 03272  90f003    MOV    DPTR, #F003h
 03275  f0        MOVX   @DPTR, A
 03276  74ff      MOV    A, #FFh
-03278  2528      ADD    A, 28h
+03278  2528      ADD    A, k
 0327A  f582      MOV    DPL, A
 0327C  e4        CLR    A
 0327D  34ef      ADDC   A, #EFh
@@ -7620,13 +7620,13 @@ L326F:
 03284  900004    MOV    DPTR, #nuclide_count
 03287  e0        MOVX   A, @DPTR
 03288  ff        MOV    R7, A
-03289  9021f2    MOV    DPTR, #21F2h
+03289  9021f2    MOV    DPTR, #list_next
 0328C  e0        MOVX   A, @DPTR
 0328D  6f        XRL    A, R7
 0328E  7055      JNZ    L32E5
 03290  fe        MOV    R6, A
 03291  7400      MOV    A, #00h
-03293  2528      ADD    A, 28h
+03293  2528      ADD    A, k
 03295  f9        MOV    R1, A
 03296  ee        MOV    A, R6
 03297  34f0      ADDC   A, #F0h
@@ -7642,11 +7642,11 @@ L326F:
 032A7  740a      MOV    A, #0Ah
 032A9  f0        MOVX   @DPTR, A
 032AA  12e82a    LCALL  sprintf
-032AD  902188    MOV    DPTR, #2188h
+032AD  902188    MOV    DPTR, #list_return
 032B0  e0        MOVX   A, @DPTR
 032B1  ff        MOV    R7, A
 032B2  7411      MOV    A, #11h
-032B4  2528      ADD    A, 28h
+032B4  2528      ADD    A, k
 032B6  f582      MOV    DPL, A
 032B8  e4        CLR    A
 032B9  34f0      ADDC   A, #F0h
@@ -7657,7 +7657,7 @@ L326F:
 032C2  e0        MOVX   A, @DPTR
 032C3  ff        MOV    R7, A
 032C4  7412      MOV    A, #12h
-032C6  2528      ADD    A, 28h
+032C6  2528      ADD    A, k
 032C8  f582      MOV    DPL, A
 032CA  e4        CLR    A
 032CB  34f0      ADDC   A, #F0h
@@ -7668,7 +7668,7 @@ L326F:
 032D4  e0        MOVX   A, @DPTR
 032D5  ff        MOV    R7, A
 032D6  7413      MOV    A, #13h
-032D8  2528      ADD    A, 28h
+032D8  2528      ADD    A, k
 032DA  f582      MOV    DPL, A
 032DC  e4        CLR    A
 032DD  34f0      ADDC   A, #F0h
@@ -7679,7 +7679,7 @@ L326F:
 L32E5:
 032E5  7e00      MOV    R6, #00h
 032E7  7400      MOV    A, #00h
-032E9  2528      ADD    A, 28h
+032E9  2528      ADD    A, k
 032EB  f9        MOV    R1, A
 032EC  ee        MOV    A, R6
 032ED  34f0      ADDC   A, #F0h
@@ -7695,7 +7695,7 @@ L32E5:
 032FD  7411      MOV    A, #11h
 032FF  f0        MOVX   @DPTR, A
 03300  12e82a    LCALL  sprintf
-03303  9021a9    MOV    DPTR, #21A9h
+03303  9021a9    MOV    DPTR, #word1
 03306  7431      MOV    A, #31h
 03308  f0        MOVX   @DPTR, A
 03309  a3        INC    DPTR
@@ -7704,7 +7704,7 @@ L32E5:
 0330D  7b02      MOV    R3, #02h
 0330F  7a21      MOV    R2, #21h
 03311  79a9      MOV    R1, #A9h
-03313  902130    MOV    DPTR, #2130h
+03313  902130    MOV    DPTR, #ptr1
 03316  eb        MOV    A, R3
 03317  f0        MOVX   @DPTR, A
 03318  a3        INC    DPTR
@@ -7716,7 +7716,7 @@ L32E5:
 0331E  12e037    LCALL  sub_E037
 03321  ff        MOV    R7, A
 03322  7412      MOV    A, #12h
-03324  2528      ADD    A, 28h
+03324  2528      ADD    A, k
 03326  f582      MOV    DPL, A
 03328  e4        CLR    A
 03329  34f0      ADDC   A, #F0h
@@ -7727,7 +7727,7 @@ L32E5:
 03332  12e052    LCALL  sub_E052
 03335  ff        MOV    R7, A
 03336  7413      MOV    A, #13h
-03338  2528      ADD    A, 28h
+03338  2528      ADD    A, k
 0333A  f582      MOV    DPL, A
 0333C  e4        CLR    A
 0333D  34f0      ADDC   A, #F0h
@@ -7735,7 +7735,7 @@ L32E5:
 03341  ef        MOV    A, R7
 03342  f0        MOVX   @DPTR, A
 03343  7411      MOV    A, #11h
-03345  2528      ADD    A, 28h
+03345  2528      ADD    A, k
 03347  f582      MOV    DPL, A
 03349  e4        CLR    A
 0334A  34f0      ADDC   A, #F0h
@@ -7743,7 +7743,7 @@ L32E5:
 0334E  7445      MOV    A, #45h
 03350  f0        MOVX   @DPTR, A
 L3351:
-03351  9020ff    MOV    DPTR, #20FFh
+03351  9020ff    MOV    DPTR, #list_page
 03354  e0        MOVX   A, @DPTR
 03355  04        INC    A
 03356  f0        MOVX   @DPTR, A
@@ -7770,7 +7770,7 @@ L3351:
 
 ; ---- state_library_page ----
 state_library_page:
-03378  9020ff    MOV    DPTR, #20FFh
+03378  9020ff    MOV    DPTR, #list_page
 0337B  e0        MOVX   A, @DPTR
 0337C  14        DEC    A
 0337D  75f006    MOV    B, #06h
@@ -7798,7 +7798,7 @@ state_library_page:
 033A1  74e0      MOV    A, #E0h
 033A3  3e        ADDC   A, R6
 033A4  fa        MOV    R2, A
-033A5  9021ac    MOV    DPTR, #21ACh
+033A5  9021ac    MOV    DPTR, #ptr2
 033A8  7402      MOV    A, #02h
 033AA  f0        MOVX   @DPTR, A
 033AB  a3        INC    DPTR
@@ -7846,7 +7846,7 @@ L33DC:
 033ED  a3        INC    DPTR
 033EE  7418      MOV    A, #18h
 033F0  f0        MOVX   @DPTR, A
-033F1  9021ac    MOV    DPTR, #21ACh
+033F1  9021ac    MOV    DPTR, #ptr2
 033F4  e0        MOVX   A, @DPTR
 033F5  fb        MOV    R3, A
 033F6  a3        INC    DPTR
@@ -7868,7 +7868,7 @@ L33DC:
 03409  a3        INC    DPTR
 0340A  e9        MOV    A, R1
 0340B  f0        MOVX   @DPTR, A
-0340C  9021ac    MOV    DPTR, #21ACh
+0340C  9021ac    MOV    DPTR, #ptr2
 0340F  e0        MOVX   A, @DPTR
 03410  a3        INC    DPTR
 03411  e0        MOVX   A, @DPTR
@@ -7891,7 +7891,7 @@ L33DC:
 03432  7a24      MOV    R2, #24h
 03434  7917      MOV    R1, #17h
 03436  12aa31    LCALL  print
-03439  752805    MOV    28h, #05h
+03439  752805    MOV    k, #05h
 0343C  e4        CLR    A
 0343D  f52a      MOV    i, A
 L343F:
@@ -7901,7 +7901,7 @@ L343F:
 03444  4003      JC     L3449
 03446  0235b1    LJMP   L35B1
 L3449:
-03449  9021ac    MOV    DPTR, #21ACh
+03449  9021ac    MOV    DPTR, #ptr2
 0344C  e0        MOVX   A, @DPTR
 0344D  fb        MOV    R3, A
 0344E  a3        INC    DPTR
@@ -7910,7 +7910,7 @@ L3449:
 03451  a3        INC    DPTR
 03452  e0        MOVX   A, @DPTR
 03453  f9        MOV    R1, A
-03454  900002    MOV    DPTR, #0002h
+03454  900002    MOV    DPTR, #sp_saved
 03457  75f002    MOV    B, #02h
 0345A  e52a      MOV    A, i
 0345C  12e3fd    LCALL  sub_E3FD
@@ -7926,16 +7926,16 @@ L346B:
 0346D  6480      XRL    A, #80h
 0346F  9480      SUBB   A, #80h
 03471  5008      JNC    L347B
-03473  9020cd    MOV    DPTR, #20CDh
+03473  9020cd    MOV    DPTR, #line_sign
 03476  74ff      MOV    A, #FFh
 03478  f0        MOVX   @DPTR, A
 03479  8006      SJMP   L3481
 L347B:
-0347B  9020cd    MOV    DPTR, #20CDh
+0347B  9020cd    MOV    DPTR, #line_sign
 0347E  7401      MOV    A, #01h
 03480  f0        MOVX   @DPTR, A
 L3481:
-03481  9020cd    MOV    DPTR, #20CDh
+03481  9020cd    MOV    DPTR, #line_sign
 03484  e0        MOVX   A, @DPTR
 03485  ff        MOV    R7, A
 03486  33        RLC    A
@@ -7943,7 +7943,7 @@ L3481:
 03489  fe        MOV    R6, A
 0348A  12e0dd    LCALL  sub_E0DD
 0348D  124af6    LCALL  energy_window
-03490  75623f    MOV    62h, #3Fh
+03490  75623f    MOV    n4, #3Fh
 03493  e4        CLR    A
 03494  f529      MOV    j, A
 L3496:
@@ -7996,8 +7996,8 @@ L3496:
 034EB  6002      JZ     L34EF
 034ED  5008      JNC    L34F7
 L34EF:
-034EF  75622a    MOV    62h, #2Ah
-034F2  852965    MOV    65h, j
+034EF  75622a    MOV    n4, #2Ah
+034F2  852965    MOV    px, j
 034F5  8004      SJMP   L34FB
 L34F7:
 034F7  0529      INC    j
@@ -8005,7 +8005,7 @@ L34F7:
 L34FB:
 034FB  e4        CLR    A
 034FC  ff        MOV    R7, A
-034FD  ad28      MOV    R5, 28h
+034FD  ad28      MOV    R5, k
 034FF  12a8e7    LCALL  text_pos
 03502  903e4d    MOV    DPTR, #3E4Dh
 03505  7405      MOV    A, #05h
@@ -8017,9 +8017,9 @@ L34FB:
 0350D  7425      MOV    A, #25h
 0350F  f0        MOVX   @DPTR, A
 03510  a3        INC    DPTR
-03511  e562      MOV    A, 62h
+03511  e562      MOV    A, n4
 03513  f0        MOVX   @DPTR, A
-03514  9021ac    MOV    DPTR, #21ACh
+03514  9021ac    MOV    DPTR, #ptr2
 03517  e0        MOVX   A, @DPTR
 03518  fb        MOV    R3, A
 03519  a3        INC    DPTR
@@ -8028,14 +8028,14 @@ L34FB:
 0351C  a3        INC    DPTR
 0351D  e0        MOVX   A, @DPTR
 0351E  f9        MOV    R1, A
-0351F  900002    MOV    DPTR, #0002h
+0351F  900002    MOV    DPTR, #sp_saved
 03522  75f002    MOV    B, #02h
 03525  e52a      MOV    A, i
 03527  12e3fd    LCALL  sub_E3FD
 0352A  12e1c9    LCALL  sub_E1C9
 0352D  fd        MOV    R5, A
 0352E  acf0      MOV    R4, B
-03530  9020cd    MOV    DPTR, #20CDh
+03530  9020cd    MOV    DPTR, #line_sign
 03533  e0        MOVX   A, @DPTR
 03534  ff        MOV    R7, A
 03535  33        RLC    A
@@ -8056,10 +8056,10 @@ L34FB:
 0354F  7a24      MOV    R2, #24h
 03551  7917      MOV    R1, #17h
 03553  12aa31    LCALL  print
-03556  e562      MOV    A, 62h
+03556  e562      MOV    A, n4
 03558  642a      XRL    A, #2Ah
 0355A  704c      JNZ    L35A8
-0355C  af65      MOV    R7, 65h
+0355C  af65      MOV    R7, px
 0355E  ef        MOV    A, R7
 0355F  33        RLC    A
 03560  95e0      SUBB   A, ACC
@@ -8084,7 +8084,7 @@ L3566:
 0357B  7a24      MOV    R2, #24h
 0357D  7917      MOV    R1, #17h
 0357F  12aa31    LCALL  print
-03582  af65      MOV    R7, 65h
+03582  af65      MOV    R7, px
 03584  ef        MOV    A, R7
 03585  33        RLC    A
 03586  95e0      SUBB   A, ACC
@@ -8110,8 +8110,8 @@ L358C:
 035A3  7917      MOV    R1, #17h
 035A5  12aa31    LCALL  print
 L35A8:
-035A8  0528      INC    28h
-035AA  0528      INC    28h
+035A8  0528      INC    k
+035AA  0528      INC    k
 035AC  052a      INC    i
 035AE  02343f    LJMP   L343F
 L35B1:
@@ -8126,7 +8126,7 @@ L35B1:
 035C1  8005      SJMP   L35C8
 L35C3:
 035C3  7f01      MOV    R7, #01h
-035C5  123624    LCALL  sub_3624
+035C5  123624    LCALL  peak_table
 L35C8:
 035C8  7fb2      MOV    R7, #B2h
 035CA  1285d8    LCALL  wait_key
@@ -8158,7 +8158,7 @@ state_peak_analysis:
 035FC  6007      JZ     L3605
 035FE  e4        CLR    A
 035FF  ff        MOV    R7, A
-03600  123624    LCALL  sub_3624
+03600  123624    LCALL  peak_table
 03603  8010      SJMP   L3615
 L3605:
 03605  7f04      MOV    R7, #04h
@@ -8177,10 +8177,10 @@ L3615:
 03620  129f3d    LCALL  goto_state
 03623  22        RET    
 
-; ---- sub_3624 ----
+; ---- peak_table ----  R7 = 1: only peaks no nuclide has used
 ; called from 35C5 3600
-sub_3624:
-03624  903e28    MOV    DPTR, #3E28h
+peak_table:
+03624  903e28    MOV    DPTR, #only_unused
 03627  ef        MOV    A, R7
 03628  f0        MOVX   @DPTR, A
 03629  e4        CLR    A
@@ -8192,12 +8192,12 @@ sub_3624:
 03634  79e5      MOV    R1, #E5h
 03636  12aa31    LCALL  print
 03639  e4        CLR    A
-0363A  903e29    MOV    DPTR, #3E29h
+0363A  903e29    MOV    DPTR, #peak_no
 0363D  f0        MOVX   @DPTR, A
 0363E  a3        INC    DPTR
 0363F  f0        MOVX   @DPTR, A
 L3640:
-03640  903e28    MOV    DPTR, #3E28h
+03640  903e28    MOV    DPTR, #only_unused
 03643  e0        MOVX   A, @DPTR
 03644  6011      JZ     L3657
 03646  a3        INC    DPTR
@@ -8211,7 +8211,7 @@ L3640:
 03652  6003      JZ     L3657
 03654  023730    LJMP   L3730
 L3657:
-03657  903e2a    MOV    DPTR, #3E2Ah
+03657  903e2a    MOV    DPTR, #peak_line
 0365A  e0        MOVX   A, @DPTR
 0365B  d3        SETB   C
 0365C  9405      SUBB   A, #05h
@@ -8239,7 +8239,7 @@ L3657:
 L368A:
 0368A  e4        CLR    A
 0368B  ff        MOV    R7, A
-0368C  903e2a    MOV    DPTR, #3E2Ah
+0368C  903e2a    MOV    DPTR, #peak_line
 0368F  e0        MOVX   A, @DPTR
 03690  25e0      ADD    A, ACC
 03692  2404      ADD    A, #04h
@@ -8254,7 +8254,7 @@ L368A:
 036A2  a3        INC    DPTR
 036A3  743e      MOV    A, #3Eh
 036A5  f0        MOVX   @DPTR, A
-036A6  903e29    MOV    DPTR, #3E29h
+036A6  903e29    MOV    DPTR, #peak_no
 036A9  e0        MOVX   A, @DPTR
 036AA  25e0      ADD    A, ACC
 036AC  25e0      ADD    A, ACC
@@ -8275,13 +8275,13 @@ L368A:
 036CD  7917      MOV    R1, #17h
 036CF  12aa31    LCALL  print
 036D2  7f05      MOV    R7, #05h
-036D4  903e2a    MOV    DPTR, #3E2Ah
+036D4  903e2a    MOV    DPTR, #peak_line
 036D7  e0        MOVX   A, @DPTR
 036D8  25e0      ADD    A, ACC
 036DA  2404      ADD    A, #04h
 036DC  fd        MOV    R5, A
 036DD  12a8e7    LCALL  text_pos
-036E0  903e29    MOV    DPTR, #3E29h
+036E0  903e29    MOV    DPTR, #peak_no
 036E3  e0        MOVX   A, @DPTR
 036E4  75f004    MOV    B, #04h
 036E7  a4        MUL    AB
@@ -8297,13 +8297,13 @@ L368A:
 036F9  7917      MOV    R1, #17h
 036FB  12aa31    LCALL  print
 036FE  7f09      MOV    R7, #09h
-03700  903e2a    MOV    DPTR, #3E2Ah
+03700  903e2a    MOV    DPTR, #peak_line
 03703  e0        MOVX   A, @DPTR
 03704  25e0      ADD    A, ACC
 03706  2404      ADD    A, #04h
 03708  fd        MOV    R5, A
 03709  12a8e7    LCALL  text_pos
-0370C  903e29    MOV    DPTR, #3E29h
+0370C  903e29    MOV    DPTR, #peak_no
 0370F  e0        MOVX   A, @DPTR
 03710  75f004    MOV    B, #04h
 03713  a4        MUL    AB
@@ -8318,7 +8318,7 @@ L368A:
 03723  7a24      MOV    R2, #24h
 03725  7917      MOV    R1, #17h
 03727  12aa31    LCALL  print
-0372A  903e2a    MOV    DPTR, #3E2Ah
+0372A  903e2a    MOV    DPTR, #peak_line
 0372D  e0        MOVX   A, @DPTR
 0372E  04        INC    A
 0372F  f0        MOVX   @DPTR, A
@@ -8326,7 +8326,7 @@ L3730:
 03730  900003    MOV    DPTR, #peak_count
 03733  e0        MOVX   A, @DPTR
 03734  ff        MOV    R7, A
-03735  903e29    MOV    DPTR, #3E29h
+03735  903e29    MOV    DPTR, #peak_no
 03738  e0        MOVX   A, @DPTR
 03739  04        INC    A
 0373A  f0        MOVX   @DPTR, A
@@ -8337,9 +8337,9 @@ L3730:
 L3742:
 03742  22        RET    
 
-; ---- sub_3743 ----
+; ---- spectrum_send ----  build and send one 230h byte record
 ; called from 1BDF 388F
-sub_3743:
+spectrum_send:
 03743  12a185    LCALL  com_on
 03746  124bf2    LCALL  store_times
 03749  7f41      MOV    R7, #41h
@@ -8349,7 +8349,7 @@ sub_3743:
 03752  7b02      MOV    R3, #02h
 03754  7a21      MOV    R2, #21h
 03756  79f4      MOV    R1, #F4h
-03758  902130    MOV    DPTR, #2130h
+03758  902130    MOV    DPTR, #ptr1
 0375B  eb        MOV    A, R3
 0375C  f0        MOVX   @DPTR, A
 0375D  a3        INC    DPTR
@@ -8369,7 +8369,7 @@ sub_3743:
 03771  ff        MOV    R7, A
 03772  9014ca    MOV    DPTR, #checksum
 03775  f0        MOVX   @DPTR, A
-03776  900002    MOV    DPTR, #0002h
+03776  900002    MOV    DPTR, #sp_saved
 03779  12e052    LCALL  sub_E052
 0377C  fd        MOV    R5, A
 0377D  6f        XRL    A, R7
@@ -8400,20 +8400,20 @@ sub_3743:
 037AA  a3        INC    DPTR
 037AB  ec        MOV    A, R4
 037AC  f0        MOVX   @DPTR, A
-037AD  755e00    MOV    5Eh, #00h
+037AD  755e00    MOV    n3, #00h
 037B0  755f33    MOV    5Fh, #33h
-037B3  755a00    MOV    5Ah, #00h
+037B3  755a00    MOV    n1, #00h
 037B6  755b02    MOV    5Bh, #02h
 L37B9:
 037B9  c3        CLR    C
-037BA  e55a      MOV    A, 5Ah
+037BA  e55a      MOV    A, n1
 037BC  6480      XRL    A, #80h
 037BE  9481      SUBB   A, #81h
 037C0  5070      JNC    L3832
 037C2  e55b      MOV    A, 5Bh
 037C4  25e0      ADD    A, ACC
 037C6  ff        MOV    R7, A
-037C7  e55a      MOV    A, 5Ah
+037C7  e55a      MOV    A, n1
 037C9  33        RLC    A
 037CA  fe        MOV    R6, A
 037CB  7405      MOV    A, #05h
@@ -8423,7 +8423,7 @@ L37B9:
 037D1  3e        ADDC   A, R6
 037D2  fa        MOV    R2, A
 037D3  7b02      MOV    R3, #02h
-037D5  902130    MOV    DPTR, #2130h
+037D5  902130    MOV    DPTR, #ptr1
 037D8  eb        MOV    A, R3
 037D9  f0        MOVX   @DPTR, A
 037DA  a3        INC    DPTR
@@ -8451,7 +8451,7 @@ L37B9:
 037FC  7405      MOV    A, #05h
 037FE  255f      ADD    A, 5Fh
 03800  f582      MOV    DPL, A
-03802  e55e      MOV    A, 5Eh
+03802  e55e      MOV    A, n3
 03804  341d      ADDC   A, #1Dh
 03806  f583      MOV    DPH, A
 03808  ee        MOV    A, R6
@@ -8459,12 +8459,12 @@ L37B9:
 0380A  055f      INC    5Fh
 0380C  e55f      MOV    A, 5Fh
 0380E  7002      JNZ    L3812
-03810  055e      INC    5Eh
+03810  055e      INC    n3
 L3812:
 03812  7405      MOV    A, #05h
 03814  255f      ADD    A, 5Fh
 03816  f582      MOV    DPL, A
-03818  e55e      MOV    A, 5Eh
+03818  e55e      MOV    A, n3
 0381A  341d      ADDC   A, #1Dh
 0381C  f583      MOV    DPH, A
 0381E  ed        MOV    A, R5
@@ -8472,18 +8472,18 @@ L3812:
 03820  055f      INC    5Fh
 03822  e55f      MOV    A, 5Fh
 03824  7002      JNZ    L3828
-03826  055e      INC    5Eh
+03826  055e      INC    n3
 L3828:
 03828  055b      INC    5Bh
 0382A  e55b      MOV    A, 5Bh
 0382C  7002      JNZ    L3830
-0382E  055a      INC    5Ah
+0382E  055a      INC    n1
 L3830:
 03830  8087      SJMP   L37B9
 L3832:
 03832  9014ca    MOV    DPTR, #checksum
 03835  e0        MOVX   A, @DPTR
-03836  901f34    MOV    DPTR, #1F34h
+03836  901f34    MOV    DPTR, #out_checksum
 03839  f0        MOVX   @DPTR, A
 0383A  7b02      MOV    R3, #02h
 0383C  7a1d      MOV    R2, #1Dh
@@ -8528,16 +8528,16 @@ state_output_spectrum:
 03887  12a0f3    LCALL  key_flush
 0388A  7f33      MOV    R7, #33h
 0388C  1285d8    LCALL  wait_key
-0388F  123743    LCALL  sub_3743
+0388F  123743    LCALL  spectrum_send
 03892  7b02      MOV    R3, #02h
 03894  7a1f      MOV    R2, #1Fh
 03896  793c      MOV    R1, #3Ch
 03898  129f3d    LCALL  goto_state
 0389B  22        RET    
 
-; ---- sub_389C ----
+; ---- spectrum_store ----  write one record to the store
 ; called from 1BBE 3ABB
-sub_389C:
+spectrum_store:
 0389C  9021b3    MOV    DPTR, #rec_count
 0389F  e0        MOVX   A, @DPTR
 038A0  fe        MOV    R6, A
@@ -8570,7 +8570,7 @@ sub_389C:
 038C7  124bf2    LCALL  store_times
 038CA  7f41      MOV    R7, #41h
 038CC  128b3a    LCALL  header_store
-038CF  9021ac    MOV    DPTR, #21ACh
+038CF  9021ac    MOV    DPTR, #ptr2
 038D2  7402      MOV    A, #02h
 038D4  f0        MOVX   @DPTR, A
 038D5  a3        INC    DPTR
@@ -8591,7 +8591,7 @@ sub_389C:
 038ED  c003      PUSH   03h
 038EF  c002      PUSH   02h
 038F1  c001      PUSH   01h
-038F3  9021ac    MOV    DPTR, #21ACh
+038F3  9021ac    MOV    DPTR, #ptr2
 038F6  e0        MOVX   A, @DPTR
 038F7  fb        MOV    R3, A
 038F8  a3        INC    DPTR
@@ -8619,7 +8619,7 @@ sub_389C:
 0391E  c003      PUSH   03h
 03920  c002      PUSH   02h
 03922  c001      PUSH   01h
-03924  9021ac    MOV    DPTR, #21ACh
+03924  9021ac    MOV    DPTR, #ptr2
 03927  e0        MOVX   A, @DPTR
 03928  fb        MOV    R3, A
 03929  a3        INC    DPTR
@@ -8628,7 +8628,7 @@ sub_389C:
 0392C  a3        INC    DPTR
 0392D  e0        MOVX   A, @DPTR
 0392E  f9        MOV    R1, A
-0392F  900002    MOV    DPTR, #0002h
+0392F  900002    MOV    DPTR, #sp_saved
 03932  12e052    LCALL  sub_E052
 03935  fd        MOV    R5, A
 03936  d001      POP    01h
@@ -8647,7 +8647,7 @@ sub_389C:
 0394F  c003      PUSH   03h
 03951  c002      PUSH   02h
 03953  c001      PUSH   01h
-03955  9021ac    MOV    DPTR, #21ACh
+03955  9021ac    MOV    DPTR, #ptr2
 03958  e0        MOVX   A, @DPTR
 03959  fb        MOV    R3, A
 0395A  a3        INC    DPTR
@@ -8675,7 +8675,7 @@ sub_389C:
 03980  c003      PUSH   03h
 03982  c002      PUSH   02h
 03984  c001      PUSH   01h
-03986  9021ac    MOV    DPTR, #21ACh
+03986  9021ac    MOV    DPTR, #ptr2
 03989  e0        MOVX   A, @DPTR
 0398A  fb        MOV    R3, A
 0398B  a3        INC    DPTR
@@ -8690,7 +8690,7 @@ sub_389C:
 03997  d002      POP    02h
 03999  d003      POP    03h
 0399B  12a27d    LCALL  bank0_write
-0399E  9021ac    MOV    DPTR, #21ACh
+0399E  9021ac    MOV    DPTR, #ptr2
 039A1  7402      MOV    A, #02h
 039A3  f0        MOVX   @DPTR, A
 039A4  a3        INC    DPTR
@@ -8699,11 +8699,11 @@ sub_389C:
 039A8  a3        INC    DPTR
 039A9  7405      MOV    A, #05h
 039AB  f0        MOVX   @DPTR, A
-039AC  755e00    MOV    5Eh, #00h
+039AC  755e00    MOV    n3, #00h
 039AF  755f04    MOV    5Fh, #04h
 L39B2:
 039B2  c3        CLR    C
-039B3  e55e      MOV    A, 5Eh
+039B3  e55e      MOV    A, n3
 039B5  9402      SUBB   A, #02h
 039B7  5076      JNC    L3A2F
 039B9  902412    MOV    DPTR, #rec_end
@@ -8718,7 +8718,7 @@ L39B2:
 039C9  c003      PUSH   03h
 039CB  c002      PUSH   02h
 039CD  c001      PUSH   01h
-039CF  9021ac    MOV    DPTR, #21ACh
+039CF  9021ac    MOV    DPTR, #ptr2
 039D2  e0        MOVX   A, @DPTR
 039D3  fb        MOV    R3, A
 039D4  a3        INC    DPTR
@@ -8728,7 +8728,7 @@ L39B2:
 039D8  e0        MOVX   A, @DPTR
 039D9  f9        MOV    R1, A
 039DA  855f82    MOV    DPL, 5Fh
-039DD  855e83    MOV    DPH, 5Eh
+039DD  855e83    MOV    DPH, n3
 039E0  a3        INC    DPTR
 039E1  12e052    LCALL  sub_E052
 039E4  fd        MOV    R5, A
@@ -8748,7 +8748,7 @@ L39B2:
 039FE  c003      PUSH   03h
 03A00  c002      PUSH   02h
 03A02  c001      PUSH   01h
-03A04  9021ac    MOV    DPTR, #21ACh
+03A04  9021ac    MOV    DPTR, #ptr2
 03A07  e0        MOVX   A, @DPTR
 03A08  fb        MOV    R3, A
 03A09  a3        INC    DPTR
@@ -8758,7 +8758,7 @@ L39B2:
 03A0D  e0        MOVX   A, @DPTR
 03A0E  f9        MOV    R1, A
 03A0F  855f82    MOV    DPL, 5Fh
-03A12  855e83    MOV    DPH, 5Eh
+03A12  855e83    MOV    DPH, n3
 03A15  12e052    LCALL  sub_E052
 03A18  fd        MOV    R5, A
 03A19  d001      POP    01h
@@ -8769,8 +8769,8 @@ L39B2:
 03A24  255f      ADD    A, 5Fh
 03A26  f55f      MOV    5Fh, A
 03A28  e4        CLR    A
-03A29  355e      ADDC   A, 5Eh
-03A2B  f55e      MOV    5Eh, A
+03A29  355e      ADDC   A, n3
+03A2B  f55e      MOV    n3, A
 03A2D  8083      SJMP   L39B2
 L3A2F:
 03A2F  902412    MOV    DPTR, #rec_end
@@ -8869,7 +8869,7 @@ state_store_spectrum:
 03AB6  4003      JC     L3ABB
 03AB8  023b7a    LJMP   L3B7A
 L3ABB:
-03ABB  12389c    LCALL  sub_389C
+03ABB  12389c    LCALL  spectrum_store
 03ABE  7f01      MOV    R7, #01h
 03AC0  7d05      MOV    R5, #05h
 03AC2  12a8e7    LCALL  text_pos
@@ -8941,7 +8941,7 @@ L3ABB:
 03B38  a3        INC    DPTR
 03B39  e0        MOVX   A, @DPTR
 03B3A  ae02      MOV    R6, 02h
-03B3C  8e5e      MOV    5Eh, R6
+03B3C  8e5e      MOV    n3, R6
 03B3E  f55f      MOV    5Fh, A
 03B40  903e4d    MOV    DPTR, #3E4Dh
 03B43  7405      MOV    A, #05h
@@ -8957,7 +8957,7 @@ L3ABB:
 03B51  955f      SUBB   A, 5Fh
 03B53  ff        MOV    R7, A
 03B54  74ff      MOV    A, #FFh
-03B56  955e      SUBB   A, 5Eh
+03B56  955e      SUBB   A, n3
 03B58  fe        MOV    R6, A
 03B59  7c02      MOV    R4, #02h
 03B5B  7d15      MOV    R5, #15h
@@ -9103,7 +9103,7 @@ L3C0B:
 03C6E  e52a      MOV    A, i
 03C70  75f009    MOV    B, #09h
 03C73  a4        MUL    AB
-03C74  f562      MOV    62h, A
+03C74  f562      MOV    n4, A
 03C76  ff        MOV    R7, A
 03C77  33        RLC    A
 03C78  95e0      SUBB   A, ACC
@@ -9117,7 +9117,7 @@ L3C0B:
 03C85  e4        CLR    A
 03C86  93        MOVC   A, @A+DPTR
 03C87  14        DEC    A
-03C88  f565      MOV    65h, A
+03C88  f565      MOV    px, A
 03C8A  7441      MOV    A, #41h
 03C8C  2f        ADD    A, R7
 03C8D  f582      MOV    DPL, A
@@ -9126,15 +9126,15 @@ L3C0B:
 03C92  f583      MOV    DPH, A
 03C94  e4        CLR    A
 03C95  93        MOVC   A, @A+DPTR
-03C96  f567      MOV    67h, A
-03C98  af65      MOV    R7, 65h
+03C96  f567      MOV    py, A
+03C98  af65      MOV    R7, px
 03C9A  fd        MOV    R5, A
 03C9B  12a903    LCALL  gfx_pos
 03C9E  7f03      MOV    R7, #03h
 03CA0  12a9a6    LCALL  gfx_row
 03CA3  752901    MOV    j, #01h
 L3CA6:
-03CA6  af62      MOV    R7, 62h
+03CA6  af62      MOV    R7, n4
 03CA8  ef        MOV    A, R7
 03CA9  33        RLC    A
 03CAA  95e0      SUBB   A, ACC
@@ -9176,7 +9176,7 @@ L3CE3:
 03CE3  e529      MOV    A, j
 03CE5  75f009    MOV    B, #09h
 03CE8  a4        MUL    AB
-03CE9  f562      MOV    62h, A
+03CE9  f562      MOV    n4, A
 03CEB  ff        MOV    R7, A
 03CEC  33        RLC    A
 03CED  95e0      SUBB   A, ACC
@@ -9189,7 +9189,7 @@ L3CE3:
 03CF8  f583      MOV    DPH, A
 03CFA  e4        CLR    A
 03CFB  93        MOVC   A, @A+DPTR
-03CFC  f565      MOV    65h, A
+03CFC  f565      MOV    px, A
 03CFE  7441      MOV    A, #41h
 03D00  2f        ADD    A, R7
 03D01  f582      MOV    DPL, A
@@ -9198,11 +9198,11 @@ L3CE3:
 03D06  f583      MOV    DPH, A
 03D08  e4        CLR    A
 03D09  93        MOVC   A, @A+DPTR
-03D0A  f567      MOV    67h, A
-03D0C  af65      MOV    R7, 65h
+03D0A  f567      MOV    py, A
+03D0C  af65      MOV    R7, px
 03D0E  fd        MOV    R5, A
 03D0F  12a8e7    LCALL  text_pos
-03D12  af62      MOV    R7, 62h
+03D12  af62      MOV    R7, n4
 03D14  ef        MOV    A, R7
 03D15  33        RLC    A
 03D16  95e0      SUBB   A, ACC
@@ -9217,7 +9217,7 @@ L3CE3:
 03D23  e4        CLR    A
 03D24  fd        MOV    R5, A
 03D25  12a057    LCALL  table_ptr
-03D28  902130    MOV    DPTR, #2130h
+03D28  902130    MOV    DPTR, #ptr1
 03D2B  eb        MOV    A, R3
 03D2C  f0        MOVX   @DPTR, A
 03D2D  a3        INC    DPTR
@@ -9244,7 +9244,7 @@ L3CE3:
 03D50  a3        INC    DPTR
 03D51  743d      MOV    A, #3Dh
 03D53  f0        MOVX   @DPTR, A
-03D54  902130    MOV    DPTR, #2130h
+03D54  902130    MOV    DPTR, #ptr1
 03D57  e0        MOVX   A, @DPTR
 03D58  fb        MOV    R3, A
 03D59  a3        INC    DPTR
@@ -9270,7 +9270,7 @@ L3D7D:
 03D7D  e52a      MOV    A, i
 03D7F  75f009    MOV    B, #09h
 03D82  a4        MUL    AB
-03D83  f562      MOV    62h, A
+03D83  f562      MOV    n4, A
 03D85  ff        MOV    R7, A
 03D86  33        RLC    A
 03D87  95e0      SUBB   A, ACC
@@ -9283,7 +9283,7 @@ L3D7D:
 03D92  f583      MOV    DPH, A
 03D94  e4        CLR    A
 03D95  93        MOVC   A, @A+DPTR
-03D96  f565      MOV    65h, A
+03D96  f565      MOV    px, A
 03D98  7441      MOV    A, #41h
 03D9A  2f        ADD    A, R7
 03D9B  f582      MOV    DPL, A
@@ -9292,7 +9292,7 @@ L3D7D:
 03DA0  f583      MOV    DPH, A
 03DA2  e4        CLR    A
 03DA3  93        MOVC   A, @A+DPTR
-03DA4  f567      MOV    67h, A
+03DA4  f567      MOV    py, A
 03DA6  e4        CLR    A
 03DA7  f546      MOV    key, A
 L3DA9:
@@ -9316,15 +9316,15 @@ L3DB3:
 03DD4  4094b2    case B2 -> L4094
 03DD7  0000409d  default -> L409D
 L3DDB:
-03DDB  e565      MOV    A, 65h
+03DDB  e565      MOV    A, px
 03DDD  14        DEC    A
 03DDE  ff        MOV    R7, A
-03DDF  ad67      MOV    R5, 67h
+03DDF  ad67      MOV    R5, py
 03DE1  12a903    LCALL  gfx_pos
 03DE4  e4        CLR    A
 03DE5  f529      MOV    j, A
 L3DE7:
-03DE7  af62      MOV    R7, 62h
+03DE7  af62      MOV    R7, n4
 03DE9  ef        MOV    A, R7
 03DEA  33        RLC    A
 03DEB  95e0      SUBB   A, ACC
@@ -9351,10 +9351,10 @@ L3E0A:
 03E0A  12c3ab    LCALL  gfx_show
 03E0D  02409d    LJMP   L409D
 L3E10:
-03E10  e565      MOV    A, 65h
+03E10  e565      MOV    A, px
 03E12  04        INC    A
 03E13  ff        MOV    R7, A
-03E14  ad67      MOV    R5, 67h
+03E14  ad67      MOV    R5, py
 03E16  12a8e7    LCALL  text_pos
 03E19  7b05      MOV    R3, #05h
 03E1B  7a50      MOV    R2, #50h
@@ -9383,7 +9383,7 @@ L3E43:
 03E44  f52a      MOV    i, A
 03E46  02409d    LJMP   L409D
 L3E49:
-03E49  af62      MOV    R7, 62h
+03E49  af62      MOV    R7, n4
 03E4B  ef        MOV    A, R7
 03E4C  33        RLC    A
 03E4D  95e0      SUBB   A, ACC
@@ -9398,7 +9398,7 @@ L3E49:
 03E5A  e4        CLR    A
 03E5B  fd        MOV    R5, A
 03E5C  12a057    LCALL  table_ptr
-03E5F  902130    MOV    DPTR, #2130h
+03E5F  902130    MOV    DPTR, #ptr1
 03E62  eb        MOV    A, R3
 03E63  f0        MOVX   @DPTR, A
 03E64  a3        INC    DPTR
@@ -9416,7 +9416,7 @@ L3E49:
 03E76  e5f0      MOV    A, B
 03E78  8ff0      MOV    B, R7
 03E7A  12e170    LCALL  sub_E170
-03E7D  902130    MOV    DPTR, #2130h
+03E7D  902130    MOV    DPTR, #ptr1
 03E80  e0        MOVX   A, @DPTR
 03E81  fb        MOV    R3, A
 03E82  a3        INC    DPTR
@@ -9427,7 +9427,7 @@ L3E49:
 03E87  f9        MOV    R1, A
 03E88  12e037    LCALL  sub_E037
 03E8B  ff        MOV    R7, A
-03E8C  e562      MOV    A, 62h
+03E8C  e562      MOV    A, n4
 03E8E  fd        MOV    R5, A
 03E8F  33        RLC    A
 03E90  95e0      SUBB   A, ACC
@@ -9459,7 +9459,7 @@ L3E49:
 03EB5  d3        SETB   C
 03EB6  9e        SUBB   A, R6
 03EB7  5026      JNC    L3EDF
-03EB9  e562      MOV    A, 62h
+03EB9  e562      MOV    A, n4
 03EBB  fd        MOV    R5, A
 03EBC  33        RLC    A
 03EBD  95e0      SUBB   A, ACC
@@ -9473,7 +9473,7 @@ L3E49:
 03ECA  e4        CLR    A
 03ECB  93        MOVC   A, @A+DPTR
 03ECC  ff        MOV    R7, A
-03ECD  902130    MOV    DPTR, #2130h
+03ECD  902130    MOV    DPTR, #ptr1
 03ED0  e0        MOVX   A, @DPTR
 03ED1  fb        MOV    R3, A
 03ED2  a3        INC    DPTR
@@ -9487,7 +9487,7 @@ L3E49:
 03EDC  9f        SUBB   A, R7
 03EDD  500f      JNC    L3EEE
 L3EDF:
-03EDF  902130    MOV    DPTR, #2130h
+03EDF  902130    MOV    DPTR, #ptr1
 03EE2  e0        MOVX   A, @DPTR
 03EE3  fb        MOV    R3, A
 03EE4  a3        INC    DPTR
@@ -9586,7 +9586,7 @@ L3F75:
 03F75  124135    LCALL  roi_limit_from
 03F78  02409d    LJMP   L409D
 L3F7B:
-03F7B  af62      MOV    R7, 62h
+03F7B  af62      MOV    R7, n4
 03F7D  ef        MOV    A, R7
 03F7E  33        RLC    A
 03F7F  95e0      SUBB   A, ACC
@@ -9601,7 +9601,7 @@ L3F7B:
 03F8C  e4        CLR    A
 03F8D  fd        MOV    R5, A
 03F8E  12a057    LCALL  table_ptr
-03F91  902130    MOV    DPTR, #2130h
+03F91  902130    MOV    DPTR, #ptr1
 03F94  eb        MOV    A, R3
 03F95  f0        MOVX   @DPTR, A
 03F96  a3        INC    DPTR
@@ -9619,7 +9619,7 @@ L3F7B:
 03FA8  e5f0      MOV    A, B
 03FAA  8ff0      MOV    B, R7
 03FAC  12e170    LCALL  sub_E170
-03FAF  af62      MOV    R7, 62h
+03FAF  af62      MOV    R7, n4
 03FB1  ef        MOV    A, R7
 03FB2  33        RLC    A
 03FB3  95e0      SUBB   A, ACC
@@ -9633,7 +9633,7 @@ L3F7B:
 03FC0  e4        CLR    A
 03FC1  93        MOVC   A, @A+DPTR
 03FC2  fd        MOV    R5, A
-03FC3  902130    MOV    DPTR, #2130h
+03FC3  902130    MOV    DPTR, #ptr1
 03FC6  e0        MOVX   A, @DPTR
 03FC7  fb        MOV    R3, A
 03FC8  a3        INC    DPTR
@@ -9643,7 +9643,7 @@ L3F7B:
 03FCC  e0        MOVX   A, @DPTR
 03FCD  f9        MOV    R1, A
 03FCE  ed        MOV    A, R5
-03FCF  12e081    LCALL  sub_E081
+03FCF  12e081    LCALL  add_byte_at
 03FD2  7446      MOV    A, #46h
 03FD4  2f        ADD    A, R7
 03FD5  f582      MOV    DPL, A
@@ -9657,7 +9657,7 @@ L3F7B:
 03FE2  d3        SETB   C
 03FE3  9f        SUBB   A, R7
 03FE4  4020      JC     L4006
-03FE6  af62      MOV    R7, 62h
+03FE6  af62      MOV    R7, n4
 03FE8  ef        MOV    A, R7
 03FE9  33        RLC    A
 03FEA  95e0      SUBB   A, ACC
@@ -9671,7 +9671,7 @@ L3F7B:
 03FF7  e4        CLR    A
 03FF8  93        MOVC   A, @A+DPTR
 03FF9  ff        MOV    R7, A
-03FFA  902130    MOV    DPTR, #2130h
+03FFA  902130    MOV    DPTR, #ptr1
 03FFD  e0        MOVX   A, @DPTR
 03FFE  a3        INC    DPTR
 03FFF  e0        MOVX   A, @DPTR
@@ -9808,7 +9808,7 @@ L40D3:
 040D3  e52a      MOV    A, i
 040D5  75f009    MOV    B, #09h
 040D8  a4        MUL    AB
-040D9  f562      MOV    62h, A
+040D9  f562      MOV    n4, A
 040DB  ff        MOV    R7, A
 040DC  33        RLC    A
 040DD  95e0      SUBB   A, ACC
@@ -9822,7 +9822,7 @@ L40D3:
 040EA  e4        CLR    A
 040EB  93        MOVC   A, @A+DPTR
 040EC  14        DEC    A
-040ED  f565      MOV    65h, A
+040ED  f565      MOV    px, A
 040EF  7441      MOV    A, #41h
 040F1  2f        ADD    A, R7
 040F2  f582      MOV    DPL, A
@@ -9831,15 +9831,15 @@ L40D3:
 040F7  f583      MOV    DPH, A
 040F9  e4        CLR    A
 040FA  93        MOVC   A, @A+DPTR
-040FB  f567      MOV    67h, A
-040FD  af65      MOV    R7, 65h
+040FB  f567      MOV    py, A
+040FD  af65      MOV    R7, px
 040FF  fd        MOV    R5, A
 04100  12a903    LCALL  gfx_pos
 04103  7f03      MOV    R7, #03h
 04105  12a9a6    LCALL  gfx_row
 04108  752901    MOV    j, #01h
 L410B:
-0410B  af62      MOV    R7, 62h
+0410B  af62      MOV    R7, n4
 0410D  ef        MOV    A, R7
 0410E  33        RLC    A
 0410F  95e0      SUBB   A, ACC
@@ -10105,7 +10105,7 @@ L4281:
 042A7  7d0f      MOV    R5, #0Fh
 042A9  7c00      MOV    R4, #00h
 042AB  12e449    LCALL  sub_E449
-042AE  901f5f    MOV    DPTR, #cursor_counts
+042AE  901f5f    MOV    DPTR, #total_counts  ; region 0 is channels 2 to 254
 042B1  12e3a4    LCALL  sub_E3A4
 042B4  12e341    LCALL  sub_E341
 042B7  6002      JZ     L42BB
@@ -10122,7 +10122,7 @@ L42BE:
 042C8  a3        INC    DPTR
 042C9  7450      MOV    A, #50h
 042CB  f0        MOVX   @DPTR, A
-042CC  901f5f    MOV    DPTR, #cursor_counts
+042CC  901f5f    MOV    DPTR, #total_counts  ; region 0 is channels 2 to 254
 042CF  12e3a4    LCALL  sub_E3A4
 042D2  12e449    LCALL  sub_E449
 042D5  7f40      MOV    R7, #40h
@@ -10133,7 +10133,7 @@ L42BE:
 042E0  12e47a    LCALL  sub_E47A
 042E3  903e50    MOV    DPTR, #3E50h
 042E6  12e3c0    LCALL  sub_E3C0
-042E9  901f5f    MOV    DPTR, #cursor_counts
+042E9  901f5f    MOV    DPTR, #total_counts  ; region 0 is channels 2 to 254
 042EC  12e3a4    LCALL  sub_E3A4
 042EF  12e449    LCALL  sub_E449
 042F2  7f40      MOV    R7, #40h
@@ -10149,7 +10149,7 @@ L42BE:
 04309  7c00      MOV    R4, #00h
 0430B  12e24b    LCALL  sub_E24B
 0430E  12e449    LCALL  sub_E449
-04311  901f5f    MOV    DPTR, #cursor_counts
+04311  901f5f    MOV    DPTR, #total_counts  ; region 0 is channels 2 to 254
 04314  12e3a4    LCALL  sub_E3A4
 04317  12e237    LCALL  sub_E237
 0431A  12e449    LCALL  sub_E449
@@ -10176,7 +10176,7 @@ L433D:
 04347  a3        INC    DPTR
 04348  745f      MOV    A, #5Fh
 0434A  f0        MOVX   @DPTR, A
-0434B  901f5f    MOV    DPTR, #cursor_counts
+0434B  901f5f    MOV    DPTR, #total_counts  ; region 0 is channels 2 to 254
 0434E  12e3a4    LCALL  sub_E3A4
 04351  903e50    MOV    DPTR, #3E50h
 04354  12e3c0    LCALL  sub_E3C0
@@ -10345,7 +10345,7 @@ L448A:
 0449B  e0        MOVX   A, @DPTR
 L449C:
 0449C  6053      JZ     L44F1
-0449E  303228    JNB    26.2, L44C9
+0449E  303228    JNB    stored_view, L44C9
 044A1  903e4d    MOV    DPTR, #3E4Dh
 044A4  7405      MOV    A, #05h
 044A6  f0        MOVX   @DPTR, A
@@ -10355,7 +10355,7 @@ L449C:
 044AB  a3        INC    DPTR
 044AC  7473      MOV    A, #73h
 044AE  f0        MOVX   @DPTR, A
-044AF  90218b    MOV    DPTR, #218Bh
+044AF  90218b    MOV    DPTR, #view_no
 044B2  e0        MOVX   A, @DPTR
 044B3  ff        MOV    R7, A
 044B4  a3        INC    DPTR
@@ -10398,7 +10398,7 @@ L44C9:
 044EC  12e82a    LCALL  sprintf
 044EF  8051      SJMP   L4542
 L44F1:
-044F1  303228    JNB    26.2, L451C
+044F1  303228    JNB    stored_view, L451C
 044F4  903e4d    MOV    DPTR, #3E4Dh
 044F7  7405      MOV    A, #05h
 044F9  f0        MOVX   @DPTR, A
@@ -10408,7 +10408,7 @@ L44F1:
 044FE  a3        INC    DPTR
 044FF  7473      MOV    A, #73h
 04501  f0        MOVX   @DPTR, A
-04502  90218b    MOV    DPTR, #218Bh
+04502  90218b    MOV    DPTR, #view_no
 04505  e0        MOVX   A, @DPTR
 04506  ff        MOV    R7, A
 04507  a3        INC    DPTR
@@ -10483,7 +10483,7 @@ L4542:
 0457A  7d0f      MOV    R5, #0Fh
 0457C  7c00      MOV    R4, #00h
 0457E  12e449    LCALL  sub_E449
-04581  901f5f    MOV    DPTR, #cursor_counts
+04581  901f5f    MOV    DPTR, #total_counts  ; region 0 is channels 2 to 254
 04584  12e3a4    LCALL  sub_E3A4
 04587  12e341    LCALL  sub_E341
 0458A  6002      JZ     L458E
@@ -10500,7 +10500,7 @@ L4591:
 0459B  a3        INC    DPTR
 0459C  7450      MOV    A, #50h
 0459E  f0        MOVX   @DPTR, A
-0459F  901f5f    MOV    DPTR, #cursor_counts
+0459F  901f5f    MOV    DPTR, #total_counts  ; region 0 is channels 2 to 254
 045A2  12e3a4    LCALL  sub_E3A4
 045A5  12e449    LCALL  sub_E449
 045A8  7f40      MOV    R7, #40h
@@ -10511,7 +10511,7 @@ L4591:
 045B3  12e47a    LCALL  sub_E47A
 045B6  903e50    MOV    DPTR, #3E50h
 045B9  12e3c0    LCALL  sub_E3C0
-045BC  901f5f    MOV    DPTR, #cursor_counts
+045BC  901f5f    MOV    DPTR, #total_counts  ; region 0 is channels 2 to 254
 045BF  12e3a4    LCALL  sub_E3A4
 045C2  12e449    LCALL  sub_E449
 045C5  7f40      MOV    R7, #40h
@@ -10527,7 +10527,7 @@ L4591:
 045DC  7c00      MOV    R4, #00h
 045DE  12e24b    LCALL  sub_E24B
 045E1  12e449    LCALL  sub_E449
-045E4  901f5f    MOV    DPTR, #cursor_counts
+045E4  901f5f    MOV    DPTR, #total_counts  ; region 0 is channels 2 to 254
 045E7  12e3a4    LCALL  sub_E3A4
 045EA  12e237    LCALL  sub_E237
 045ED  12e449    LCALL  sub_E449
@@ -10554,7 +10554,7 @@ L460F:
 04619  a3        INC    DPTR
 0461A  745f      MOV    A, #5Fh
 0461C  f0        MOVX   @DPTR, A
-0461D  901f5f    MOV    DPTR, #cursor_counts
+0461D  901f5f    MOV    DPTR, #total_counts  ; region 0 is channels 2 to 254
 04620  12e3a4    LCALL  sub_E3A4
 04623  903e50    MOV    DPTR, #3E50h
 04626  12e3c0    LCALL  sub_E3C0
@@ -10604,10 +10604,10 @@ L465F:
 0467A  7c00      MOV    R4, #00h
 0467C  12da07    LCALL  sub_DA07
 0467F  12dcc6    LCALL  sub_DCC6
-04682  8f4c      MOV    4Ch, R7
+04682  8f4c      MOV    peak_col, R7
 04684  9020cb    MOV    DPTR, #cursor_ch
 04687  e0        MOVX   A, @DPTR
-04688  654c      XRL    A, 4Ch
+04688  654c      XRL    A, peak_col
 0468A  6003      JZ     L468F
 0468C  0248f1    LJMP   L48F1
 L468F:
@@ -10791,27 +10791,27 @@ L47E5:
 047F0  79bf      MOV    R1, #BFh
 047F2  12aa31    LCALL  print
 047F5  e4        CLR    A
-047F6  f519      MOV    19h, A
+047F6  f519      MOV    nuc_i, A
 L47F8:
 047F8  900004    MOV    DPTR, #nuclide_count
 047FB  e0        MOVX   A, @DPTR
 047FC  ff        MOV    R7, A
-047FD  e519      MOV    A, 19h
+047FD  e519      MOV    A, nuc_i
 047FF  c3        CLR    C
 04800  9f        SUBB   A, R7
 04801  4003      JC     L4806
 04803  0248f6    LJMP   L48F6
 L4806:
 04806  e4        CLR    A
-04807  f51a      MOV    1Ah, A
+04807  f51a      MOV    line_i, A
 L4809:
-04809  e51a      MOV    A, 1Ah
+04809  e51a      MOV    A, line_i
 0480B  c3        CLR    C
 0480C  9405      SUBB   A, #05h
 0480E  4003      JC     L4813
 04810  0248ec    LJMP   L48EC
 L4813:
-04813  e519      MOV    A, 19h
+04813  e519      MOV    A, nuc_i
 04815  25e0      ADD    A, ACC
 04817  24c6      ADD    A, #C6h
 04819  f582      MOV    DPL, A
@@ -10823,7 +10823,7 @@ L4813:
 04822  a3        INC    DPTR
 04823  e0        MOVX   A, @DPTR
 04824  fd        MOV    R5, A
-04825  e51a      MOV    A, 1Ah
+04825  e51a      MOV    A, line_i
 04827  75f002    MOV    B, #02h
 0482A  a4        MUL    AB
 0482B  ff        MOV    R7, A
@@ -10853,16 +10853,16 @@ L4848:
 0484A  6480      XRL    A, #80h
 0484C  9480      SUBB   A, #80h
 0484E  5008      JNC    L4858
-04850  9020cd    MOV    DPTR, #20CDh
+04850  9020cd    MOV    DPTR, #line_sign
 04853  74ff      MOV    A, #FFh
 04855  f0        MOVX   @DPTR, A
 04856  8006      SJMP   L485E
 L4858:
-04858  9020cd    MOV    DPTR, #20CDh
+04858  9020cd    MOV    DPTR, #line_sign
 0485B  7401      MOV    A, #01h
 0485D  f0        MOVX   @DPTR, A
 L485E:
-0485E  9020cd    MOV    DPTR, #20CDh
+0485E  9020cd    MOV    DPTR, #line_sign
 04861  e0        MOVX   A, @DPTR
 04862  ff        MOV    R7, A
 04863  33        RLC    A
@@ -10915,7 +10915,7 @@ L48BB:
 048BB  7f08      MOV    R7, #08h
 048BD  7d02      MOV    R5, #02h
 048BF  12a8e7    LCALL  text_pos
-048C2  e519      MOV    A, 19h
+048C2  e519      MOV    A, nuc_i
 048C4  25e0      ADD    A, ACC
 048C6  24c6      ADD    A, #C6h
 048C8  f582      MOV    DPL, A
@@ -10935,13 +10935,13 @@ L48BB:
 048DC  12aa31    LCALL  print
 048DF  900004    MOV    DPTR, #nuclide_count
 048E2  e0        MOVX   A, @DPTR
-048E3  f519      MOV    19h, A
+048E3  f519      MOV    nuc_i, A
 048E5  8005      SJMP   L48EC
 L48E7:
-048E7  051a      INC    1Ah
+048E7  051a      INC    line_i
 048E9  024809    LJMP   L4809
 L48EC:
-048EC  0519      INC    19h
+048EC  0519      INC    nuc_i
 048EE  0247f8    LJMP   L47F8
 L48F1:
 048F1  052a      INC    i
@@ -11083,7 +11083,7 @@ spectrum_clear:
 049C7  fe        MOV    R6, A
 049C8  7e02      MOV    R6, #02h
 049CA  7f00      MOV    R7, #00h
-049CC  900005    MOV    DPTR, #0005h
+049CC  900005    MOV    DPTR, #spectrum  ; word[256]
 049CF  e4        CLR    A
 L49D0:
 049D0  f0        MOVX   @DPTR, A
@@ -11127,22 +11127,22 @@ L4A10:
 04A10  90fe04    MOV    DPTR, #p_range
 04A13  e0        MOVX   A, @DPTR
 04A14  700c      JNZ    L4A22
-04A16  901471    MOV    DPTR, #1471h
+04A16  901471    MOV    DPTR, #f_target
 04A19  12e3cc    LCALL  sub_E3CC
 04A1C  0000dc42  DB     constant
 04A20  800a      SJMP   L4A2C
 L4A22:
-04A22  901471    MOV    DPTR, #1471h
+04A22  901471    MOV    DPTR, #f_target
 04A25  12e3cc    LCALL  sub_E3CC
 04A28  00005c42  DB     constant
 L4A2C:
-04A2C  901471    MOV    DPTR, #1471h
+04A2C  901471    MOV    DPTR, #f_target
 04A2F  12e3a4    LCALL  sub_E3A4
 04A32  12e449    LCALL  sub_E449
 04A35  901255    MOV    DPTR, #this_ch
 04A38  12e3a4    LCALL  sub_E3A4
 04A3B  12db8a    LCALL  sub_DB8A
-04A3E  9021ee    MOV    DPTR, #21EEh
+04A3E  9021ee    MOV    DPTR, #f4
 04A41  12e3c0    LCALL  sub_E3C0
 04A44  7f42      MOV    R7, #42h
 04A46  7ef4      MOV    R6, #F4h
@@ -11153,22 +11153,22 @@ L4A2C:
 04A52  12e3a4    LCALL  sub_E3A4
 04A55  12da07    LCALL  sub_DA07
 04A58  12e449    LCALL  sub_E449
-04A5B  9021ee    MOV    DPTR, #21EEh
+04A5B  9021ee    MOV    DPTR, #f4
 04A5E  12e3a4    LCALL  sub_E3A4
 04A61  12db12    LCALL  sub_DB12
-04A64  9021ee    MOV    DPTR, #21EEh
+04A64  9021ee    MOV    DPTR, #f4
 04A67  12e3c0    LCALL  sub_E3C0
 04A6A  7f42      MOV    R7, #42h
 04A6C  7ef4      MOV    R6, #F4h
 04A6E  7d00      MOV    R5, #00h
 04A70  7c00      MOV    R4, #00h
 04A72  12e449    LCALL  sub_E449
-04A75  9021ee    MOV    DPTR, #21EEh
+04A75  9021ee    MOV    DPTR, #f4
 04A78  12e3a4    LCALL  sub_E3A4
 04A7B  12da03    LCALL  sub_DA03
-04A7E  9021ee    MOV    DPTR, #21EEh
+04A7E  9021ee    MOV    DPTR, #f4
 04A81  12e3c0    LCALL  sub_E3C0
-04A84  9021ee    MOV    DPTR, #21EEh
+04A84  9021ee    MOV    DPTR, #f4
 04A87  12e3a4    LCALL  sub_E3A4
 04A8A  901cd3    MOV    DPTR, #gain_f
 04A8D  12e3c0    LCALL  sub_E3C0
@@ -11243,7 +11243,7 @@ energy_window:
 04B0A  6480      XRL    A, #80h
 04B0C  9480      SUBB   A, #80h
 04B0E  500a      JNC    L4B1A
-04B10  901ce3    MOV    DPTR, #1CE3h
+04B10  901ce3    MOV    DPTR, #win_half
 04B13  12e3cc    LCALL  sub_E3CC
 04B16  9a99193e  DB     constant
 L4B1A:
@@ -11261,7 +11261,7 @@ L4B1A:
 04B2A  6480      XRL    A, #80h
 04B2C  9481      SUBB   A, #81h
 04B2E  500a      JNC    L4B3A
-04B30  901ce3    MOV    DPTR, #1CE3h
+04B30  901ce3    MOV    DPTR, #win_half
 04B33  12e3cc    LCALL  sub_E3CC
 04B36  0ad7233d  DB     constant
 L4B3A:
@@ -11279,7 +11279,7 @@ L4B3A:
 04B4A  6480      XRL    A, #80h
 04B4C  9487      SUBB   A, #87h
 04B4E  500a      JNC    L4B5A
-04B50  901ce3    MOV    DPTR, #1CE3h
+04B50  901ce3    MOV    DPTR, #win_half
 04B53  12e3cc    LCALL  sub_E3CC
 04B56  8fc2f53c  DB     constant
 L4B5A:
@@ -11290,26 +11290,26 @@ L4B5A:
 04B5F  6480      XRL    A, #80h
 04B61  9487      SUBB   A, #87h
 04B63  400a      JC     L4B6F
-04B65  901ce3    MOV    DPTR, #1CE3h
+04B65  901ce3    MOV    DPTR, #win_half
 04B68  12e3cc    LCALL  sub_E3CC
 04B6B  8fc2f53c  DB     constant
 L4B6F:
 04B6F  ec        MOV    A, R4
 04B70  12dc8e    LCALL  sub_DC8E
-04B73  9013e9    MOV    DPTR, #13E9h
+04B73  9013e9    MOV    DPTR, #f1
 04B76  12e3c0    LCALL  sub_E3C0
-04B79  901ce3    MOV    DPTR, #1CE3h
+04B79  901ce3    MOV    DPTR, #win_half
 04B7C  12e3a4    LCALL  sub_E3A4
 04B7F  12e449    LCALL  sub_E449
-04B82  9013e9    MOV    DPTR, #13E9h
+04B82  9013e9    MOV    DPTR, #f1
 04B85  12e3a4    LCALL  sub_E3A4
 04B88  12db12    LCALL  sub_DB12
-04B8B  901ce3    MOV    DPTR, #1CE3h
+04B8B  901ce3    MOV    DPTR, #win_half
 04B8E  12e3c0    LCALL  sub_E3C0
-04B91  901ce3    MOV    DPTR, #1CE3h
+04B91  901ce3    MOV    DPTR, #win_half
 04B94  12e3a4    LCALL  sub_E3A4
 04B97  12e449    LCALL  sub_E449
-04B9A  9013e9    MOV    DPTR, #13E9h
+04B9A  9013e9    MOV    DPTR, #f1
 04B9D  12e3a4    LCALL  sub_E3A4
 04BA0  12da03    LCALL  sub_DA03
 04BA3  12dcc6    LCALL  sub_DCC6
@@ -11319,10 +11319,10 @@ L4B6F:
 04BAB  a3        INC    DPTR
 04BAC  ef        MOV    A, R7
 04BAD  f0        MOVX   @DPTR, A
-04BAE  901ce3    MOV    DPTR, #1CE3h
+04BAE  901ce3    MOV    DPTR, #win_half
 04BB1  12e3a4    LCALL  sub_E3A4
 04BB4  12e449    LCALL  sub_E449
-04BB7  9013e9    MOV    DPTR, #13E9h
+04BB7  9013e9    MOV    DPTR, #f1
 04BBA  12e3a4    LCALL  sub_E3A4
 04BBD  12da07    LCALL  sub_DA07
 04BC0  12dcc6    LCALL  sub_DCC6
@@ -11341,7 +11341,7 @@ L4B6F:
 04BD6  6480      XRL    A, #80h
 04BD8  9487      SUBB   A, #87h
 04BDA  4015      JC     L4BF1
-04BDC  901ce3    MOV    DPTR, #1CE3h
+04BDC  901ce3    MOV    DPTR, #win_half
 04BDF  12e3a4    LCALL  sub_E3A4
 04BE2  12dcc6    LCALL  sub_DCC6
 04BE5  901f43    MOV    DPTR, #1F43h
@@ -11361,38 +11361,38 @@ store_times:
 04BF2  90fe03    MOV    DPTR, #p_ana_livetime
 04BF5  e0        MOVX   A, @DPTR
 04BF6  6017      JZ     L4C0F
-04BF8  903e06    MOV    DPTR, #3E06h
+04BF8  903e06    MOV    DPTR, #dead_sum
 04BFB  12e3a4    LCALL  sub_E3A4
-04BFE  9021f4    MOV    DPTR, #21F4h
+04BFE  9021f4    MOV    DPTR, #real_ms
 04C01  12e3c0    LCALL  sub_E3C0
-04C04  901f40    MOV    DPTR, #1F40h
+04C04  901f40    MOV    DPTR, #other_time  ; clock time in live mode, live time in clock mode, s
 04C07  e541      MOV    A, seconds
 04C09  f0        MOVX   @DPTR, A
 04C0A  a3        INC    DPTR
-04C0B  e542      MOV    A, 42h
+04C0B  e542      MOV    A, seconds_lo
 04C0D  f0        MOVX   @DPTR, A
 04C0E  22        RET    
 L4C0F:
-04C0F  9021f4    MOV    DPTR, #21F4h
+04C0F  9021f4    MOV    DPTR, #real_ms
 04C12  12e3cc    LCALL  sub_E3CC
 04C15  000003e8  DB     constant
-04C19  9021f4    MOV    DPTR, #21F4h
+04C19  9021f4    MOV    DPTR, #real_ms
 04C1C  12e3a4    LCALL  sub_E3A4
 04C1F  12e449    LCALL  sub_E449
 04C22  ae41      MOV    R6, seconds
-04C24  af42      MOV    R7, 42h
+04C24  af42      MOV    R7, seconds_lo
 04C26  e4        CLR    A
 04C27  fc        MOV    R4, A
 04C28  fd        MOV    R5, A
 04C29  12e24b    LCALL  sub_E24B
-04C2C  9021f4    MOV    DPTR, #21F4h
+04C2C  9021f4    MOV    DPTR, #real_ms
 04C2F  12e3c0    LCALL  sub_E3C0
-04C32  903e06    MOV    DPTR, #3E06h
+04C32  903e06    MOV    DPTR, #dead_sum
 04C35  12e3a4    LCALL  sub_E3A4
 04C38  8f54      MOV    54h, R7
 04C3A  8e53      MOV    53h, R6
 04C3C  8d52      MOV    52h, R5
-04C3E  8c51      MOV    51h, R4
+04C3E  8c51      MOV    long1, R4
 04C40  12e449    LCALL  sub_E449
 04C43  7ff4      MOV    R7, #F4h
 04C45  7e01      MOV    R6, #01h
@@ -11402,7 +11402,7 @@ L4C0F:
 04C4E  8f54      MOV    54h, R7
 04C50  8e53      MOV    53h, R6
 04C52  8d52      MOV    52h, R5
-04C54  8c51      MOV    51h, R4
+04C54  8c51      MOV    long1, R4
 04C56  12e449    LCALL  sub_E449
 04C59  7fe8      MOV    R7, #E8h
 04C5B  7e03      MOV    R6, #03h
@@ -11413,8 +11413,8 @@ L4C0F:
 04C67  8f54      MOV    54h, R7
 04C69  8e53      MOV    53h, R6
 04C6B  8d52      MOV    52h, R5
-04C6D  8c51      MOV    51h, R4
-04C6F  901f40    MOV    DPTR, #1F40h
+04C6D  8c51      MOV    long1, R4
+04C6F  901f40    MOV    DPTR, #other_time  ; clock time in live mode, live time in clock mode, s
 04C72  ee        MOV    A, R6
 04C73  f0        MOVX   @DPTR, A
 04C74  a3        INC    DPTR
@@ -11441,7 +11441,7 @@ time_text:
 04C8D  e541      MOV    A, seconds
 04C8F  f0        MOVX   @DPTR, A
 04C90  a3        INC    DPTR
-04C91  e542      MOV    A, 42h
+04C91  e542      MOV    A, seconds_lo
 04C93  f0        MOVX   @DPTR, A
 04C94  90fe01    MOV    DPTR, #p_ana_time
 04C97  e0        MOVX   A, @DPTR
@@ -11473,7 +11473,7 @@ L4CAD:
 04CBC  e541      MOV    A, seconds
 04CBE  f0        MOVX   @DPTR, A
 04CBF  a3        INC    DPTR
-04CC0  e542      MOV    A, 42h
+04CC0  e542      MOV    A, seconds_lo
 04CC2  f0        MOVX   @DPTR, A
 04CC3  90fe01    MOV    DPTR, #p_ana_time
 04CC6  e0        MOVX   A, @DPTR
@@ -11667,9 +11667,9 @@ channel_to_energy:
 L4DFC:
 04DFC  90fe1a    MOV    DPTR, #p_e0
 04DFF  12e3a4    LCALL  sub_E3A4
-04E02  9014aa    MOV    DPTR, #14AAh
+04E02  9014aa    MOV    DPTR, #energy
 04E05  12e3c0    LCALL  sub_E3C0
-04E08  9014aa    MOV    DPTR, #14AAh
+04E08  9014aa    MOV    DPTR, #energy
 04E0B  12e3a4    LCALL  sub_E3A4
 04E0E  12e449    LCALL  sub_E449
 04E11  903e35    MOV    DPTR, #3E35h
@@ -11679,9 +11679,9 @@ L4DFC:
 04E1D  12e3a4    LCALL  sub_E3A4
 04E20  12db12    LCALL  sub_DB12
 04E23  12da07    LCALL  sub_DA07
-04E26  9014aa    MOV    DPTR, #14AAh
+04E26  9014aa    MOV    DPTR, #energy
 04E29  12e3c0    LCALL  sub_E3C0
-04E2C  9014aa    MOV    DPTR, #14AAh
+04E2C  9014aa    MOV    DPTR, #energy
 04E2F  12e3a4    LCALL  sub_E3A4
 04E32  12e449    LCALL  sub_E449
 04E35  903e35    MOV    DPTR, #3E35h
@@ -11695,22 +11695,22 @@ L4DFC:
 04E4D  12e3a4    LCALL  sub_E3A4
 04E50  12db12    LCALL  sub_DB12
 04E53  12da07    LCALL  sub_DA07
-04E56  9014aa    MOV    DPTR, #14AAh
+04E56  9014aa    MOV    DPTR, #energy
 04E59  12e3c0    LCALL  sub_E3C0
 04E5C  7f00      MOV    R7, #00h
 04E5E  7e00      MOV    R6, #00h
 04E60  7d00      MOV    R5, #00h
 04E62  7c00      MOV    R4, #00h
 04E64  12e449    LCALL  sub_E449
-04E67  9014aa    MOV    DPTR, #14AAh
+04E67  9014aa    MOV    DPTR, #energy
 04E6A  12e3a4    LCALL  sub_E3A4
 04E6D  12dc39    LCALL  sub_DC39
 04E70  500a      JNC    L4E7C
-04E72  9014aa    MOV    DPTR, #14AAh
+04E72  9014aa    MOV    DPTR, #energy
 04E75  12e3cc    LCALL  sub_E3CC
 04E78  00000000  DB     constant
 L4E7C:
-04E7C  9014aa    MOV    DPTR, #14AAh
+04E7C  9014aa    MOV    DPTR, #energy
 04E7F  12e3a4    LCALL  sub_E3A4
 04E82  22        RET    
 
@@ -11872,41 +11872,41 @@ L51BB:
 051BD  80cc      SJMP   L518B
 L51BF:
 051BF  e4        CLR    A
-051C0  9014c1    MOV    DPTR, #14C1h
+051C0  9014c1    MOV    DPTR, #cps_pos
 051C3  f0        MOVX   @DPTR, A
-051C4  9014c9    MOV    DPTR, #14C9h
+051C4  9014c9    MOV    DPTR, #cps_draw_pos
 051C7  f0        MOVX   @DPTR, A
-051C8  903ddf    MOV    DPTR, #3DDFh
+051C8  903ddf    MOV    DPTR, #counts_period
 051CB  12e3cc    LCALL  sub_E3CC
 051CE  00000000  DB     constant
-051D2  903dfe    MOV    DPTR, #3DFEh
+051D2  903dfe    MOV    DPTR, #counts_second
 051D5  12e3cc    LCALL  sub_E3CC
 051D8  00000000  DB     constant
-051DC  903de7    MOV    DPTR, #3DE7h
+051DC  903de7    MOV    DPTR, #counts_last
 051DF  12e3cc    LCALL  sub_E3CC
 051E2  00000000  DB     constant
-051E6  903dfa    MOV    DPTR, #3DFAh
+051E6  903dfa    MOV    DPTR, #click_level
 051E9  7403      MOV    A, #03h
 051EB  f0        MOVX   @DPTR, A
 051EC  a3        INC    DPTR
 051ED  74e8      MOV    A, #E8h
 051EF  f0        MOVX   @DPTR, A
-051F0  901cfc    MOV    DPTR, #1CFCh
+051F0  901cfc    MOV    DPTR, #live_ms_sum
 051F3  12e3cc    LCALL  sub_E3CC
 051F6  00000000  DB     constant
-051FA  901f3a    MOV    DPTR, #1F3Ah
+051FA  901f3a    MOV    DPTR, #grid_shift
 051FD  7405      MOV    A, #05h
 051FF  f0        MOVX   @DPTR, A
-05200  902184    MOV    DPTR, #2184h
+05200  902184    MOV    DPTR, #alarm_dash
 05203  7401      MOV    A, #01h
 05205  f0        MOVX   @DPTR, A
-05206  9014c0    MOV    DPTR, #14C0h
+05206  9014c0    MOV    DPTR, #scale_no
 05209  7409      MOV    A, #09h
 0520B  f0        MOVX   @DPTR, A
 0520C  e4        CLR    A
 0520D  f541      MOV    seconds, A
-0520F  f542      MOV    42h, A
-05211  f54c      MOV    4Ch, A
+0520F  f542      MOV    seconds_lo, A
+05211  f54c      MOV    peak_col, A
 05213  12a0f3    LCALL  key_flush
 05216  128652    LCALL  slave_hello
 05219  8f46      MOV    key, R7
@@ -12064,11 +12064,11 @@ L5316:
 05320  e0        MOVX   A, @DPTR
 05321  3400      ADDC   A, #00h
 05323  f0        MOVX   @DPTR, A
-05324  d204      SETB   20.4
+05324  d204      SETB   storing
 05326  d2aa      SETB   EX1
 05328  8050      SJMP   L537A
 L532A:
-0532A  c204      CLR    20.4
+0532A  c204      CLR    storing
 0532C  7f05      MOV    R7, #05h
 0532E  7d07      MOV    R5, #07h
 05330  12a8e7    LCALL  text_pos
@@ -12113,16 +12113,16 @@ L537A:
 0537B  f564      MOV    beep_left, A
 0537D  c20a      CLR    ana_running
 0537F  d20e      SETB   clock_on
-05381  c20f      CLR    21.7
-05383  c21f      CLR    23.7
+05381  c20f      CLR    survey_ready
+05383  c21f      CLR    tick_counts_ready
 05385  c220      CLR    slave_first_done
 05387  d20b      SETB   dose_running
-05389  d218      SETB   23.0
+05389  d218      SETB   first_block
 L538B:
-0538B  200f03    JB     21.7, L5391
+0538B  200f03    JB     survey_ready, L5391
 0538E  025c5c    LJMP   L5C5C
 L5391:
-05391  903ddf    MOV    DPTR, #3DDFh
+05391  903ddf    MOV    DPTR, #counts_period
 05394  12e3a4    LCALL  sub_E3A4
 05397  12e449    LCALL  sub_E449
 0539A  7fe8      MOV    R7, #E8h
@@ -12130,23 +12130,23 @@ L5391:
 0539E  7d00      MOV    R5, #00h
 053A0  7c00      MOV    R4, #00h
 053A2  12e24b    LCALL  sub_E24B
-053A5  903ddf    MOV    DPTR, #3DDFh
+053A5  903ddf    MOV    DPTR, #counts_period
 053A8  12e3c0    LCALL  sub_E3C0
-053AB  903ddf    MOV    DPTR, #3DDFh
+053AB  903ddf    MOV    DPTR, #counts_period
 053AE  12e3a4    LCALL  sub_E3A4
 053B1  12e449    LCALL  sub_E449
-053B4  901cfc    MOV    DPTR, #1CFCh
+053B4  901cfc    MOV    DPTR, #live_ms_sum
 053B7  12e3a4    LCALL  sub_E3A4
 053BA  12e2ad    LCALL  sub_E2AD
 053BD  12e47a    LCALL  sub_E47A
-053C0  903ddf    MOV    DPTR, #3DDFh
+053C0  903ddf    MOV    DPTR, #counts_period
 053C3  12e3c0    LCALL  sub_E3C0
 053C6  7f00      MOV    R7, #00h
 053C8  7e00      MOV    R6, #00h
 053CA  7d01      MOV    R5, #01h
 053CC  7c00      MOV    R4, #00h
 053CE  12e449    LCALL  sub_E449
-053D1  903ddf    MOV    DPTR, #3DDFh
+053D1  903ddf    MOV    DPTR, #counts_period
 053D4  12e3a4    LCALL  sub_E3A4
 053D7  12e341    LCALL  sub_E341
 053DA  5013      JNC    L53EF
@@ -12161,7 +12161,7 @@ L5391:
 053E8  a3        INC    DPTR
 053E9  ef        MOV    A, R7
 053EA  f0        MOVX   @DPTR, A
-053EB  c224      CLR    24.4
+053EB  c224      CLR    overflow
 053ED  800a      SJMP   L53F9
 L53EF:
 053EF  90218d    MOV    DPTR, #cps
@@ -12169,9 +12169,9 @@ L53EF:
 053F4  f0        MOVX   @DPTR, A
 053F5  a3        INC    DPTR
 053F6  f0        MOVX   @DPTR, A
-053F7  d224      SETB   24.4
+053F7  d224      SETB   overflow
 L53F9:
-053F9  903ddf    MOV    DPTR, #3DDFh
+053F9  903ddf    MOV    DPTR, #counts_period
 053FC  12e3cc    LCALL  sub_E3CC
 053FF  00000000  DB     constant
 05403  90218d    MOV    DPTR, #cps
@@ -12180,7 +12180,7 @@ L53F9:
 05408  a3        INC    DPTR
 05409  e0        MOVX   A, @DPTR
 0540A  fd        MOV    R5, A
-0540B  9014c1    MOV    DPTR, #14C1h
+0540B  9014c1    MOV    DPTR, #cps_pos
 0540E  e0        MOVX   A, @DPTR
 0540F  ff        MOV    R7, A
 05410  33        RLC    A
@@ -12203,7 +12203,7 @@ L53F9:
 05427  a3        INC    DPTR
 05428  ed        MOV    A, R5
 05429  f0        MOVX   @DPTR, A
-0542A  901cfc    MOV    DPTR, #1CFCh
+0542A  901cfc    MOV    DPTR, #live_ms_sum
 0542D  12e3cc    LCALL  sub_E3CC
 05430  00000000  DB     constant
 05434  e4        CLR    A
@@ -12211,20 +12211,20 @@ L53F9:
 05438  f0        MOVX   @DPTR, A
 05439  a3        INC    DPTR
 0543A  f0        MOVX   @DPTR, A
-0543B  f55a      MOV    5Ah, A
+0543B  f55a      MOV    n1, A
 0543D  f55b      MOV    5Bh, A
 L543F:
 0543F  c3        CLR    C
 05440  e55b      MOV    A, 5Bh
 05442  943c      SUBB   A, #3Ch
-05444  e55a      MOV    A, 5Ah
+05444  e55a      MOV    A, n1
 05446  6480      XRL    A, #80h
 05448  9480      SUBB   A, #80h
 0544A  5034      JNC    L5480
 0544C  e55b      MOV    A, 5Bh
 0544E  25e0      ADD    A, ACC
 05450  ff        MOV    R7, A
-05451  e55a      MOV    A, 5Ah
+05451  e55a      MOV    A, n1
 05453  33        RLC    A
 05454  fe        MOV    R6, A
 05455  743c      MOV    A, #3Ch
@@ -12255,11 +12255,11 @@ L5476:
 05476  055b      INC    5Bh
 05478  e55b      MOV    A, 5Bh
 0547A  7002      JNZ    L547E
-0547C  055a      INC    5Ah
+0547C  055a      INC    n1
 L547E:
 0547E  80bf      SJMP   L543F
 L5480:
-05480  201803    JB     23.0, L5486
+05480  201803    JB     first_block, L5486
 05483  02558d    LJMP   L558D
 L5486:
 05486  9020ca    MOV    DPTR, #20CAh
@@ -12286,9 +12286,9 @@ L549D:
 054A8  fd        MOV    R5, A
 054A9  e4        CLR    A
 054AA  12dc8e    LCALL  sub_DC8E
-054AD  9013e9    MOV    DPTR, #13E9h
+054AD  9013e9    MOV    DPTR, #f1
 054B0  12e3c0    LCALL  sub_E3C0
-054B3  9013e9    MOV    DPTR, #13E9h
+054B3  9013e9    MOV    DPTR, #f1
 054B6  12e3a4    LCALL  sub_E3A4
 054B9  12e449    LCALL  sub_E449
 054BC  7f41      MOV    R7, #41h
@@ -12296,19 +12296,19 @@ L549D:
 054C0  7d00      MOV    R5, #00h
 054C2  7c00      MOV    R4, #00h
 054C4  12db8a    LCALL  sub_DB8A
-054C7  12ef33    LCALL  sub_EF33
-054CA  9013e9    MOV    DPTR, #13E9h
+054C7  12ef33    LCALL  sqrt
+054CA  9013e9    MOV    DPTR, #f1
 054CD  12e3c0    LCALL  sub_E3C0
 054D0  7f40      MOV    R7, #40h
 054D2  7e00      MOV    R6, #00h
 054D4  7d00      MOV    R5, #00h
 054D6  7c00      MOV    R4, #00h
 054D8  12e449    LCALL  sub_E449
-054DB  9013e9    MOV    DPTR, #13E9h
+054DB  9013e9    MOV    DPTR, #f1
 054DE  12e3a4    LCALL  sub_E3A4
 054E1  12db12    LCALL  sub_DB12
 054E4  12dcc6    LCALL  sub_DCC6
-054E7  903dfa    MOV    DPTR, #3DFAh
+054E7  903dfa    MOV    DPTR, #click_level
 054EA  ee        MOV    A, R6
 054EB  f0        MOVX   @DPTR, A
 054EC  a3        INC    DPTR
@@ -12327,7 +12327,7 @@ L549D:
 05501  e0        MOVX   A, @DPTR
 05502  2f        ADD    A, R7
 05503  f0        MOVX   @DPTR, A
-05504  903dfa    MOV    DPTR, #3DFAh
+05504  903dfa    MOV    DPTR, #click_level
 05507  e0        MOVX   A, @DPTR
 05508  3e        ADDC   A, R6
 05509  f0        MOVX   @DPTR, A
@@ -12338,14 +12338,14 @@ L550C:
 05510  75f014    MOV    B, #14h
 05513  84        DIV    AB
 05514  ff        MOV    R7, A
-05515  903dfa    MOV    DPTR, #3DFAh
+05515  903dfa    MOV    DPTR, #click_level
 05518  e4        CLR    A
 05519  f0        MOVX   @DPTR, A
 0551A  a3        INC    DPTR
 0551B  ef        MOV    A, R7
 0551C  f0        MOVX   @DPTR, A
 L551D:
-0551D  903dfa    MOV    DPTR, #3DFAh
+0551D  903dfa    MOV    DPTR, #click_level
 05520  e0        MOVX   A, @DPTR
 05521  fa        MOV    R2, A
 05522  a3        INC    DPTR
@@ -12356,10 +12356,10 @@ L551D:
 05528  ea        MOV    A, R2
 05529  9400      SUBB   A, #00h
 0552B  5060      JNC    L558D
-0552D  9021f9    MOV    DPTR, #21F9h
+0552D  9021f9    MOV    DPTR, #pitch_slope
 05530  12e3cc    LCALL  sub_E3CC
 05533  00c0f344  DB     constant
-05537  9021f9    MOV    DPTR, #21F9h
+05537  9021f9    MOV    DPTR, #pitch_slope
 0553A  12e3a4    LCALL  sub_E3A4
 0553D  12e449    LCALL  sub_E449
 05540  c3        CLR    C
@@ -12372,12 +12372,12 @@ L551D:
 05549  e4        CLR    A
 0554A  12dc8e    LCALL  sub_DC8E
 0554D  12db8a    LCALL  sub_DB8A
-05550  9021f9    MOV    DPTR, #21F9h
+05550  9021f9    MOV    DPTR, #pitch_slope
 05553  12e3c0    LCALL  sub_E3C0
-05556  9021ff    MOV    DPTR, #21FFh
+05556  9021ff    MOV    DPTR, #pitch_offset
 05559  12e3cc    LCALL  sub_E3CC
 0555C  00004842  DB     constant
-05560  903dfa    MOV    DPTR, #3DFAh
+05560  903dfa    MOV    DPTR, #click_level
 05563  e0        MOVX   A, @DPTR
 05564  fc        MOV    R4, A
 05565  a3        INC    DPTR
@@ -12386,14 +12386,14 @@ L551D:
 05568  e4        CLR    A
 05569  12dc8e    LCALL  sub_DC8E
 0556C  12e449    LCALL  sub_E449
-0556F  9021f9    MOV    DPTR, #21F9h
+0556F  9021f9    MOV    DPTR, #pitch_slope
 05572  12e3a4    LCALL  sub_E3A4
 05575  12db12    LCALL  sub_DB12
 05578  12e449    LCALL  sub_E449
-0557B  9021ff    MOV    DPTR, #21FFh
+0557B  9021ff    MOV    DPTR, #pitch_offset
 0557E  12e3a4    LCALL  sub_E3A4
 05581  12da03    LCALL  sub_DA03
-05584  9021ff    MOV    DPTR, #21FFh
+05584  9021ff    MOV    DPTR, #pitch_offset
 05587  12e3c0    LCALL  sub_E3C0
 0558A  12a106    LCALL  sound_on
 L558D:
@@ -12437,19 +12437,19 @@ L55A6:
 055C5  4003      JC     L55CA
 055C7  025660    LJMP   L5660
 L55CA:
-055CA  9014c0    MOV    DPTR, #14C0h
+055CA  9014c0    MOV    DPTR, #scale_no
 055CD  e0        MOVX   A, @DPTR
 055CE  fd        MOV    R5, A
 055CF  c3        CLR    C
 055D0  952a      SUBB   A, i
 055D2  5011      JNC    L55E5
-055D4  9038bb    MOV    DPTR, #38BBh
+055D4  9038bb    MOV    DPTR, #scale_max
 055D7  ee        MOV    A, R6
 055D8  f0        MOVX   @DPTR, A
 055D9  a3        INC    DPTR
 055DA  ef        MOV    A, R7
 055DB  f0        MOVX   @DPTR, A
-055DC  9014c0    MOV    DPTR, #14C0h
+055DC  9014c0    MOV    DPTR, #scale_no
 055DF  e52a      MOV    A, i
 055E1  f0        MOVX   @DPTR, A
 055E2  02569d    LJMP   L569D
@@ -12468,7 +12468,7 @@ L55E5:
 055F8  ff        MOV    R7, A
 055F9  7401      MOV    A, #01h
 055FB  93        MOVC   A, @A+DPTR
-055FC  9038bb    MOV    DPTR, #38BBh
+055FC  9038bb    MOV    DPTR, #scale_max
 055FF  cf        XCH    A, R7
 05600  f0        MOVX   @DPTR, A
 05601  a3        INC    DPTR
@@ -12507,13 +12507,13 @@ L5607:
 05631  ee        MOV    A, R6
 05632  9c        SUBB   A, R4
 05633  5010      JNC    L5645
-05635  9038bb    MOV    DPTR, #38BBh
+05635  9038bb    MOV    DPTR, #scale_max
 05638  ec        MOV    A, R4
 05639  f0        MOVX   @DPTR, A
 0563A  a3        INC    DPTR
 0563B  ed        MOV    A, R5
 0563C  f0        MOVX   @DPTR, A
-0563D  9014c0    MOV    DPTR, #14C0h
+0563D  9014c0    MOV    DPTR, #scale_no
 05640  e52a      MOV    A, i
 05642  f0        MOVX   @DPTR, A
 05643  8058      SJMP   L569D
@@ -12530,7 +12530,7 @@ L5645:
 05654  ff        MOV    R7, A
 05655  7401      MOV    A, #01h
 05657  93        MOVC   A, @A+DPTR
-05658  9038bb    MOV    DPTR, #38BBh
+05658  9038bb    MOV    DPTR, #scale_max
 0565B  cf        XCH    A, R7
 0565C  f0        MOVX   @DPTR, A
 0565D  a3        INC    DPTR
@@ -12569,7 +12569,7 @@ L5668:
 0568C  6f        XRL    A, R7
 L568D:
 0568D  700a      JNZ    L5699
-0568F  9038bb    MOV    DPTR, #38BBh
+0568F  9038bb    MOV    DPTR, #scale_max
 05692  ee        MOV    A, R6
 05693  f0        MOVX   @DPTR, A
 05694  a3        INC    DPTR
@@ -12611,7 +12611,7 @@ L569D:
 056D2  7003      JNZ    L56D7
 056D4  025773    LJMP   L5773
 L56D7:
-056D7  9038bb    MOV    DPTR, #38BBh
+056D7  9038bb    MOV    DPTR, #scale_max
 056DA  e0        MOVX   A, @DPTR
 056DB  fc        MOV    R4, A
 056DC  a3        INC    DPTR
@@ -12630,7 +12630,7 @@ L56E9:
 056ED  6003      JZ     L56F2
 056EF  025773    LJMP   L5773
 L56F2:
-056F2  902184    MOV    DPTR, #2184h
+056F2  902184    MOV    DPTR, #alarm_dash
 056F5  e0        MOVX   A, @DPTR
 056F6  04        INC    A
 056F7  f0        MOVX   @DPTR, A
@@ -12644,12 +12644,12 @@ L5701:
 05701  755400    MOV    54h, #00h
 05704  755300    MOV    53h, #00h
 05707  755200    MOV    52h, #00h
-0570A  755100    MOV    51h, #00h
+0570A  755100    MOV    long1, #00h
 0570D  e4        CLR    A
 0570E  8f54      MOV    54h, R7
 05710  8e53      MOV    53h, R6
 05712  f552      MOV    52h, A
-05714  f551      MOV    51h, A
+05714  f551      MOV    long1, A
 05716  7f7e      MOV    R7, #7Eh
 05718  fe        MOV    R6, A
 05719  fd        MOV    R5, A
@@ -12658,10 +12658,10 @@ L5701:
 0571E  af54      MOV    R7, 54h
 05720  ae53      MOV    R6, 53h
 05722  ad52      MOV    R5, 52h
-05724  ac51      MOV    R4, 51h
+05724  ac51      MOV    R4, long1
 05726  12e24b    LCALL  sub_E24B
 05729  12e449    LCALL  sub_E449
-0572C  9038bb    MOV    DPTR, #38BBh
+0572C  9038bb    MOV    DPTR, #scale_max
 0572F  e0        MOVX   A, @DPTR
 05730  fe        MOV    R6, A
 05731  a3        INC    DPTR
@@ -12675,20 +12675,20 @@ L5701:
 0573D  8f54      MOV    54h, R7
 0573F  8e53      MOV    53h, R6
 05741  8d52      MOV    52h, R5
-05743  8c51      MOV    51h, R4
-05745  8f65      MOV    65h, R7
-05747  755a00    MOV    5Ah, #00h
+05743  8c51      MOV    long1, R4
+05745  8f65      MOV    px, R7
+05747  755a00    MOV    n1, #00h
 0574A  755b42    MOV    5Bh, #42h
 L574D:
 0574D  c3        CLR    C
 0574E  e55b      MOV    A, 5Bh
 05750  947c      SUBB   A, #7Ch
-05752  e55a      MOV    A, 5Ah
+05752  e55a      MOV    A, n1
 05754  6480      XRL    A, #80h
 05756  9480      SUBB   A, #80h
 05758  5019      JNC    L5773
-0575A  af65      MOV    R7, 65h
-0575C  902184    MOV    DPTR, #2184h
+0575A  af65      MOV    R7, px
+0575C  902184    MOV    DPTR, #alarm_dash
 0575F  e0        MOVX   A, @DPTR
 05760  255b      ADD    A, 5Bh
 05762  fd        MOV    R5, A
@@ -12697,11 +12697,11 @@ L574D:
 05768  255b      ADD    A, 5Bh
 0576A  f55b      MOV    5Bh, A
 0576C  e4        CLR    A
-0576D  355a      ADDC   A, 5Ah
-0576F  f55a      MOV    5Ah, A
+0576D  355a      ADDC   A, n1
+0576F  f55a      MOV    n1, A
 05771  80da      SJMP   L574D
 L5773:
-05773  9014c1    MOV    DPTR, #14C1h
+05773  9014c1    MOV    DPTR, #cps_pos
 05776  e0        MOVX   A, @DPTR
 05777  04        INC    A
 05778  f0        MOVX   @DPTR, A
@@ -12711,15 +12711,15 @@ L5773:
 0577E  400a      JC     L578A
 05780  e4        CLR    A
 05781  f0        MOVX   @DPTR, A
-05782  9014c9    MOV    DPTR, #14C9h
+05782  9014c9    MOV    DPTR, #cps_draw_pos
 05785  743b      MOV    A, #3Bh
 05787  f0        MOVX   @DPTR, A
 05788  8009      SJMP   L5793
 L578A:
-0578A  9014c1    MOV    DPTR, #14C1h
+0578A  9014c1    MOV    DPTR, #cps_pos
 0578D  e0        MOVX   A, @DPTR
 0578E  14        DEC    A
-0578F  9014c9    MOV    DPTR, #14C9h
+0578F  9014c9    MOV    DPTR, #cps_draw_pos
 05792  f0        MOVX   @DPTR, A
 L5793:
 05793  90218d    MOV    DPTR, #cps
@@ -12732,7 +12732,7 @@ L5793:
 0579C  8f54      MOV    54h, R7
 0579E  8e53      MOV    53h, R6
 057A0  f552      MOV    52h, A
-057A2  f551      MOV    51h, A
+057A2  f551      MOV    long1, A
 057A4  7f7e      MOV    R7, #7Eh
 057A6  fe        MOV    R6, A
 057A7  fd        MOV    R5, A
@@ -12741,10 +12741,10 @@ L5793:
 057AC  af54      MOV    R7, 54h
 057AE  ae53      MOV    R6, 53h
 057B0  ad52      MOV    R5, 52h
-057B2  ac51      MOV    R4, 51h
+057B2  ac51      MOV    R4, long1
 057B4  12e24b    LCALL  sub_E24B
 057B7  12e449    LCALL  sub_E449
-057BA  9038bb    MOV    DPTR, #38BBh
+057BA  9038bb    MOV    DPTR, #scale_max
 057BD  e0        MOVX   A, @DPTR
 057BE  fe        MOV    R6, A
 057BF  a3        INC    DPTR
@@ -12758,7 +12758,7 @@ L5793:
 057CB  8f54      MOV    54h, R7
 057CD  8e53      MOV    53h, R6
 057CF  8d52      MOV    52h, R5
-057D1  8c51      MOV    51h, R4
+057D1  8c51      MOV    long1, R4
 057D3  7f7e      MOV    R7, #7Eh
 057D5  7e00      MOV    R6, #00h
 057D7  7d00      MOV    R5, #00h
@@ -12767,11 +12767,11 @@ L5793:
 057DE  af54      MOV    R7, 54h
 057E0  ae53      MOV    R6, 53h
 057E2  ad52      MOV    R5, 52h
-057E4  ac51      MOV    R4, 51h
+057E4  ac51      MOV    R4, long1
 057E6  12e341    LCALL  sub_E341
 057E9  6017      JZ     L5802
 057EB  4015      JC     L5802
-057ED  75657e    MOV    65h, #7Eh
+057ED  75657e    MOV    px, #7Eh
 057F0  7f09      MOV    R7, #09h
 057F2  7d07      MOV    R5, #07h
 057F4  12a8e7    LCALL  text_pos
@@ -12781,7 +12781,7 @@ L5793:
 057FD  12aa31    LCALL  print
 05800  8013      SJMP   L5815
 L5802:
-05802  855465    MOV    65h, 54h
+05802  855465    MOV    px, 54h
 05805  7f09      MOV    R7, #09h
 05807  7d07      MOV    R5, #07h
 05809  12a8e7    LCALL  text_pos
@@ -12801,7 +12801,7 @@ L5818:
 L5822:
 05822  e529      MOV    A, j
 05824  d3        SETB   C
-05825  9565      SUBB   A, 65h
+05825  9565      SUBB   A, px
 05827  500b      JNC    L5834
 05829  af29      MOV    R7, j
 0582B  ad2a      MOV    R5, i
@@ -12813,10 +12813,10 @@ L5834:
 05836  80e0      SJMP   L5818
 L5838:
 05838  e4        CLR    A
-05839  f562      MOV    62h, A
-0583B  755c27    MOV    5Ch, #27h
+05839  f562      MOV    n4, A
+0583B  755c27    MOV    n2, #27h
 0583E  755d10    MOV    5Dh, #10h
-05841  756702    MOV    67h, #02h
+05841  756702    MOV    py, #02h
 05844  e544      MOV    A, slave_err
 05846  6053      JZ     L589B
 05848  7f01      MOV    R7, #01h
@@ -12870,7 +12870,7 @@ L589B:
 058A5  e0        MOVX   A, @DPTR
 058A6  9400      SUBB   A, #00h
 058A8  504d      JNC    L58F7
-058AA  20184a    JB     23.0, L58F7
+058AA  20184a    JB     first_block, L58F7
 058AD  7f01      MOV    R7, #01h
 058AF  7d04      MOV    R5, #04h
 058B1  12a903    LCALL  gfx_pos
@@ -12920,7 +12920,7 @@ L5902:
 05903  6003      JZ     L5908
 05905  025a69    LJMP   L5A69
 L5908:
-05908  200403    JB     20.4, L590E
+05908  200403    JB     storing, L590E
 0590B  025a69    LJMP   L5A69
 L590E:
 0590E  902412    MOV    DPTR, #rec_end
@@ -12937,7 +12937,7 @@ L590E:
 0591D  4003      JC     L5922
 0591F  0259f5    LJMP   L59F5
 L5922:
-05922  9021ac    MOV    DPTR, #21ACh
+05922  9021ac    MOV    DPTR, #ptr2
 05925  7402      MOV    A, #02h
 05927  f0        MOVX   @DPTR, A
 05928  a3        INC    DPTR
@@ -12958,7 +12958,7 @@ L5922:
 05940  c003      PUSH   03h
 05942  c002      PUSH   02h
 05944  c001      PUSH   01h
-05946  9021ac    MOV    DPTR, #21ACh
+05946  9021ac    MOV    DPTR, #ptr2
 05949  e0        MOVX   A, @DPTR
 0594A  fb        MOV    R3, A
 0594B  a3        INC    DPTR
@@ -12986,7 +12986,7 @@ L5922:
 05971  c003      PUSH   03h
 05973  c002      PUSH   02h
 05975  c001      PUSH   01h
-05977  9021ac    MOV    DPTR, #21ACh
+05977  9021ac    MOV    DPTR, #ptr2
 0597A  e0        MOVX   A, @DPTR
 0597B  fb        MOV    R3, A
 0597C  a3        INC    DPTR
@@ -13065,7 +13065,7 @@ L5922:
 059F2  f0        MOVX   @DPTR, A
 059F3  8074      SJMP   L5A69
 L59F5:
-059F5  c204      CLR    20.4
+059F5  c204      CLR    storing
 059F7  7f05      MOV    R7, #05h
 059F9  7d07      MOV    R5, #07h
 059FB  12a8e7    LCALL  text_pos
@@ -13089,7 +13089,7 @@ L5A20:
 05A20  7b02      MOV    R3, #02h
 05A22  7a21      MOV    R2, #21h
 05A24  798d      MOV    R1, #8Dh
-05A26  9021ac    MOV    DPTR, #21ACh
+05A26  9021ac    MOV    DPTR, #ptr2
 05A29  eb        MOV    A, R3
 05A2A  f0        MOVX   @DPTR, A
 05A2B  a3        INC    DPTR
@@ -13138,28 +13138,28 @@ L5A69:
 05A6A  ff        MOV    R7, A
 05A6B  7d04      MOV    R5, #04h
 05A6D  12a903    LCALL  gfx_pos
-05A70  302409    JNB    24.4, L5A7C
+05A70  302409    JNB    overflow, L5A7C
 05A73  7b05      MOV    R3, #05h
 05A75  7ab2      MOV    R2, #B2h
 05A77  7922      MOV    R1, #22h
 05A79  12a9f9    LCALL  gfx_bitmap
 L5A7C:
 05A7C  e4        CLR    A
-05A7D  f565      MOV    65h, A
+05A7D  f565      MOV    px, A
 L5A7F:
 05A7F  c3        CLR    C
-05A80  e565      MOV    A, 65h
+05A80  e565      MOV    A, px
 05A82  6480      XRL    A, #80h
 05A84  9485      SUBB   A, #85h
 05A86  4003      JC     L5A8B
 05A88  025aff    LJMP   L5AFF
 L5A8B:
-05A8B  af67      MOV    R7, 67h
+05A8B  af67      MOV    R7, py
 05A8D  7d04      MOV    R5, #04h
 05A8F  12a903    LCALL  gfx_pos
-05A92  0567      INC    67h
-05A94  0567      INC    67h
-05A96  ac5c      MOV    R4, 5Ch
+05A92  0567      INC    py
+05A94  0567      INC    py
+05A96  ac5c      MOV    R4, n2
 05A98  ad5d      MOV    R5, 5Dh
 05A9A  90218d    MOV    DPTR, #cps
 05A9D  e0        MOVX   A, @DPTR
@@ -13168,19 +13168,19 @@ L5A8B:
 05AA0  e0        MOVX   A, @DPTR
 05AA1  ff        MOV    R7, A
 05AA2  12e0f1    LCALL  sub_E0F1
-05AA5  8e5a      MOV    5Ah, R6
+05AA5  8e5a      MOV    n1, R6
 05AA7  8f5b      MOV    5Bh, R7
 05AA9  e55b      MOV    A, 5Bh
-05AAB  455a      ORL    A, 5Ah
+05AAB  455a      ORL    A, n1
 05AAD  700a      JNZ    L5AB9
-05AAF  e562      MOV    A, 62h
+05AAF  e562      MOV    A, n4
 05AB1  7006      JNZ    L5AB9
-05AB3  e565      MOV    A, 65h
+05AB3  e565      MOV    A, px
 05AB5  6404      XRL    A, #04h
 05AB7  701b      JNZ    L5AD4
 L5AB9:
-05AB9  756201    MOV    62h, #01h
-05ABC  ae5a      MOV    R6, 5Ah
+05AB9  756201    MOV    n4, #01h
+05ABC  ae5a      MOV    R6, n1
 05ABE  af5b      MOV    R7, 5Bh
 05AC0  7c00      MOV    R4, #00h
 05AC2  7d22      MOV    R5, #22h
@@ -13194,9 +13194,9 @@ L5AB9:
 05ACF  7b05      MOV    R3, #05h
 05AD1  12a9f9    LCALL  gfx_bitmap
 L5AD4:
-05AD4  ac5c      MOV    R4, 5Ch
+05AD4  ac5c      MOV    R4, n2
 05AD6  ad5d      MOV    R5, 5Dh
-05AD8  ae5a      MOV    R6, 5Ah
+05AD8  ae5a      MOV    R6, n1
 05ADA  af5b      MOV    R7, 5Bh
 05ADC  12e0dd    LCALL  sub_E0DD
 05ADF  c3        CLR    C
@@ -13208,14 +13208,14 @@ L5AD4:
 05AE9  e0        MOVX   A, @DPTR
 05AEA  9e        SUBB   A, R6
 05AEB  f0        MOVX   @DPTR, A
-05AEC  ae5c      MOV    R6, 5Ch
+05AEC  ae5c      MOV    R6, n2
 05AEE  af5d      MOV    R7, 5Dh
 05AF0  7c00      MOV    R4, #00h
 05AF2  7d0a      MOV    R5, #0Ah
 05AF4  12e146    LCALL  sub_E146
-05AF7  8e5c      MOV    5Ch, R6
+05AF7  8e5c      MOV    n2, R6
 05AF9  8f5d      MOV    5Dh, R7
-05AFB  0565      INC    65h
+05AFB  0565      INC    px
 05AFD  8080      SJMP   L5A7F
 L5AFF:
 05AFF  e4        CLR    A
@@ -13230,8 +13230,8 @@ L5B0C:
 05B0C  755400    MOV    54h, #00h
 05B0F  755300    MOV    53h, #00h
 05B12  755200    MOV    52h, #00h
-05B15  755100    MOV    51h, #00h
-05B18  9014c9    MOV    DPTR, #14C9h
+05B15  755100    MOV    long1, #00h
+05B18  9014c9    MOV    DPTR, #cps_draw_pos
 05B1B  e0        MOVX   A, @DPTR
 05B1C  ff        MOV    R7, A
 05B1D  33        RLC    A
@@ -13258,8 +13258,8 @@ L5B0C:
 05B38  8f54      MOV    54h, R7
 05B3A  8e53      MOV    53h, R6
 05B3C  f552      MOV    52h, A
-05B3E  f551      MOV    51h, A
-05B40  9014c9    MOV    DPTR, #14C9h
+05B3E  f551      MOV    long1, A
+05B40  9014c9    MOV    DPTR, #cps_draw_pos
 05B43  e0        MOVX   A, @DPTR
 05B44  14        DEC    A
 05B45  f0        MOVX   @DPTR, A
@@ -13278,10 +13278,10 @@ L5B50:
 05B5B  af54      MOV    R7, 54h
 05B5D  ae53      MOV    R6, 53h
 05B5F  ad52      MOV    R5, 52h
-05B61  ac51      MOV    R4, 51h
+05B61  ac51      MOV    R4, long1
 05B63  12e24b    LCALL  sub_E24B
 05B66  12e449    LCALL  sub_E449
-05B69  9038bb    MOV    DPTR, #38BBh
+05B69  9038bb    MOV    DPTR, #scale_max
 05B6C  e0        MOVX   A, @DPTR
 05B6D  fe        MOV    R6, A
 05B6E  a3        INC    DPTR
@@ -13295,7 +13295,7 @@ L5B50:
 05B7A  8f54      MOV    54h, R7
 05B7C  8e53      MOV    53h, R6
 05B7E  8d52      MOV    52h, R5
-05B80  8c51      MOV    51h, R4
+05B80  8c51      MOV    long1, R4
 05B82  7f7e      MOV    R7, #7Eh
 05B84  7e00      MOV    R6, #00h
 05B86  7d00      MOV    R5, #00h
@@ -13304,33 +13304,33 @@ L5B50:
 05B8D  af54      MOV    R7, 54h
 05B8F  ae53      MOV    R6, 53h
 05B91  ad52      MOV    R5, 52h
-05B93  ac51      MOV    R4, 51h
+05B93  ac51      MOV    R4, long1
 05B95  12e341    LCALL  sub_E341
 05B98  6007      JZ     L5BA1
 05B9A  4005      JC     L5BA1
-05B9C  75657e    MOV    65h, #7Eh
+05B9C  75657e    MOV    px, #7Eh
 05B9F  8003      SJMP   L5BA4
 L5BA1:
-05BA1  855465    MOV    65h, 54h
+05BA1  855465    MOV    px, 54h
 L5BA4:
 05BA4  e52a      MOV    A, i
 05BA6  700d      JNZ    L5BB5
-05BA8  af65      MOV    R7, 65h
+05BA8  af65      MOV    R7, px
 05BAA  ef        MOV    A, R7
 05BAB  33        RLC    A
 05BAC  95e0      SUBB   A, ACC
-05BAE  9038cf    MOV    DPTR, #38CFh
+05BAE  9038cf    MOV    DPTR, #px_prev
 05BB1  f0        MOVX   @DPTR, A
 05BB2  a3        INC    DPTR
 05BB3  ef        MOV    A, R7
 05BB4  f0        MOVX   @DPTR, A
 L5BB5:
-05BB5  af65      MOV    R7, 65h
+05BB5  af65      MOV    R7, px
 05BB7  ef        MOV    A, R7
 05BB8  33        RLC    A
 05BB9  95e0      SUBB   A, ACC
 05BBB  fe        MOV    R6, A
-05BBC  9038cf    MOV    DPTR, #38CFh
+05BBC  9038cf    MOV    DPTR, #px_prev
 05BBF  e0        MOVX   A, @DPTR
 05BC0  fc        MOV    R4, A
 05BC1  a3        INC    DPTR
@@ -13343,30 +13343,30 @@ L5BB5:
 05BC8  9c        SUBB   A, R4
 05BC9  401e      JC     L5BE9
 05BCB  e0        MOVX   A, @DPTR
-05BCC  f562      MOV    62h, A
+05BCC  f562      MOV    n4, A
 L5BCE:
 05BCE  d3        SETB   C
-05BCF  e565      MOV    A, 65h
+05BCF  e565      MOV    A, px
 05BD1  6480      XRL    A, #80h
 05BD3  f8        MOV    R0, A
-05BD4  e562      MOV    A, 62h
+05BD4  e562      MOV    A, n4
 05BD6  6480      XRL    A, #80h
 05BD8  98        SUBB   A, R0
 05BD9  500e      JNC    L5BE9
-05BDB  af62      MOV    R7, 62h
+05BDB  af62      MOV    R7, n4
 05BDD  e52a      MOV    A, i
 05BDF  2443      ADD    A, #43h
 05BE1  fd        MOV    R5, A
 05BE2  12a91e    LCALL  pixel_set
-05BE5  0562      INC    62h
+05BE5  0562      INC    n4
 05BE7  80e5      SJMP   L5BCE
 L5BE9:
-05BE9  af65      MOV    R7, 65h
+05BE9  af65      MOV    R7, px
 05BEB  ef        MOV    A, R7
 05BEC  33        RLC    A
 05BED  95e0      SUBB   A, ACC
 05BEF  fe        MOV    R6, A
-05BF0  9038cf    MOV    DPTR, #38CFh
+05BF0  9038cf    MOV    DPTR, #px_prev
 05BF3  e0        MOVX   A, @DPTR
 05BF4  fc        MOV    R4, A
 05BF5  a3        INC    DPTR
@@ -13378,14 +13378,14 @@ L5BE9:
 05BFB  ee        MOV    A, R6
 05BFC  9c        SUBB   A, R4
 05BFD  5025      JNC    L5C24
-05BFF  856562    MOV    62h, 65h
+05BFF  856562    MOV    n4, px
 L5C02:
-05C02  af62      MOV    R7, 62h
+05C02  af62      MOV    R7, n4
 05C04  ef        MOV    A, R7
 05C05  33        RLC    A
 05C06  95e0      SUBB   A, ACC
 05C08  fe        MOV    R6, A
-05C09  9038cf    MOV    DPTR, #38CFh
+05C09  9038cf    MOV    DPTR, #px_prev
 05C0C  e0        MOVX   A, @DPTR
 05C0D  fc        MOV    R4, A
 05C0E  a3        INC    DPTR
@@ -13401,15 +13401,15 @@ L5C02:
 05C1A  2443      ADD    A, #43h
 05C1C  fd        MOV    R5, A
 05C1D  12a91e    LCALL  pixel_set
-05C20  0562      INC    62h
+05C20  0562      INC    n4
 05C22  80de      SJMP   L5C02
 L5C24:
-05C24  af65      MOV    R7, 65h
+05C24  af65      MOV    R7, px
 05C26  ef        MOV    A, R7
 05C27  33        RLC    A
 05C28  95e0      SUBB   A, ACC
 05C2A  fe        MOV    R6, A
-05C2B  9038cf    MOV    DPTR, #38CFh
+05C2B  9038cf    MOV    DPTR, #px_prev
 05C2E  e0        MOVX   A, @DPTR
 05C2F  fc        MOV    R4, A
 05C30  a3        INC    DPTR
@@ -13424,11 +13424,11 @@ L5C24:
 05C3F  fd        MOV    R5, A
 05C40  12a91e    LCALL  pixel_set
 L5C43:
-05C43  af65      MOV    R7, 65h
+05C43  af65      MOV    R7, px
 05C45  ef        MOV    A, R7
 05C46  33        RLC    A
 05C47  95e0      SUBB   A, ACC
-05C49  9038cf    MOV    DPTR, #38CFh
+05C49  9038cf    MOV    DPTR, #px_prev
 05C4C  f0        MOVX   @DPTR, A
 05C4D  a3        INC    DPTR
 05C4E  ef        MOV    A, R7
@@ -13437,11 +13437,11 @@ L5C43:
 05C52  025b02    LJMP   L5B02
 L5C55:
 05C55  12c3ab    LCALL  gfx_show
-05C58  c20f      CLR    21.7
-05C5A  c218      CLR    23.0
+05C58  c20f      CLR    survey_ready
+05C5A  c218      CLR    first_block
 L5C5C:
-05C5C  301159    JNB    22.1, L5CB8
-05C5F  c211      CLR    22.1
+05C5C  301159    JNB    survey_second, L5CB8
+05C5F  c211      CLR    survey_second
 05C61  90fe29    MOV    DPTR, #p_survey_sound
 05C64  e0        MOVX   A, @DPTR
 05C65  6008      JZ     L5C6F
@@ -13462,7 +13462,7 @@ L5C6F:
 05C7B  fc        MOV    R4, A
 05C7C  fd        MOV    R5, A
 05C7D  12e449    LCALL  sub_E449
-05C80  903de7    MOV    DPTR, #3DE7h
+05C80  903de7    MOV    DPTR, #counts_last
 05C83  12e3a4    LCALL  sub_E3A4
 05C86  12e341    LCALL  sub_E341
 05C89  602d      JZ     L5CB8
@@ -13484,13 +13484,13 @@ L5C6F:
 05CAC  f5ca      MOV    RCAP2L, A
 05CAE  75cbf5    MOV    RCAP2H, #F5h
 05CB1  d2ca      SETB   TR2
-05CB3  d230      SETB   26.0
+05CB3  d230      SETB   alarm_on
 L5CB5:
-05CB5  75610c    MOV    61h, #0Ch
+05CB5  75610c    MOV    alarm_ticks, #0Ch
 L5CB8:
-05CB8  e561      MOV    A, 61h
+05CB8  e561      MOV    A, alarm_ticks
 05CBA  7021      JNZ    L5CDD
-05CBC  756178    MOV    61h, #78h
+05CBC  756178    MOV    alarm_ticks, #78h
 05CBF  7f06      MOV    R7, #06h
 05CC1  7d02      MOV    R5, #02h
 05CC3  12a8e7    LCALL  text_pos
@@ -13501,11 +13501,11 @@ L5CB8:
 05CCE  7a5f      MOV    R2, #5Fh
 05CD0  794a      MOV    R1, #4Ah
 05CD2  12aa31    LCALL  print
-05CD5  303005    JNB    26.0, L5CDD
+05CD5  303005    JNB    alarm_on, L5CDD
 05CD8  12a11c    LCALL  sound_off
-05CDB  c230      CLR    26.0
+05CDB  c230      CLR    alarm_on
 L5CDD:
-05CDD  201f03    JB     23.7, L5CE3
+05CDD  201f03    JB     tick_counts_ready, L5CE3
 05CE0  025eb1    LJMP   L5EB1
 L5CE3:
 05CE3  90fe29    MOV    DPTR, #p_survey_sound
@@ -13522,23 +13522,23 @@ L5CF7:
 05CF7  300003    JNB    remote, L5CFD
 05CFA  025eb1    LJMP   L5EB1
 L5CFD:
-05CFD  301803    JNB    23.0, L5D03
+05CFD  301803    JNB    first_block, L5D03
 05D00  025eb1    LJMP   L5EB1
 L5D03:
-05D03  c21f      CLR    23.7
-05D05  903df7    MOV    DPTR, #3DF7h
+05D03  c21f      CLR    tick_counts_ready
+05D05  903df7    MOV    DPTR, #tick_ring_pos
 05D08  e0        MOVX   A, @DPTR
 05D09  b40a02    CJNE   A, #0Ah, L5D0E
 05D0C  e4        CLR    A
 05D0D  f0        MOVX   @DPTR, A
 L5D0E:
-05D0E  9021a6    MOV    DPTR, #21A6h
+05D0E  9021a6    MOV    DPTR, #tick_counts
 05D11  e0        MOVX   A, @DPTR
 05D12  fc        MOV    R4, A
 05D13  a3        INC    DPTR
 05D14  e0        MOVX   A, @DPTR
 05D15  fd        MOV    R5, A
-05D16  903df7    MOV    DPTR, #3DF7h
+05D16  903df7    MOV    DPTR, #tick_ring_pos
 05D19  e0        MOVX   A, @DPTR
 05D1A  ff        MOV    R7, A
 05D1B  04        INC    A
@@ -13563,7 +13563,7 @@ L5D0E:
 05D33  755900    MOV    59h, #00h
 05D36  755800    MOV    58h, #00h
 05D39  755700    MOV    57h, #00h
-05D3C  755600    MOV    56h, #00h
+05D3C  755600    MOV    long2, #00h
 05D3F  e4        CLR    A
 05D40  f52a      MOV    i, A
 L5D42:
@@ -13574,7 +13574,7 @@ L5D42:
 05D49  af59      MOV    R7, 59h
 05D4B  ae58      MOV    R6, 58h
 05D4D  ad57      MOV    R5, 57h
-05D4F  ac56      MOV    R4, 56h
+05D4F  ac56      MOV    R4, long2
 05D51  12e449    LCALL  sub_E449
 05D54  e52a      MOV    A, i
 05D56  25e0      ADD    A, ACC
@@ -13595,26 +13595,26 @@ L5D42:
 05D6C  8f59      MOV    59h, R7
 05D6E  8e58      MOV    58h, R6
 05D70  8d57      MOV    57h, R5
-05D72  8c56      MOV    56h, R4
+05D72  8c56      MOV    long2, R4
 05D74  052a      INC    i
 05D76  80ca      SJMP   L5D42
 L5D78:
 05D78  af59      MOV    R7, 59h
 05D7A  ae58      MOV    R6, 58h
 05D7C  ad57      MOV    R5, 57h
-05D7E  ac56      MOV    R4, 56h
+05D7E  ac56      MOV    R4, long2
 05D80  12e449    LCALL  sub_E449
 05D83  7f0b      MOV    R7, #0Bh
 05D85  7e00      MOV    R6, #00h
 05D87  7d00      MOV    R5, #00h
 05D89  7c00      MOV    R4, #00h
-05D8B  12f0ac    LCALL  sub_F0AC
+05D8B  12f0ac    LCALL  slquot
 05D8E  12e47a    LCALL  sub_E47A
 05D91  8f59      MOV    59h, R7
 05D93  8e58      MOV    58h, R6
 05D95  8d57      MOV    57h, R5
-05D97  8c56      MOV    56h, R4
-05D99  903dfa    MOV    DPTR, #3DFAh
+05D97  8c56      MOV    long2, R4
+05D99  903dfa    MOV    DPTR, #click_level
 05D9C  e0        MOVX   A, @DPTR
 05D9D  fe        MOV    R6, A
 05D9E  a3        INC    DPTR
@@ -13627,7 +13627,7 @@ L5D78:
 05DA7  af59      MOV    R7, 59h
 05DA9  ae58      MOV    R6, 58h
 05DAB  ad57      MOV    R5, 57h
-05DAD  ac56      MOV    R4, 56h
+05DAD  ac56      MOV    R4, long2
 05DAF  12e316    LCALL  sub_E316
 05DB2  6002      JZ     L5DB6
 05DB4  5003      JNC    L5DB9
@@ -13643,7 +13643,7 @@ L5DB9:
 05DC6  af59      MOV    R7, 59h
 05DC8  ae58      MOV    R6, 58h
 05DCA  ad57      MOV    R5, 57h
-05DCC  ac56      MOV    R4, 56h
+05DCC  ac56      MOV    R4, long2
 05DCE  12e316    LCALL  sub_E316
 05DD1  4003      JC     L5DD6
 05DD3  025e99    LJMP   L5E99
@@ -13651,34 +13651,34 @@ L5DD6:
 05DD6  af59      MOV    R7, 59h
 05DD8  ae58      MOV    R6, 58h
 05DDA  ad57      MOV    R5, 57h
-05DDC  ac56      MOV    R4, 56h
+05DDC  ac56      MOV    R4, long2
 05DDE  ec        MOV    A, R4
 05DDF  12dc8a    LCALL  sub_DC8A
-05DE2  9013e9    MOV    DPTR, #13E9h
+05DE2  9013e9    MOV    DPTR, #f1
 05DE5  12e3c0    LCALL  sub_E3C0
-05DE8  9013e9    MOV    DPTR, #13E9h
+05DE8  9013e9    MOV    DPTR, #f1
 05DEB  12e3a4    LCALL  sub_E3A4
 05DEE  12e449    LCALL  sub_E449
-05DF1  9021f9    MOV    DPTR, #21F9h
+05DF1  9021f9    MOV    DPTR, #pitch_slope
 05DF4  12e3a4    LCALL  sub_E3A4
 05DF7  12db12    LCALL  sub_DB12
-05DFA  9013e9    MOV    DPTR, #13E9h
+05DFA  9013e9    MOV    DPTR, #f1
 05DFD  12e3c0    LCALL  sub_E3C0
-05E00  9013e9    MOV    DPTR, #13E9h
+05E00  9013e9    MOV    DPTR, #f1
 05E03  12e3a4    LCALL  sub_E3A4
 05E06  12e449    LCALL  sub_E449
-05E09  9021ff    MOV    DPTR, #21FFh
+05E09  9021ff    MOV    DPTR, #pitch_offset
 05E0C  12e3a4    LCALL  sub_E3A4
 05E0F  12da07    LCALL  sub_DA07
-05E12  9013e9    MOV    DPTR, #13E9h
+05E12  9013e9    MOV    DPTR, #f1
 05E15  12e3c0    LCALL  sub_E3C0
-05E18  9013e9    MOV    DPTR, #13E9h
+05E18  9013e9    MOV    DPTR, #f1
 05E1B  12e3a4    LCALL  sub_E3A4
 05E1E  12dcc6    LCALL  sub_DCC6
 05E21  8f54      MOV    54h, R7
 05E23  8e53      MOV    53h, R6
 05E25  8d52      MOV    52h, R5
-05E27  8c51      MOV    51h, R4
+05E27  8c51      MOV    long1, R4
 05E29  7f2e      MOV    R7, #2Eh
 05E2B  7e00      MOV    R6, #00h
 05E2D  7d00      MOV    R5, #00h
@@ -13687,29 +13687,29 @@ L5DD6:
 05E34  af54      MOV    R7, 54h
 05E36  ae53      MOV    R6, 53h
 05E38  ad52      MOV    R5, 52h
-05E3A  ac51      MOV    R4, 51h
+05E3A  ac51      MOV    R4, long1
 05E3C  12e341    LCALL  sub_E341
 05E3F  6052      JZ     L5E93
 05E41  4050      JC     L5E93
 05E43  755940    MOV    59h, #40h
 05E46  755839    MOV    58h, #39h
 05E49  7557d2    MOV    57h, #D2h
-05E4C  7556ff    MOV    56h, #FFh
+05E4C  7556ff    MOV    long2, #FFh
 05E4F  af59      MOV    R7, 59h
 05E51  ae58      MOV    R6, 58h
 05E53  ad57      MOV    R5, 57h
-05E55  ac56      MOV    R4, 56h
+05E55  ac56      MOV    R4, long2
 05E57  12e449    LCALL  sub_E449
 05E5A  af54      MOV    R7, 54h
 05E5C  ae53      MOV    R6, 53h
 05E5E  ad52      MOV    R5, 52h
-05E60  ac51      MOV    R4, 51h
-05E62  12f0ac    LCALL  sub_F0AC
+05E60  ac51      MOV    R4, long1
+05E62  12f0ac    LCALL  slquot
 05E65  12e47a    LCALL  sub_E47A
 05E68  8f59      MOV    59h, R7
 05E6A  8e58      MOV    58h, R6
 05E6C  8d57      MOV    57h, R5
-05E6E  8c56      MOV    56h, R4
+05E6E  8c56      MOV    long2, R4
 05E70  12e449    LCALL  sub_E449
 05E73  7f00      MOV    R7, #00h
 05E75  7e00      MOV    R6, #00h
@@ -13719,11 +13719,11 @@ L5DD6:
 05E7E  8f59      MOV    59h, R7
 05E80  8e58      MOV    58h, R6
 05E82  8d57      MOV    57h, R5
-05E84  8c56      MOV    56h, R4
-05E86  8e5e      MOV    5Eh, R6
+05E84  8c56      MOV    long2, R4
+05E86  8e5e      MOV    n3, R6
 05E88  8f5f      MOV    5Fh, R7
 05E8A  855fca    MOV    RCAP2L, 5Fh
-05E8D  e55e      MOV    A, 5Eh
+05E8D  e55e      MOV    A, n3
 05E8F  f5cb      MOV    RCAP2H, A
 05E91  801e      SJMP   L5EB1
 L5E93:
@@ -13774,9 +13774,9 @@ L5EC7:
 05EE4  12a1c9    LCALL  com_wait_tx
 L5EE7:
 05EE7  12a1be    LCALL  com_off
-05EEA  303005    JNB    26.0, L5EF2
+05EEA  303005    JNB    alarm_on, L5EF2
 05EED  12a11c    LCALL  sound_off
-05EF0  c230      CLR    26.0
+05EF0  c230      CLR    alarm_on
 L5EF2:
 05EF2  c20b      CLR    dose_running
 05EF4  c220      CLR    slave_first_done
@@ -13824,7 +13824,7 @@ state_dose_meter:
 05F66  7a71      MOV    R2, #71h
 05F68  7961      MOV    R1, #61h
 05F6A  12e76c    LCALL  memcpy
-05F6D  9021ba    MOV    DPTR, #21BAh
+05F6D  9021ba    MOV    DPTR, #dose_unit_factor
 05F70  12e3cc    LCALL  sub_E3CC
 05F73  0000c842  DB     constant
 05F77  9021be    MOV    DPTR, #21BEh
@@ -13873,7 +13873,7 @@ L5FB8:
 05FD1  f0        MOVX   @DPTR, A
 05FD2  a3        INC    DPTR
 05FD3  f0        MOVX   @DPTR, A
-05FD4  901f46    MOV    DPTR, #1F46h
+05FD4  901f46    MOV    DPTR, #menu_pos  ; last line used in each menu
 05FD7  04        INC    A
 05FD8  f0        MOVX   @DPTR, A
 05FD9  7b02      MOV    R3, #02h
@@ -13919,11 +13919,11 @@ L5FE2:
 0602E  a3        INC    DPTR
 0602F  746e      MOV    A, #6Eh
 06031  f0        MOVX   @DPTR, A
-06032  90210e    MOV    DPTR, #210Eh
+06032  90210e    MOV    DPTR, #t_hour
 06035  e0        MOVX   A, @DPTR
 06036  903e50    MOV    DPTR, #3E50h
 06039  f0        MOVX   @DPTR, A
-0603A  90210d    MOV    DPTR, #210Dh
+0603A  90210d    MOV    DPTR, #t_min
 0603D  e0        MOVX   A, @DPTR
 0603E  903e51    MOV    DPTR, #3E51h
 06041  f0        MOVX   @DPTR, A
@@ -13935,11 +13935,11 @@ L5FE2:
 0604D  7a24      MOV    R2, #24h
 0604F  7917      MOV    R1, #17h
 06051  12aa31    LCALL  print
-06054  9020f6    MOV    DPTR, #20F6h
+06054  9020f6    MOV    DPTR, #dose_total
 06057  12e3cc    LCALL  sub_E3CC
 0605A  00000000  DB     constant
 0605E  e4        CLR    A
-0605F  901ce7    MOV    DPTR, #1CE7h
+0605F  901ce7    MOV    DPTR, #decade_prev
 06062  f0        MOVX   @DPTR, A
 06063  128652    LCALL  slave_hello
 06066  8f46      MOV    key, R7
@@ -13955,13 +13955,13 @@ L5FE2:
 0607B  026106    LJMP   L6106
 L607E:
 0607E  e4        CLR    A
-0607F  f55a      MOV    5Ah, A
+0607F  f55a      MOV    n1, A
 06081  f55b      MOV    5Bh, A
 L6083:
 06083  c3        CLR    C
 06084  e55b      MOV    A, 5Bh
 06086  940a      SUBB   A, #0Ah
-06088  e55a      MOV    A, 5Ah
+06088  e55a      MOV    A, n1
 0608A  6480      XRL    A, #80h
 0608C  9480      SUBB   A, #80h
 0608E  501a      JNC    L60AA
@@ -13975,7 +13975,7 @@ L6083:
 060A0  055b      INC    5Bh
 060A2  e55b      MOV    A, 5Bh
 060A4  7002      JNZ    L60A8
-060A6  055a      INC    5Ah
+060A6  055a      INC    n1
 L60A8:
 060A8  80d9      SJMP   L6083
 L60AA:
@@ -14028,7 +14028,7 @@ L60AA:
 L6106:
 06106  90fe2d    MOV    DPTR, #p_dose_period
 06109  e0        MOVX   A, @DPTR
-0610A  901f8b    MOV    DPTR, #1F8Bh
+0610A  901f8b    MOV    DPTR, #dose_period_saved
 0610D  f0        MOVX   @DPTR, A
 0610E  90fe30    MOV    DPTR, #p_dose_average
 06111  e0        MOVX   A, @DPTR
@@ -14037,7 +14037,7 @@ L6106:
 06117  7401      MOV    A, #01h
 06119  f0        MOVX   @DPTR, A
 0611A  e4        CLR    A
-0611B  90210b    MOV    DPTR, #210Bh
+0611B  90210b    MOV    DPTR, #dose_avg_n
 0611E  f0        MOVX   @DPTR, A
 0611F  90fe31    MOV    DPTR, #p_dose_samples
 06122  e0        MOVX   A, @DPTR
@@ -14078,13 +14078,13 @@ L6144:
 06163  80df      SJMP   L6144
 L6165:
 06165  e4        CLR    A
-06166  901d04    MOV    DPTR, #1D04h
+06166  901d04    MOV    DPTR, #gm_ring_pos
 06169  f0        MOVX   @DPTR, A
-0616A  901f39    MOV    DPTR, #1F39h
+0616A  901f39    MOV    DPTR, #gm_in_use
 0616D  f0        MOVX   @DPTR, A
 0616E  90fe03    MOV    DPTR, #p_ana_livetime
 06171  e0        MOVX   A, @DPTR
-06172  9021f8    MOV    DPTR, #21F8h
+06172  9021f8    MOV    DPTR, #livetime_saved
 06175  f0        MOVX   @DPTR, A
 06176  90fe03    MOV    DPTR, #p_ana_livetime
 06179  7401      MOV    A, #01h
@@ -14185,11 +14185,11 @@ L6201:
 0620B  e0        MOVX   A, @DPTR
 0620C  3400      ADDC   A, #00h
 0620E  f0        MOVX   @DPTR, A
-0620F  d204      SETB   20.4
+0620F  d204      SETB   storing
 06211  d2aa      SETB   EX1
 06213  8046      SJMP   L625B
 L6215:
-06215  c204      CLR    20.4
+06215  c204      CLR    storing
 06217  7f06      MOV    R7, #06h
 06219  7d02      MOV    R5, #02h
 0621B  12a8e7    LCALL  text_pos
@@ -14229,7 +14229,7 @@ L625B:
 0625F  ff        MOV    R7, A
 06260  a3        INC    DPTR
 06261  e0        MOVX   A, @DPTR
-06262  903dfc    MOV    DPTR, #3DFCh
+06262  903dfc    MOV    DPTR, #ana_time_saved
 06265  cf        XCH    A, R7
 06266  f0        MOVX   @DPTR, A
 06267  a3        INC    DPTR
@@ -14246,8 +14246,8 @@ L625B:
 06278  e0        MOVX   A, @DPTR
 06279  ff        MOV    R7, A
 0627A  12a695    LCALL  dac_write
-0627D  d218      SETB   23.0
-0627F  c21c      CLR    23.4
+0627D  d218      SETB   first_block
+0627F  c21c      CLR    slave_started
 06281  c220      CLR    slave_first_done
 06283  d20a      SETB   ana_running
 06285  c210      CLR    second_flag
@@ -14255,7 +14255,7 @@ L6287:
 06287  e4        CLR    A
 06288  f546      MOV    key, A
 L628A:
-0628A  301cfd    JNB    23.4, L628A
+0628A  301cfd    JNB    slave_started, L628A
 L628D:
 0628D  200a03    JB     ana_running, L6293
 06290  0270eb    LJMP   L70EB
@@ -14270,13 +14270,13 @@ L629A:
 062A0  12a27a    LCALL  slave_cmd
 062A3  12a0f3    LCALL  key_flush
 062A6  e4        CLR    A
-062A7  f55a      MOV    5Ah, A
+062A7  f55a      MOV    n1, A
 062A9  f55b      MOV    5Bh, A
 L62AB:
 062AB  c3        CLR    C
 062AC  e55b      MOV    A, 5Bh
 062AE  940a      SUBB   A, #0Ah
-062B0  e55a      MOV    A, 5Ah
+062B0  e55a      MOV    A, n1
 062B2  6480      XRL    A, #80h
 062B4  9480      SUBB   A, #80h
 062B6  501a      JNC    L62D2
@@ -14290,7 +14290,7 @@ L62AB:
 062C8  055b      INC    5Bh
 062CA  e55b      MOV    A, 5Bh
 062CC  7002      JNZ    L62D0
-062CE  055a      INC    5Ah
+062CE  055a      INC    n1
 L62D0:
 062D0  80d9      SJMP   L62AB
 L62D2:
@@ -14312,7 +14312,7 @@ L62D2:
 062F5  12a0f3    LCALL  key_flush
 062F8  c28b      CLR    IE1
 062FA  d2aa      SETB   EX1
-062FC  903dfc    MOV    DPTR, #3DFCh
+062FC  903dfc    MOV    DPTR, #ana_time_saved
 062FF  e0        MOVX   A, @DPTR
 06300  ff        MOV    R7, A
 06301  a3        INC    DPTR
@@ -14323,7 +14323,7 @@ L62D2:
 06308  a3        INC    DPTR
 06309  ef        MOV    A, R7
 0630A  f0        MOVX   @DPTR, A
-0630B  901f8b    MOV    DPTR, #1F8Bh
+0630B  901f8b    MOV    DPTR, #dose_period_saved
 0630E  e0        MOVX   A, @DPTR
 0630F  90fe2d    MOV    DPTR, #p_dose_period
 06312  f0        MOVX   @DPTR, A
@@ -14353,7 +14353,7 @@ L62D2:
 06339  12a1be    LCALL  com_off
 0633C  7f54      MOV    R7, #54h
 0633E  12a12a    LCALL  beep
-06341  9021f8    MOV    DPTR, #21F8h
+06341  9021f8    MOV    DPTR, #livetime_saved
 06344  e0        MOVX   A, @DPTR
 06345  90fe03    MOV    DPTR, #p_ana_livetime
 06348  f0        MOVX   @DPTR, A
@@ -14365,44 +14365,44 @@ L62D2:
 06354  129f3d    LCALL  goto_state
 06357  026ff2    LJMP   L6FF2
 L635A:
-0635A  301822    JNB    23.0, L637F
-0635D  c218      CLR    23.0
+0635A  301822    JNB    first_block, L637F
+0635D  c218      CLR    first_block
 0635F  e4        CLR    A
-06360  901f67    MOV    DPTR, #1F67h
+06360  901f67    MOV    DPTR, #dose_n
 06363  f0        MOVX   @DPTR, A
-06364  c225      CLR    24.5
+06364  c225      CLR    overload
 06366  90220d    MOV    DPTR, #pulses_total
 06369  12e3a4    LCALL  sub_E3A4
-0636C  903e02    MOV    DPTR, #3E02h
+0636C  903e02    MOV    DPTR, #pulses_base
 0636F  12e3c0    LCALL  sub_E3C0
-06372  90247b    MOV    DPTR, #247Bh
+06372  90247b    MOV    DPTR, #dose_sum
 06375  12e3cc    LCALL  sub_E3CC
 06378  00000000  DB     constant
 0637C  026ff2    LJMP   L6FF2
 L637F:
-0637F  9021af    MOV    DPTR, #21AFh
+0637F  9021af    MOV    DPTR, #f_dose
 06382  12e3cc    LCALL  sub_E3CC
 06385  00000000  DB     constant
-06389  901f6d    MOV    DPTR, #1F6Dh
+06389  901f6d    MOV    DPTR, #block_counts
 0638C  12e3cc    LCALL  sub_E3CC
 0638F  00000000  DB     constant
-06393  755a00    MOV    5Ah, #00h
+06393  755a00    MOV    n1, #00h
 06396  755b02    MOV    5Bh, #02h
 L6399:
 06399  c3        CLR    C
 0639A  e55b      MOV    A, 5Bh
 0639C  9405      SUBB   A, #05h
-0639E  e55a      MOV    A, 5Ah
+0639E  e55a      MOV    A, n1
 063A0  6480      XRL    A, #80h
 063A2  9480      SUBB   A, #80h
 063A4  5037      JNC    L63DD
-063A6  901f6d    MOV    DPTR, #1F6Dh
+063A6  901f6d    MOV    DPTR, #block_counts
 063A9  12e3a4    LCALL  sub_E3A4
 063AC  12e449    LCALL  sub_E449
 063AF  e55b      MOV    A, 5Bh
 063B1  25e0      ADD    A, ACC
 063B3  ff        MOV    R7, A
-063B4  e55a      MOV    A, 5Ah
+063B4  e55a      MOV    A, n1
 063B6  33        RLC    A
 063B7  fe        MOV    R6, A
 063B8  7411      MOV    A, #11h
@@ -14420,34 +14420,34 @@ L6399:
 063C8  fc        MOV    R4, A
 063C9  fd        MOV    R5, A
 063CA  12e224    LCALL  sub_E224
-063CD  901f6d    MOV    DPTR, #1F6Dh
+063CD  901f6d    MOV    DPTR, #block_counts
 063D0  12e3c0    LCALL  sub_E3C0
 063D3  055b      INC    5Bh
 063D5  e55b      MOV    A, 5Bh
 063D7  7002      JNZ    L63DB
-063D9  055a      INC    5Ah
+063D9  055a      INC    n1
 L63DB:
 063DB  80bc      SJMP   L6399
 L63DD:
-063DD  755a00    MOV    5Ah, #00h
+063DD  755a00    MOV    n1, #00h
 063E0  755b05    MOV    5Bh, #05h
 L63E3:
 063E3  c3        CLR    C
 063E4  e55b      MOV    A, 5Bh
 063E6  94ff      SUBB   A, #FFh
-063E8  e55a      MOV    A, 5Ah
+063E8  e55a      MOV    A, n1
 063EA  6480      XRL    A, #80h
 063EC  9480      SUBB   A, #80h
 063EE  4003      JC     L63F3
 063F0  0264cc    LJMP   L64CC
 L63F3:
-063F3  901f6d    MOV    DPTR, #1F6Dh
+063F3  901f6d    MOV    DPTR, #block_counts
 063F6  12e3a4    LCALL  sub_E3A4
 063F9  12e449    LCALL  sub_E449
 063FC  e55b      MOV    A, 5Bh
 063FE  25e0      ADD    A, ACC
 06400  fb        MOV    R3, A
-06401  e55a      MOV    A, 5Ah
+06401  e55a      MOV    A, n1
 06403  33        RLC    A
 06404  fa        MOV    R2, A
 06405  7411      MOV    A, #11h
@@ -14465,7 +14465,7 @@ L63F3:
 06415  fc        MOV    R4, A
 06416  fd        MOV    R5, A
 06417  12e224    LCALL  sub_E224
-0641A  901f6d    MOV    DPTR, #1F6Dh
+0641A  901f6d    MOV    DPTR, #block_counts
 0641D  12e3c0    LCALL  sub_E3C0
 06420  7411      MOV    A, #11h
 06422  2b        ADD    A, R3
@@ -14482,17 +14482,17 @@ L63F3:
 06430  8f59      MOV    59h, R7
 06432  8e58      MOV    58h, R6
 06434  f557      MOV    57h, A
-06436  f556      MOV    56h, A
+06436  f556      MOV    long2, A
 06438  90fe2e    MOV    DPTR, #p_dose_unit
 0643B  e0        MOVX   A, @DPTR
 0643C  b40231    CJNE   A, #02h, L6470
 0643F  ad57      MOV    R5, 57h
-06441  ac56      MOV    R4, 56h
+06441  ac56      MOV    R4, long2
 06443  12e449    LCALL  sub_E449
 06446  e55b      MOV    A, 5Bh
 06448  25e0      ADD    A, ACC
 0644A  ff        MOV    R7, A
-0644B  e55a      MOV    A, 5Ah
+0644B  e55a      MOV    A, n1
 0644D  33        RLC    A
 0644E  fe        MOV    R6, A
 0644F  74e9      MOV    A, #E9h
@@ -14514,18 +14514,18 @@ L63F3:
 06466  8f59      MOV    59h, R7
 06468  8e58      MOV    58h, R6
 0646A  8d57      MOV    57h, R5
-0646C  8c56      MOV    56h, R4
+0646C  8c56      MOV    long2, R4
 0646E  8033      SJMP   L64A3
 L6470:
 06470  af59      MOV    R7, 59h
 06472  ae58      MOV    R6, 58h
 06474  ad57      MOV    R5, 57h
-06476  ac56      MOV    R4, 56h
+06476  ac56      MOV    R4, long2
 06478  12e449    LCALL  sub_E449
 0647B  e55b      MOV    A, 5Bh
 0647D  25e0      ADD    A, ACC
 0647F  ff        MOV    R7, A
-06480  e55a      MOV    A, 5Ah
+06480  e55a      MOV    A, n1
 06482  33        RLC    A
 06483  fe        MOV    R6, A
 06484  74eb      MOV    A, #EBh
@@ -14547,24 +14547,24 @@ L6470:
 0649B  8f59      MOV    59h, R7
 0649D  8e58      MOV    58h, R6
 0649F  8d57      MOV    57h, R5
-064A1  8c56      MOV    56h, R4
+064A1  8c56      MOV    long2, R4
 L64A3:
-064A3  9021af    MOV    DPTR, #21AFh
+064A3  9021af    MOV    DPTR, #f_dose
 064A6  12e3a4    LCALL  sub_E3A4
 064A9  12e449    LCALL  sub_E449
 064AC  af59      MOV    R7, 59h
 064AE  ae58      MOV    R6, 58h
 064B0  ad57      MOV    R5, 57h
-064B2  ac56      MOV    R4, 56h
+064B2  ac56      MOV    R4, long2
 064B4  ec        MOV    A, R4
 064B5  12dc8a    LCALL  sub_DC8A
 064B8  12da07    LCALL  sub_DA07
-064BB  9021af    MOV    DPTR, #21AFh
+064BB  9021af    MOV    DPTR, #f_dose
 064BE  12e3c0    LCALL  sub_E3C0
 064C1  055b      INC    5Bh
 064C3  e55b      MOV    A, 5Bh
 064C5  7002      JNZ    L64C9
-064C7  055a      INC    5Ah
+064C7  055a      INC    n1
 L64C9:
 064C9  0263e3    LJMP   L63E3
 L64CC:
@@ -14573,7 +14573,7 @@ L64CC:
 064D0  fb        MOV    R3, A
 064D1  6402      XRL    A, #02h
 064D3  703f      JNZ    L6514
-064D5  9021af    MOV    DPTR, #21AFh
+064D5  9021af    MOV    DPTR, #f_dose
 064D8  12e3a4    LCALL  sub_E3A4
 064DB  12e449    LCALL  sub_E449
 064DE  eb        MOV    A, R3
@@ -14586,9 +14586,9 @@ L64CC:
 064EA  f583      MOV    DPH, A
 064EC  12e3a4    LCALL  sub_E3A4
 064EF  12db12    LCALL  sub_DB12
-064F2  9021af    MOV    DPTR, #21AFh
+064F2  9021af    MOV    DPTR, #f_dose
 064F5  12e3c0    LCALL  sub_E3C0
-064F8  9021af    MOV    DPTR, #21AFh
+064F8  9021af    MOV    DPTR, #f_dose
 064FB  12e3a4    LCALL  sub_E3A4
 064FE  12e449    LCALL  sub_E449
 06501  7f40      MOV    R7, #40h
@@ -14596,11 +14596,11 @@ L64CC:
 06505  7d66      MOV    R5, #66h
 06507  7c66      MOV    R4, #66h
 06509  12db12    LCALL  sub_DB12
-0650C  9021af    MOV    DPTR, #21AFh
+0650C  9021af    MOV    DPTR, #f_dose
 0650F  12e3c0    LCALL  sub_E3C0
 06512  804c      SJMP   L6560
 L6514:
-06514  9021af    MOV    DPTR, #21AFh
+06514  9021af    MOV    DPTR, #f_dose
 06517  12e3a4    LCALL  sub_E3A4
 0651A  12e449    LCALL  sub_E449
 0651D  90fe2e    MOV    DPTR, #p_dose_unit
@@ -14618,9 +14618,9 @@ L6514:
 06537  12e3a4    LCALL  sub_E3A4
 0653A  12db12    LCALL  sub_DB12
 0653D  12db12    LCALL  sub_DB12
-06540  9021af    MOV    DPTR, #21AFh
+06540  9021af    MOV    DPTR, #f_dose
 06543  12e3c0    LCALL  sub_E3C0
-06546  9021af    MOV    DPTR, #21AFh
+06546  9021af    MOV    DPTR, #f_dose
 06549  12e3a4    LCALL  sub_E3A4
 0654C  12e449    LCALL  sub_E449
 0654F  7f42      MOV    R7, #42h
@@ -14628,10 +14628,10 @@ L6514:
 06553  7d00      MOV    R5, #00h
 06555  7c00      MOV    R4, #00h
 06557  12db8a    LCALL  sub_DB8A
-0655A  9021af    MOV    DPTR, #21AFh
+0655A  9021af    MOV    DPTR, #f_dose
 0655D  12e3c0    LCALL  sub_E3C0
 L6560:
-06560  9021af    MOV    DPTR, #21AFh
+06560  9021af    MOV    DPTR, #f_dose
 06563  12e3a4    LCALL  sub_E3A4
 06566  12e449    LCALL  sub_E449
 06569  90220b    MOV    DPTR, #dead_time
@@ -14643,15 +14643,15 @@ L6560:
 06571  e4        CLR    A
 06572  12dc8e    LCALL  sub_DC8E
 06575  12db8a    LCALL  sub_DB8A
-06578  9021af    MOV    DPTR, #21AFh
+06578  9021af    MOV    DPTR, #f_dose
 0657B  12e3c0    LCALL  sub_E3C0
-0657E  901f6d    MOV    DPTR, #1F6Dh
+0657E  901f6d    MOV    DPTR, #block_counts
 06581  12e3a4    LCALL  sub_E3A4
 06584  e4        CLR    A
 06585  12dc8a    LCALL  sub_DC8A
-06588  902114    MOV    DPTR, #2114h
+06588  902114    MOV    DPTR, #pileup
 0658B  12e3c0    LCALL  sub_E3C0
-0658E  902114    MOV    DPTR, #2114h
+0658E  902114    MOV    DPTR, #pileup
 06591  12e3a4    LCALL  sub_E3A4
 06594  12e449    LCALL  sub_E449
 06597  7f37      MOV    R7, #37h
@@ -14659,9 +14659,9 @@ L6560:
 0659B  7da8      MOV    R5, #A8h
 0659D  7c82      MOV    R4, #82h
 0659F  12db12    LCALL  sub_DB12
-065A2  902114    MOV    DPTR, #2114h
+065A2  902114    MOV    DPTR, #pileup
 065A5  12e3c0    LCALL  sub_E3C0
-065A8  902114    MOV    DPTR, #2114h
+065A8  902114    MOV    DPTR, #pileup
 065AB  12e3a4    LCALL  sub_E3A4
 065AE  12e449    LCALL  sub_E449
 065B1  7f3f      MOV    R7, #3Fh
@@ -14669,17 +14669,17 @@ L6560:
 065B5  7d00      MOV    R5, #00h
 065B7  7c00      MOV    R4, #00h
 065B9  12da03    LCALL  sub_DA03
-065BC  902114    MOV    DPTR, #2114h
+065BC  902114    MOV    DPTR, #pileup
 065BF  12e3c0    LCALL  sub_E3C0
-065C2  9021af    MOV    DPTR, #21AFh
+065C2  9021af    MOV    DPTR, #f_dose
 065C5  12e3a4    LCALL  sub_E3A4
 065C8  12e449    LCALL  sub_E449
-065CB  902114    MOV    DPTR, #2114h
+065CB  902114    MOV    DPTR, #pileup
 065CE  12e3a4    LCALL  sub_E3A4
 065D1  12db12    LCALL  sub_DB12
-065D4  9021af    MOV    DPTR, #21AFh
+065D4  9021af    MOV    DPTR, #f_dose
 065D7  12e3c0    LCALL  sub_E3C0
-065DA  9021af    MOV    DPTR, #21AFh
+065DA  9021af    MOV    DPTR, #f_dose
 065DD  12e3a4    LCALL  sub_E3A4
 065E0  12e449    LCALL  sub_E449
 065E3  90fe38    MOV    DPTR, #p_dose_factor
@@ -14688,9 +14688,9 @@ L6560:
 065E8  e4        CLR    A
 065E9  12dc92    LCALL  sub_DC92
 065EC  12db12    LCALL  sub_DB12
-065EF  9021af    MOV    DPTR, #21AFh
+065EF  9021af    MOV    DPTR, #f_dose
 065F2  12e3c0    LCALL  sub_E3C0
-065F5  9021af    MOV    DPTR, #21AFh
+065F5  9021af    MOV    DPTR, #f_dose
 065F8  12e3a4    LCALL  sub_E3A4
 065FB  12e449    LCALL  sub_E449
 065FE  7f42      MOV    R7, #42h
@@ -14698,9 +14698,9 @@ L6560:
 06602  7d00      MOV    R5, #00h
 06604  7c00      MOV    R4, #00h
 06606  12db8a    LCALL  sub_DB8A
-06609  9021af    MOV    DPTR, #21AFh
+06609  9021af    MOV    DPTR, #f_dose
 0660C  12e3c0    LCALL  sub_E3C0
-0660F  9021af    MOV    DPTR, #21AFh
+0660F  9021af    MOV    DPTR, #f_dose
 06612  12e3a4    LCALL  sub_E3A4
 06615  12e449    LCALL  sub_E449
 06618  90ff90    MOV    DPTR, #FF90h
@@ -14713,9 +14713,9 @@ L6560:
 06622  e4        CLR    A
 06623  12dc8e    LCALL  sub_DC8E
 06626  12db12    LCALL  sub_DB12
-06629  9021af    MOV    DPTR, #21AFh
+06629  9021af    MOV    DPTR, #f_dose
 0662C  12e3c0    LCALL  sub_E3C0
-0662F  9021af    MOV    DPTR, #21AFh
+0662F  9021af    MOV    DPTR, #f_dose
 06632  12e3a4    LCALL  sub_E3A4
 06635  12e449    LCALL  sub_E449
 06638  7f42      MOV    R7, #42h
@@ -14723,11 +14723,11 @@ L6560:
 0663C  7d00      MOV    R5, #00h
 0663E  7c00      MOV    R4, #00h
 06640  12db8a    LCALL  sub_DB8A
-06643  9021af    MOV    DPTR, #21AFh
+06643  9021af    MOV    DPTR, #f_dose
 06646  12e3c0    LCALL  sub_E3C0
-06649  9021af    MOV    DPTR, #21AFh
+06649  9021af    MOV    DPTR, #f_dose
 0664C  12e3a4    LCALL  sub_E3A4
-0664F  903e0c    MOV    DPTR, #3E0Ch
+0664F  903e0c    MOV    DPTR, #nai_rate
 06652  12e3c0    LCALL  sub_E3C0
 06655  e4        CLR    A
 06656  ff        MOV    R7, A
@@ -14737,13 +14737,13 @@ L6560:
 0665E  7a71      MOV    R2, #71h
 06660  798e      MOV    R1, #8Eh
 06662  12aa31    LCALL  print
-06665  903e02    MOV    DPTR, #3E02h
+06665  903e02    MOV    DPTR, #pulses_base
 06668  12e3a4    LCALL  sub_E3A4
 0666B  12e449    LCALL  sub_E449
 0666E  90220d    MOV    DPTR, #pulses_total
 06671  12e3a4    LCALL  sub_E3A4
 06674  12e237    LCALL  sub_E237
-06677  901d04    MOV    DPTR, #1D04h
+06677  901d04    MOV    DPTR, #gm_ring_pos
 0667A  e0        MOVX   A, @DPTR
 0667B  25e0      ADD    A, ACC
 0667D  25e0      ADD    A, ACC
@@ -14753,7 +14753,7 @@ L6560:
 06684  341c      ADDC   A, #1Ch
 06686  f583      MOV    DPH, A
 06688  12e3c0    LCALL  sub_E3C0
-0668B  901d04    MOV    DPTR, #1D04h
+0668B  901d04    MOV    DPTR, #gm_ring_pos
 0668E  e0        MOVX   A, @DPTR
 0668F  04        INC    A
 06690  f0        MOVX   @DPTR, A
@@ -14762,9 +14762,9 @@ L6560:
 06694  f0        MOVX   @DPTR, A
 06695  90220d    MOV    DPTR, #pulses_total
 06698  12e3a4    LCALL  sub_E3A4
-0669B  903e02    MOV    DPTR, #3E02h
+0669B  903e02    MOV    DPTR, #pulses_base
 0669E  12e3c0    LCALL  sub_E3C0
-066A1  903e10    MOV    DPTR, #3E10h
+066A1  903e10    MOV    DPTR, #gm_cps
 066A4  12e3cc    LCALL  sub_E3CC
 066A7  00000000  DB     constant
 066AB  e4        CLR    A
@@ -14774,7 +14774,7 @@ L66AE:
 066B0  c3        CLR    C
 066B1  9405      SUBB   A, #05h
 066B3  502c      JNC    L66E1
-066B5  903e10    MOV    DPTR, #3E10h
+066B5  903e10    MOV    DPTR, #gm_cps
 066B8  12e3a4    LCALL  sub_E3A4
 066BB  12e449    LCALL  sub_E449
 066BE  e52a      MOV    A, i
@@ -14789,12 +14789,12 @@ L66AE:
 066D0  e4        CLR    A
 066D1  12dc8a    LCALL  sub_DC8A
 066D4  12da07    LCALL  sub_DA07
-066D7  903e10    MOV    DPTR, #3E10h
+066D7  903e10    MOV    DPTR, #gm_cps
 066DA  12e3c0    LCALL  sub_E3C0
 066DD  052a      INC    i
 066DF  80cd      SJMP   L66AE
 L66E1:
-066E1  903e10    MOV    DPTR, #3E10h
+066E1  903e10    MOV    DPTR, #gm_cps
 066E4  12e3a4    LCALL  sub_E3A4
 066E7  12e449    LCALL  sub_E449
 066EA  7f40      MOV    R7, #40h
@@ -14802,86 +14802,86 @@ L66E1:
 066EE  7d00      MOV    R5, #00h
 066F0  7c00      MOV    R4, #00h
 066F2  12db8a    LCALL  sub_DB8A
-066F5  903e10    MOV    DPTR, #3E10h
+066F5  903e10    MOV    DPTR, #gm_cps
 066F8  12e3c0    LCALL  sub_E3C0
-066FB  903e10    MOV    DPTR, #3E10h
+066FB  903e10    MOV    DPTR, #gm_cps
 066FE  12e3a4    LCALL  sub_E3A4
 06701  ec        MOV    A, R4
 06702  4d        ORL    A, R5
 06703  4e        ORL    A, R6
 06704  4f        ORL    A, R7
 06705  700d      JNZ    L6714
-06707  9021af    MOV    DPTR, #21AFh
+06707  9021af    MOV    DPTR, #f_dose
 0670A  12e3cc    LCALL  sub_E3CC
 0670D  00000000  DB     constant
 06711  0267d0    LJMP   L67D0
 L6714:
-06714  903e10    MOV    DPTR, #3E10h
+06714  903e10    MOV    DPTR, #gm_cps
 06717  12e3a4    LCALL  sub_E3A4
 0671A  12e449    LCALL  sub_E449
 0671D  90fe45    MOV    DPTR, #p_gm_c3
 06720  12e3a4    LCALL  sub_E3A4
 06723  12db12    LCALL  sub_DB12
 06726  12e449    LCALL  sub_E449
-06729  903e10    MOV    DPTR, #3E10h
+06729  903e10    MOV    DPTR, #gm_cps
 0672C  12e3a4    LCALL  sub_E3A4
 0672F  12db12    LCALL  sub_DB12
 06732  12e449    LCALL  sub_E449
-06735  903e10    MOV    DPTR, #3E10h
+06735  903e10    MOV    DPTR, #gm_cps
 06738  12e3a4    LCALL  sub_E3A4
 0673B  12db12    LCALL  sub_DB12
-0673E  9021af    MOV    DPTR, #21AFh
+0673E  9021af    MOV    DPTR, #f_dose
 06741  12e3c0    LCALL  sub_E3C0
-06744  9021af    MOV    DPTR, #21AFh
+06744  9021af    MOV    DPTR, #f_dose
 06747  12e3a4    LCALL  sub_E3A4
 0674A  12e449    LCALL  sub_E449
-0674D  903e10    MOV    DPTR, #3E10h
+0674D  903e10    MOV    DPTR, #gm_cps
 06750  12e3a4    LCALL  sub_E3A4
 06753  12e449    LCALL  sub_E449
 06756  90fe41    MOV    DPTR, #p_gm_c2
 06759  12e3a4    LCALL  sub_E3A4
 0675C  12db12    LCALL  sub_DB12
 0675F  12e449    LCALL  sub_E449
-06762  903e10    MOV    DPTR, #3E10h
+06762  903e10    MOV    DPTR, #gm_cps
 06765  12e3a4    LCALL  sub_E3A4
 06768  12db12    LCALL  sub_DB12
 0676B  12da07    LCALL  sub_DA07
-0676E  9021af    MOV    DPTR, #21AFh
+0676E  9021af    MOV    DPTR, #f_dose
 06771  12e3c0    LCALL  sub_E3C0
-06774  9021af    MOV    DPTR, #21AFh
+06774  9021af    MOV    DPTR, #f_dose
 06777  12e3a4    LCALL  sub_E3A4
 0677A  12e449    LCALL  sub_E449
-0677D  903e10    MOV    DPTR, #3E10h
+0677D  903e10    MOV    DPTR, #gm_cps
 06780  12e3a4    LCALL  sub_E3A4
 06783  12e449    LCALL  sub_E449
 06786  90fe3d    MOV    DPTR, #p_gm_c1
 06789  12e3a4    LCALL  sub_E3A4
 0678C  12db12    LCALL  sub_DB12
 0678F  12da07    LCALL  sub_DA07
-06792  9021af    MOV    DPTR, #21AFh
+06792  9021af    MOV    DPTR, #f_dose
 06795  12e3c0    LCALL  sub_E3C0
-06798  9021af    MOV    DPTR, #21AFh
+06798  9021af    MOV    DPTR, #f_dose
 0679B  12e3a4    LCALL  sub_E3A4
 0679E  12e449    LCALL  sub_E449
 067A1  90fe39    MOV    DPTR, #p_gm_c0
 067A4  12e3a4    LCALL  sub_E3A4
 067A7  12da07    LCALL  sub_DA07
-067AA  9021af    MOV    DPTR, #21AFh
+067AA  9021af    MOV    DPTR, #f_dose
 067AD  12e3c0    LCALL  sub_E3C0
 067B0  7f00      MOV    R7, #00h
 067B2  7e00      MOV    R6, #00h
 067B4  7d00      MOV    R5, #00h
 067B6  7c00      MOV    R4, #00h
 067B8  12e449    LCALL  sub_E449
-067BB  9021af    MOV    DPTR, #21AFh
+067BB  9021af    MOV    DPTR, #f_dose
 067BE  12e3a4    LCALL  sub_E3A4
 067C1  12dc39    LCALL  sub_DC39
 067C4  500a      JNC    L67D0
-067C6  9021af    MOV    DPTR, #21AFh
+067C6  9021af    MOV    DPTR, #f_dose
 067C9  12e3cc    LCALL  sub_E3CC
 067CC  00000000  DB     constant
 L67D0:
-067D0  9021af    MOV    DPTR, #21AFh
+067D0  9021af    MOV    DPTR, #f_dose
 067D3  12e3a4    LCALL  sub_E3A4
 067D6  12e449    LCALL  sub_E449
 067D9  90fe2e    MOV    DPTR, #p_dose_unit
@@ -14902,9 +14902,9 @@ L67D0:
 067F6  12dc92    LCALL  sub_DC92
 067F9  12db12    LCALL  sub_DB12
 067FC  12db12    LCALL  sub_DB12
-067FF  9021af    MOV    DPTR, #21AFh
+067FF  9021af    MOV    DPTR, #f_dose
 06802  12e3c0    LCALL  sub_E3C0
-06805  9021af    MOV    DPTR, #21AFh
+06805  9021af    MOV    DPTR, #f_dose
 06808  12e3a4    LCALL  sub_E3A4
 0680B  12e449    LCALL  sub_E449
 0680E  7f42      MOV    R7, #42h
@@ -14912,9 +14912,9 @@ L67D0:
 06812  7d00      MOV    R5, #00h
 06814  7c00      MOV    R4, #00h
 06816  12db8a    LCALL  sub_DB8A
-06819  9021af    MOV    DPTR, #21AFh
+06819  9021af    MOV    DPTR, #f_dose
 0681C  12e3c0    LCALL  sub_E3C0
-0681F  9021af    MOV    DPTR, #21AFh
+0681F  9021af    MOV    DPTR, #f_dose
 06822  12e3a4    LCALL  sub_E3A4
 06825  12e449    LCALL  sub_E449
 06828  7f42      MOV    R7, #42h
@@ -14922,9 +14922,9 @@ L67D0:
 0682C  7d00      MOV    R5, #00h
 0682E  7c00      MOV    R4, #00h
 06830  12db8a    LCALL  sub_DB8A
-06833  9021af    MOV    DPTR, #21AFh
+06833  9021af    MOV    DPTR, #f_dose
 06836  12e3c0    LCALL  sub_E3C0
-06839  9021af    MOV    DPTR, #21AFh
+06839  9021af    MOV    DPTR, #f_dose
 0683C  12e3a4    LCALL  sub_E3A4
 0683F  12e449    LCALL  sub_E449
 06842  90ff92    MOV    DPTR, #FF92h
@@ -14937,13 +14937,13 @@ L67D0:
 0684C  e4        CLR    A
 0684D  12dc8e    LCALL  sub_DC8E
 06850  12db12    LCALL  sub_DB12
-06853  9021af    MOV    DPTR, #21AFh
+06853  9021af    MOV    DPTR, #f_dose
 06856  12e3c0    LCALL  sub_E3C0
-06859  9021af    MOV    DPTR, #21AFh
+06859  9021af    MOV    DPTR, #f_dose
 0685C  12e3a4    LCALL  sub_E3A4
-0685F  9014c2    MOV    DPTR, #14C2h
+0685F  9014c2    MOV    DPTR, #gm_rate
 06862  12e3c0    LCALL  sub_E3C0
-06865  901f39    MOV    DPTR, #1F39h
+06865  901f39    MOV    DPTR, #gm_in_use
 06868  e0        MOVX   A, @DPTR
 06869  701c      JNZ    L6887
 0686B  c3        CLR    C
@@ -14954,7 +14954,7 @@ L67D0:
 06875  e0        MOVX   A, @DPTR
 06876  9401      SUBB   A, #01h
 06878  5026      JNC    L68A0
-0687A  901f39    MOV    DPTR, #1F39h
+0687A  901f39    MOV    DPTR, #gm_in_use
 0687D  7401      MOV    A, #01h
 0687F  f0        MOVX   @DPTR, A
 06880  7f57      MOV    R7, #57h
@@ -14970,7 +14970,7 @@ L6887:
 06892  9401      SUBB   A, #01h
 06894  400a      JC     L68A0
 06896  e4        CLR    A
-06897  901f39    MOV    DPTR, #1F39h
+06897  901f39    MOV    DPTR, #gm_in_use
 0689A  f0        MOVX   @DPTR, A
 0689B  7f57      MOV    R7, #57h
 0689D  12a12a    LCALL  beep
@@ -14978,14 +14978,14 @@ L68A0:
 068A0  7f0c      MOV    R7, #0Ch
 068A2  7d03      MOV    R5, #03h
 068A4  12a8e7    LCALL  text_pos
-068A7  901f39    MOV    DPTR, #1F39h
+068A7  901f39    MOV    DPTR, #gm_in_use
 068AA  e0        MOVX   A, @DPTR
 068AB  7003      JNZ    L68B0
 068AD  02694f    LJMP   L694F
 L68B0:
-068B0  9014c2    MOV    DPTR, #14C2h
+068B0  9014c2    MOV    DPTR, #gm_rate
 068B3  12e3a4    LCALL  sub_E3A4
-068B6  9021af    MOV    DPTR, #21AFh
+068B6  9021af    MOV    DPTR, #f_dose
 068B9  12e3c0    LCALL  sub_E3C0
 068BC  7b05      MOV    R3, #05h
 068BE  7a71      MOV    R2, #71h
@@ -14996,7 +14996,7 @@ L68B0:
 068C9  7dbc      MOV    R5, #BCh
 068CB  7c20      MOV    R4, #20h
 068CD  12e449    LCALL  sub_E449
-068D0  9021af    MOV    DPTR, #21AFh
+068D0  9021af    MOV    DPTR, #f_dose
 068D3  12e3a4    LCALL  sub_E3A4
 068D6  12e449    LCALL  sub_E449
 068D9  90fe2e    MOV    DPTR, #p_dose_unit
@@ -15013,7 +15013,7 @@ L68B0:
 068F0  12dc39    LCALL  sub_DC39
 068F3  6014      JZ     L6909
 068F5  4012      JC     L6909
-068F7  d225      SETB   24.5
+068F7  d225      SETB   overload
 068F9  e4        CLR    A
 068FA  ff        MOV    R7, A
 068FB  7d06      MOV    R5, #06h
@@ -15028,14 +15028,14 @@ L6909:
 0690D  7d00      MOV    R5, #00h
 0690F  7c00      MOV    R4, #00h
 06911  12e449    LCALL  sub_E449
-06914  9021af    MOV    DPTR, #21AFh
+06914  9021af    MOV    DPTR, #f_dose
 06917  12e3a4    LCALL  sub_E3A4
 0691A  12dc39    LCALL  sub_DC39
 0691D  7045      JNZ    L6964
-0691F  d225      SETB   24.5
-06921  903e0c    MOV    DPTR, #3E0Ch
+0691F  d225      SETB   overload
+06921  903e0c    MOV    DPTR, #nai_rate
 06924  12e3a4    LCALL  sub_E3A4
-06927  9021af    MOV    DPTR, #21AFh
+06927  9021af    MOV    DPTR, #f_dose
 0692A  12e3c0    LCALL  sub_E3C0
 0692D  7f0c      MOV    R7, #0Ch
 0692F  7d03      MOV    R5, #03h
@@ -15054,45 +15054,45 @@ L6909:
 0694A  12aa31    LCALL  print
 0694D  8015      SJMP   L6964
 L694F:
-0694F  903e0c    MOV    DPTR, #3E0Ch
+0694F  903e0c    MOV    DPTR, #nai_rate
 06952  12e3a4    LCALL  sub_E3A4
-06955  9021af    MOV    DPTR, #21AFh
+06955  9021af    MOV    DPTR, #f_dose
 06958  12e3c0    LCALL  sub_E3C0
 0695B  7b05      MOV    R3, #05h
 0695D  7a71      MOV    R2, #71h
 0695F  79bd      MOV    R1, #BDh
 06961  12aa31    LCALL  print
 L6964:
-06964  90247b    MOV    DPTR, #247Bh
+06964  90247b    MOV    DPTR, #dose_sum
 06967  12e3a4    LCALL  sub_E3A4
 0696A  12e449    LCALL  sub_E449
-0696D  9021af    MOV    DPTR, #21AFh
+0696D  9021af    MOV    DPTR, #f_dose
 06970  12e3a4    LCALL  sub_E3A4
 06973  12da07    LCALL  sub_DA07
-06976  90247b    MOV    DPTR, #247Bh
+06976  90247b    MOV    DPTR, #dose_sum
 06979  12e3c0    LCALL  sub_E3C0
-0697C  901f67    MOV    DPTR, #1F67h
+0697C  901f67    MOV    DPTR, #dose_n
 0697F  e0        MOVX   A, @DPTR
 06980  04        INC    A
 06981  f0        MOVX   @DPTR, A
 06982  90fe2d    MOV    DPTR, #p_dose_period
 06985  e0        MOVX   A, @DPTR
 06986  ff        MOV    R7, A
-06987  901f67    MOV    DPTR, #1F67h
+06987  901f67    MOV    DPTR, #dose_n
 0698A  e0        MOVX   A, @DPTR
 0698B  6f        XRL    A, R7
 0698C  6003      JZ     L6991
 0698E  026ff2    LJMP   L6FF2
 L6991:
-06991  9020f6    MOV    DPTR, #20F6h
+06991  9020f6    MOV    DPTR, #dose_total
 06994  12e3a4    LCALL  sub_E3A4
 06997  12e449    LCALL  sub_E449
-0699A  90247b    MOV    DPTR, #247Bh
+0699A  90247b    MOV    DPTR, #dose_sum
 0699D  12e3a4    LCALL  sub_E3A4
 069A0  12da07    LCALL  sub_DA07
-069A3  9020f6    MOV    DPTR, #20F6h
+069A3  9020f6    MOV    DPTR, #dose_total
 069A6  12e3c0    LCALL  sub_E3C0
-069A9  90247b    MOV    DPTR, #247Bh
+069A9  90247b    MOV    DPTR, #dose_sum
 069AC  12e3a4    LCALL  sub_E3A4
 069AF  12e449    LCALL  sub_E449
 069B2  90fe2d    MOV    DPTR, #p_dose_period
@@ -15101,13 +15101,13 @@ L6991:
 069B7  e4        CLR    A
 069B8  12dc92    LCALL  sub_DC92
 069BB  12db8a    LCALL  sub_DB8A
-069BE  90247b    MOV    DPTR, #247Bh
+069BE  90247b    MOV    DPTR, #dose_sum
 069C1  12e3c0    LCALL  sub_E3C0
-069C4  90247b    MOV    DPTR, #247Bh
+069C4  90247b    MOV    DPTR, #dose_sum
 069C7  12e3a4    LCALL  sub_E3A4
-069CA  901f90    MOV    DPTR, #1F90h
+069CA  901f90    MOV    DPTR, #dose_rate
 069CD  12e3c0    LCALL  sub_E3C0
-069D0  90247b    MOV    DPTR, #247Bh
+069D0  90247b    MOV    DPTR, #dose_sum
 069D3  12e3cc    LCALL  sub_E3CC
 069D6  00000000  DB     constant
 069DA  90fe30    MOV    DPTR, #p_dose_average
@@ -15115,7 +15115,7 @@ L6991:
 069DE  7003      JNZ    L69E3
 069E0  026a78    LJMP   L6A78
 L69E3:
-069E3  901f90    MOV    DPTR, #1F90h
+069E3  901f90    MOV    DPTR, #dose_rate
 069E6  12e3a4    LCALL  sub_E3A4
 069E9  e563      MOV    A, y_scale
 069EB  25e0      ADD    A, ACC
@@ -15135,7 +15135,7 @@ L69E3:
 06A07  e4        CLR    A
 06A08  f563      MOV    y_scale, A
 L6A0A:
-06A0A  9013f1    MOV    DPTR, #13F1h
+06A0A  9013f1    MOV    DPTR, #f3
 06A0D  12e3cc    LCALL  sub_E3CC
 06A10  00000000  DB     constant
 06A14  e4        CLR    A
@@ -15148,7 +15148,7 @@ L6A17:
 06A1E  c3        CLR    C
 06A1F  9f        SUBB   A, R7
 06A20  5028      JNC    L6A4A
-06A22  9013f1    MOV    DPTR, #13F1h
+06A22  9013f1    MOV    DPTR, #f3
 06A25  12e3a4    LCALL  sub_E3A4
 06A28  12e449    LCALL  sub_E449
 06A2B  e529      MOV    A, j
@@ -15161,7 +15161,7 @@ L6A17:
 06A38  f583      MOV    DPH, A
 06A3A  12e3a4    LCALL  sub_E3A4
 06A3D  12da07    LCALL  sub_DA07
-06A40  9013f1    MOV    DPTR, #13F1h
+06A40  9013f1    MOV    DPTR, #f3
 06A43  12e3c0    LCALL  sub_E3C0
 06A46  0529      INC    j
 06A48  80cd      SJMP   L6A17
@@ -15169,7 +15169,7 @@ L6A4A:
 06A4A  90fe31    MOV    DPTR, #p_dose_samples
 06A4D  e0        MOVX   A, @DPTR
 06A4E  ff        MOV    R7, A
-06A4F  90210b    MOV    DPTR, #210Bh
+06A4F  90210b    MOV    DPTR, #dose_avg_n
 06A52  e0        MOVX   A, @DPTR
 06A53  04        INC    A
 06A54  f0        MOVX   @DPTR, A
@@ -15179,29 +15179,29 @@ L6A4A:
 06A59  ef        MOV    A, R7
 06A5A  f0        MOVX   @DPTR, A
 L6A5B:
-06A5B  9013f1    MOV    DPTR, #13F1h
+06A5B  9013f1    MOV    DPTR, #f3
 06A5E  12e3a4    LCALL  sub_E3A4
 06A61  12e449    LCALL  sub_E449
-06A64  90210b    MOV    DPTR, #210Bh
+06A64  90210b    MOV    DPTR, #dose_avg_n
 06A67  e0        MOVX   A, @DPTR
 06A68  fc        MOV    R4, A
 06A69  e4        CLR    A
 06A6A  12dc92    LCALL  sub_DC92
 06A6D  12db8a    LCALL  sub_DB8A
-06A70  9013f1    MOV    DPTR, #13F1h
+06A70  9013f1    MOV    DPTR, #f3
 06A73  12e3c0    LCALL  sub_E3C0
 06A76  800c      SJMP   L6A84
 L6A78:
-06A78  901f90    MOV    DPTR, #1F90h
+06A78  901f90    MOV    DPTR, #dose_rate
 06A7B  12e3a4    LCALL  sub_E3A4
-06A7E  9013f1    MOV    DPTR, #13F1h
+06A7E  9013f1    MOV    DPTR, #f3
 06A81  12e3c0    LCALL  sub_E3C0
 L6A84:
 06A84  e4        CLR    A
 06A85  f529      MOV    j, A
-06A87  9013f1    MOV    DPTR, #13F1h
+06A87  9013f1    MOV    DPTR, #f3
 06A8A  12e3a4    LCALL  sub_E3A4
-06A8D  9013e9    MOV    DPTR, #13E9h
+06A8D  9013e9    MOV    DPTR, #f1
 06A90  12e3c0    LCALL  sub_E3C0
 L6A93:
 06A93  7f3e      MOV    R7, #3Eh
@@ -15209,12 +15209,12 @@ L6A93:
 06A97  7d99      MOV    R5, #99h
 06A99  7c9a      MOV    R4, #9Ah
 06A9B  12e449    LCALL  sub_E449
-06A9E  9013e9    MOV    DPTR, #13E9h
+06A9E  9013e9    MOV    DPTR, #f1
 06AA1  12e3a4    LCALL  sub_E3A4
 06AA4  12dc39    LCALL  sub_DC39
 06AA7  401e      JC     L6AC7
 06AA9  0529      INC    j
-06AAB  9013e9    MOV    DPTR, #13E9h
+06AAB  9013e9    MOV    DPTR, #f1
 06AAE  12e3a4    LCALL  sub_E3A4
 06AB1  12e449    LCALL  sub_E449
 06AB4  7f41      MOV    R7, #41h
@@ -15222,7 +15222,7 @@ L6A93:
 06AB8  7d00      MOV    R5, #00h
 06ABA  7c00      MOV    R4, #00h
 06ABC  12db8a    LCALL  sub_DB8A
-06ABF  9013e9    MOV    DPTR, #13E9h
+06ABF  9013e9    MOV    DPTR, #f1
 06AC2  12e3c0    LCALL  sub_E3C0
 06AC5  80cc      SJMP   L6A93
 L6AC7:
@@ -15231,12 +15231,12 @@ L6AC7:
 06ACB  7dcc      MOV    R5, #CCh
 06ACD  7ccd      MOV    R4, #CDh
 06ACF  12e449    LCALL  sub_E449
-06AD2  9013e9    MOV    DPTR, #13E9h
+06AD2  9013e9    MOV    DPTR, #f1
 06AD5  12e3a4    LCALL  sub_E3A4
 06AD8  12dc39    LCALL  sub_DC39
 06ADB  600f      JZ     L6AEC
 06ADD  400d      JC     L6AEC
-06ADF  901ce7    MOV    DPTR, #1CE7h
+06ADF  901ce7    MOV    DPTR, #decade_prev
 06AE2  e0        MOVX   A, @DPTR
 06AE3  ff        MOV    R7, A
 06AE4  c3        CLR    C
@@ -15244,7 +15244,7 @@ L6AC7:
 06AE7  b40102    CJNE   A, #01h, L6AEC
 06AEA  8f29      MOV    j, R7
 L6AEC:
-06AEC  901ce7    MOV    DPTR, #1CE7h
+06AEC  901ce7    MOV    DPTR, #decade_prev
 06AEF  e529      MOV    A, j
 06AF1  f0        MOVX   @DPTR, A
 06AF2  6019      JZ     L6B0D
@@ -15256,20 +15256,20 @@ L6AEC:
 06AFC  ef        MOV    A, R7
 06AFD  75f003    MOV    B, #03h
 06B00  84        DIV    AB
-06B01  85f062    MOV    62h, B
+06B01  85f062    MOV    n4, B
 06B04  c3        CLR    C
 06B05  7432      MOV    A, #32h
-06B07  9562      SUBB   A, 62h
-06B09  f562      MOV    62h, A
+06B07  9562      SUBB   A, n4
+06B09  f562      MOV    n4, A
 06B0B  8006      SJMP   L6B13
 L6B0D:
 06B0D  e4        CLR    A
 06B0E  f52a      MOV    i, A
-06B10  756230    MOV    62h, #30h
+06B10  756230    MOV    n4, #30h
 L6B13:
-06B13  9013f1    MOV    DPTR, #13F1h
+06B13  9013f1    MOV    DPTR, #f3
 06B16  12e3a4    LCALL  sub_E3A4
-06B19  9013e9    MOV    DPTR, #13E9h
+06B19  9013e9    MOV    DPTR, #f1
 06B1C  12e3c0    LCALL  sub_E3C0
 06B1F  e4        CLR    A
 06B20  f529      MOV    j, A
@@ -15278,7 +15278,7 @@ L6B22:
 06B24  c3        CLR    C
 06B25  952a      SUBB   A, i
 06B27  501e      JNC    L6B47
-06B29  9013e9    MOV    DPTR, #13E9h
+06B29  9013e9    MOV    DPTR, #f1
 06B2C  12e3a4    LCALL  sub_E3A4
 06B2F  12e449    LCALL  sub_E449
 06B32  7f44      MOV    R7, #44h
@@ -15286,19 +15286,19 @@ L6B22:
 06B36  7d00      MOV    R5, #00h
 06B38  7c00      MOV    R4, #00h
 06B3A  12db8a    LCALL  sub_DB8A
-06B3D  9013e9    MOV    DPTR, #13E9h
+06B3D  9013e9    MOV    DPTR, #f1
 06B40  12e3c0    LCALL  sub_E3C0
 06B43  0529      INC    j
 06B45  80db      SJMP   L6B22
 L6B47:
-06B47  901ce0    MOV    DPTR, #1CE0h
-06B4A  e562      MOV    A, 62h
+06B47  901ce0    MOV    DPTR, #dose_fmt_digits
+06B4A  e562      MOV    A, n4
 06B4C  f0        MOVX   @DPTR, A
 06B4D  e4        CLR    A
 06B4E  ff        MOV    R7, A
 06B4F  7d07      MOV    R5, #07h
 06B51  12a8e7    LCALL  text_pos
-06B54  30252a    JNB    24.5, L6B81
+06B54  30252a    JNB    overload, L6B81
 06B57  7b05      MOV    R3, #05h
 06B59  7aaf      MOV    R2, #AFh
 06B5B  79af      MOV    R1, #AFh
@@ -15340,7 +15340,7 @@ L6B81:
 06BA4  a3        INC    DPTR
 06BA5  74dd      MOV    A, #DDh
 06BA7  f0        MOVX   @DPTR, A
-06BA8  9013e9    MOV    DPTR, #13E9h
+06BA8  9013e9    MOV    DPTR, #f1
 06BAB  12e3a4    LCALL  sub_E3A4
 06BAE  903e50    MOV    DPTR, #3E50h
 06BB1  12e3c0    LCALL  sub_E3C0
@@ -15349,22 +15349,22 @@ L6B81:
 06BB8  7917      MOV    R1, #17h
 06BBA  12e82a    LCALL  sprintf
 L6BBD:
-06BBD  c225      CLR    24.5
+06BBD  c225      CLR    overload
 06BBF  e4        CLR    A
-06BC0  f565      MOV    65h, A
+06BC0  f565      MOV    px, A
 L6BC2:
 06BC2  c3        CLR    C
-06BC3  e565      MOV    A, 65h
+06BC3  e565      MOV    A, px
 06BC5  6480      XRL    A, #80h
 06BC7  9484      SUBB   A, #84h
 06BC9  506c      JNC    L6C37
-06BCB  e565      MOV    A, 65h
+06BCB  e565      MOV    A, px
 06BCD  25e0      ADD    A, ACC
 06BCF  04        INC    A
 06BD0  ff        MOV    R7, A
 06BD1  7d04      MOV    R5, #04h
 06BD3  12a903    LCALL  gfx_pos
-06BD6  af65      MOV    R7, 65h
+06BD6  af65      MOV    R7, px
 06BD8  ef        MOV    A, R7
 06BD9  33        RLC    A
 06BDA  95e0      SUBB   A, ACC
@@ -15378,12 +15378,12 @@ L6BC2:
 06BE7  e0        MOVX   A, @DPTR
 06BE8  f529      MOV    j, A
 06BEA  7454      MOV    A, #54h
-06BEC  755a01    MOV    5Ah, #01h
+06BEC  755a01    MOV    n1, #01h
 06BEF  f55b      MOV    5Bh, A
 06BF1  e529      MOV    A, j
 06BF3  b42e07    CJNE   A, #2Eh, L6BFD
 06BF6  7476      MOV    A, #76h
-06BF8  755a01    MOV    5Ah, #01h
+06BF8  755a01    MOV    n1, #01h
 06BFB  f55b      MOV    5Bh, A
 L6BFD:
 06BFD  e529      MOV    A, j
@@ -15399,24 +15399,24 @@ L6BFD:
 06C0F  f55b      MOV    5Bh, A
 06C11  e4        CLR    A
 06C12  34ff      ADDC   A, #FFh
-06C14  f55a      MOV    5Ah, A
+06C14  f55a      MOV    n1, A
 06C16  fe        MOV    R6, A
 06C17  af5b      MOV    R7, 5Bh
 06C19  7c00      MOV    R4, #00h
 06C1B  7d22      MOV    R5, #22h
 06C1D  12e0dd    LCALL  sub_E0DD
-06C20  8e5a      MOV    5Ah, R6
+06C20  8e5a      MOV    n1, R6
 06C22  8f5b      MOV    5Bh, R7
 L6C24:
 06C24  748a      MOV    A, #8Ah
 06C26  255b      ADD    A, 5Bh
 06C28  f9        MOV    R1, A
 06C29  74b0      MOV    A, #B0h
-06C2B  355a      ADDC   A, 5Ah
+06C2B  355a      ADDC   A, n1
 06C2D  fa        MOV    R2, A
 06C2E  7b05      MOV    R3, #05h
 06C30  12a9f9    LCALL  gfx_bitmap
-06C33  0565      INC    65h
+06C33  0565      INC    px
 06C35  808b      SJMP   L6BC2
 L6C37:
 06C37  7f0b      MOV    R7, #0Bh
@@ -15475,7 +15475,7 @@ L6C93:
 06C94  6003      JZ     L6C99
 06C96  026e4f    LJMP   L6E4F
 L6C99:
-06C99  200403    JB     20.4, L6C9F
+06C99  200403    JB     storing, L6C9F
 06C9C  026e4f    LJMP   L6E4F
 L6C9F:
 06C9F  902412    MOV    DPTR, #rec_end
@@ -15492,7 +15492,7 @@ L6C9F:
 06CAE  4003      JC     L6CB3
 06CB0  026dbf    LJMP   L6DBF
 L6CB3:
-06CB3  9021ac    MOV    DPTR, #21ACh
+06CB3  9021ac    MOV    DPTR, #ptr2
 06CB6  7402      MOV    A, #02h
 06CB8  f0        MOVX   @DPTR, A
 06CB9  a3        INC    DPTR
@@ -15513,7 +15513,7 @@ L6CB3:
 06CD1  c003      PUSH   03h
 06CD3  c002      PUSH   02h
 06CD5  c001      PUSH   01h
-06CD7  9021ac    MOV    DPTR, #21ACh
+06CD7  9021ac    MOV    DPTR, #ptr2
 06CDA  e0        MOVX   A, @DPTR
 06CDB  fb        MOV    R3, A
 06CDC  a3        INC    DPTR
@@ -15540,7 +15540,7 @@ L6CB3:
 06CFF  c003      PUSH   03h
 06D01  c002      PUSH   02h
 06D03  c001      PUSH   01h
-06D05  9021ac    MOV    DPTR, #21ACh
+06D05  9021ac    MOV    DPTR, #ptr2
 06D08  e0        MOVX   A, @DPTR
 06D09  fb        MOV    R3, A
 06D0A  a3        INC    DPTR
@@ -15568,7 +15568,7 @@ L6CB3:
 06D30  c003      PUSH   03h
 06D32  c002      PUSH   02h
 06D34  c001      PUSH   01h
-06D36  9021ac    MOV    DPTR, #21ACh
+06D36  9021ac    MOV    DPTR, #ptr2
 06D39  e0        MOVX   A, @DPTR
 06D3A  fb        MOV    R3, A
 06D3B  a3        INC    DPTR
@@ -15577,7 +15577,7 @@ L6CB3:
 06D3E  a3        INC    DPTR
 06D3F  e0        MOVX   A, @DPTR
 06D40  f9        MOV    R1, A
-06D41  900002    MOV    DPTR, #0002h
+06D41  900002    MOV    DPTR, #sp_saved
 06D44  12e052    LCALL  sub_E052
 06D47  fd        MOV    R5, A
 06D48  d001      POP    01h
@@ -15596,7 +15596,7 @@ L6CB3:
 06D61  c003      PUSH   03h
 06D63  c002      PUSH   02h
 06D65  c001      PUSH   01h
-06D67  9021ac    MOV    DPTR, #21ACh
+06D67  9021ac    MOV    DPTR, #ptr2
 06D6A  e0        MOVX   A, @DPTR
 06D6B  fb        MOV    R3, A
 06D6C  a3        INC    DPTR
@@ -15652,7 +15652,7 @@ L6CB3:
 06DBB  f0        MOVX   @DPTR, A
 06DBC  026e4f    LJMP   L6E4F
 L6DBF:
-06DBF  c204      CLR    20.4
+06DBF  c204      CLR    storing
 06DC1  7f06      MOV    R7, #06h
 06DC3  7d02      MOV    R5, #02h
 06DC5  12a8e7    LCALL  text_pos
@@ -15676,7 +15676,7 @@ L6DEA:
 06DEA  7b02      MOV    R3, #02h
 06DEC  7a1f      MOV    R2, #1Fh
 06DEE  7990      MOV    R1, #90h
-06DF0  9021ac    MOV    DPTR, #21ACh
+06DF0  9021ac    MOV    DPTR, #ptr2
 06DF3  eb        MOV    A, R3
 06DF4  f0        MOVX   @DPTR, A
 06DF5  a3        INC    DPTR
@@ -15702,7 +15702,7 @@ L6DEA:
 06E13  ff        MOV    R7, A
 06E14  9014ca    MOV    DPTR, #checksum
 06E17  f0        MOVX   @DPTR, A
-06E18  900002    MOV    DPTR, #0002h
+06E18  900002    MOV    DPTR, #sp_saved
 06E1B  12e052    LCALL  sub_E052
 06E1E  fd        MOV    R5, A
 06E1F  6f        XRL    A, R7
@@ -15734,7 +15734,7 @@ L6DEA:
 06E49  12a206    LCALL  com_send
 06E4C  12a1c9    LCALL  com_wait_tx
 L6E4F:
-06E4F  9020f6    MOV    DPTR, #20F6h
+06E4F  9020f6    MOV    DPTR, #dose_total
 06E52  12e3a4    LCALL  sub_E3A4
 06E55  12e449    LCALL  sub_E449
 06E58  7f45      MOV    R7, #45h
@@ -15742,11 +15742,11 @@ L6E4F:
 06E5C  7d00      MOV    R5, #00h
 06E5E  7c00      MOV    R4, #00h
 06E60  12db8a    LCALL  sub_DB8A
-06E63  9013e9    MOV    DPTR, #13E9h
+06E63  9013e9    MOV    DPTR, #f1
 06E66  12e3c0    LCALL  sub_E3C0
-06E69  9013e9    MOV    DPTR, #13E9h
+06E69  9013e9    MOV    DPTR, #f1
 06E6C  12e3a4    LCALL  sub_E3A4
-06E6F  9013ed    MOV    DPTR, #13EDh
+06E6F  9013ed    MOV    DPTR, #f2
 06E72  12e3c0    LCALL  sub_E3C0
 06E75  e4        CLR    A
 06E76  f529      MOV    j, A
@@ -15756,12 +15756,12 @@ L6E78:
 06E7C  7d99      MOV    R5, #99h
 06E7E  7c9a      MOV    R4, #9Ah
 06E80  12e449    LCALL  sub_E449
-06E83  9013e9    MOV    DPTR, #13E9h
+06E83  9013e9    MOV    DPTR, #f1
 06E86  12e3a4    LCALL  sub_E3A4
 06E89  12dc39    LCALL  sub_DC39
 06E8C  401e      JC     L6EAC
 06E8E  0529      INC    j
-06E90  9013e9    MOV    DPTR, #13E9h
+06E90  9013e9    MOV    DPTR, #f1
 06E93  12e3a4    LCALL  sub_E3A4
 06E96  12e449    LCALL  sub_E449
 06E99  7f41      MOV    R7, #41h
@@ -15769,7 +15769,7 @@ L6E78:
 06E9D  7d00      MOV    R5, #00h
 06E9F  7c00      MOV    R4, #00h
 06EA1  12db8a    LCALL  sub_DB8A
-06EA4  9013e9    MOV    DPTR, #13E9h
+06EA4  9013e9    MOV    DPTR, #f1
 06EA7  12e3c0    LCALL  sub_E3C0
 06EAA  80cc      SJMP   L6E78
 L6EAC:
@@ -15783,16 +15783,16 @@ L6EAC:
 06EB8  ef        MOV    A, R7
 06EB9  75f003    MOV    B, #03h
 06EBC  84        DIV    AB
-06EBD  85f062    MOV    62h, B
+06EBD  85f062    MOV    n4, B
 06EC0  c3        CLR    C
 06EC1  7432      MOV    A, #32h
-06EC3  9562      SUBB   A, 62h
-06EC5  f562      MOV    62h, A
+06EC3  9562      SUBB   A, n4
+06EC5  f562      MOV    n4, A
 06EC7  8006      SJMP   L6ECF
 L6EC9:
 06EC9  e4        CLR    A
 06ECA  f52a      MOV    i, A
-06ECC  756232    MOV    62h, #32h
+06ECC  756232    MOV    n4, #32h
 L6ECF:
 06ECF  e4        CLR    A
 06ED0  f529      MOV    j, A
@@ -15801,7 +15801,7 @@ L6ED2:
 06ED4  c3        CLR    C
 06ED5  952a      SUBB   A, i
 06ED7  501e      JNC    L6EF7
-06ED9  9013ed    MOV    DPTR, #13EDh
+06ED9  9013ed    MOV    DPTR, #f2
 06EDC  12e3a4    LCALL  sub_E3A4
 06EDF  12e449    LCALL  sub_E449
 06EE2  7f44      MOV    R7, #44h
@@ -15809,13 +15809,13 @@ L6ED2:
 06EE6  7d00      MOV    R5, #00h
 06EE8  7c00      MOV    R4, #00h
 06EEA  12db8a    LCALL  sub_DB8A
-06EED  9013ed    MOV    DPTR, #13EDh
+06EED  9013ed    MOV    DPTR, #f2
 06EF0  12e3c0    LCALL  sub_E3C0
 06EF3  0529      INC    j
 06EF5  80db      SJMP   L6ED2
 L6EF7:
-06EF7  901ce0    MOV    DPTR, #1CE0h
-06EFA  e562      MOV    A, 62h
+06EF7  901ce0    MOV    DPTR, #dose_fmt_digits
+06EFA  e562      MOV    A, n4
 06EFC  f0        MOVX   @DPTR, A
 06EFD  903e4d    MOV    DPTR, #3E4Dh
 06F00  7402      MOV    A, #02h
@@ -15826,7 +15826,7 @@ L6EF7:
 06F07  a3        INC    DPTR
 06F08  74dd      MOV    A, #DDh
 06F0A  f0        MOVX   @DPTR, A
-06F0B  9013ed    MOV    DPTR, #13EDh
+06F0B  9013ed    MOV    DPTR, #f2
 06F0E  12e3a4    LCALL  sub_E3A4
 06F11  903e50    MOV    DPTR, #3E50h
 06F14  12e3c0    LCALL  sub_E3C0
@@ -15835,20 +15835,20 @@ L6EF7:
 06F1B  7917      MOV    R1, #17h
 06F1D  12e82a    LCALL  sprintf
 06F20  e4        CLR    A
-06F21  f565      MOV    65h, A
+06F21  f565      MOV    px, A
 L6F23:
 06F23  c3        CLR    C
-06F24  e565      MOV    A, 65h
+06F24  e565      MOV    A, px
 06F26  6480      XRL    A, #80h
 06F28  9484      SUBB   A, #84h
 06F2A  506c      JNC    L6F98
-06F2C  e565      MOV    A, 65h
+06F2C  e565      MOV    A, px
 06F2E  25e0      ADD    A, ACC
 06F30  04        INC    A
 06F31  ff        MOV    R7, A
 06F32  7d0c      MOV    R5, #0Ch
 06F34  12a903    LCALL  gfx_pos
-06F37  af65      MOV    R7, 65h
+06F37  af65      MOV    R7, px
 06F39  ef        MOV    A, R7
 06F3A  33        RLC    A
 06F3B  95e0      SUBB   A, ACC
@@ -15862,12 +15862,12 @@ L6F23:
 06F48  e0        MOVX   A, @DPTR
 06F49  f529      MOV    j, A
 06F4B  7454      MOV    A, #54h
-06F4D  755a01    MOV    5Ah, #01h
+06F4D  755a01    MOV    n1, #01h
 06F50  f55b      MOV    5Bh, A
 06F52  e529      MOV    A, j
 06F54  b42e07    CJNE   A, #2Eh, L6F5E
 06F57  7476      MOV    A, #76h
-06F59  755a01    MOV    5Ah, #01h
+06F59  755a01    MOV    n1, #01h
 06F5C  f55b      MOV    5Bh, A
 L6F5E:
 06F5E  e529      MOV    A, j
@@ -15883,24 +15883,24 @@ L6F5E:
 06F70  f55b      MOV    5Bh, A
 06F72  e4        CLR    A
 06F73  34ff      ADDC   A, #FFh
-06F75  f55a      MOV    5Ah, A
+06F75  f55a      MOV    n1, A
 06F77  fe        MOV    R6, A
 06F78  af5b      MOV    R7, 5Bh
 06F7A  7c00      MOV    R4, #00h
 06F7C  7d22      MOV    R5, #22h
 06F7E  12e0dd    LCALL  sub_E0DD
-06F81  8e5a      MOV    5Ah, R6
+06F81  8e5a      MOV    n1, R6
 06F83  8f5b      MOV    5Bh, R7
 L6F85:
 06F85  748a      MOV    A, #8Ah
 06F87  255b      ADD    A, 5Bh
 06F89  f9        MOV    R1, A
 06F8A  74b0      MOV    A, #B0h
-06F8C  355a      ADDC   A, 5Ah
+06F8C  355a      ADDC   A, n1
 06F8E  fa        MOV    R2, A
 06F8F  7b05      MOV    R3, #05h
 06F91  12a9f9    LCALL  gfx_bitmap
-06F94  0565      INC    65h
+06F94  0565      INC    px
 06F96  808b      SJMP   L6F23
 L6F98:
 06F98  12c3ab    LCALL  gfx_show
@@ -15951,7 +15951,7 @@ L6FDA:
 06FEA  12aa31    LCALL  print
 L6FED:
 06FED  e4        CLR    A
-06FEE  901f67    MOV    DPTR, #1F67h
+06FEE  901f67    MOV    DPTR, #dose_n
 06FF1  f0        MOVX   @DPTR, A
 L6FF2:
 06FF2  90fe32    MOV    DPTR, #p_dose_alarm
@@ -15971,7 +15971,7 @@ L6FFF:
 07007  6025      JZ     L702E
 07009  2402      ADD    A, #02h
 0700B  7040      JNZ    L704D
-0700D  901f90    MOV    DPTR, #1F90h
+0700D  901f90    MOV    DPTR, #dose_rate
 07010  12e3a4    LCALL  sub_E3A4
 07013  12e449    LCALL  sub_E449
 07016  7f46      MOV    R7, #46h
@@ -15983,10 +15983,10 @@ L6FFF:
 07024  8f54      MOV    54h, R7
 07026  8e53      MOV    53h, R6
 07028  8d52      MOV    52h, R5
-0702A  8c51      MOV    51h, R4
+0702A  8c51      MOV    long1, R4
 0702C  801f      SJMP   L704D
 L702E:
-0702E  901f90    MOV    DPTR, #1F90h
+0702E  901f90    MOV    DPTR, #dose_rate
 07031  12e3a4    LCALL  sub_E3A4
 07034  12e449    LCALL  sub_E449
 07037  7f42      MOV    R7, #42h
@@ -15998,12 +15998,12 @@ L702E:
 07045  8f54      MOV    54h, R7
 07047  8e53      MOV    53h, R6
 07049  8d52      MOV    52h, R5
-0704B  8c51      MOV    51h, R4
+0704B  8c51      MOV    long1, R4
 L704D:
 0704D  af54      MOV    R7, 54h
 0704F  ae53      MOV    R6, 53h
 07051  ad52      MOV    R5, 52h
-07053  ac51      MOV    R4, 51h
+07053  ac51      MOV    R4, long1
 07055  12e449    LCALL  sub_E449
 07058  90fe32    MOV    DPTR, #p_dose_alarm
 0705B  e0        MOVX   A, @DPTR
@@ -16035,7 +16035,7 @@ L706A:
 07089  f5ca      MOV    RCAP2L, A
 0708B  75cbf5    MOV    RCAP2H, #F5h
 0708E  d2ca      SETB   TR2
-07090  d230      SETB   26.0
+07090  d230      SETB   alarm_on
 L7092:
 07092  75550c    MOV    timer55, #0Ch
 L7095:
@@ -16047,10 +16047,10 @@ L7095:
 070A1  e546      MOV    A, key
 070A3  64b2      XRL    A, #B2h
 070A5  700c      JNZ    L70B3
-070A7  303003    JNB    26.0, L70AD
+070A7  303003    JNB    alarm_on, L70AD
 070AA  12a11c    LCALL  sound_off
 L70AD:
-070AD  c230      CLR    26.0
+070AD  c230      CLR    alarm_on
 070AF  c20a      CLR    ana_running
 070B1  802e      SJMP   L70E1
 L70B3:
@@ -16074,14 +16074,14 @@ L70C5:
 070D0  7a71      MOV    R2, #71h
 070D2  79c7      MOV    R1, #C7h
 070D4  12aa31    LCALL  print
-070D7  3030bb    JNB    26.0, L7095
+070D7  3030bb    JNB    alarm_on, L7095
 070DA  12a11c    LCALL  sound_off
-070DD  c230      CLR    26.0
+070DD  c230      CLR    alarm_on
 070DF  80b4      SJMP   L7095
 L70E1:
 070E1  e4        CLR    A
 070E2  f541      MOV    seconds, A
-070E4  f542      MOV    42h, A
+070E4  f542      MOV    seconds_lo, A
 070E6  c210      CLR    second_flag
 070E8  02628d    LJMP   L628D
 L70EB:
@@ -16119,7 +16119,7 @@ L7112:
 0712D  c28b      CLR    IE1
 0712F  d2aa      SETB   EX1
 07131  c20e      CLR    clock_on
-07133  903dfc    MOV    DPTR, #3DFCh
+07133  903dfc    MOV    DPTR, #ana_time_saved
 07136  e0        MOVX   A, @DPTR
 07137  ff        MOV    R7, A
 07138  a3        INC    DPTR
@@ -16130,11 +16130,11 @@ L7112:
 0713F  a3        INC    DPTR
 07140  ef        MOV    A, R7
 07141  f0        MOVX   @DPTR, A
-07142  901f8b    MOV    DPTR, #1F8Bh
+07142  901f8b    MOV    DPTR, #dose_period_saved
 07145  e0        MOVX   A, @DPTR
 07146  90fe2d    MOV    DPTR, #p_dose_period
 07149  f0        MOVX   @DPTR, A
-0714A  9021f8    MOV    DPTR, #21F8h
+0714A  9021f8    MOV    DPTR, #livetime_saved
 0714D  e0        MOVX   A, @DPTR
 0714E  90fe03    MOV    DPTR, #p_ana_livetime
 07151  f0        MOVX   @DPTR, A
@@ -16159,11 +16159,11 @@ L7112:
 ; ---- state_stabilization ----
 state_stabilization:
 071D3  e4        CLR    A
-071D4  903e39    MOV    DPTR, #3E39h
+071D4  903e39    MOV    DPTR, #stab_seconds
 071D7  f0        MOVX   @DPTR, A
 071D8  a3        INC    DPTR
 071D9  f0        MOVX   @DPTR, A
-071DA  c201      CLR    20.1
+071DA  c201      CLR    stab_ok
 071DC  ff        MOV    R7, A
 071DD  fd        MOV    R5, A
 071DE  12a903    LCALL  gfx_pos
@@ -16226,7 +16226,7 @@ state_stabilization:
 0724B  7a21      MOV    R2, #21h
 0724D  7992      MOV    R1, #92h
 0724F  121682    LCALL  remote_send4
-07252  c203      CLR    20.3
+07252  c203      CLR    stab_report
 L7254:
 07254  121abe    LCALL  idle
 07257  e4        CLR    A
@@ -16270,7 +16270,7 @@ L729A:
 0729A  e546      MOV    A, key
 0729C  6430      XRL    A, #30h
 0729E  7004      JNZ    L72A4
-072A0  d203      SETB   20.3
+072A0  d203      SETB   stab_report
 072A2  800c      SJMP   L72B0
 L72A4:
 072A4  e546      MOV    A, key
@@ -16288,18 +16288,18 @@ L72B0:
 072BB  12a2e8    LCALL  slave_reset
 072BE  90fe03    MOV    DPTR, #p_ana_livetime
 072C1  e0        MOVX   A, @DPTR
-072C2  9021f8    MOV    DPTR, #21F8h
+072C2  9021f8    MOV    DPTR, #livetime_saved
 072C5  f0        MOVX   @DPTR, A
 072C6  90fe03    MOV    DPTR, #p_ana_livetime
 072C9  7401      MOV    A, #01h
 072CB  f0        MOVX   @DPTR, A
 072CC  902113    MOV    DPTR, #gain
 072CF  e0        MOVX   A, @DPTR
-072D0  902133    MOV    DPTR, #2133h
+072D0  902133    MOV    DPTR, #gain_saved
 072D3  f0        MOVX   @DPTR, A
 072D4  901cd3    MOV    DPTR, #gain_f
 072D7  12e3a4    LCALL  sub_E3A4
-072DA  901d00    MOV    DPTR, #1D00h
+072DA  901d00    MOV    DPTR, #gain_f_saved
 072DD  12e3c0    LCALL  sub_E3C0
 072E0  902113    MOV    DPTR, #gain
 072E3  747f      MOV    A, #7Fh
@@ -16314,7 +16314,7 @@ L72B0:
 072F9  ff        MOV    R7, A
 072FA  a3        INC    DPTR
 072FB  e0        MOVX   A, @DPTR
-072FC  903dfc    MOV    DPTR, #3DFCh
+072FC  903dfc    MOV    DPTR, #ana_time_saved
 072FF  cf        XCH    A, R7
 07300  f0        MOVX   @DPTR, A
 07301  a3        INC    DPTR
@@ -16326,13 +16326,13 @@ L72B0:
 07309  a3        INC    DPTR
 0730A  7408      MOV    A, #08h
 0730C  f0        MOVX   @DPTR, A
-0730D  7568c8    MOV    68h, #C8h
+0730D  7568c8    MOV    stab_left, #C8h
 07310  7e00      MOV    R6, #00h
 07312  7fc8      MOV    R7, #C8h
 07314  fd        MOV    R5, A
 07315  7c00      MOV    R4, #00h
 07317  12e0f1    LCALL  sub_E0F1
-0731A  902581    MOV    DPTR, #2581h
+0731A  902581    MOV    DPTR, #stab_goal
 0731D  ee        MOV    A, R6
 0731E  f0        MOVX   @DPTR, A
 0731F  a3        INC    DPTR
@@ -16340,14 +16340,14 @@ L72B0:
 07321  f0        MOVX   @DPTR, A
 07322  ac06      MOV    R4, 06h
 07324  fd        MOV    R5, A
-07325  901f97    MOV    DPTR, #1F97h
+07325  901f97    MOV    DPTR, #stab_counts  ; 1024 counts wanted at the top of the peak
 07328  e0        MOVX   A, @DPTR
 07329  fe        MOV    R6, A
 0732A  a3        INC    DPTR
 0732B  e0        MOVX   A, @DPTR
 0732C  ff        MOV    R7, A
 0732D  12e0f1    LCALL  sub_E0F1
-07330  902581    MOV    DPTR, #2581h
+07330  902581    MOV    DPTR, #stab_goal
 07333  ee        MOV    A, R6
 07334  f0        MOVX   @DPTR, A
 07335  a3        INC    DPTR
@@ -16409,7 +16409,7 @@ L72B0:
 073A0  7f53      MOV    R7, #53h
 073A2  12a27a    LCALL  slave_cmd
 073A5  1290d6    LCALL  stab_restore
-073A8  901f46    MOV    DPTR, #1F46h
+073A8  901f46    MOV    DPTR, #menu_pos  ; last line used in each menu
 073AB  7401      MOV    A, #01h
 073AD  f0        MOVX   @DPTR, A
 073AE  7b02      MOV    R3, #02h
@@ -16436,16 +16436,16 @@ L73B7:
 073D7  e4        CLR    A
 073D8  f546      MOV    key, A
 073DA  12a0f3    LCALL  key_flush
-073DD  d218      SETB   23.0
+073DD  d218      SETB   first_block
 073DF  c210      CLR    second_flag
 073E1  e4        CLR    A
 073E2  f541      MOV    seconds, A
-073E4  f542      MOV    42h, A
+073E4  f542      MOV    seconds_lo, A
 073E6  c220      CLR    slave_first_done
-073E8  c21c      CLR    23.4
+073E8  c21c      CLR    slave_started
 073EA  d20a      SETB   ana_running
 L73EC:
-073EC  301cfd    JNB    23.4, L73EC
+073EC  301cfd    JNB    slave_started, L73EC
 L73EF:
 073EF  200a03    JB     ana_running, L73F5
 073F2  027590    LJMP   L7590
@@ -16502,7 +16502,7 @@ L73F5:
 07455  7fb2      MOV    R7, #B2h
 07457  1285d8    LCALL  wait_key
 0745A  1290d6    LCALL  stab_restore
-0745D  901f46    MOV    DPTR, #1F46h
+0745D  901f46    MOV    DPTR, #menu_pos  ; last line used in each menu
 07460  7401      MOV    A, #01h
 07462  f0        MOVX   @DPTR, A
 07463  7b02      MOV    R3, #02h
@@ -16510,28 +16510,28 @@ L73F5:
 07467  793c      MOV    R1, #3Ch
 07469  129f3d    LCALL  goto_state
 L746C:
-0746C  30180c    JNB    23.0, L747B
-0746F  c218      CLR    23.0
+0746C  30180c    JNB    first_block, L747B
+0746F  c218      CLR    first_block
 07471  e4        CLR    A
-07472  f548      MOV    48h, A
+07472  f548      MOV    top_count, A
 07474  f549      MOV    49h, A
 07476  1249c5    LCALL  spectrum_clear
 07479  8067      SJMP   L74E2
 L747B:
-0747B  755a00    MOV    5Ah, #00h
+0747B  755a00    MOV    n1, #00h
 0747E  755b14    MOV    5Bh, #14h
 L7481:
 07481  c3        CLR    C
 07482  e55b      MOV    A, 5Bh
 07484  94ff      SUBB   A, #FFh
-07486  e55a      MOV    A, 5Ah
+07486  e55a      MOV    A, n1
 07488  6480      XRL    A, #80h
 0748A  9480      SUBB   A, #80h
 0748C  5054      JNC    L74E2
 0748E  e55b      MOV    A, 5Bh
 07490  25e0      ADD    A, ACC
 07492  ff        MOV    R7, A
-07493  e55a      MOV    A, 5Ah
+07493  e55a      MOV    A, n1
 07495  33        RLC    A
 07496  fe        MOV    R6, A
 07497  7411      MOV    A, #11h
@@ -16568,18 +16568,18 @@ L7481:
 074C5  c3        CLR    C
 074C6  e549      MOV    A, 49h
 074C8  9f        SUBB   A, R7
-074C9  e548      MOV    A, 48h
+074C9  e548      MOV    A, top_count
 074CB  9e        SUBB   A, R6
 074CC  500a      JNC    L74D8
-074CE  8e48      MOV    48h, R6
+074CE  8e48      MOV    top_count, R6
 074D0  8f49      MOV    49h, R7
-074D2  855a2b    MOV    2Bh, 5Ah
+074D2  855a2b    MOV    top_ch, n1
 074D5  855b2c    MOV    2Ch, 5Bh
 L74D8:
 074D8  055b      INC    5Bh
 074DA  e55b      MOV    A, 5Bh
 074DC  7002      JNZ    L74E0
-074DE  055a      INC    5Ah
+074DE  055a      INC    n1
 L74E0:
 074E0  809f      SJMP   L7481
 L74E2:
@@ -16588,7 +16588,7 @@ L74E2:
 074E6  04        INC    A
 074E7  f0        MOVX   @DPTR, A
 074E8  7006      JNZ    L74F0
-074EA  903e39    MOV    DPTR, #3E39h
+074EA  903e39    MOV    DPTR, #stab_seconds
 074ED  e0        MOVX   A, @DPTR
 074EE  04        INC    A
 074EF  f0        MOVX   @DPTR, A
@@ -16605,7 +16605,7 @@ L74F0:
 07501  a3        INC    DPTR
 07502  7497      MOV    A, #97h
 07504  f0        MOVX   @DPTR, A
-07505  903e39    MOV    DPTR, #3E39h
+07505  903e39    MOV    DPTR, #stab_seconds
 07508  e0        MOVX   A, @DPTR
 07509  ff        MOV    R7, A
 0750A  a3        INC    DPTR
@@ -16658,7 +16658,7 @@ L7526:
 0755E  c220      CLR    slave_first_done
 07560  8029      SJMP   L758B
 L7562:
-07562  902581    MOV    DPTR, #2581h
+07562  902581    MOV    DPTR, #stab_goal
 07565  e0        MOVX   A, @DPTR
 07566  fe        MOV    R6, A
 07567  a3        INC    DPTR
@@ -16667,10 +16667,10 @@ L7562:
 0756A  d3        SETB   C
 0756B  e549      MOV    A, 49h
 0756D  9f        SUBB   A, R7
-0756E  e548      MOV    A, 48h
+0756E  e548      MOV    A, top_count
 07570  9e        SUBB   A, R6
 07571  5004      JNC    L7577
-07573  e568      MOV    A, 68h
+07573  e568      MOV    A, stab_left
 07575  70af      JNZ    L7526
 L7577:
 07577  7f02      MOV    R7, #02h
@@ -16695,11 +16695,11 @@ L7590:
 0759C  a3        INC    DPTR
 0759D  e0        MOVX   A, @DPTR
 0759E  ff        MOV    R7, A
-0759F  e542      MOV    A, 42h
+0759F  e542      MOV    A, seconds_lo
 075A1  b50716    CJNE   A, 07h, L75BA
 075A4  e541      MOV    A, seconds
 075A6  b50611    CJNE   A, 06h, L75BA
-075A9  902581    MOV    DPTR, #2581h
+075A9  902581    MOV    DPTR, #stab_goal
 075AC  e0        MOVX   A, @DPTR
 075AD  fe        MOV    R6, A
 075AE  a3        INC    DPTR
@@ -16708,13 +16708,13 @@ L7590:
 075B1  c3        CLR    C
 075B2  e549      MOV    A, 49h
 075B4  9f        SUBB   A, R7
-075B5  e548      MOV    A, 48h
+075B5  e548      MOV    A, top_count
 075B7  9e        SUBB   A, R6
 075B8  4008      JC     L75C2
 L75BA:
 075BA  e546      MOV    A, key
 075BC  7004      JNZ    L75C2
-075BE  e568      MOV    A, 68h
+075BE  e568      MOV    A, stab_left
 075C0  706e      JNZ    L7630
 L75C2:
 075C2  12a887    LCALL  lcd_clear_text
@@ -16764,7 +16764,7 @@ L75C2:
 07616  7f53      MOV    R7, #53h
 07618  12a27a    LCALL  slave_cmd
 0761B  1290d6    LCALL  stab_restore
-0761E  901f46    MOV    DPTR, #1F46h
+0761E  901f46    MOV    DPTR, #menu_pos  ; last line used in each menu
 07621  7401      MOV    A, #01h
 07623  f0        MOVX   @DPTR, A
 07624  7b02      MOV    R3, #02h
@@ -16775,7 +16775,7 @@ L75C2:
 L7630:
 07630  7f01      MOV    R7, #01h
 07632  120080    LCALL  far_call
-07635  300335    JNB    20.3, L766D
+07635  300335    JNB    stab_report, L766D
 07638  12a185    LCALL  com_on
 0763B  903e4d    MOV    DPTR, #3E4Dh
 0763E  7405      MOV    A, #05h
@@ -16805,11 +16805,11 @@ L7630:
 L766D:
 0766D  901cd3    MOV    DPTR, #gain_f
 07670  12e3a4    LCALL  sub_E3A4
-07673  903df3    MOV    DPTR, #3DF3h
+07673  903df3    MOV    DPTR, #stab_gain_before
 07676  12e3c0    LCALL  sub_E3C0
 07679  901255    MOV    DPTR, #this_ch
 0767C  12e3a4    LCALL  sub_E3A4
-0767F  903def    MOV    DPTR, #3DEFh
+0767F  903def    MOV    DPTR, #stab_ch_before
 07682  12e3c0    LCALL  sub_E3C0
 07685  1249dc    LCALL  gain_adjust
 07688  ef        MOV    A, R7
@@ -16851,7 +16851,7 @@ L766D:
 076CA  121682    LCALL  remote_send4
 076CD  0278e4    LJMP   L78E4
 L76D0:
-076D0  200303    JB     20.3, L76D6
+076D0  200303    JB     stab_report, L76D6
 076D3  027802    LJMP   L7802
 L76D6:
 076D6  903e4d    MOV    DPTR, #3E4Dh
@@ -16866,7 +16866,7 @@ L76D6:
 076E4  e52c      MOV    A, 2Ch
 076E6  25e0      ADD    A, ACC
 076E8  ff        MOV    R7, A
-076E9  e52b      MOV    A, 2Bh
+076E9  e52b      MOV    A, top_ch
 076EB  33        RLC    A
 076EC  fe        MOV    R6, A
 076ED  7403      MOV    A, #03h
@@ -16901,7 +16901,7 @@ L76D6:
 0771A  e52c      MOV    A, 2Ch
 0771C  25e0      ADD    A, ACC
 0771E  ff        MOV    R7, A
-0771F  e52b      MOV    A, 2Bh
+0771F  e52b      MOV    A, top_ch
 07721  33        RLC    A
 07722  fe        MOV    R6, A
 07723  7405      MOV    A, #05h
@@ -16936,7 +16936,7 @@ L76D6:
 07750  e52c      MOV    A, 2Ch
 07752  25e0      ADD    A, ACC
 07754  ff        MOV    R7, A
-07755  e52b      MOV    A, 2Bh
+07755  e52b      MOV    A, top_ch
 07757  33        RLC    A
 07758  fe        MOV    R6, A
 07759  7407      MOV    A, #07h
@@ -17027,26 +17027,26 @@ L76D6:
 077FC  12a1c9    LCALL  com_wait_tx
 077FF  12a1be    LCALL  com_off
 L7802:
-07802  300303    JNB    20.3, L7808
+07802  300303    JNB    stab_report, L7808
 07805  02789e    LJMP   L789E
 L7808:
-07808  901ce3    MOV    DPTR, #1CE3h
+07808  901ce3    MOV    DPTR, #win_half
 0780B  12e3cc    LCALL  sub_E3CC
 0780E  0000003f  DB     constant
 07812  90fe04    MOV    DPTR, #p_range
 07815  e0        MOVX   A, @DPTR
 07816  700a      JNZ    L7822
-07818  901ce3    MOV    DPTR, #1CE3h
+07818  901ce3    MOV    DPTR, #win_half
 0781B  12e3cc    LCALL  sub_E3CC
 0781E  0000803f  DB     constant
 L7822:
-07822  901ce3    MOV    DPTR, #1CE3h
+07822  901ce3    MOV    DPTR, #win_half
 07825  12e3a4    LCALL  sub_E3A4
 07828  12e449    LCALL  sub_E449
-0782B  901471    MOV    DPTR, #1471h
+0782B  901471    MOV    DPTR, #f_target
 0782E  12e3a4    LCALL  sub_E3A4
 07831  12e449    LCALL  sub_E449
-07834  903def    MOV    DPTR, #3DEFh
+07834  903def    MOV    DPTR, #stab_ch_before
 07837  12e3a4    LCALL  sub_E3A4
 0783A  12da03    LCALL  sub_DA03
 0783D  12eefc    LCALL  fabs
@@ -17064,21 +17064,21 @@ L7822:
 0785F  ad07      MOV    R5, 07h
 07861  ec        MOV    A, R4
 07862  12dc8e    LCALL  sub_DC8E
-07865  9013e1    MOV    DPTR, #13E1h
+07865  9013e1    MOV    DPTR, #width_error
 07868  12e3c0    LCALL  sub_E3C0
 0786B  7f3e      MOV    R7, #3Eh
 0786D  7e99      MOV    R6, #99h
 0786F  7d99      MOV    R5, #99h
 07871  7c9a      MOV    R4, #9Ah
 07873  12e449    LCALL  sub_E449
-07876  9013e1    MOV    DPTR, #13E1h
+07876  9013e1    MOV    DPTR, #width_error
 07879  12e3a4    LCALL  sub_E3A4
 0787C  12dc39    LCALL  sub_DC39
 0787F  5004      JNC    L7885
-07881  d201      SETB   20.1
+07881  d201      SETB   stab_ok
 07883  805f      SJMP   L78E4
 L7885:
-07885  7568c8    MOV    68h, #C8h
+07885  7568c8    MOV    stab_left, #C8h
 07888  9013e5    MOV    DPTR, #this_fwhm
 0788B  12e3a4    LCALL  sub_E3A4
 0788E  129695    LCALL  fwhm_average
@@ -17086,10 +17086,10 @@ L7885:
 07894  12e3c0    LCALL  sub_E3C0
 07897  8008      SJMP   L78A1
 L7899:
-07899  7568c8    MOV    68h, #C8h
+07899  7568c8    MOV    stab_left, #C8h
 0789C  8003      SJMP   L78A1
 L789E:
-0789E  7568c8    MOV    68h, #C8h
+0789E  7568c8    MOV    stab_left, #C8h
 L78A1:
 078A1  90fe01    MOV    DPTR, #p_ana_time
 078A4  e4        CLR    A
@@ -17106,7 +17106,7 @@ L78A1:
 078B2  7e00      MOV    R6, #00h
 078B4  7fc8      MOV    R7, #C8h
 078B6  12e0f1    LCALL  sub_E0F1
-078B9  902581    MOV    DPTR, #2581h
+078B9  902581    MOV    DPTR, #stab_goal
 078BC  ee        MOV    A, R6
 078BD  f0        MOVX   @DPTR, A
 078BE  a3        INC    DPTR
@@ -17114,27 +17114,27 @@ L78A1:
 078C0  f0        MOVX   @DPTR, A
 078C1  ac06      MOV    R4, 06h
 078C3  fd        MOV    R5, A
-078C4  901f97    MOV    DPTR, #1F97h
+078C4  901f97    MOV    DPTR, #stab_counts  ; 1024 counts wanted at the top of the peak
 078C7  e0        MOVX   A, @DPTR
 078C8  fe        MOV    R6, A
 078C9  a3        INC    DPTR
 078CA  e0        MOVX   A, @DPTR
 078CB  ff        MOV    R7, A
 078CC  12e0f1    LCALL  sub_E0F1
-078CF  902581    MOV    DPTR, #2581h
+078CF  902581    MOV    DPTR, #stab_goal
 078D2  ee        MOV    A, R6
 078D3  f0        MOVX   @DPTR, A
 078D4  a3        INC    DPTR
 078D5  ef        MOV    A, R7
 078D6  f0        MOVX   @DPTR, A
-078D7  c21c      CLR    23.4
-078D9  d218      SETB   23.0
+078D7  c21c      CLR    slave_started
+078D9  d218      SETB   first_block
 078DB  d20a      SETB   ana_running
 078DD  e546      MOV    A, key
 078DF  7003      JNZ    L78E4
 078E1  0273ec    LJMP   L73EC
 L78E4:
-078E4  200103    JB     20.1, L78EA
+078E4  200103    JB     stab_ok, L78EA
 078E7  027a4e    LJMP   L7A4E
 L78EA:
 078EA  12a887    LCALL  lcd_clear_text
@@ -17291,18 +17291,18 @@ L78EA:
 07A2C  12a12a    LCALL  beep
 07A2F  902113    MOV    DPTR, #gain
 07A32  e0        MOVX   A, @DPTR
-07A33  902133    MOV    DPTR, #2133h
+07A33  902133    MOV    DPTR, #gain_saved
 07A36  f0        MOVX   @DPTR, A
 07A37  901cd3    MOV    DPTR, #gain_f
 07A3A  12e3a4    LCALL  sub_E3A4
-07A3D  901d00    MOV    DPTR, #1D00h
+07A3D  901d00    MOV    DPTR, #gain_f_saved
 07A40  12e3c0    LCALL  sub_E3C0
 07A43  12903b    LCALL  clock_seconds
 07A46  902118    MOV    DPTR, #stab_time
 07A49  12e3c0    LCALL  sub_E3C0
 07A4C  8006      SJMP   L7A54
 L7A4E:
-07A4E  901f46    MOV    DPTR, #1F46h
+07A4E  901f46    MOV    DPTR, #menu_pos  ; last line used in each menu
 07A51  7401      MOV    A, #01h
 07A53  f0        MOVX   @DPTR, A
 L7A54:
@@ -17393,7 +17393,7 @@ L7ADE:
 07AF9  12a206    LCALL  com_send
 07AFC  12a1c9    LCALL  com_wait_tx
 07AFF  d200      SETB   remote
-07B01  d205      SETB   20.5
+07B01  d205      SETB   rx_commands
 07B03  800f      SJMP   L7B14
 L7B05:
 07B05  e538      MOV    A, key_count
@@ -17464,7 +17464,7 @@ memory_page:
 07B7C  a3        INC    DPTR
 07B7D  e0        MOVX   A, @DPTR
 07B7E  ae02      MOV    R6, 02h
-07B80  8e5e      MOV    5Eh, R6
+07B80  8e5e      MOV    n3, R6
 07B82  f55f      MOV    5Fh, A
 07B84  7f03      MOV    R7, #03h
 07B86  7d03      MOV    R5, #03h
@@ -17474,7 +17474,7 @@ memory_page:
 07B8F  79e8      MOV    R1, #E8h
 07B91  12aa31    LCALL  print
 07B94  e55f      MOV    A, 5Fh
-07B96  455e      ORL    A, 5Eh
+07B96  455e      ORL    A, n3
 07B98  7012      JNZ    L7BAC
 07B9A  ff        MOV    R7, A
 07B9B  7d05      MOV    R5, #05h
@@ -17603,7 +17603,7 @@ L7C50:
 07C77  d3        SETB   C
 07C78  e55f      MOV    A, 5Fh
 07C7A  94f5      SUBB   A, #F5h
-07C7C  e55e      MOV    A, 5Eh
+07C7C  e55e      MOV    A, n3
 07C7E  94ff      SUBB   A, #FFh
 07C80  4011      JC     L7C93
 07C82  7817      MOV    R0, #17h
@@ -17629,7 +17629,7 @@ L7C93:
 07CA4  955f      SUBB   A, 5Fh
 07CA6  ff        MOV    R7, A
 07CA7  74ff      MOV    A, #FFh
-07CA9  955e      SUBB   A, 5Eh
+07CA9  955e      SUBB   A, n3
 07CAB  fe        MOV    R6, A
 07CAC  ef        MOV    A, R7
 07CAD  7802      MOV    R0, #02h
@@ -17681,7 +17681,7 @@ L7CCC:
 07CFD  955f      SUBB   A, 5Fh
 07CFF  ff        MOV    R7, A
 07D00  74ff      MOV    A, #FFh
-07D02  955e      SUBB   A, 5Eh
+07D02  955e      SUBB   A, n3
 07D04  fe        MOV    R6, A
 07D05  7c02      MOV    R4, #02h
 07D07  7d17      MOV    R5, #17h
@@ -17846,14 +17846,14 @@ L7E2E:
 07E30  028041    LJMP   L8041
 L7E33:
 07E33  12a185    LCALL  com_on
-07E36  901f68    MOV    DPTR, #1F68h
+07E36  901f68    MOV    DPTR, #rec_read_p
 07E39  e4        CLR    A
 07E3A  f0        MOVX   @DPTR, A
 07E3B  a3        INC    DPTR
 07E3C  f0        MOVX   @DPTR, A
 07E3D  a3        INC    DPTR
 07E3E  f0        MOVX   @DPTR, A
-07E3F  f55a      MOV    5Ah, A
+07E3F  f55a      MOV    n1, A
 07E41  755b01    MOV    5Bh, #01h
 L7E44:
 07E44  9021b3    MOV    DPTR, #rec_count
@@ -17865,7 +17865,7 @@ L7E44:
 07E4C  d3        SETB   C
 07E4D  e55b      MOV    A, 5Bh
 07E4F  9d        SUBB   A, R5
-07E50  e55a      MOV    A, 5Ah
+07E50  e55a      MOV    A, n1
 07E52  9c        SUBB   A, R4
 07E53  4003      JC     L7E58
 07E55  02803e    LJMP   L803E
@@ -17884,7 +17884,7 @@ L7E58:
 07E6F  75f003    MOV    B, #03h
 07E72  e55b      MOV    A, 5Bh
 07E74  12e3fd    LCALL  sub_E3FD
-07E77  e55a      MOV    A, 5Ah
+07E77  e55a      MOV    A, n1
 07E79  75f003    MOV    B, #03h
 07E7C  a4        MUL    AB
 07E7D  2583      ADD    A, DPH
@@ -17901,7 +17901,7 @@ L7E58:
 07E8D  75f003    MOV    B, #03h
 07E90  e55b      MOV    A, 5Bh
 07E92  12e3fd    LCALL  sub_E3FD
-07E95  e55a      MOV    A, 5Ah
+07E95  e55a      MOV    A, n1
 07E97  75f003    MOV    B, #03h
 07E9A  a4        MUL    AB
 07E9B  2583      ADD    A, DPH
@@ -17919,20 +17919,20 @@ L7E58:
 07EAC  f0        MOVX   @DPTR, A
 07EAD  ec        MOV    A, R4
 07EAE  9e        SUBB   A, R6
-07EAF  9021a9    MOV    DPTR, #21A9h
+07EAF  9021a9    MOV    DPTR, #word1
 07EB2  f0        MOVX   @DPTR, A
 07EB3  a3        INC    DPTR
 07EB4  e0        MOVX   A, @DPTR
 07EB5  241b      ADD    A, #1Bh
 07EB7  f0        MOVX   @DPTR, A
-07EB8  9021a9    MOV    DPTR, #21A9h
+07EB8  9021a9    MOV    DPTR, #word1
 07EBB  e0        MOVX   A, @DPTR
 07EBC  3400      ADDC   A, #00h
 07EBE  f0        MOVX   @DPTR, A
 07EBF  7b02      MOV    R3, #02h
 07EC1  7a21      MOV    R2, #21h
 07EC3  79a9      MOV    R1, #A9h
-07EC5  9021ac    MOV    DPTR, #21ACh
+07EC5  9021ac    MOV    DPTR, #ptr2
 07EC8  eb        MOV    A, R3
 07EC9  f0        MOVX   @DPTR, A
 07ECA  a3        INC    DPTR
@@ -17957,7 +17957,7 @@ L7E58:
 07EE9  6f        XRL    A, R7
 07EEA  9014ca    MOV    DPTR, #checksum
 07EED  f0        MOVX   @DPTR, A
-07EEE  901f68    MOV    DPTR, #1F68h
+07EEE  901f68    MOV    DPTR, #rec_read_p
 07EF1  e0        MOVX   A, @DPTR
 07EF2  fb        MOV    R3, A
 07EF3  a3        INC    DPTR
@@ -17983,17 +17983,17 @@ L7F12:
 L7F19:
 07F19  af46      MOV    R7, key
 07F1B  128676    LCALL  header_from_store
-07F1E  755c00    MOV    5Ch, #00h
+07F1E  755c00    MOV    n2, #00h
 07F21  755d2f    MOV    5Dh, #2Fh
 L7F24:
 07F24  c3        CLR    C
 07F25  e55d      MOV    A, 5Dh
 07F27  942f      SUBB   A, #2Fh
-07F29  e55c      MOV    A, 5Ch
+07F29  e55c      MOV    A, n2
 07F2B  6480      XRL    A, #80h
 07F2D  9482      SUBB   A, #82h
 07F2F  5044      JNC    L7F75
-07F31  901f68    MOV    DPTR, #1F68h
+07F31  901f68    MOV    DPTR, #rec_read_p
 07F34  e0        MOVX   A, @DPTR
 07F35  fb        MOV    R3, A
 07F36  a3        INC    DPTR
@@ -18006,7 +18006,7 @@ L7F24:
 07F44  7405      MOV    A, #05h
 07F46  255d      ADD    A, 5Dh
 07F48  f582      MOV    DPL, A
-07F4A  e55c      MOV    A, 5Ch
+07F4A  e55c      MOV    A, n2
 07F4C  341d      ADDC   A, #1Dh
 07F4E  f583      MOV    DPH, A
 07F50  ef        MOV    A, R7
@@ -18017,7 +18017,7 @@ L7F24:
 07F57  7405      MOV    A, #05h
 07F59  255d      ADD    A, 5Dh
 07F5B  f582      MOV    DPL, A
-07F5D  e55c      MOV    A, 5Ch
+07F5D  e55c      MOV    A, n2
 07F5F  341d      ADDC   A, #1Dh
 07F61  f583      MOV    DPH, A
 07F63  e0        MOVX   A, @DPTR
@@ -18029,13 +18029,13 @@ L7F24:
 07F6B  055d      INC    5Dh
 07F6D  e55d      MOV    A, 5Dh
 07F6F  7002      JNZ    L7F73
-07F71  055c      INC    5Ch
+07F71  055c      INC    n2
 L7F73:
 07F73  80af      SJMP   L7F24
 L7F75:
 07F75  9014ca    MOV    DPTR, #checksum
 07F78  e0        MOVX   A, @DPTR
-07F79  901f34    MOV    DPTR, #1F34h
+07F79  901f34    MOV    DPTR, #out_checksum
 07F7C  f0        MOVX   @DPTR, A
 07F7D  7b02      MOV    R3, #02h
 07F7F  7a1d      MOV    R2, #1Dh
@@ -18060,7 +18060,7 @@ L7FA5:
 07FA8  75f003    MOV    B, #03h
 07FAB  e55b      MOV    A, 5Bh
 07FAD  12e3fd    LCALL  sub_E3FD
-07FB0  e55a      MOV    A, 5Ah
+07FB0  e55a      MOV    A, n1
 07FB2  75f003    MOV    B, #03h
 07FB5  a4        MUL    AB
 07FB6  2583      ADD    A, DPH
@@ -18076,7 +18076,7 @@ L7FA5:
 07FC2  c003      PUSH   03h
 07FC4  c002      PUSH   02h
 07FC6  c001      PUSH   01h
-07FC8  901f68    MOV    DPTR, #1F68h
+07FC8  901f68    MOV    DPTR, #rec_read_p
 07FCB  e0        MOVX   A, @DPTR
 07FCC  a3        INC    DPTR
 07FCD  e0        MOVX   A, @DPTR
@@ -18093,7 +18093,7 @@ L7FA5:
 07FDC  ea        MOV    A, R2
 07FDD  9583      SUBB   A, DPH
 07FDF  503a      JNC    L801B
-07FE1  901f68    MOV    DPTR, #1F68h
+07FE1  901f68    MOV    DPTR, #rec_read_p
 07FE4  e0        MOVX   A, @DPTR
 07FE5  fb        MOV    R3, A
 07FE6  a3        INC    DPTR
@@ -18140,7 +18140,7 @@ L8033:
 08033  055b      INC    5Bh
 08035  e55b      MOV    A, 5Bh
 08037  7002      JNZ    L803B
-08039  055a      INC    5Ah
+08039  055a      INC    n1
 L803B:
 0803B  027e44    LJMP   L7E44
 L803E:
@@ -18273,7 +18273,7 @@ L810C:
 0811C  a3        INC    DPTR
 0811D  e9        MOV    A, R1
 0811E  f0        MOVX   @DPTR, A
-0811F  901f68    MOV    DPTR, #1F68h
+0811F  901f68    MOV    DPTR, #rec_read_p
 08122  e4        CLR    A
 08123  f0        MOVX   @DPTR, A
 08124  a3        INC    DPTR
@@ -18361,7 +18361,7 @@ state_cal_clock:
 081AE  90fff9    MOV    DPTR, #rtc_sec
 081B1  e0        MOVX   A, @DPTR
 081B2  14        DEC    A
-081B3  902203    MOV    DPTR, #2203h
+081B3  902203    MOV    DPTR, #last_sec
 081B6  f0        MOVX   @DPTR, A
 081B7  e4        CLR    A
 081B8  90fff8    MOV    DPTR, #rtc_control
@@ -18370,7 +18370,7 @@ state_cal_clock:
 081BF  e52a      MOV    A, i
 081C1  75f009    MOV    B, #09h
 081C4  a4        MUL    AB
-081C5  f562      MOV    62h, A
+081C5  f562      MOV    n4, A
 081C7  ff        MOV    R7, A
 081C8  33        RLC    A
 081C9  95e0      SUBB   A, ACC
@@ -18384,7 +18384,7 @@ state_cal_clock:
 081D6  e4        CLR    A
 081D7  93        MOVC   A, @A+DPTR
 081D8  14        DEC    A
-081D9  f565      MOV    65h, A
+081D9  f565      MOV    px, A
 081DB  7411      MOV    A, #11h
 081DD  2f        ADD    A, R7
 081DE  f582      MOV    DPL, A
@@ -18393,15 +18393,15 @@ state_cal_clock:
 081E3  f583      MOV    DPH, A
 081E5  e4        CLR    A
 081E6  93        MOVC   A, @A+DPTR
-081E7  f567      MOV    67h, A
-081E9  af65      MOV    R7, 65h
+081E7  f567      MOV    py, A
+081E9  af65      MOV    R7, px
 081EB  fd        MOV    R5, A
 081EC  12a903    LCALL  gfx_pos
 081EF  7f03      MOV    R7, #03h
 081F1  12a9a6    LCALL  gfx_row
 081F4  752901    MOV    j, #01h
 L81F7:
-081F7  af62      MOV    R7, 62h
+081F7  af62      MOV    R7, n4
 081F9  ef        MOV    A, R7
 081FA  33        RLC    A
 081FB  95e0      SUBB   A, ACC
@@ -18461,13 +18461,13 @@ L8250:
 08252  6003      JZ     L8257
 08254  02844d    LJMP   L844D
 L8257:
-08257  af65      MOV    R7, 65h
-08259  ad67      MOV    R5, 67h
+08257  af65      MOV    R7, px
+08259  ad67      MOV    R5, py
 0825B  12a903    LCALL  gfx_pos
 0825E  e4        CLR    A
 0825F  f529      MOV    j, A
 L8261:
-08261  af62      MOV    R7, 62h
+08261  af62      MOV    R7, n4
 08263  ef        MOV    A, R7
 08264  33        RLC    A
 08265  95e0      SUBB   A, ACC
@@ -18494,10 +18494,10 @@ L8284:
 08284  12c3ab    LCALL  gfx_show
 08287  02844d    LJMP   L844D
 L828A:
-0828A  e565      MOV    A, 65h
+0828A  e565      MOV    A, px
 0828C  04        INC    A
 0828D  ff        MOV    R7, A
-0828E  ad67      MOV    R5, 67h
+0828E  ad67      MOV    R5, py
 08290  12a8e7    LCALL  text_pos
 08293  7b05      MOV    R3, #05h
 08295  7a98      MOV    R2, #98h
@@ -18523,7 +18523,7 @@ L82AE:
 082BB  4009      JC     L82C6
 082BD  7459      MOV    A, #59h
 082BF  f0        MOVX   @DPTR, A
-082C0  902203    MOV    DPTR, #2203h
+082C0  902203    MOV    DPTR, #last_sec
 082C3  f0        MOVX   @DPTR, A
 082C4  8005      SJMP   L82CB
 L82C6:
@@ -18565,7 +18565,7 @@ L8300:
 08300  90fff8    MOV    DPTR, #rtc_control
 08303  74c0      MOV    A, #C0h
 08305  f0        MOVX   @DPTR, A
-08306  af62      MOV    R7, 62h
+08306  af62      MOV    R7, n4
 08308  ef        MOV    A, R7
 08309  33        RLC    A
 0830A  95e0      SUBB   A, ACC
@@ -18580,7 +18580,7 @@ L8300:
 08317  e4        CLR    A
 08318  fd        MOV    R5, A
 08319  12a057    LCALL  table_ptr
-0831C  902130    MOV    DPTR, #2130h
+0831C  902130    MOV    DPTR, #ptr1
 0831F  eb        MOV    A, R3
 08320  f0        MOVX   @DPTR, A
 08321  a3        INC    DPTR
@@ -18591,7 +18591,7 @@ L8300:
 08326  f0        MOVX   @DPTR, A
 08327  12e037    LCALL  sub_E037
 0832A  ff        MOV    R7, A
-0832B  e562      MOV    A, 62h
+0832B  e562      MOV    A, n4
 0832D  fd        MOV    R5, A
 0832E  33        RLC    A
 0832F  95e0      SUBB   A, ACC
@@ -18612,11 +18612,11 @@ L8300:
 08345  12e037    LCALL  sub_E037
 08348  ff        MOV    R7, A
 08349  540f      ANL    A, #0Fh
-0834B  f54e      MOV    4Eh, A
+0834B  f54e      MOV    bcd_digit, A
 0834D  d3        SETB   C
 0834E  9409      SUBB   A, #09h
 08350  4010      JC     L8362
-08352  902130    MOV    DPTR, #2130h
+08352  902130    MOV    DPTR, #ptr1
 08355  e0        MOVX   A, @DPTR
 08356  fb        MOV    R3, A
 08357  a3        INC    DPTR
@@ -18626,9 +18626,9 @@ L8300:
 0835B  e0        MOVX   A, @DPTR
 0835C  f9        MOV    R1, A
 0835D  74fa      MOV    A, #FAh
-0835F  12e081    LCALL  sub_E081
+0835F  12e081    LCALL  add_byte_at
 L8362:
-08362  e562      MOV    A, 62h
+08362  e562      MOV    A, n4
 08364  fd        MOV    R5, A
 08365  33        RLC    A
 08366  95e0      SUBB   A, ACC
@@ -18660,7 +18660,7 @@ L8362:
 0838A  9d        SUBB   A, R5
 0838B  500f      JNC    L839C
 L838D:
-0838D  902130    MOV    DPTR, #2130h
+0838D  902130    MOV    DPTR, #ptr1
 08390  e0        MOVX   A, @DPTR
 08391  fb        MOV    R3, A
 08392  a3        INC    DPTR
@@ -18676,7 +18676,7 @@ L839C:
 0839D  90fff8    MOV    DPTR, #rtc_control
 083A0  f0        MOVX   @DPTR, A
 L83A1:
-083A1  902203    MOV    DPTR, #2203h
+083A1  902203    MOV    DPTR, #last_sec
 083A4  7459      MOV    A, #59h
 083A6  f0        MOVX   @DPTR, A
 083A7  02844d    LJMP   L844D
@@ -18689,7 +18689,7 @@ L83B3:
 083B3  90fff8    MOV    DPTR, #rtc_control
 083B6  74c0      MOV    A, #C0h
 083B8  f0        MOVX   @DPTR, A
-083B9  af62      MOV    R7, 62h
+083B9  af62      MOV    R7, n4
 083BB  ef        MOV    A, R7
 083BC  33        RLC    A
 083BD  95e0      SUBB   A, ACC
@@ -18704,7 +18704,7 @@ L83B3:
 083CA  e4        CLR    A
 083CB  fd        MOV    R5, A
 083CC  12a057    LCALL  table_ptr
-083CF  902130    MOV    DPTR, #2130h
+083CF  902130    MOV    DPTR, #ptr1
 083D2  eb        MOV    A, R3
 083D3  f0        MOVX   @DPTR, A
 083D4  a3        INC    DPTR
@@ -18713,7 +18713,7 @@ L83B3:
 083D7  a3        INC    DPTR
 083D8  e9        MOV    A, R1
 083D9  f0        MOVX   @DPTR, A
-083DA  af62      MOV    R7, 62h
+083DA  af62      MOV    R7, n4
 083DC  ef        MOV    A, R7
 083DD  33        RLC    A
 083DE  95e0      SUBB   A, ACC
@@ -18726,15 +18726,15 @@ L83B3:
 083E9  f583      MOV    DPH, A
 083EB  e4        CLR    A
 083EC  93        MOVC   A, @A+DPTR
-083ED  12e081    LCALL  sub_E081
+083ED  12e081    LCALL  add_byte_at
 083F0  12e037    LCALL  sub_E037
 083F3  ff        MOV    R7, A
 083F4  540f      ANL    A, #0Fh
-083F6  f54e      MOV    4Eh, A
+083F6  f54e      MOV    bcd_digit, A
 083F8  d3        SETB   C
 083F9  9409      SUBB   A, #09h
 083FB  4010      JC     L840D
-083FD  902130    MOV    DPTR, #2130h
+083FD  902130    MOV    DPTR, #ptr1
 08400  e0        MOVX   A, @DPTR
 08401  fb        MOV    R3, A
 08402  a3        INC    DPTR
@@ -18744,9 +18744,9 @@ L83B3:
 08406  e0        MOVX   A, @DPTR
 08407  f9        MOV    R1, A
 08408  7406      MOV    A, #06h
-0840A  12e081    LCALL  sub_E081
+0840A  12e081    LCALL  add_byte_at
 L840D:
-0840D  e562      MOV    A, 62h
+0840D  e562      MOV    A, n4
 0840F  fd        MOV    R5, A
 08410  33        RLC    A
 08411  95e0      SUBB   A, ACC
@@ -18773,7 +18773,7 @@ L840D:
 08430  e4        CLR    A
 08431  93        MOVC   A, @A+DPTR
 08432  ff        MOV    R7, A
-08433  902130    MOV    DPTR, #2130h
+08433  902130    MOV    DPTR, #ptr1
 08436  e0        MOVX   A, @DPTR
 08437  fb        MOV    R3, A
 08438  a3        INC    DPTR
@@ -18789,7 +18789,7 @@ L8442:
 08443  90fff8    MOV    DPTR, #rtc_control
 08446  f0        MOVX   @DPTR, A
 L8447:
-08447  902203    MOV    DPTR, #2203h
+08447  902203    MOV    DPTR, #last_sec
 0844A  7459      MOV    A, #59h
 0844C  f0        MOVX   @DPTR, A
 L844D:
@@ -18803,7 +18803,7 @@ L8459:
 08459  e52a      MOV    A, i
 0845B  75f009    MOV    B, #09h
 0845E  a4        MUL    AB
-0845F  f562      MOV    62h, A
+0845F  f562      MOV    n4, A
 08461  ff        MOV    R7, A
 08462  33        RLC    A
 08463  95e0      SUBB   A, ACC
@@ -18817,7 +18817,7 @@ L8459:
 08470  e4        CLR    A
 08471  93        MOVC   A, @A+DPTR
 08472  14        DEC    A
-08473  f565      MOV    65h, A
+08473  f565      MOV    px, A
 08475  7411      MOV    A, #11h
 08477  2f        ADD    A, R7
 08478  f582      MOV    DPL, A
@@ -18826,15 +18826,15 @@ L8459:
 0847D  f583      MOV    DPH, A
 0847F  e4        CLR    A
 08480  93        MOVC   A, @A+DPTR
-08481  f567      MOV    67h, A
-08483  af65      MOV    R7, 65h
+08481  f567      MOV    py, A
+08483  af65      MOV    R7, px
 08485  fd        MOV    R5, A
 08486  12a903    LCALL  gfx_pos
 08489  7f03      MOV    R7, #03h
 0848B  12a9a6    LCALL  gfx_row
 0848E  752901    MOV    j, #01h
 L8491:
-08491  af62      MOV    R7, 62h
+08491  af62      MOV    R7, n4
 08493  ef        MOV    A, R7
 08494  33        RLC    A
 08495  95e0      SUBB   A, ACC
@@ -18889,7 +18889,7 @@ L84DE:
 084E4  90fff9    MOV    DPTR, #rtc_sec
 084E7  e0        MOVX   A, @DPTR
 084E8  ff        MOV    R7, A
-084E9  902203    MOV    DPTR, #2203h
+084E9  902203    MOV    DPTR, #last_sec
 084EC  e0        MOVX   A, @DPTR
 084ED  6f        XRL    A, R7
 084EE  7003      JNZ    L84F3
@@ -18961,7 +18961,7 @@ L84F3:
 0856E  12aa31    LCALL  print
 08571  90fff9    MOV    DPTR, #rtc_sec
 08574  e0        MOVX   A, @DPTR
-08575  902203    MOV    DPTR, #2203h
+08575  902203    MOV    DPTR, #last_sec
 08578  f0        MOVX   @DPTR, A
 L8579:
 08579  e4        CLR    A
@@ -19128,14 +19128,14 @@ header_from_store:
 0867E  e0        MOVX   A, @DPTR
 0867F  6f        XRL    A, R7
 08680  f0        MOVX   @DPTR, A
-08681  756207    MOV    62h, #07h
+08681  756207    MOV    n4, #07h
 L8684:
 08684  c3        CLR    C
-08685  e562      MOV    A, 62h
+08685  e562      MOV    A, n4
 08687  6480      XRL    A, #80h
 08689  949b      SUBB   A, #9Bh
 0868B  5041      JNC    L86CE
-0868D  901f68    MOV    DPTR, #1F68h
+0868D  901f68    MOV    DPTR, #rec_read_p
 08690  e0        MOVX   A, @DPTR
 08691  fb        MOV    R3, A
 08692  a3        INC    DPTR
@@ -19145,7 +19145,7 @@ L8684:
 0869A  a9f0      MOV    R1, B
 0869C  fa        MOV    R2, A
 0869D  12a2a0    LCALL  bank0_read
-086A0  e562      MOV    A, 62h
+086A0  e562      MOV    A, n4
 086A2  fd        MOV    R5, A
 086A3  33        RLC    A
 086A4  95e0      SUBB   A, ACC
@@ -19173,13 +19173,13 @@ L8684:
 086C5  6e        XRL    A, R6
 086C6  9014ca    MOV    DPTR, #checksum
 086C9  f0        MOVX   @DPTR, A
-086CA  0562      INC    62h
+086CA  0562      INC    n4
 086CC  80b6      SJMP   L8684
 L86CE:
 086CE  7b02      MOV    R3, #02h
 086D0  7a1f      MOV    R2, #1Fh
 086D2  798c      MOV    R1, #8Ch
-086D4  902130    MOV    DPTR, #2130h
+086D4  902130    MOV    DPTR, #ptr1
 086D7  eb        MOV    A, R3
 086D8  f0        MOVX   @DPTR, A
 086D9  a3        INC    DPTR
@@ -19213,7 +19213,7 @@ L86CE:
 08705  f0        MOVX   @DPTR, A
 08706  7a1f      MOV    R2, #1Fh
 08708  7995      MOV    R1, #95h
-0870A  902130    MOV    DPTR, #2130h
+0870A  902130    MOV    DPTR, #ptr1
 0870D  eb        MOV    A, R3
 0870E  f0        MOVX   @DPTR, A
 0870F  a3        INC    DPTR
@@ -19247,7 +19247,7 @@ L86CE:
 08739  ef        MOV    A, R7
 0873A  9014ca    MOV    DPTR, #checksum
 0873D  f0        MOVX   @DPTR, A
-0873E  9021ac    MOV    DPTR, #21ACh
+0873E  9021ac    MOV    DPTR, #ptr2
 08741  eb        MOV    A, R3
 08742  f0        MOVX   @DPTR, A
 08743  a3        INC    DPTR
@@ -19256,17 +19256,17 @@ L86CE:
 08747  a3        INC    DPTR
 08748  741a      MOV    A, #1Ah
 0874A  f0        MOVX   @DPTR, A
-0874B  756220    MOV    62h, #20h
+0874B  756220    MOV    n4, #20h
 L874E:
 0874E  c3        CLR    C
-0874F  e562      MOV    A, 62h
+0874F  e562      MOV    A, n4
 08751  6480      XRL    A, #80h
 08753  94ac      SUBB   A, #ACh
 08755  5046      JNC    L879D
 08757  9014ca    MOV    DPTR, #checksum
 0875A  e0        MOVX   A, @DPTR
 0875B  ff        MOV    R7, A
-0875C  9021ac    MOV    DPTR, #21ACh
+0875C  9021ac    MOV    DPTR, #ptr2
 0875F  e0        MOVX   A, @DPTR
 08760  fb        MOV    R3, A
 08761  a3        INC    DPTR
@@ -19275,7 +19275,7 @@ L874E:
 08764  a3        INC    DPTR
 08765  e0        MOVX   A, @DPTR
 08766  f9        MOV    R1, A
-08767  e562      MOV    A, 62h
+08767  e562      MOV    A, n4
 08769  fd        MOV    R5, A
 0876A  33        RLC    A
 0876B  95e0      SUBB   A, ACC
@@ -19293,7 +19293,7 @@ L874E:
 08782  6e        XRL    A, R6
 08783  9014ca    MOV    DPTR, #checksum
 08786  f0        MOVX   @DPTR, A
-08787  e562      MOV    A, 62h
+08787  e562      MOV    A, n4
 08789  33        RLC    A
 0878A  95e0      SUBB   A, ACC
 0878C  fc        MOV    R4, A
@@ -19305,20 +19305,20 @@ L874E:
 08795  f583      MOV    DPH, A
 08797  ee        MOV    A, R6
 08798  f0        MOVX   @DPTR, A
-08799  0562      INC    62h
+08799  0562      INC    n4
 0879B  80b1      SJMP   L874E
 L879D:
-0879D  75622c    MOV    62h, #2Ch
+0879D  75622c    MOV    n4, #2Ch
 L87A0:
 087A0  c3        CLR    C
-087A1  e562      MOV    A, 62h
+087A1  e562      MOV    A, n4
 087A3  6480      XRL    A, #80h
 087A5  94af      SUBB   A, #AFh
 087A7  501c      JNC    L87C5
 087A9  9014ca    MOV    DPTR, #checksum
 087AC  e0        MOVX   A, @DPTR
 087AD  f0        MOVX   @DPTR, A
-087AE  af62      MOV    R7, 62h
+087AE  af62      MOV    R7, n4
 087B0  ef        MOV    A, R7
 087B1  33        RLC    A
 087B2  95e0      SUBB   A, ACC
@@ -19331,7 +19331,7 @@ L87A0:
 087BD  f583      MOV    DPH, A
 087BF  e4        CLR    A
 087C0  f0        MOVX   @DPTR, A
-087C1  0562      INC    62h
+087C1  0562      INC    n4
 087C3  80db      SJMP   L87A0
 L87C5:
 087C5  22        RET    
@@ -19361,7 +19361,7 @@ header_build:
 087E5  7b02      MOV    R3, #02h
 087E7  7a3e      MOV    R2, #3Eh
 087E9  7940      MOV    R1, #40h
-087EB  902130    MOV    DPTR, #2130h
+087EB  902130    MOV    DPTR, #ptr1
 087EE  eb        MOV    A, R3
 087EF  f0        MOVX   @DPTR, A
 087F0  a3        INC    DPTR
@@ -19403,17 +19403,17 @@ header_build:
 08828  ee        MOV    A, R6
 08829  f0        MOVX   @DPTR, A
 0882A  752a07    MOV    i, #07h
-0882D  756205    MOV    62h, #05h
+0882D  756205    MOV    n4, #05h
 L8830:
 08830  c3        CLR    C
-08831  e562      MOV    A, 62h
+08831  e562      MOV    A, n4
 08833  6480      XRL    A, #80h
 08835  9480      SUBB   A, #80h
 08837  4031      JC     L886A
 08839  9014ca    MOV    DPTR, #checksum
 0883C  e0        MOVX   A, @DPTR
 0883D  ff        MOV    R7, A
-0883E  e562      MOV    A, 62h
+0883E  e562      MOV    A, n4
 08840  fd        MOV    R5, A
 08841  33        RLC    A
 08842  95e0      SUBB   A, ACC
@@ -19439,7 +19439,7 @@ L8830:
 08862  ee        MOV    A, R6
 08863  f0        MOVX   @DPTR, A
 08864  052a      INC    i
-08866  1562      DEC    62h
+08866  1562      DEC    n4
 08868  80c6      SJMP   L8830
 L886A:
 0886A  9014ca    MOV    DPTR, #checksum
@@ -19463,12 +19463,12 @@ L886A:
 08886  6015      JZ     L889D
 08888  2412      ADD    A, #12h
 0888A  702d      JNZ    L88B9
-0888C  901f40    MOV    DPTR, #1F40h
+0888C  901f40    MOV    DPTR, #other_time  ; clock time in live mode, live time in clock mode, s
 0888F  e0        MOVX   A, @DPTR
 08890  ff        MOV    R7, A
 08891  a3        INC    DPTR
 08892  e0        MOVX   A, @DPTR
-08893  9021a9    MOV    DPTR, #21A9h
+08893  9021a9    MOV    DPTR, #word1
 08896  cf        XCH    A, R7
 08897  f0        MOVX   @DPTR, A
 08898  a3        INC    DPTR
@@ -19479,7 +19479,7 @@ L889D:
 0889D  90fe26    MOV    DPTR, #p_survey_period
 088A0  e0        MOVX   A, @DPTR
 088A1  ff        MOV    R7, A
-088A2  9021a9    MOV    DPTR, #21A9h
+088A2  9021a9    MOV    DPTR, #word1
 088A5  e4        CLR    A
 088A6  f0        MOVX   @DPTR, A
 088A7  a3        INC    DPTR
@@ -19490,7 +19490,7 @@ L88AC:
 088AC  90fe2d    MOV    DPTR, #p_dose_period
 088AF  e0        MOVX   A, @DPTR
 088B0  ff        MOV    R7, A
-088B1  9021a9    MOV    DPTR, #21A9h
+088B1  9021a9    MOV    DPTR, #word1
 088B4  e4        CLR    A
 088B5  f0        MOVX   @DPTR, A
 088B6  a3        INC    DPTR
@@ -19500,7 +19500,7 @@ L88B9:
 088B9  7b02      MOV    R3, #02h
 088BB  7a21      MOV    R2, #21h
 088BD  79a9      MOV    R1, #A9h
-088BF  902130    MOV    DPTR, #2130h
+088BF  902130    MOV    DPTR, #ptr1
 088C2  eb        MOV    A, R3
 088C3  f0        MOVX   @DPTR, A
 088C4  a3        INC    DPTR
@@ -19560,7 +19560,7 @@ L88B9:
 0891C  12e3a4    LCALL  sub_E3A4
 0891F  12db12    LCALL  sub_DB12
 08922  12dcc6    LCALL  sub_DCC6
-08925  9021a9    MOV    DPTR, #21A9h
+08925  9021a9    MOV    DPTR, #word1
 08928  ee        MOV    A, R6
 08929  f0        MOVX   @DPTR, A
 0892A  a3        INC    DPTR
@@ -19569,7 +19569,7 @@ L88B9:
 0892D  7b02      MOV    R3, #02h
 0892F  7a21      MOV    R2, #21h
 08931  79a9      MOV    R1, #A9h
-08933  902130    MOV    DPTR, #2130h
+08933  902130    MOV    DPTR, #ptr1
 08936  eb        MOV    A, R3
 08937  f0        MOVX   @DPTR, A
 08938  a3        INC    DPTR
@@ -19609,7 +19609,7 @@ L88B9:
 08970  12e3a4    LCALL  sub_E3A4
 08973  12db12    LCALL  sub_DB12
 08976  12dcc6    LCALL  sub_DCC6
-08979  9021a9    MOV    DPTR, #21A9h
+08979  9021a9    MOV    DPTR, #word1
 0897C  ee        MOV    A, R6
 0897D  f0        MOVX   @DPTR, A
 0897E  a3        INC    DPTR
@@ -19618,7 +19618,7 @@ L88B9:
 08981  7b02      MOV    R3, #02h
 08983  7a21      MOV    R2, #21h
 08985  79a9      MOV    R1, #A9h
-08987  902130    MOV    DPTR, #2130h
+08987  902130    MOV    DPTR, #ptr1
 0898A  eb        MOV    A, R3
 0898B  f0        MOVX   @DPTR, A
 0898C  a3        INC    DPTR
@@ -19693,7 +19693,7 @@ L89E2:
 089F8  7b02      MOV    R3, #02h
 089FA  7a1f      MOV    R2, #1Fh
 089FC  7999      MOV    R1, #99h
-089FE  902130    MOV    DPTR, #2130h
+089FE  902130    MOV    DPTR, #ptr1
 08A01  eb        MOV    A, R3
 08A02  f0        MOVX   @DPTR, A
 08A03  a3        INC    DPTR
@@ -19709,7 +19709,7 @@ L89E2:
 08A11  ff        MOV    R7, A
 08A12  9014ca    MOV    DPTR, #checksum
 08A15  f0        MOVX   @DPTR, A
-08A16  900002    MOV    DPTR, #0002h
+08A16  900002    MOV    DPTR, #sp_saved
 08A19  12e052    LCALL  sub_E052
 08A1C  fd        MOV    R5, A
 08A1D  6f        XRL    A, R7
@@ -19743,7 +19743,7 @@ L89E2:
 08A4D  f0        MOVX   @DPTR, A
 08A4E  7a1f      MOV    R2, #1Fh
 08A50  798c      MOV    R1, #8Ch
-08A52  902130    MOV    DPTR, #2130h
+08A52  902130    MOV    DPTR, #ptr1
 08A55  eb        MOV    A, R3
 08A56  f0        MOVX   @DPTR, A
 08A57  a3        INC    DPTR
@@ -19773,7 +19773,7 @@ L89E2:
 08A7B  f0        MOVX   @DPTR, A
 08A7C  7a1f      MOV    R2, #1Fh
 08A7E  7995      MOV    R1, #95h
-08A80  902130    MOV    DPTR, #2130h
+08A80  902130    MOV    DPTR, #ptr1
 08A83  eb        MOV    A, R3
 08A84  f0        MOVX   @DPTR, A
 08A85  a3        INC    DPTR
@@ -19807,7 +19807,7 @@ L89E2:
 08AAD  ef        MOV    A, R7
 08AAE  9014ca    MOV    DPTR, #checksum
 08AB1  f0        MOVX   @DPTR, A
-08AB2  9021ac    MOV    DPTR, #21ACh
+08AB2  9021ac    MOV    DPTR, #ptr2
 08AB5  eb        MOV    A, R3
 08AB6  f0        MOVX   @DPTR, A
 08AB7  a3        INC    DPTR
@@ -19816,17 +19816,17 @@ L89E2:
 08ABB  a3        INC    DPTR
 08ABC  741a      MOV    A, #1Ah
 08ABE  f0        MOVX   @DPTR, A
-08ABF  756220    MOV    62h, #20h
+08ABF  756220    MOV    n4, #20h
 L8AC2:
 08AC2  c3        CLR    C
-08AC3  e562      MOV    A, 62h
+08AC3  e562      MOV    A, n4
 08AC5  6480      XRL    A, #80h
 08AC7  94ac      SUBB   A, #ACh
 08AC9  5046      JNC    L8B11
 08ACB  9014ca    MOV    DPTR, #checksum
 08ACE  e0        MOVX   A, @DPTR
 08ACF  ff        MOV    R7, A
-08AD0  9021ac    MOV    DPTR, #21ACh
+08AD0  9021ac    MOV    DPTR, #ptr2
 08AD3  e0        MOVX   A, @DPTR
 08AD4  fb        MOV    R3, A
 08AD5  a3        INC    DPTR
@@ -19835,7 +19835,7 @@ L8AC2:
 08AD8  a3        INC    DPTR
 08AD9  e0        MOVX   A, @DPTR
 08ADA  f9        MOV    R1, A
-08ADB  e562      MOV    A, 62h
+08ADB  e562      MOV    A, n4
 08ADD  fd        MOV    R5, A
 08ADE  33        RLC    A
 08ADF  95e0      SUBB   A, ACC
@@ -19853,7 +19853,7 @@ L8AC2:
 08AF6  6e        XRL    A, R6
 08AF7  9014ca    MOV    DPTR, #checksum
 08AFA  f0        MOVX   @DPTR, A
-08AFB  e562      MOV    A, 62h
+08AFB  e562      MOV    A, n4
 08AFD  33        RLC    A
 08AFE  95e0      SUBB   A, ACC
 08B00  fc        MOV    R4, A
@@ -19865,20 +19865,20 @@ L8AC2:
 08B09  f583      MOV    DPH, A
 08B0B  ee        MOV    A, R6
 08B0C  f0        MOVX   @DPTR, A
-08B0D  0562      INC    62h
+08B0D  0562      INC    n4
 08B0F  80b1      SJMP   L8AC2
 L8B11:
-08B11  75622c    MOV    62h, #2Ch
+08B11  75622c    MOV    n4, #2Ch
 L8B14:
 08B14  c3        CLR    C
-08B15  e562      MOV    A, 62h
+08B15  e562      MOV    A, n4
 08B17  6480      XRL    A, #80h
 08B19  94af      SUBB   A, #AFh
 08B1B  501c      JNC    L8B39
 08B1D  9014ca    MOV    DPTR, #checksum
 08B20  e0        MOVX   A, @DPTR
 08B21  f0        MOVX   @DPTR, A
-08B22  af62      MOV    R7, 62h
+08B22  af62      MOV    R7, n4
 08B24  ef        MOV    A, R7
 08B25  33        RLC    A
 08B26  95e0      SUBB   A, ACC
@@ -19891,7 +19891,7 @@ L8B14:
 08B31  f583      MOV    DPH, A
 08B33  e4        CLR    A
 08B34  f0        MOVX   @DPTR, A
-08B35  0562      INC    62h
+08B35  0562      INC    n4
 08B37  80db      SJMP   L8B14
 L8B39:
 08B39  22        RET    
@@ -19915,10 +19915,10 @@ header_store:
 08B52  e0        MOVX   A, @DPTR
 08B53  fd        MOV    R5, A
 08B54  12a27d    LCALL  bank0_write
-08B57  756205    MOV    62h, #05h
+08B57  756205    MOV    n4, #05h
 L8B5A:
 08B5A  c3        CLR    C
-08B5B  e562      MOV    A, 62h
+08B5B  e562      MOV    A, n4
 08B5D  6480      XRL    A, #80h
 08B5F  9480      SUBB   A, #80h
 08B61  402a      JC     L8B8D
@@ -19931,7 +19931,7 @@ L8B5A:
 08B6D  12e186    LCALL  sub_E186
 08B70  a9f0      MOV    R1, B
 08B72  fa        MOV    R2, A
-08B73  af62      MOV    R7, 62h
+08B73  af62      MOV    R7, n4
 08B75  ef        MOV    A, R7
 08B76  33        RLC    A
 08B77  95e0      SUBB   A, ACC
@@ -19945,7 +19945,7 @@ L8B5A:
 08B84  e0        MOVX   A, @DPTR
 08B85  fd        MOV    R5, A
 08B86  12a27d    LCALL  bank0_write
-08B89  1562      DEC    62h
+08B89  1562      DEC    n4
 08B8B  80cd      SJMP   L8B5A
 L8B8D:
 08B8D  902412    MOV    DPTR, #rec_end
@@ -19970,12 +19970,12 @@ L8B8D:
 08BAF  6015      JZ     L8BC6
 08BB1  2412      ADD    A, #12h
 08BB3  702d      JNZ    L8BE2
-08BB5  901f40    MOV    DPTR, #1F40h
+08BB5  901f40    MOV    DPTR, #other_time  ; clock time in live mode, live time in clock mode, s
 08BB8  e0        MOVX   A, @DPTR
 08BB9  ff        MOV    R7, A
 08BBA  a3        INC    DPTR
 08BBB  e0        MOVX   A, @DPTR
-08BBC  9021a9    MOV    DPTR, #21A9h
+08BBC  9021a9    MOV    DPTR, #word1
 08BBF  cf        XCH    A, R7
 08BC0  f0        MOVX   @DPTR, A
 08BC1  a3        INC    DPTR
@@ -19986,7 +19986,7 @@ L8BC6:
 08BC6  90fe26    MOV    DPTR, #p_survey_period
 08BC9  e0        MOVX   A, @DPTR
 08BCA  ff        MOV    R7, A
-08BCB  9021a9    MOV    DPTR, #21A9h
+08BCB  9021a9    MOV    DPTR, #word1
 08BCE  e4        CLR    A
 08BCF  f0        MOVX   @DPTR, A
 08BD0  a3        INC    DPTR
@@ -19997,14 +19997,14 @@ L8BD5:
 08BD5  90fe2d    MOV    DPTR, #p_dose_period
 08BD8  e0        MOVX   A, @DPTR
 08BD9  ff        MOV    R7, A
-08BDA  9021a9    MOV    DPTR, #21A9h
+08BDA  9021a9    MOV    DPTR, #word1
 08BDD  e4        CLR    A
 08BDE  f0        MOVX   @DPTR, A
 08BDF  a3        INC    DPTR
 08BE0  ef        MOV    A, R7
 08BE1  f0        MOVX   @DPTR, A
 L8BE2:
-08BE2  902130    MOV    DPTR, #2130h
+08BE2  902130    MOV    DPTR, #ptr1
 08BE5  7402      MOV    A, #02h
 08BE7  f0        MOVX   @DPTR, A
 08BE8  a3        INC    DPTR
@@ -20025,7 +20025,7 @@ L8BE2:
 08C00  c003      PUSH   03h
 08C02  c002      PUSH   02h
 08C04  c001      PUSH   01h
-08C06  902130    MOV    DPTR, #2130h
+08C06  902130    MOV    DPTR, #ptr1
 08C09  e0        MOVX   A, @DPTR
 08C0A  fb        MOV    R3, A
 08C0B  a3        INC    DPTR
@@ -20053,7 +20053,7 @@ L8BE2:
 08C31  c003      PUSH   03h
 08C33  c002      PUSH   02h
 08C35  c001      PUSH   01h
-08C37  902130    MOV    DPTR, #2130h
+08C37  902130    MOV    DPTR, #ptr1
 08C3A  e0        MOVX   A, @DPTR
 08C3B  fb        MOV    R3, A
 08C3C  a3        INC    DPTR
@@ -20103,13 +20103,13 @@ L8BE2:
 08C8D  12e3a4    LCALL  sub_E3A4
 08C90  12db12    LCALL  sub_DB12
 08C93  12dcc6    LCALL  sub_DCC6
-08C96  9021a9    MOV    DPTR, #21A9h
+08C96  9021a9    MOV    DPTR, #word1
 08C99  ee        MOV    A, R6
 08C9A  f0        MOVX   @DPTR, A
 08C9B  a3        INC    DPTR
 08C9C  ef        MOV    A, R7
 08C9D  f0        MOVX   @DPTR, A
-08C9E  902130    MOV    DPTR, #2130h
+08C9E  902130    MOV    DPTR, #ptr1
 08CA1  7402      MOV    A, #02h
 08CA3  f0        MOVX   @DPTR, A
 08CA4  a3        INC    DPTR
@@ -20130,7 +20130,7 @@ L8BE2:
 08CBC  c003      PUSH   03h
 08CBE  c002      PUSH   02h
 08CC0  c001      PUSH   01h
-08CC2  902130    MOV    DPTR, #2130h
+08CC2  902130    MOV    DPTR, #ptr1
 08CC5  e0        MOVX   A, @DPTR
 08CC6  fb        MOV    R3, A
 08CC7  a3        INC    DPTR
@@ -20158,7 +20158,7 @@ L8BE2:
 08CED  c003      PUSH   03h
 08CEF  c002      PUSH   02h
 08CF1  c001      PUSH   01h
-08CF3  902130    MOV    DPTR, #2130h
+08CF3  902130    MOV    DPTR, #ptr1
 08CF6  e0        MOVX   A, @DPTR
 08CF7  fb        MOV    R3, A
 08CF8  a3        INC    DPTR
@@ -20182,13 +20182,13 @@ L8BE2:
 08D19  12e3a4    LCALL  sub_E3A4
 08D1C  12db12    LCALL  sub_DB12
 08D1F  12dcc6    LCALL  sub_DCC6
-08D22  9021a9    MOV    DPTR, #21A9h
+08D22  9021a9    MOV    DPTR, #word1
 08D25  ee        MOV    A, R6
 08D26  f0        MOVX   @DPTR, A
 08D27  a3        INC    DPTR
 08D28  ef        MOV    A, R7
 08D29  f0        MOVX   @DPTR, A
-08D2A  902130    MOV    DPTR, #2130h
+08D2A  902130    MOV    DPTR, #ptr1
 08D2D  7402      MOV    A, #02h
 08D2F  f0        MOVX   @DPTR, A
 08D30  a3        INC    DPTR
@@ -20209,7 +20209,7 @@ L8BE2:
 08D48  c003      PUSH   03h
 08D4A  c002      PUSH   02h
 08D4C  c001      PUSH   01h
-08D4E  902130    MOV    DPTR, #2130h
+08D4E  902130    MOV    DPTR, #ptr1
 08D51  e0        MOVX   A, @DPTR
 08D52  fb        MOV    R3, A
 08D53  a3        INC    DPTR
@@ -20237,7 +20237,7 @@ L8BE2:
 08D79  c003      PUSH   03h
 08D7B  c002      PUSH   02h
 08D7D  c001      PUSH   01h
-08D7F  902130    MOV    DPTR, #2130h
+08D7F  902130    MOV    DPTR, #ptr1
 08D82  e0        MOVX   A, @DPTR
 08D83  fb        MOV    R3, A
 08D84  a3        INC    DPTR
@@ -20292,7 +20292,7 @@ L8DC3:
 08DD6  e0        MOVX   A, @DPTR
 08DD7  fd        MOV    R5, A
 08DD8  12a27d    LCALL  bank0_write
-08DDB  9021ac    MOV    DPTR, #21ACh
+08DDB  9021ac    MOV    DPTR, #ptr2
 08DDE  7402      MOV    A, #02h
 08DE0  f0        MOVX   @DPTR, A
 08DE1  a3        INC    DPTR
@@ -20313,7 +20313,7 @@ L8DC3:
 08DF9  c003      PUSH   03h
 08DFB  c002      PUSH   02h
 08DFD  c001      PUSH   01h
-08DFF  9021ac    MOV    DPTR, #21ACh
+08DFF  9021ac    MOV    DPTR, #ptr2
 08E02  e0        MOVX   A, @DPTR
 08E03  fb        MOV    R3, A
 08E04  a3        INC    DPTR
@@ -20341,7 +20341,7 @@ L8DC3:
 08E2A  c003      PUSH   03h
 08E2C  c002      PUSH   02h
 08E2E  c001      PUSH   01h
-08E30  9021ac    MOV    DPTR, #21ACh
+08E30  9021ac    MOV    DPTR, #ptr2
 08E33  e0        MOVX   A, @DPTR
 08E34  fb        MOV    R3, A
 08E35  a3        INC    DPTR
@@ -20350,7 +20350,7 @@ L8DC3:
 08E38  a3        INC    DPTR
 08E39  e0        MOVX   A, @DPTR
 08E3A  f9        MOV    R1, A
-08E3B  900002    MOV    DPTR, #0002h
+08E3B  900002    MOV    DPTR, #sp_saved
 08E3E  12e052    LCALL  sub_E052
 08E41  fd        MOV    R5, A
 08E42  d001      POP    01h
@@ -20369,7 +20369,7 @@ L8DC3:
 08E5B  c003      PUSH   03h
 08E5D  c002      PUSH   02h
 08E5F  c001      PUSH   01h
-08E61  9021ac    MOV    DPTR, #21ACh
+08E61  9021ac    MOV    DPTR, #ptr2
 08E64  e0        MOVX   A, @DPTR
 08E65  fb        MOV    R3, A
 08E66  a3        INC    DPTR
@@ -20397,7 +20397,7 @@ L8DC3:
 08E8C  c003      PUSH   03h
 08E8E  c002      PUSH   02h
 08E90  c001      PUSH   01h
-08E92  9021ac    MOV    DPTR, #21ACh
+08E92  9021ac    MOV    DPTR, #ptr2
 08E95  e0        MOVX   A, @DPTR
 08E96  fb        MOV    R3, A
 08E97  a3        INC    DPTR
@@ -20439,23 +20439,23 @@ L8EB4:
 08ED6  12aa31    LCALL  print
 L8ED9:
 08ED9  e4        CLR    A
-08EDA  f55a      MOV    5Ah, A
+08EDA  f55a      MOV    n1, A
 08EDC  f55b      MOV    5Bh, A
 L8EDE:
 08EDE  c3        CLR    C
 08EDF  e55b      MOV    A, 5Bh
 08EE1  9450      SUBB   A, #50h
-08EE3  e55a      MOV    A, 5Ah
+08EE3  e55a      MOV    A, n1
 08EE5  94c3      SUBB   A, #C3h
 08EE7  4003      JC     L8EEC
 08EE9  028f94    LJMP   L8F94
 L8EEC:
-08EEC  ae5a      MOV    R6, 5Ah
+08EEC  ae5a      MOV    R6, n1
 08EEE  af5b      MOV    R7, 5Bh
 08EF0  e55b      MOV    A, 5Bh
 08EF2  64c8      XRL    A, #C8h
 08EF4  7004      JNZ    L8EFA
-08EF6  e55a      MOV    A, 5Ah
+08EF6  e55a      MOV    A, n1
 08EF8  64af      XRL    A, #AFh
 L8EFA:
 08EFA  704a      JNZ    L8F46
@@ -20541,7 +20541,7 @@ L8F89:
 08F89  055b      INC    5Bh
 08F8B  e55b      MOV    A, 5Bh
 08F8D  7002      JNZ    L8F91
-08F8F  055a      INC    5Ah
+08F8F  055a      INC    n1
 L8F91:
 08F91  028ede    LJMP   L8EDE
 L8F94:
@@ -20650,10 +20650,10 @@ clock_seconds:
 0904A  8f54      MOV    54h, R7
 0904C  f553      MOV    53h, A
 0904E  f552      MOV    52h, A
-09050  f551      MOV    51h, A
+09050  f551      MOV    long1, A
 09052  ae53      MOV    R6, 53h
 09054  ad52      MOV    R5, 52h
-09056  ac51      MOV    R4, 51h
+09056  ac51      MOV    R4, long1
 09058  12e449    LCALL  sub_E449
 0905B  90fffa    MOV    DPTR, #rtc_min
 0905E  e0        MOVX   A, @DPTR
@@ -20673,7 +20673,7 @@ clock_seconds:
 09078  8f54      MOV    54h, R7
 0907A  8e53      MOV    53h, R6
 0907C  8d52      MOV    52h, R5
-0907E  8c51      MOV    51h, R4
+0907E  8c51      MOV    long1, R4
 09080  12e449    LCALL  sub_E449
 09083  90fffb    MOV    DPTR, #rtc_hour
 09086  e0        MOVX   A, @DPTR
@@ -20693,7 +20693,7 @@ clock_seconds:
 090A0  8f54      MOV    54h, R7
 090A2  8e53      MOV    53h, R6
 090A4  8d52      MOV    52h, R5
-090A6  8c51      MOV    51h, R4
+090A6  8c51      MOV    long1, R4
 090A8  12e449    LCALL  sub_E449
 090AB  90fffd    MOV    DPTR, #rtc_date
 090AE  e0        MOVX   A, @DPTR
@@ -20713,7 +20713,7 @@ clock_seconds:
 090C8  8f54      MOV    54h, R7
 090CA  8e53      MOV    53h, R6
 090CC  8d52      MOV    52h, R5
-090CE  8c51      MOV    51h, R4
+090CE  8c51      MOV    long1, R4
 090D0  e4        CLR    A
 090D1  90fff8    MOV    DPTR, #rtc_control
 090D4  f0        MOVX   @DPTR, A
@@ -20722,23 +20722,23 @@ clock_seconds:
 ; ---- stab_restore ----  put the old gain back after a failed stabilisation
 ; called from 73A5 745A 761B 7A69
 stab_restore:
-090D6  9021f8    MOV    DPTR, #21F8h
+090D6  9021f8    MOV    DPTR, #livetime_saved
 090D9  e0        MOVX   A, @DPTR
 090DA  90fe03    MOV    DPTR, #p_ana_livetime
 090DD  f0        MOVX   @DPTR, A
-090DE  902133    MOV    DPTR, #2133h
+090DE  902133    MOV    DPTR, #gain_saved
 090E1  e0        MOVX   A, @DPTR
 090E2  ff        MOV    R7, A
 090E3  902113    MOV    DPTR, #gain
 090E6  f0        MOVX   @DPTR, A
 090E7  fb        MOV    R3, A
-090E8  901d00    MOV    DPTR, #1D00h
+090E8  901d00    MOV    DPTR, #gain_f_saved
 090EB  12e3a4    LCALL  sub_E3A4
 090EE  901cd3    MOV    DPTR, #gain_f
 090F1  12e3c0    LCALL  sub_E3C0
 090F4  af03      MOV    R7, 03h
 090F6  12a695    LCALL  dac_write
-090F9  903dfc    MOV    DPTR, #3DFCh
+090F9  903dfc    MOV    DPTR, #ana_time_saved
 090FC  e0        MOVX   A, @DPTR
 090FD  ff        MOV    R7, A
 090FE  a3        INC    DPTR
@@ -20770,7 +20770,7 @@ state_library:
 09125  7ae0      MOV    R2, #E0h
 09127  7900      MOV    R1, #00h
 09129  12aa31    LCALL  print
-0912C  755a00    MOV    5Ah, #00h
+0912C  755a00    MOV    n1, #00h
 0912F  755b11    MOV    5Bh, #11h
 09132  e4        CLR    A
 09133  f529      MOV    j, A
@@ -20779,7 +20779,7 @@ L9138:
 09138  7400      MOV    A, #00h
 0913A  255b      ADD    A, 5Bh
 0913C  f582      MOV    DPL, A
-0913E  e55a      MOV    A, 5Ah
+0913E  e55a      MOV    A, n1
 09140  34e0      ADDC   A, #E0h
 09142  f583      MOV    DPH, A
 09144  e0        MOVX   A, @DPTR
@@ -20792,7 +20792,7 @@ L9138:
 09151  255b      ADD    A, 5Bh
 09153  f9        MOV    R1, A
 09154  74e0      MOV    A, #E0h
-09156  355a      ADDC   A, 5Ah
+09156  355a      ADDC   A, n1
 09158  fa        MOV    R2, A
 09159  7b02      MOV    R3, #02h
 0915B  12aa31    LCALL  print
@@ -20825,8 +20825,8 @@ L9190:
 09192  255b      ADD    A, 5Bh
 09194  f55b      MOV    5Bh, A
 09196  e4        CLR    A
-09197  355a      ADDC   A, 5Ah
-09199  f55a      MOV    5Ah, A
+09197  355a      ADDC   A, n1
+09199  f55a      MOV    n1, A
 0919B  809b      SJMP   L9138
 L919D:
 0919D  e4        CLR    A
@@ -20888,7 +20888,7 @@ L91C7:
 L9207:
 09207  e4        CLR    A
 09208  f52a      MOV    i, A
-0920A  f55a      MOV    5Ah, A
+0920A  f55a      MOV    n1, A
 0920C  f55b      MOV    5Bh, A
 L920E:
 0920E  9021b3    MOV    DPTR, #rec_count
@@ -20900,7 +20900,7 @@ L920E:
 09216  c3        CLR    C
 09217  e55b      MOV    A, 5Bh
 09219  9d        SUBB   A, R5
-0921A  e55a      MOV    A, 5Ah
+0921A  e55a      MOV    A, n1
 0921C  9c        SUBB   A, R4
 0921D  4003      JC     L9222
 0921F  0292de    LJMP   L92DE
@@ -20909,7 +20909,7 @@ L9222:
 09225  75f003    MOV    B, #03h
 09228  e55b      MOV    A, 5Bh
 0922A  12e3fd    LCALL  sub_E3FD
-0922D  e55a      MOV    A, 5Ah
+0922D  e55a      MOV    A, n1
 0922F  75f003    MOV    B, #03h
 09232  a4        MUL    AB
 09233  2583      ADD    A, DPH
@@ -20932,7 +20932,7 @@ L924A:
 0924D  75f003    MOV    B, #03h
 09250  e55b      MOV    A, 5Bh
 09252  12e3fd    LCALL  sub_E3FD
-09255  e55a      MOV    A, 5Ah
+09255  e55a      MOV    A, n1
 09257  75f003    MOV    B, #03h
 0925A  a4        MUL    AB
 0925B  2583      ADD    A, DPH
@@ -20971,7 +20971,7 @@ L9282:
 0928C  75f003    MOV    B, #03h
 0928F  e55b      MOV    A, 5Bh
 09291  12e3fd    LCALL  sub_E3FD
-09294  e55a      MOV    A, 5Ah
+09294  e55a      MOV    A, n1
 09296  75f003    MOV    B, #03h
 09299  a4        MUL    AB
 0929A  2583      ADD    A, DPH
@@ -21014,7 +21014,7 @@ L92D3:
 092D3  055b      INC    5Bh
 092D5  e55b      MOV    A, 5Bh
 092D7  7002      JNZ    L92DB
-092D9  055a      INC    5Ah
+092D9  055a      INC    n1
 L92DB:
 092DB  02920e    LJMP   L920E
 L92DE:
@@ -21251,9 +21251,9 @@ L948C:
 L9495:
 09495  90fe04    MOV    DPTR, #p_range
 09498  e0        MOVX   A, @DPTR
-09499  901f3b    MOV    DPTR, #1F3Bh
+09499  901f3b    MOV    DPTR, #range_saved
 0949C  f0        MOVX   @DPTR, A
-0949D  902130    MOV    DPTR, #2130h
+0949D  902130    MOV    DPTR, #ptr1
 094A0  7404      MOV    A, #04h
 094A2  f0        MOVX   @DPTR, A
 094A3  a3        INC    DPTR
@@ -21283,7 +21283,7 @@ L9495:
 094C6  3a        ADDC   A, R2
 094C7  fa        MOV    R2, A
 094C8  12a2a0    LCALL  bank0_read
-094CB  902130    MOV    DPTR, #2130h
+094CB  902130    MOV    DPTR, #ptr1
 094CE  e0        MOVX   A, @DPTR
 094CF  fb        MOV    R3, A
 094D0  a3        INC    DPTR
@@ -21316,7 +21316,7 @@ L9495:
 094F8  3a        ADDC   A, R2
 094F9  fa        MOV    R2, A
 094FA  12a2a0    LCALL  bank0_read
-094FD  902130    MOV    DPTR, #2130h
+094FD  902130    MOV    DPTR, #ptr1
 09500  e0        MOVX   A, @DPTR
 09501  fb        MOV    R3, A
 09502  a3        INC    DPTR
@@ -21327,7 +21327,7 @@ L9495:
 09507  f9        MOV    R1, A
 09508  ef        MOV    A, R7
 09509  12e0a5    LCALL  sub_E0A5
-0950C  902130    MOV    DPTR, #2130h
+0950C  902130    MOV    DPTR, #ptr1
 0950F  7402      MOV    A, #02h
 09511  f0        MOVX   @DPTR, A
 09512  a3        INC    DPTR
@@ -21357,7 +21357,7 @@ L9495:
 09535  3a        ADDC   A, R2
 09536  fa        MOV    R2, A
 09537  12a2a0    LCALL  bank0_read
-0953A  902130    MOV    DPTR, #2130h
+0953A  902130    MOV    DPTR, #ptr1
 0953D  e0        MOVX   A, @DPTR
 0953E  fb        MOV    R3, A
 0953F  a3        INC    DPTR
@@ -21368,14 +21368,14 @@ L9495:
 09544  f9        MOV    R1, A
 09545  ef        MOV    A, R7
 09546  12e0a5    LCALL  sub_E0A5
-09549  755c00    MOV    5Ch, #00h
+09549  755c00    MOV    n2, #00h
 0954C  755d15    MOV    5Dh, #15h
 0954F  e4        CLR    A
-09550  f55e      MOV    5Eh, A
+09550  f55e      MOV    n3, A
 09552  f55f      MOV    5Fh, A
 L9554:
 09554  c3        CLR    C
-09555  e55e      MOV    A, 5Eh
+09555  e55e      MOV    A, n3
 09557  9401      SUBB   A, #01h
 09559  4003      JC     L955E
 0955B  0295fd    LJMP   L95FD
@@ -21383,7 +21383,7 @@ L955E:
 0955E  e55f      MOV    A, 5Fh
 09560  25e0      ADD    A, ACC
 09562  ff        MOV    R7, A
-09563  e55e      MOV    A, 5Eh
+09563  e55e      MOV    A, n3
 09565  33        RLC    A
 09566  fe        MOV    R6, A
 09567  7405      MOV    A, #05h
@@ -21392,7 +21392,7 @@ L955E:
 0956B  7400      MOV    A, #00h
 0956D  3e        ADDC   A, R6
 0956E  fa        MOV    R2, A
-0956F  902130    MOV    DPTR, #2130h
+0956F  902130    MOV    DPTR, #ptr1
 09572  7402      MOV    A, #02h
 09574  f0        MOVX   @DPTR, A
 09575  a3        INC    DPTR
@@ -21419,9 +21419,9 @@ L955E:
 09592  f9        MOV    R1, A
 09593  055d      INC    5Dh
 09595  e55d      MOV    A, 5Dh
-09597  ae5c      MOV    R6, 5Ch
+09597  ae5c      MOV    R6, n2
 09599  7002      JNZ    L959D
-0959B  055c      INC    5Ch
+0959B  055c      INC    n2
 L959D:
 0959D  14        DEC    A
 0959E  29        ADD    A, R1
@@ -21430,7 +21430,7 @@ L959D:
 095A1  3e        ADDC   A, R6
 095A2  fa        MOV    R2, A
 095A3  12a2a0    LCALL  bank0_read
-095A6  902130    MOV    DPTR, #2130h
+095A6  902130    MOV    DPTR, #ptr1
 095A9  e0        MOVX   A, @DPTR
 095AA  fb        MOV    R3, A
 095AB  a3        INC    DPTR
@@ -21460,9 +21460,9 @@ L959D:
 095CF  f9        MOV    R1, A
 095D0  055d      INC    5Dh
 095D2  e55d      MOV    A, 5Dh
-095D4  ae5c      MOV    R6, 5Ch
+095D4  ae5c      MOV    R6, n2
 095D6  7002      JNZ    L95DA
-095D8  055c      INC    5Ch
+095D8  055c      INC    n2
 L95DA:
 095DA  14        DEC    A
 095DB  29        ADD    A, R1
@@ -21471,7 +21471,7 @@ L95DA:
 095DE  3e        ADDC   A, R6
 095DF  fa        MOV    R2, A
 095E0  12a2a0    LCALL  bank0_read
-095E3  902130    MOV    DPTR, #2130h
+095E3  902130    MOV    DPTR, #ptr1
 095E6  e0        MOVX   A, @DPTR
 095E7  fb        MOV    R3, A
 095E8  a3        INC    DPTR
@@ -21485,15 +21485,15 @@ L95DA:
 095F2  055f      INC    5Fh
 095F4  e55f      MOV    A, 5Fh
 095F6  7002      JNZ    L95FA
-095F8  055e      INC    5Eh
+095F8  055e      INC    n3
 L95FA:
 095FA  029554    LJMP   L9554
 L95FD:
-095FD  902186    MOV    DPTR, #2186h
+095FD  902186    MOV    DPTR, #last_seconds
 09600  e541      MOV    A, seconds
 09602  f0        MOVX   @DPTR, A
 09603  a3        INC    DPTR
-09604  e542      MOV    A, 42h
+09604  e542      MOV    A, seconds_lo
 09606  f0        MOVX   @DPTR, A
 09607  900007    MOV    DPTR, #0007h
 0960A  e0        MOVX   A, @DPTR
@@ -21504,9 +21504,9 @@ L95FD:
 0960F  e4        CLR    A
 09610  fc        MOV    R4, A
 09611  fd        MOV    R5, A
-09612  903e06    MOV    DPTR, #3E06h
+09612  903e06    MOV    DPTR, #dead_sum
 09615  12e3c0    LCALL  sub_E3C0
-09618  903e06    MOV    DPTR, #3E06h
+09618  903e06    MOV    DPTR, #dead_sum
 0961B  12e3a4    LCALL  sub_E3A4
 0961E  12e449    LCALL  sub_E449
 09621  7f00      MOV    R7, #00h
@@ -21514,12 +21514,12 @@ L95FD:
 09625  7d01      MOV    R5, #01h
 09627  7c00      MOV    R4, #00h
 09629  12e24b    LCALL  sub_E24B
-0962C  903e06    MOV    DPTR, #3E06h
+0962C  903e06    MOV    DPTR, #dead_sum
 0962F  12e3c0    LCALL  sub_E3C0
-09632  903e06    MOV    DPTR, #3E06h
+09632  903e06    MOV    DPTR, #dead_sum
 09635  12e3a4    LCALL  sub_E3A4
 09638  12e449    LCALL  sub_E449
-0963B  900005    MOV    DPTR, #0005h
+0963B  900005    MOV    DPTR, #spectrum  ; word[256]
 0963E  e0        MOVX   A, @DPTR
 0963F  fe        MOV    R6, A
 09640  a3        INC    DPTR
@@ -21529,10 +21529,10 @@ L95FD:
 09644  fc        MOV    R4, A
 09645  fd        MOV    R5, A
 09646  12e224    LCALL  sub_E224
-09649  903e06    MOV    DPTR, #3E06h
+09649  903e06    MOV    DPTR, #dead_sum
 0964C  12e3c0    LCALL  sub_E3C0
 0964F  e4        CLR    A
-09650  900005    MOV    DPTR, #0005h
+09650  900005    MOV    DPTR, #spectrum  ; word[256]
 09653  f0        MOVX   @DPTR, A
 09654  a3        INC    DPTR
 09655  f0        MOVX   @DPTR, A
@@ -21546,15 +21546,15 @@ L95FD:
 09661  f0        MOVX   @DPTR, A
 09662  e4        CLR    A
 09663  33        RLC    A
-09664  90218b    MOV    DPTR, #218Bh
+09664  90218b    MOV    DPTR, #view_no
 09667  f0        MOVX   @DPTR, A
 09668  e4        CLR    A
 09669  900004    MOV    DPTR, #nuclide_count
 0966C  f0        MOVX   @DPTR, A
 0966D  900003    MOV    DPTR, #peak_count
 09670  f0        MOVX   @DPTR, A
-09671  d221      SETB   24.1
-09673  d232      SETB   26.2
+09671  d221      SETB   auto_scale
+09673  d232      SETB   stored_view
 09675  901f3d    MOV    DPTR, #1F3Dh
 09678  7402      MOV    A, #02h
 0967A  f0        MOVX   @DPTR, A
@@ -21580,7 +21580,7 @@ L9691:
 ; called from 788E 792F
 fwhm_average:
 09695  12e449    LCALL  sub_E449
-09698  901f75    MOV    DPTR, #1F75h
+09698  901f75    MOV    DPTR, #fwhm_pos
 0969B  e0        MOVX   A, @DPTR
 0969C  fe        MOV    R6, A
 0969D  a3        INC    DPTR
@@ -21605,7 +21605,7 @@ L96A1:
 096BB  04        INC    A
 096BC  f0        MOVX   @DPTR, A
 096BD  7006      JNZ    L96C5
-096BF  901f8e    MOV    DPTR, #1F8Eh
+096BF  901f8e    MOV    DPTR, #fwhm_n
 096C2  e0        MOVX   A, @DPTR
 096C3  04        INC    A
 096C4  f0        MOVX   @DPTR, A
@@ -21615,7 +21615,7 @@ L96C5:
 096C9  04        INC    A
 096CA  f0        MOVX   @DPTR, A
 096CB  7006      JNZ    L96D3
-096CD  901f75    MOV    DPTR, #1F75h
+096CD  901f75    MOV    DPTR, #fwhm_pos
 096D0  e0        MOVX   A, @DPTR
 096D1  04        INC    A
 096D2  f0        MOVX   @DPTR, A
@@ -21624,7 +21624,7 @@ L96D3:
 096D4  901f76    MOV    DPTR, #1F76h
 096D7  e0        MOVX   A, @DPTR
 096D8  9404      SUBB   A, #04h
-096DA  901f75    MOV    DPTR, #1F75h
+096DA  901f75    MOV    DPTR, #fwhm_pos
 096DD  e0        MOVX   A, @DPTR
 096DE  9400      SUBB   A, #00h
 096E0  4004      JC     L96E6
@@ -21648,7 +21648,7 @@ L96F7:
 096FC  a3        INC    DPTR
 096FD  e0        MOVX   A, @DPTR
 096FE  fb        MOV    R3, A
-096FF  901f8e    MOV    DPTR, #1F8Eh
+096FF  901f8e    MOV    DPTR, #fwhm_n
 09702  e0        MOVX   A, @DPTR
 09703  fe        MOV    R6, A
 09704  a3        INC    DPTR
@@ -21697,7 +21697,7 @@ L9748:
 09748  903e46    MOV    DPTR, #3E46h
 0974B  12e3a4    LCALL  sub_E3A4
 0974E  12e449    LCALL  sub_E449
-09751  901f8e    MOV    DPTR, #1F8Eh
+09751  901f8e    MOV    DPTR, #fwhm_n
 09754  e0        MOVX   A, @DPTR
 09755  fc        MOV    R4, A
 09756  a3        INC    DPTR
@@ -21712,7 +21712,7 @@ L9748:
 09767  901f8f    MOV    DPTR, #1F8Fh
 0976A  e0        MOVX   A, @DPTR
 0976B  9404      SUBB   A, #04h
-0976D  901f8e    MOV    DPTR, #1F8Eh
+0976D  901f8e    MOV    DPTR, #fwhm_n
 09770  e0        MOVX   A, @DPTR
 09771  9400      SUBB   A, #00h
 09773  4006      JC     L977B
@@ -21765,16 +21765,16 @@ isr_serial0:
 09929  d2d3      SETB   RS0
 0992B  c2d4      CLR    RS1
 0992D  209405    JB     P1.4, L9935
-09930  c212      CLR    22.2
+09930  c212      CLR    ser_p14
 09932  029937    LJMP   L9937
 L9935:
-09935  d212      SETB   22.2
+09935  d212      SETB   ser_p14
 L9937:
 09937  209505    JB     P1.5, L993F
-0993A  c213      CLR    22.3
+0993A  c213      CLR    ser_p15
 0993C  029941    LJMP   L9941
 L993F:
-0993F  d213      SETB   22.3
+0993F  d213      SETB   ser_p15
 L9941:
 09941  d294      SETB   P1.4
 09943  d295      SETB   P1.5
@@ -21787,7 +21787,7 @@ L994D:
 L9950:
 09950  c299      CLR    TI_0
 09952  3019f6    JNB    tx_busy, L994B
-09955  9020fa    MOV    DPTR, #20FAh
+09955  9020fa    MOV    DPTR, #tx_p
 09958  e0        MOVX   A, @DPTR
 09959  a3        INC    DPTR
 0995A  b4050f    CJNE   A, #05h, L996C
@@ -21799,7 +21799,7 @@ L9950:
 09963  8f83      MOV    DPH, R7
 09965  e4        CLR    A
 09966  93        MOVC   A, @A+DPTR
-09967  f550      MOV    50h, A
+09967  f550      MOV    ser_byte, A
 09969  02997a    LJMP   L997A
 L996C:
 0996C  b402de    CJNE   A, #02h, L994D
@@ -21810,9 +21810,9 @@ L996C:
 09973  f582      MOV    DPL, A
 09975  8f83      MOV    DPH, R7
 09977  e0        MOVX   A, @DPTR
-09978  f550      MOV    50h, A
+09978  f550      MOV    ser_byte, A
 L997A:
-0997A  855099    MOV    SBUF0, 50h
+0997A  855099    MOV    SBUF0, ser_byte
 0997D  a3        INC    DPTR
 0997E  af83      MOV    R7, DPH
 09980  ae82      MOV    R6, DPL
@@ -21822,7 +21822,7 @@ L997A:
 09987  a3        INC    DPTR
 09988  ee        MOV    A, R6
 09989  f0        MOVX   @DPTR, A
-0998A  901f63    MOV    DPTR, #1F63h
+0998A  901f63    MOV    DPTR, #tx_end
 0998D  e0        MOVX   A, @DPTR
 0998E  a3        INC    DPTR
 0998F  b50f06    CJNE   A, 0Fh, L9998
@@ -21832,9 +21832,9 @@ L997A:
 L9998:
 09998  029a3b    LJMP   L9A3B
 L999B:
-0999B  859950    MOV    50h, SBUF0
-0999E  200535    JB     20.5, L99D6
-099A1  902415    MOV    DPTR, #2415h
+0999B  859950    MOV    ser_byte, SBUF0
+0999E  200535    JB     rx_commands, L99D6
+099A1  902415    MOV    DPTR, #rx_put
 099A4  e0        MOVX   A, @DPTR
 099A5  a3        INC    DPTR
 099A6  ff        MOV    R7, A
@@ -21842,7 +21842,7 @@ L999B:
 099A8  fe        MOV    R6, A
 099A9  f582      MOV    DPL, A
 099AB  8f83      MOV    DPH, R7
-099AD  e550      MOV    A, 50h
+099AD  e550      MOV    A, ser_byte
 099AF  f0        MOVX   @DPTR, A
 099B0  a3        INC    DPTR
 099B1  af83      MOV    R7, DPH
@@ -21851,7 +21851,7 @@ L999B:
 099B8  e0        MOVX   A, @DPTR
 099B9  04        INC    A
 099BA  f0        MOVX   @DPTR, A
-099BB  901f44    MOV    DPTR, #1F44h
+099BB  901f44    MOV    DPTR, #rx_end
 099BE  e0        MOVX   A, @DPTR
 099BF  a3        INC    DPTR
 099C0  b50f08    CJNE   A, 0Fh, L99CB
@@ -21860,7 +21860,7 @@ L999B:
 099C7  7f1f      MOV    R7, #1Fh
 099C9  7e9d      MOV    R6, #9Dh
 L99CB:
-099CB  902415    MOV    DPTR, #2415h
+099CB  902415    MOV    DPTR, #rx_put
 099CE  ef        MOV    A, R7
 099CF  f0        MOVX   @DPTR, A
 099D0  a3        INC    DPTR
@@ -21868,7 +21868,7 @@ L99CB:
 099D2  f0        MOVX   @DPTR, A
 099D3  029a39    LJMP   L9A39
 L99D6:
-099D6  e550      MOV    A, 50h
+099D6  e550      MOV    A, ser_byte
 099D8  b45506    CJNE   A, #55h, L99E1
 099DB  75992a    MOV    SBUF0, #2Ah
 099DE  029a39    LJMP   L9A39
@@ -21882,7 +21882,7 @@ L99E1:
 L99F0:
 099F0  b45209    CJNE   A, #52h, L99FC
 099F3  c200      CLR    remote
-099F5  c205      CLR    20.5
+099F5  c205      CLR    rx_commands
 099F7  c21b      CLR    com_active
 099F9  029a39    LJMP   L9A39
 L99FC:
@@ -21896,7 +21896,7 @@ L99FC:
 09A07  14        DEC    A
 09A08  6021      JZ     L9A2B
 09A0A  c3        CLR    C
-09A0B  e550      MOV    A, 50h
+09A0B  e550      MOV    A, ser_byte
 09A0D  9430      SUBB   A, #30h
 09A0F  601a      JZ     L9A2B
 09A11  14        DEC    A
@@ -21906,10 +21906,10 @@ L99FC:
 09A17  14        DEC    A
 09A18  6011      JZ     L9A2B
 09A1A  c3        CLR    C
-09A1B  e550      MOV    A, 50h
+09A1B  e550      MOV    A, ser_byte
 09A1D  94b2      SUBB   A, #B2h
 09A1F  600a      JZ     L9A2B
-09A21  e550      MOV    A, 50h
+09A21  e550      MOV    A, ser_byte
 09A23  c3        CLR    C
 09A24  9441      SUBB   A, #41h
 09A26  5003      JNC    L9A2B
@@ -21919,7 +21919,7 @@ L9A2B:
 09A2C  7404      MOV    A, #04h
 09A2E  9538      SUBB   A, key_count
 09A30  4007      JC     L9A39
-09A32  af50      MOV    R7, 50h
+09A32  af50      MOV    R7, ser_byte
 09A34  12a0cb    LCALL  key_put
 09A37  d28c      SETB   TR0
 L9A39:
@@ -21930,13 +21930,13 @@ L9A3B:
 09A3F  d082      POP    DPL
 09A41  d0e0      POP    ACC
 09A43  d0d0      POP    PSW
-09A45  201205    JB     22.2, L9A4D
+09A45  201205    JB     ser_p14, L9A4D
 09A48  c294      CLR    P1.4
 09A4A  029a4f    LJMP   L9A4F
 L9A4D:
 09A4D  d294      SETB   P1.4
 L9A4F:
-09A4F  201305    JB     22.3, L9A57
+09A4F  201305    JB     ser_p15, L9A57
 09A52  c295      CLR    P1.5
 09A54  029a59    LJMP   L9A59
 L9A57:
@@ -21963,21 +21963,21 @@ isr_tick:
 09A76  d2d4      SETB   RS1
 09A78  c2d3      CLR    RS0
 09A7A  209405    JB     P1.4, L9A82
-09A7D  c216      CLR    22.6
+09A7D  c216      CLR    tick_p14
 09A7F  029a84    LJMP   L9A84
 L9A82:
-09A82  d216      SETB   22.6
+09A82  d216      SETB   tick_p14
 L9A84:
 09A84  209505    JB     P1.5, L9A8C
-09A87  c217      CLR    22.7
+09A87  c217      CLR    tick_p15
 09A89  029a8e    LJMP   L9A8E
 L9A8C:
-09A8C  d217      SETB   22.7
+09A8C  d217      SETB   tick_p15
 L9A8E:
 09A8E  d294      SETB   P1.4
 09A90  d295      SETB   P1.5
 09A92  758600    MOV    DPS, #00h
-09A95  300803    JNB    21.0, L9A9B
+09A95  300803    JNB    key_scan, L9A9B
 09A98  029cd9    LJMP   L9CD9
 L9A9B:
 09A9B  300b1d    JNB    dose_running, L9ABB
@@ -21988,10 +21988,10 @@ L9A9B:
 09AA8  8f44      MOV    slave_err, R7
 09AAA  302017    JNB    slave_first_done, L9AC4
 09AAD  12a730    LCALL  dose_add
-09AB0  c21f      CLR    23.7
+09AB0  c21f      CLR    tick_counts_ready
 09AB2  e564      MOV    A, beep_left
 09AB4  7002      JNZ    L9AB8
-09AB6  d21f      SETB   23.7
+09AB6  d21f      SETB   tick_counts_ready
 L9AB8:
 09AB8  029ac7    LJMP   L9AC7
 L9ABB:
@@ -22001,7 +22001,7 @@ L9ABB:
 L9AC4:
 09AC4  029bce    LJMP   L9BCE
 L9AC7:
-09AC7  e53c      MOV    A, 3Ch
+09AC7  e53c      MOV    A, key_state
 09AC9  6012      JZ     L9ADD
 09ACB  14        DEC    A
 09ACC  607e      JZ     L9B4C
@@ -22016,80 +22016,80 @@ L9ADA:
 09ADA  029b8d    LJMP   L9B8D
 L9ADD:
 09ADD  20b329    JB     P3.3, L9B09
-09AE0  d53926    DJNZ   39h, L9B09
+09AE0  d53926    DJNZ   key_t1, L9B09
 09AE3  e590      MOV    A, P1
 09AE5  23        RL     A
 09AE6  23        RL     A
 09AE7  5403      ANL    A, #03h
 09AE9  2410      ADD    A, #10h
-09AEB  f534      MOV    34h, A
+09AEB  f534      MOV    key_code, A
 09AED  c3        CLR    C
 09AEE  9412      SUBB   A, #12h
 09AF0  401d      JC     L9B0F
-09AF2  e534      MOV    A, 34h
+09AF2  e534      MOV    A, key_code
 09AF4  b41238    CJNE   A, #12h, L9B2F
-09AF7  753c02    MOV    3Ch, #02h
+09AF7  753c02    MOV    key_state, #02h
 09AFA  c3        CLR    C
 09AFB  7404      MOV    A, #04h
 09AFD  9538      SUBB   A, key_count
 09AFF  400b      JC     L9B0C
-09B01  af34      MOV    R7, 34h
+09B01  af34      MOV    R7, key_code
 09B03  12a0cb    LCALL  key_put
-09B06  75390a    MOV    39h, #0Ah
+09B06  75390a    MOV    key_t1, #0Ah
 L9B09:
 09B09  029bce    LJMP   L9BCE
 L9B0C:
 09B0C  029bbc    LJMP   L9BBC
 L9B0F:
-09B0F  753c01    MOV    3Ch, #01h
+09B0F  753c01    MOV    key_state, #01h
 09B12  c3        CLR    C
 09B13  7404      MOV    A, #04h
 09B15  9538      SUBB   A, key_count
 09B17  4013      JC     L9B2C
-09B19  af34      MOV    R7, 34h
+09B19  af34      MOV    R7, key_code
 09B1B  12a0cb    LCALL  key_put
-09B1E  e534      MOV    A, 34h
+09B1E  e534      MOV    A, key_code
 09B20  2420      ADD    A, #20h
 09B22  ff        MOV    R7, A
 09B23  12a0cb    LCALL  key_put
-09B26  753905    MOV    39h, #05h
+09B26  753905    MOV    key_t1, #05h
 09B29  029bce    LJMP   L9BCE
 L9B2C:
 09B2C  029bbc    LJMP   L9BBC
 L9B2F:
-09B2F  753c03    MOV    3Ch, #03h
+09B2F  753c03    MOV    key_state, #03h
 09B32  c3        CLR    C
 09B33  7404      MOV    A, #04h
 09B35  9538      SUBB   A, key_count
 09B37  400d      JC     L9B46
-09B39  af34      MOV    R7, 34h
+09B39  af34      MOV    R7, key_code
 09B3B  12a0cb    LCALL  key_put
-09B3E  e534      MOV    A, 34h
+09B3E  e534      MOV    A, key_code
 09B40  2420      ADD    A, #20h
 09B42  ff        MOV    R7, A
 09B43  12a0cb    LCALL  key_put
 L9B46:
-09B46  753914    MOV    39h, #14h
+09B46  753914    MOV    key_t1, #14h
 09B49  029bce    LJMP   L9BCE
 L9B4C:
 09B4C  20b35b    JB     P3.3, L9BAA
-09B4F  d5397c    DJNZ   39h, L9BCE
-09B52  e545      MOV    A, 45h
+09B4F  d5397c    DJNZ   key_t1, L9BCE
+09B52  e545      MOV    A, key_accel
 09B54  b40f02    CJNE   A, #0Fh, L9B59
 09B57  740e      MOV    A, #0Eh
 L9B59:
 09B59  04        INC    A
-09B5A  f545      MOV    45h, A
+09B5A  f545      MOV    key_accel, A
 09B5C  909b64    MOV    DPTR, #9B64h
 09B5F  93        MOVC   A, @A+DPTR
 09B60  f566      MOV    key_step, A
 09B62  80ab      SJMP   L9B0F
 
-; data 09B64-09B73
+tab_key_step:   steps of the cursor while a side button is held
 09B64  01 01 01 01 02 02 02 02 02 04 04 04 04 04 04 08 |................|
 L9B74:
 09B74  20b30b    JB     P3.3, L9B82
-09B77  d53910    DJNZ   39h, L9B8A
+09B77  d53910    DJNZ   key_t1, L9B8A
 09B7A  7fb2      MOV    R7, #B2h
 09B7C  12a0cb    LCALL  key_put
 09B7F  029bbc    LJMP   L9BBC
@@ -22101,7 +22101,7 @@ L9B8A:
 09B8A  029bce    LJMP   L9BCE
 L9B8D:
 09B8D  20b31a    JB     P3.3, L9BAA
-09B90  d539f7    DJNZ   39h, L9B8A
+09B90  d539f7    DJNZ   key_t1, L9B8A
 09B93  c2af      CLR    EA
 09B95  c2d3      CLR    RS0
 09B97  c2d4      CLR    RS1
@@ -22113,27 +22113,27 @@ L9BA4:
 09BA4  30b315    JNB    P3.3, L9BBC
 09BA7  029baa    LJMP   L9BAA
 L9BAA:
-09BAA  753c00    MOV    3Ch, #00h
+09BAA  753c00    MOV    key_state, #00h
 09BAD  756601    MOV    key_step, #01h
-09BB0  753400    MOV    34h, #00h
-09BB3  754500    MOV    45h, #00h
-09BB6  753901    MOV    39h, #01h
+09BB0  753400    MOV    key_code, #00h
+09BB3  754500    MOV    key_accel, #00h
+09BB6  753901    MOV    key_t1, #01h
 09BB9  029bce    LJMP   L9BCE
 L9BBC:
-09BBC  753c04    MOV    3Ch, #04h
+09BBC  753c04    MOV    key_state, #04h
 09BBF  756601    MOV    key_step, #01h
-09BC2  753400    MOV    34h, #00h
-09BC5  754500    MOV    45h, #00h
-09BC8  753901    MOV    39h, #01h
+09BC2  753400    MOV    key_code, #00h
+09BC5  754500    MOV    key_accel, #00h
+09BC8  753901    MOV    key_t1, #01h
 09BCB  029bce    LJMP   L9BCE
 L9BCE:
-09BCE  d54a03    DJNZ   4Ah, L9BD4
+09BCE  d54a03    DJNZ   tick20, L9BD4
 09BD1  029c16    LJMP   L9C16
 L9BD4:
 09BD4  301d3c    JNB    batt_on, L9C13
-09BD7  e54a      MOV    A, 4Ah
+09BD7  e54a      MOV    A, tick20
 09BD9  b40a2c    CJNE   A, #0Ah, L9C08
-09BDC  c226      CLR    24.6
+09BDC  c226      CLR    batt_low
 09BDE  12a341    LCALL  battery_measure
 09BE1  90fe49    MOV    DPTR, #p_nicd
 09BE4  e0        MOVX   A, @DPTR
@@ -22151,21 +22151,21 @@ L9BEE:
 09BF6  12a5d8    LCALL  restore_settings
 09BF9  12a582    LCALL  restart_menu
 L9BFC:
-09BFC  d226      SETB   24.6
-09BFE  203107    JB     26.1, L9C08
-09C01  d231      SETB   26.1
+09BFC  d226      SETB   batt_low
+09BFE  203107    JB     batt_beeped, L9C08
+09C01  d231      SETB   batt_beeped
 09C03  7f42      MOV    R7, #42h
 09C05  12a12a    LCALL  beep
 L9C08:
-09C08  e54a      MOV    A, 4Ah
+09C08  e54a      MOV    A, tick20
 09C0A  b40b06    CJNE   A, #0Bh, L9C13
-09C0D  201e03    JB     23.6, L9C13
+09C0D  201e03    JB     lcd_busy, L9C13
 09C10  12a3e6    LCALL  battery_draw
 L9C13:
 09C13  029cd6    LJMP   L9CD6
 L9C16:
-09C16  754a14    MOV    4Ah, #14h
-09C19  1568      DEC    68h
+09C16  754a14    MOV    tick20, #14h
+09C19  1568      DEC    stab_left
 09C1B  154b      DEC    timer1s
 09C1D  902185    MOV    DPTR, #backlight_s
 09C20  e0        MOVX   A, @DPTR
@@ -22187,25 +22187,25 @@ L9C34:
 09C3B  12a230    LCALL  slave_read
 09C3E  8f44      MOV    slave_err, R7
 09C40  20201b    JB     slave_first_done, L9C5E
-09C43  754200    MOV    42h, #00h
+09C43  754200    MOV    seconds_lo, #00h
 09C46  754100    MOV    seconds, #00h
 09C49  c2aa      CLR    EX1
-09C4B  753400    MOV    34h, #00h
-09C4E  754500    MOV    45h, #00h
-09C51  753901    MOV    39h, #01h
-09C54  753c00    MOV    3Ch, #00h
-09C57  d21c      SETB   23.4
+09C4B  753400    MOV    key_code, #00h
+09C4E  754500    MOV    key_accel, #00h
+09C51  753901    MOV    key_t1, #01h
+09C54  753c00    MOV    key_state, #00h
+09C57  d21c      SETB   slave_started
 09C59  d220      SETB   slave_first_done
 09C5B  029cd6    LJMP   L9CD6
 L9C5E:
 09C5E  d210      SETB   second_flag
 09C60  854185    MOV    DPH1, seconds
-09C63  854284    MOV    DPL1, 42h
+09C63  854284    MOV    DPL1, seconds_lo
 09C66  758601    MOV    DPS, #01h
 09C69  a3        INC    DPTR
 09C6A  758600    MOV    DPS, #00h
 09C6D  858541    MOV    seconds, DPH1
-09C70  858442    MOV    42h, DPL1
+09C70  858442    MOV    seconds_lo, DPL1
 09C73  90fe01    MOV    DPTR, #p_ana_time
 09C76  e0        MOVX   A, @DPTR
 09C77  a3        INC    DPTR
@@ -22220,13 +22220,13 @@ L9C5E:
 L9C8A:
 09C8A  300b40    JNB    dose_running, L9CCD
 09C8D  202022    JB     slave_first_done, L9CB2
-09C90  754200    MOV    42h, #00h
+09C90  754200    MOV    seconds_lo, #00h
 09C93  d220      SETB   slave_first_done
 09C95  c2aa      CLR    EX1
-09C97  753400    MOV    34h, #00h
-09C9A  754500    MOV    45h, #00h
-09C9D  753901    MOV    39h, #01h
-09CA0  753c00    MOV    3Ch, #00h
+09C97  753400    MOV    key_code, #00h
+09C9A  754500    MOV    key_accel, #00h
+09C9D  753901    MOV    key_t1, #01h
+09CA0  753c00    MOV    key_state, #00h
 09CA3  75c159    MOV    SBUF1, #59h
 09CA6  7f0a      MOV    R7, #0Ah
 09CA8  7e00      MOV    R6, #00h
@@ -22236,16 +22236,16 @@ L9C8A:
 L9CB2:
 09CB2  12a6f0    LCALL  dose_tick
 09CB5  12ab26    LCALL  seconds_draw
-09CB8  d211      SETB   22.1
+09CB8  d211      SETB   survey_second
 09CBA  90fe26    MOV    DPTR, #p_survey_period
 09CBD  e0        MOVX   A, @DPTR
 09CBE  f584      MOV    DPL1, A
-09CC0  e542      MOV    A, 42h
+09CC0  e542      MOV    A, seconds_lo
 09CC2  04        INC    A
-09CC3  f542      MOV    42h, A
+09CC3  f542      MOV    seconds_lo, A
 09CC5  b58405    CJNE   A, DPL1, L9CCD
-09CC8  754200    MOV    42h, #00h
-09CCB  d20f      SETB   21.7
+09CC8  754200    MOV    seconds_lo, #00h
+09CCB  d20f      SETB   survey_ready
 L9CCD:
 09CCD  300e06    JNB    clock_on, L9CD6
 09CD0  302000    JNB    slave_first_done, L9CD3
@@ -22258,7 +22258,7 @@ L9CD9:
 09CDB  758cfc    MOV    TH0, #FCh
 09CDE  758a26    MOV    TL0, #26h
 09CE1  d28c      SETB   TR0
-09CE3  e53c      MOV    A, 3Ch
+09CE3  e53c      MOV    A, key_state
 09CE5  6012      JZ     L9CF9
 09CE7  14        DEC    A
 09CE8  6079      JZ     L9D63
@@ -22272,42 +22272,42 @@ L9CF3:
 L9CF6:
 09CF6  029e2b    LJMP   L9E2B
 L9CF9:
-09CF9  c222      CLR    24.2
-09CFB  753b04    MOV    3Bh, #04h
+09CF9  c222      CLR    key_all_up
+09CFB  753b04    MOV    key_t3, #04h
 09CFE  30b309    JNB    P3.3, L9D0A
 L9D01:
-09D01  75391e    MOV    39h, #1Eh
-09D04  d53aef    DJNZ   3Ah, L9CF6
+09D01  75391e    MOV    key_t1, #1Eh
+09D04  d53aef    DJNZ   key_t2, L9CF6
 09D07  029e22    LJMP   L9E22
 L9D0A:
-09D0A  853435    MOV    35h, 34h
+09D0A  853435    MOV    key_code_prev, key_code
 09D0D  e590      MOV    A, P1
 09D0F  54c0      ANL    A, #C0h
-09D11  f534      MOV    34h, A
-09D13  b535eb    CJNE   A, 35h, L9D01
-09D16  753a64    MOV    3Ah, #64h
-09D19  d539da    DJNZ   39h, L9CF6
+09D11  f534      MOV    key_code, A
+09D13  b535eb    CJNE   A, key_code_prev, L9D01
+09D16  753a64    MOV    key_t2, #64h
+09D19  d539da    DJNZ   key_t1, L9CF6
 09D1C  7404      MOV    A, #04h
 09D1E  b53809    CJNE   A, key_count, L9D2A
-09D21  753a64    MOV    3Ah, #64h
-09D24  753c04    MOV    3Ch, #04h
+09D21  753a64    MOV    key_t2, #64h
+09D24  753c04    MOV    key_state, #04h
 09D27  029e2b    LJMP   L9E2B
 L9D2A:
-09D2A  e534      MOV    A, 34h
+09D2A  e534      MOV    A, key_code
 09D2C  23        RL     A
 09D2D  23        RL     A
 09D2E  5403      ANL    A, #03h
-09D30  f53c      MOV    3Ch, A
-09D32  053c      INC    3Ch
+09D30  f53c      MOV    key_state, A
+09D32  053c      INC    key_state
 09D34  2410      ADD    A, #10h
 09D36  ff        MOV    R7, A
 09D37  12a0cb    LCALL  key_put
 09D3A  756601    MOV    key_step, #01h
-09D3D  754500    MOV    45h, #00h
+09D3D  754500    MOV    key_accel, #00h
 09D40  bf1203    CJNE   R7, #12h, L9D46
 09D43  029d52    LJMP   L9D52
 L9D46:
-09D46  e534      MOV    A, 34h
+09D46  e534      MOV    A, key_code
 09D48  23        RL     A
 09D49  23        RL     A
 09D4A  5403      ANL    A, #03h
@@ -22315,24 +22315,24 @@ L9D46:
 09D4E  ff        MOV    R7, A
 09D4F  12a0cb    LCALL  key_put
 L9D52:
-09D52  c222      CLR    24.2
-09D54  7539ff    MOV    39h, #FFh
-09D57  753ac8    MOV    3Ah, #C8h
-09D5A  753b04    MOV    3Bh, #04h
+09D52  c222      CLR    key_all_up
+09D54  7539ff    MOV    key_t1, #FFh
+09D57  753ac8    MOV    key_t2, #C8h
+09D5A  753b04    MOV    key_t3, #04h
 09D5D  029e2b    LJMP   L9E2B
 L9D60:
 09D60  029e2b    LJMP   L9E2B
 L9D63:
 09D63  20b33a    JB     P3.3, L9DA0
-09D66  200943    JB     21.1, L9DAC
-09D69  d539f4    DJNZ   39h, L9D60
-09D6C  7539ff    MOV    39h, #FFh
+09D66  200943    JB     key_hold_wait, L9DAC
+09D69  d539f4    DJNZ   key_t1, L9D60
+09D6C  7539ff    MOV    key_t1, #FFh
 09D6F  e538      MOV    A, key_count
 09D71  b40406    CJNE   A, #04h, L9D7A
-09D74  753901    MOV    39h, #01h
+09D74  753901    MOV    key_t1, #01h
 09D77  029e2b    LJMP   L9E2B
 L9D7A:
-09D7A  e534      MOV    A, 34h
+09D7A  e534      MOV    A, key_code
 09D7C  23        RL     A
 09D7D  23        RL     A
 09D7E  5403      ANL    A, #03h
@@ -22343,32 +22343,32 @@ L9D7A:
 09D87  2420      ADD    A, #20h
 09D89  ff        MOV    R7, A
 09D8A  12a0cb    LCALL  key_put
-09D8D  e545      MOV    A, 45h
+09D8D  e545      MOV    A, key_accel
 09D8F  b40f02    CJNE   A, #0Fh, L9D94
 09D92  740e      MOV    A, #0Eh
 L9D94:
 09D94  04        INC    A
-09D95  f545      MOV    45h, A
+09D95  f545      MOV    key_accel, A
 09D97  909b64    MOV    DPTR, #9B64h
 09D9A  93        MOVC   A, @A+DPTR
 09D9B  f566      MOV    key_step, A
 09D9D  029e2b    LJMP   L9E2B
 L9DA0:
-09DA0  753a64    MOV    3Ah, #64h
-09DA3  753c04    MOV    3Ch, #04h
-09DA6  754500    MOV    45h, #00h
+09DA0  753a64    MOV    key_t2, #64h
+09DA3  753c04    MOV    key_state, #04h
+09DA6  754500    MOV    key_accel, #00h
 09DA9  029e2b    LJMP   L9E2B
 L9DAC:
-09DAC  d53ab1    DJNZ   3Ah, L9D60
-09DAF  753ac8    MOV    3Ah, #C8h
+09DAC  d53ab1    DJNZ   key_t2, L9D60
+09DAF  753ac8    MOV    key_t2, #C8h
 09DB2  029e2b    LJMP   L9E2B
 L9DB5:
 09DB5  029e2b    LJMP   L9E2B
 L9DB8:
 09DB8  20b311    JB     P3.3, L9DCC
-09DBB  d539f7    DJNZ   39h, L9DB5
-09DBE  753901    MOV    39h, #01h
-09DC1  d53af1    DJNZ   3Ah, L9DB5
+09DBB  d539f7    DJNZ   key_t1, L9DB5
+09DBE  753901    MOV    key_t1, #01h
+09DC1  d53af1    DJNZ   key_t2, L9DB5
 09DC4  7fb2      MOV    R7, #B2h
 09DC6  12a0cb    LCALL  key_put
 09DC9  029dd1    LJMP   L9DD1
@@ -22376,20 +22376,20 @@ L9DCC:
 09DCC  7f32      MOV    R7, #32h
 09DCE  12a0cb    LCALL  key_put
 L9DD1:
-09DD1  753a64    MOV    3Ah, #64h
-09DD4  753c04    MOV    3Ch, #04h
+09DD1  753a64    MOV    key_t2, #64h
+09DD4  753c04    MOV    key_state, #04h
 09DD7  029e2b    LJMP   L9E2B
 L9DDA:
 09DDA  029e2b    LJMP   L9E2B
 L9DDD:
 09DDD  30b313    JNB    P3.3, L9DF3
-09DE0  202208    JB     24.2, L9DEB
-09DE3  d222      SETB   24.2
-09DE5  753a64    MOV    3Ah, #64h
-09DE8  753b04    MOV    3Bh, #04h
+09DE0  202208    JB     key_all_up, L9DEB
+09DE3  d222      SETB   key_all_up
+09DE5  753a64    MOV    key_t2, #64h
+09DE8  753b04    MOV    key_t3, #04h
 L9DEB:
-09DEB  d53aec    DJNZ   3Ah, L9DDA
-09DEE  c222      CLR    24.2
+09DEB  d53aec    DJNZ   key_t2, L9DDA
+09DEE  c222      CLR    key_all_up
 09DF0  029e22    LJMP   L9E22
 L9DF3:
 09DF3  e590      MOV    A, P1
@@ -22397,9 +22397,9 @@ L9DF3:
 09DF6  23        RL     A
 09DF7  5403      ANL    A, #03h
 09DF9  b4031d    CJNE   A, #03h, L9E19
-09DFC  d53920    DJNZ   39h, L9E1F
-09DFF  7539ff    MOV    39h, #FFh
-09E02  d53b1a    DJNZ   3Bh, L9E1F
+09DFC  d53920    DJNZ   key_t1, L9E1F
+09DFF  7539ff    MOV    key_t1, #FFh
+09E02  d53b1a    DJNZ   key_t3, L9E1F
 09E05  c2af      CLR    EA
 09E07  c2d3      CLR    RS0
 09E09  c2d4      CLR    RS1
@@ -22409,36 +22409,36 @@ L9DF3:
 09E13  12a582    LCALL  restart_menu
 09E16  029e1f    LJMP   L9E1F
 L9E19:
-09E19  753a64    MOV    3Ah, #64h
-09E1C  753b04    MOV    3Bh, #04h
+09E19  753a64    MOV    key_t2, #64h
+09E1C  753b04    MOV    key_t3, #04h
 L9E1F:
 09E1F  029e2b    LJMP   L9E2B
 L9E22:
-09E22  c208      CLR    21.0
+09E22  c208      CLR    key_scan
 09E24  c28b      CLR    IE1
 09E26  d2aa      SETB   EX1
 09E28  029e2b    LJMP   L9E2B
 L9E2B:
-09E2B  300806    JNB    21.0, L9E34
-09E2E  d56012    DJNZ   60h, L9E43
-09E31  756032    MOV    60h, #32h
+09E2B  300806    JNB    key_scan, L9E34
+09E2E  d56012    DJNZ   ms50, L9E43
+09E31  756032    MOV    ms50, #32h
 L9E34:
 09E34  300b06    JNB    dose_running, L9E3D
-09E37  e561      MOV    A, 61h
+09E37  e561      MOV    A, alarm_ticks
 09E39  6002      JZ     L9E3D
-09E3B  1561      DEC    61h
+09E3B  1561      DEC    alarm_ticks
 L9E3D:
 09E3D  e555      MOV    A, timer55
 09E3F  6002      JZ     L9E43
 09E41  1555      DEC    timer55
 L9E43:
-09E43  201605    JB     22.6, L9E4B
+09E43  201605    JB     tick_p14, L9E4B
 09E46  c294      CLR    P1.4
 09E48  029e4d    LJMP   L9E4D
 L9E4B:
 09E4B  d294      SETB   P1.4
 L9E4D:
-09E4D  201705    JB     22.7, L9E55
+09E4D  201705    JB     tick_p15, L9E55
 09E50  c295      CLR    P1.5
 09E52  029e57    LJMP   L9E57
 L9E55:
@@ -22458,17 +22458,17 @@ L9E57:
 isr_key:
 09E68  c2a9      CLR    ET0
 09E6A  c2aa      CLR    EX1
-09E6C  753c00    MOV    3Ch, #00h
-09E6F  7534ff    MOV    34h, #FFh
-09E72  7535ff    MOV    35h, #FFh
-09E75  75391e    MOV    39h, #1Eh
-09E78  753a64    MOV    3Ah, #64h
-09E7B  756032    MOV    60h, #32h
+09E6C  753c00    MOV    key_state, #00h
+09E6F  7534ff    MOV    key_code, #FFh
+09E72  7535ff    MOV    key_code_prev, #FFh
+09E75  75391e    MOV    key_t1, #1Eh
+09E78  753a64    MOV    key_t2, #64h
+09E7B  756032    MOV    ms50, #32h
 09E7E  c28c      CLR    TR0
 09E80  758cfc    MOV    TH0, #FCh
 09E83  758a26    MOV    TL0, #26h
-09E86  d208      SETB   21.0
-09E88  c209      CLR    21.1
+09E86  d208      SETB   key_scan
+09E88  c209      CLR    key_hold_wait
 09E8A  c28d      CLR    TF0
 09E8C  d2a9      SETB   ET0
 09E8E  d28c      SETB   TR0
@@ -22485,9 +22485,9 @@ isr_watchdog_beep:
 09EA0  75c755    MOV    TA, #55h
 09EA3  c2db      CLR    WDIF
 09EA5  d2af      SETB   EA
-09EA7  e543      MOV    A, 43h
+09EA7  e543      MOV    A, beep_pattern
 09EA9  13        RRC    A
-09EAA  f543      MOV    43h, A
+09EAA  f543      MOV    beep_pattern, A
 09EAC  4005      JC     L9EB3
 09EAE  c2ca      CLR    TR2
 09EB0  029eb5    LJMP   L9EB5
@@ -22515,8 +22515,8 @@ hw_init:
 09ECF  75362d    MOV    key_in, #2Dh
 09ED2  75372d    MOV    key_out, #2Dh
 09ED5  753800    MOV    key_count, #00h
-09ED8  c208      CLR    21.0
-09EDA  c209      CLR    21.1
+09ED8  c208      CLR    key_scan
+09EDA  c209      CLR    key_hold_wait
 09EDC  7800      MOV    R0, #00h
 09EDE  7900      MOV    R1, #00h
 09EE0  7afa      MOV    R2, #FAh
@@ -22535,14 +22535,14 @@ L9EE4:
 09EF8  f2        MOVX   @R0, A
 09EF9  f52d      MOV    latch0_copy, A
 09EFB  12a784    LCALL  sel_ram
-09EFE  900002    MOV    DPTR, #0002h
+09EFE  900002    MOV    DPTR, #sp_saved
 09F01  e581      MOV    A, SP
 09F03  14        DEC    A
 09F04  14        DEC    A
 09F05  f0        MOVX   @DPTR, A
 09F06  d28a      SETB   IT1
 09F08  c2aa      CLR    EX1
-09F0A  754a14    MOV    4Ah, #14h
+09F0A  754a14    MOV    tick20, #14h
 09F0D  758c3c    MOV    TH0, #3Ch
 09F10  758ab5    MOV    TL0, #B5h
 09F13  538ef7    ANL    CKCON, #F7h
@@ -22622,7 +22622,7 @@ L9F80:
 09F82  b50014    CJNE   A, 00h, L9F99
 09F85  901cd1    MOV    DPTR, #menu_no
 09F88  e0        MOVX   A, @DPTR
-09F89  901f46    MOV    DPTR, #1F46h
+09F89  901f46    MOV    DPTR, #menu_pos  ; last line used in each menu
 09F8C  2582      ADD    A, DPL
 09F8E  f582      MOV    DPL, A
 09F90  e583      MOV    A, DPH
@@ -22698,7 +22698,7 @@ L9FCE:
 09FFF  e0        MOVX   A, @DPTR
 0A000  902194    MOV    DPTR, #2194h
 0A003  f0        MOVX   @DPTR, A
-0A004  901f46    MOV    DPTR, #1F46h
+0A004  901f46    MOV    DPTR, #menu_pos  ; last line used in each menu
 0A007  2582      ADD    A, DPL
 0A009  f582      MOV    DPL, A
 0A00B  e583      MOV    A, DPH
@@ -22865,12 +22865,12 @@ LA0EA:
 ; ---- key_flush ----
 ; called from 0200 1669 19A3 1A9F 1CF3 1EF1 1FB2 209D 22A4 28A3 3887 3A81 and 16 more
 key_flush:
-0A0F3  2008fd    JB     21.0, key_flush
+0A0F3  2008fd    JB     key_scan, key_flush
 0A0F6  30b3fa    JNB    P3.3, key_flush
 0A0F9  753800    MOV    key_count, #00h
 0A0FC  75372d    MOV    key_out, #2Dh
 0A0FF  75362d    MOV    key_in, #2Dh
-0A102  753400    MOV    34h, #00h
+0A102  753400    MOV    key_code, #00h
 0A105  22        RET    
 
 ; ---- sound_on ----
@@ -22924,7 +22924,7 @@ beep:
 0A162  d2ec      SETB   EWDI
 0A164  d2ca      SETB   TR2
 0A166  756406    MOV    beep_left, #06h
-0A169  7543ff    MOV    43h, #FFh
+0A169  7543ff    MOV    beep_pattern, #FFh
 0A16C  bf5707    CJNE   R7, #57h, LA176
 LA16F:
 0A16F  e564      MOV    A, beep_left
@@ -22932,11 +22932,11 @@ LA16F:
 0A173  02a184    LJMP   LA184
 LA176:
 0A176  bf5405    CJNE   R7, #54h, LA17E
-0A179  75432a    MOV    43h, #2Ah
+0A179  75432a    MOV    beep_pattern, #2Ah
 0A17C  80f1      SJMP   LA16F
 LA17E:
 0A17E  bf4203    CJNE   R7, #42h, LA184
-0A181  75432a    MOV    43h, #2Ah
+0A181  75432a    MOV    beep_pattern, #2Ah
 LA184:
 0A184  22        RET    
 
@@ -22946,13 +22946,13 @@ com_on:
 0A185  d21b      SETB   com_active
 0A187  7f9d      MOV    R7, #9Dh
 0A189  7e1f      MOV    R6, #1Fh
-0A18B  902205    MOV    DPTR, #2205h
+0A18B  902205    MOV    DPTR, #rx_get
 0A18E  ee        MOV    A, R6
 0A18F  f0        MOVX   @DPTR, A
 0A190  a3        INC    DPTR
 0A191  ef        MOV    A, R7
 0A192  f0        MOVX   @DPTR, A
-0A193  902415    MOV    DPTR, #2415h
+0A193  902415    MOV    DPTR, #rx_put
 0A196  ee        MOV    A, R6
 0A197  f0        MOVX   @DPTR, A
 0A198  a3        INC    DPTR
@@ -22961,7 +22961,7 @@ com_on:
 0A19B  9020fd    MOV    DPTR, #rx_count
 0A19E  e4        CLR    A
 0A19F  f0        MOVX   @DPTR, A
-0A1A0  901f44    MOV    DPTR, #1F44h
+0A1A0  901f44    MOV    DPTR, #rx_end
 0A1A3  ef        MOV    A, R7
 0A1A4  c3        CLR    C
 0A1A5  242b      ADD    A, #2Bh
@@ -22999,7 +22999,7 @@ com_wait_tx:
 ; ---- com_get ----
 ; called from 081E 087D 08EA 7AE8
 com_get:
-0A1CD  902205    MOV    DPTR, #2205h
+0A1CD  902205    MOV    DPTR, #rx_get
 0A1D0  e0        MOVX   A, @DPTR
 0A1D1  fd        MOV    R5, A
 0A1D2  a3        INC    DPTR
@@ -23018,17 +23018,17 @@ com_get:
 0A1E5  a3        INC    DPTR
 0A1E6  ae82      MOV    R6, DPL
 0A1E8  ad83      MOV    R5, DPH
-0A1EA  901f44    MOV    DPTR, #1F44h
+0A1EA  901f44    MOV    DPTR, #rx_end
 0A1ED  e0        MOVX   A, @DPTR
 0A1EE  b5050c    CJNE   A, 05h, LA1FD
 0A1F1  a3        INC    DPTR
 0A1F2  e0        MOVX   A, @DPTR
 0A1F3  b50607    CJNE   A, 06h, LA1FD
-0A1F6  901f9d    MOV    DPTR, #1F9Dh
+0A1F6  901f9d    MOV    DPTR, #rx_buf
 0A1F9  ae82      MOV    R6, DPL
 0A1FB  ad83      MOV    R5, DPH
 LA1FD:
-0A1FD  902205    MOV    DPTR, #2205h
+0A1FD  902205    MOV    DPTR, #rx_get
 0A200  ed        MOV    A, R5
 0A201  f0        MOVX   @DPTR, A
 0A202  ee        MOV    A, R6
@@ -23039,7 +23039,7 @@ LA1FD:
 ; ---- com_send ----
 ; called from 07C1 09C4 1689 3844 536A 5A63 5EE1 6255 6E49 710C 7664 77F9 and 7 more
 com_send:
-0A206  9020fa    MOV    DPTR, #20FAh
+0A206  9020fa    MOV    DPTR, #tx_p
 0A209  eb        MOV    A, R3
 0A20A  f0        MOVX   @DPTR, A
 0A20B  a3        INC    DPTR
@@ -23056,7 +23056,7 @@ com_send:
 0A216  ef        MOV    A, R7
 0A217  3c        ADDC   A, R4
 0A218  ff        MOV    R7, A
-0A219  901f63    MOV    DPTR, #1F63h
+0A219  901f63    MOV    DPTR, #tx_end
 0A21C  ef        MOV    A, R7
 0A21D  f0        MOVX   @DPTR, A
 0A21E  a3        INC    DPTR
@@ -23347,13 +23347,13 @@ battery_draw:
 0A3F2  fb        MOV    R3, A
 0A3F3  d295      SETB   P1.5
 0A3F5  a94d      MOV    R1, battery
-0A3F7  30260c    JNB    24.6, LA406
-0A3FA  202707    JB     24.7, LA404
-0A3FD  d227      SETB   24.7
+0A3F7  30260c    JNB    batt_low, LA406
+0A3FA  202707    JB     batt_blink, LA404
+0A3FD  d227      SETB   batt_blink
 0A3FF  7900      MOV    R1, #00h
 0A401  02a421    LJMP   LA421
 LA404:
-0A404  c227      CLR    24.7
+0A404  c227      CLR    batt_blink
 LA406:
 0A406  90fe49    MOV    DPTR, #p_nicd
 0A409  e0        MOVX   A, @DPTR
@@ -23396,8 +23396,8 @@ LA421:
 0A44C  f585      MOV    DPH1, A
 0A44E  7a09      MOV    R2, #09h
 LA450:
-0A450  302611    JNB    24.6, LA464
-0A453  30270e    JNB    24.7, LA464
+0A450  302611    JNB    batt_low, LA464
+0A453  30270e    JNB    batt_blink, LA464
 0A456  c082      PUSH   DPL
 0A458  c083      PUSH   DPH
 0A45A  90c214    MOV    DPTR, #C214h
@@ -23514,7 +23514,7 @@ restart_menu:
 0A59B  758ab5    MOV    TL0, #B5h
 0A59E  75d000    MOV    PSW, #00h
 0A5A1  d28c      SETB   TR0
-0A5A3  900002    MOV    DPTR, #0002h
+0A5A3  900002    MOV    DPTR, #sp_saved
 0A5A6  e0        MOVX   A, @DPTR
 0A5A7  f581      MOV    SP, A
 0A5A9  90c620    MOV    DPTR, #C620h
@@ -23561,15 +23561,15 @@ restore_settings:
 0A5E8  752500    MOV    25h, #00h
 0A5EB  752600    MOV    26h, #00h
 0A5EE  752700    MOV    27h, #00h
-0A5F1  9021f8    MOV    DPTR, #21F8h
+0A5F1  9021f8    MOV    DPTR, #livetime_saved
 0A5F4  e0        MOVX   A, @DPTR
 0A5F5  90fe03    MOV    DPTR, #p_ana_livetime
 0A5F8  f0        MOVX   @DPTR, A
-0A5F9  902133    MOV    DPTR, #2133h
+0A5F9  902133    MOV    DPTR, #gain_saved
 0A5FC  e0        MOVX   A, @DPTR
 0A5FD  902113    MOV    DPTR, #gain
 0A600  f0        MOVX   @DPTR, A
-0A601  903dfc    MOV    DPTR, #3DFCh
+0A601  903dfc    MOV    DPTR, #ana_time_saved
 0A604  e0        MOVX   A, @DPTR
 0A605  a3        INC    DPTR
 0A606  f8        MOV    R0, A
@@ -23581,7 +23581,7 @@ restore_settings:
 0A60E  a3        INC    DPTR
 0A60F  e9        MOV    A, R1
 0A610  f0        MOVX   @DPTR, A
-0A611  901d00    MOV    DPTR, #1D00h
+0A611  901d00    MOV    DPTR, #gain_f_saved
 0A614  e0        MOVX   A, @DPTR
 0A615  a3        INC    DPTR
 0A616  f8        MOV    R0, A
@@ -23741,7 +23741,7 @@ LA6CE:
 ; ---- dose_tick ----
 ; called from 9CB2
 dose_tick:
-0A6F0  903dfe    MOV    DPTR, #3DFEh
+0A6F0  903dfe    MOV    DPTR, #counts_second
 0A6F3  e0        MOVX   A, @DPTR
 0A6F4  fc        MOV    R4, A
 0A6F5  e4        CLR    A
@@ -23761,7 +23761,7 @@ dose_tick:
 0A703  ff        MOV    R7, A
 0A704  e4        CLR    A
 0A705  f0        MOVX   @DPTR, A
-0A706  903de7    MOV    DPTR, #3DE7h
+0A706  903de7    MOV    DPTR, #counts_last
 0A709  ec        MOV    A, R4
 0A70A  f0        MOVX   @DPTR, A
 0A70B  a3        INC    DPTR
@@ -23787,7 +23787,7 @@ dose_tick:
 0A725  e0        MOVX   A, @DPTR
 0A726  3d        ADDC   A, R5
 0A727  f0        MOVX   @DPTR, A
-0A728  903ddf    MOV    DPTR, #3DDFh
+0A728  903ddf    MOV    DPTR, #counts_period
 0A72B  e0        MOVX   A, @DPTR
 0A72C  3400      ADDC   A, #00h
 0A72E  f0        MOVX   @DPTR, A
@@ -23796,13 +23796,13 @@ dose_tick:
 ; ---- dose_add ----
 ; called from 9AAD
 dose_add:
-0A730  902209    MOV    DPTR, #2209h
+0A730  902209    MOV    DPTR, #tick_word
 0A733  e0        MOVX   A, @DPTR
 0A734  a3        INC    DPTR
 0A735  fe        MOV    R6, A
 0A736  e0        MOVX   A, @DPTR
 0A737  ff        MOV    R7, A
-0A738  9021a6    MOV    DPTR, #21A6h
+0A738  9021a6    MOV    DPTR, #tick_counts
 0A73B  ee        MOV    A, R6
 0A73C  f0        MOVX   @DPTR, A
 0A73D  a3        INC    DPTR
@@ -23821,7 +23821,7 @@ dose_add:
 0A750  e0        MOVX   A, @DPTR
 0A751  3400      ADDC   A, #00h
 0A753  f0        MOVX   @DPTR, A
-0A754  903dfe    MOV    DPTR, #3DFEh
+0A754  903dfe    MOV    DPTR, #counts_second
 0A757  e0        MOVX   A, @DPTR
 0A758  3400      ADDC   A, #00h
 0A75A  f0        MOVX   @DPTR, A
@@ -23844,7 +23844,7 @@ dose_add:
 0A773  e0        MOVX   A, @DPTR
 0A774  3400      ADDC   A, #00h
 0A776  f0        MOVX   @DPTR, A
-0A777  901cfc    MOV    DPTR, #1CFCh
+0A777  901cfc    MOV    DPTR, #live_ms_sum
 0A77A  e0        MOVX   A, @DPTR
 0A77B  3400      ADDC   A, #00h
 0A77D  f0        MOVX   @DPTR, A
@@ -24067,7 +24067,7 @@ gfx_clear:
 0A8A6  d294      SETB   P1.4
 0A8A8  d295      SETB   P1.5
 0A8AA  e4        CLR    A
-0A8AB  9014cc    MOV    DPTR, #14CCh
+0A8AB  9014cc    MOV    DPTR, #gfx_buf
 LA8AE:
 0A8AE  f0        MOVX   @DPTR, A
 0A8AF  a3        INC    DPTR
@@ -24368,18 +24368,18 @@ print_dec3:
 0AA7B  75f064    MOV    B, #64h
 0AA7E  84        DIV    AB
 0AA7F  7007      JNZ    LAA88
-0AA81  c202      CLR    20.2
+0AA81  c202      CLR    print_digit_seen
 0AA83  7420      MOV    A, #20h
 0AA85  02aa8c    LJMP   LAA8C
 LAA88:
 0AA88  2430      ADD    A, #30h
-0AA8A  d202      SETB   20.2
+0AA8A  d202      SETB   print_digit_seen
 LAA8C:
 0AA8C  f2        MOVX   @R0, A
 0AA8D  e5f0      MOV    A, B
 0AA8F  75f00a    MOV    B, #0Ah
 0AA92  84        DIV    AB
-0AA93  200207    JB     20.2, LAA9D
+0AA93  200207    JB     print_digit_seen, LAA9D
 0AA96  7005      JNZ    LAA9D
 0AA98  7420      MOV    A, #20h
 0AA9A  02aa9f    LJMP   LAA9F
@@ -24423,12 +24423,12 @@ clock_draw:
 0AAD3  ea        MOV    A, R2
 0AAD4  2430      ADD    A, #30h
 0AAD6  fa        MOV    R2, A
-0AAD7  200d07    JB     21.5, LAAE1
-0AADA  d20d      SETB   21.5
+0AAD7  200d07    JB     clock_colon, LAAE1
+0AADA  d20d      SETB   clock_colon
 0AADC  7b3a      MOV    R3, #3Ah
 0AADE  02aae5    LJMP   LAAE5
 LAAE1:
-0AAE1  c20d      CLR    21.5
+0AAE1  c20d      CLR    clock_colon
 0AAE3  7b20      MOV    R3, #20h
 LAAE5:
 0AAE5  c295      CLR    P1.5
@@ -24502,7 +24502,7 @@ seconds_draw:
 0AB3D  e4        CLR    A
 0AB3E  f2        MOVX   @R0, A
 0AB3F  d295      SETB   P1.5
-0AB41  e542      MOV    A, 42h
+0AB41  e542      MOV    A, seconds_lo
 0AB43  2401      ADD    A, #01h
 0AB45  ff        MOV    R7, A
 0AB46  12aa6c    LCALL  print_dec3
@@ -24522,7 +24522,7 @@ seconds_draw:
 0AB5C  d295      SETB   P1.5
 0AB5E  22        RET    
 
-; data 0AB5F-0C3AA
+; data 0AB5F-0B07E
 0AB5F  20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 |                |
 0AB6F  00 52 41 4d 20 54 45 53 54 00 00 00 00 00 00 00 |.RAM TEST.......|
 0AB7F  00 00 45 52 52 4f 52 20 23 32 00 00 00 00 00 00 |..ERROR #2......|
@@ -24605,313 +24605,318 @@ seconds_draw:
 0B04F  20 20 54 45 52 4d 49 4e 41 54 45 44 20 20 20 20 |  TERMINATED    |
 0B05F  20 20 42 45 43 41 55 53 45 20 4f 46 20 20 20 20 |  BECAUSE OF    |
 0B06F  20 20 20 4f 56 45 52 46 4c 4f 57 20 20 20 20 00 |   OVERFLOW    .|
-0B07F  4c 55 43 49 4e 4b 41 58 32 30 36 02 10 1f 80 7f |LUCINKAX206.....|
-0B08F  e0 7f e0 f0 f0 e0 70 e0 70 e0 70 e0 70 e0 70 e0 |......p.p.p.p.p.|
-0B09F  70 e0 70 e0 70 f0 f0 7f e0 7f e0 1f 80 02 10 01 |p.p.p...........|
-0B0AF  80 03 80 03 80 07 80 0f 80 3f 80 3f 80 03 80 03 |.........?.?....|
-0B0BF  80 03 80 03 80 03 80 03 80 03 80 03 80 03 80 02 |................|
-0B0CF  10 1f 80 7f e0 7f e0 f0 f0 e0 70 e0 70 00 f0 03 |..........p.p...|
-0B0DF  e0 0f e0 3f 80 7e 00 78 00 f0 00 ff f0 ff f0 ff |...?.~.x........|
-0B0EF  f0 02 10 1f 80 7f e0 7f e0 f0 f0 e0 70 00 e0 03 |............p...|
-0B0FF  e0 03 c0 03 e0 00 e0 00 70 e0 70 f0 f0 7f e0 7f |........p.p.....|
-0B10F  e0 1f 80 02 10 00 e0 01 e0 03 e0 07 e0 0f e0 1e |................|
-0B11F  e0 3c e0 78 e0 f0 e0 ff f0 ff f0 ff f0 00 e0 00 |.<.x............|
-0B12F  e0 00 e0 00 e0 02 10 ff e0 ff e0 ff e0 e0 00 e0 |................|
-0B13F  00 ef 80 ff e0 ff e0 f0 f0 00 70 00 70 e0 70 f0 |..........p.p.p.|
-0B14F  f0 7f e0 7f e0 1f 80 02 10 1f 80 7f e0 7f e0 f0 |................|
-0B15F  f0 e0 70 e0 00 ef 80 ff e0 ff e0 f0 f0 e0 70 e0 |..p...........p.|
-0B16F  70 f0 f0 7f e0 7f e0 1f 80 02 10 ff f0 ff f0 ff |p...............|
-0B17F  f0 01 e0 03 c0 07 80 0f 00 0e 00 1e 00 1c 00 3c |...............<|
-0B18F  00 38 00 38 00 78 00 70 00 70 00 02 10 1f 80 7f |.8.8.x.p.p......|
-0B19F  e0 7f e0 f0 f0 e0 70 70 e0 7f e0 3f c0 7f e0 70 |......pp...?...p|
-0B1AF  e0 e0 70 e0 70 f0 f0 7f e0 7f e0 1f 80 02 10 1f |..p.p...........|
-0B1BF  80 7f e0 7f e0 f0 f0 e0 70 e0 70 f0 f0 7f f0 7f |........p.p.....|
-0B1CF  f0 1f 70 00 70 e0 70 f0 f0 7f e0 7f e0 1f 80 02 |..p.p.p.........|
-0B1DF  10 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 |................|
-0B1EF  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 |................|
-0B1FF  00 02 10 00 00 00 00 00 00 00 00 00 00 00 00 00 |................|
-0B20F  00 00 00 00 00 00 00 00 00 00 00 00 00 07 00 07 |................|
-0B21F  00 07 00 01 10 00 40 60 70 38 1c 0e 06 06 0e 1c |......@`p8......|
-0B22F  38 70 60 40 00 0e 0e ff 18 63 f0 60 03 c1 f8 0f |8p`@.....c.`....|
-0B23F  06 18 c6 18 c3 ff 18 63 f8 60 07 e1 fc 1f 86 18 |.......c.`......|
-0B24F  c6 18 c3 c0 18 63 0c 60 0c 31 86 30 c7 18 c6 18 |.....c.`.1.0....|
-0B25F  e7 c0 0c c3 0c 60 0c 31 86 30 c7 18 c6 18 e7 c0 |.....`.1.0......|
-0B26F  0f c3 0c 60 0c 31 86 30 c7 98 c6 18 ff c0 07 83 |...`.1.0........|
-0B27F  0c 60 0c 31 86 30 c7 98 c6 18 db fc 03 03 f8 60 |.`.1.0.........`|
-0B28F  0c 31 fc 3f c6 d8 c6 18 c3 fc 03 03 f0 60 0c 31 |.1.?.........`.1|
-0B29F  f8 3f c6 d8 c6 18 c3 c0 07 83 00 60 0c 31 98 30 |.?.........`.1.0|
-0B2AF  c6 78 c6 18 c3 c0 0f c3 00 60 0c 31 8c 30 c6 78 |.x.......`.1.0.x|
-0B2BF  c6 18 c3 c0 0c c3 00 60 0c 31 8c 30 c6 38 c6 18 |.......`.1.0.8..|
-0B2CF  c3 c0 18 63 00 60 0c 31 86 30 c6 38 c6 18 c3 ff |...c.`.1.0.8....|
-0B2DF  18 63 00 7f 87 e1 86 30 c6 18 c3 f0 c3 ff 18 63 |.c.....0.......c|
-0B2EF  00 7f 83 c1 86 30 c6 18 c1 e0 c3 0a 14 1f 83 fe |.....0..........|
-0B2FF  00 00 03 83 f0 0f c0 3f c3 ff 00 00 07 87 f8 1f |.......?........|
-0B30F  e0 7f e3 ff 80 00 0f 8f fc 3f f0 f0 f3 83 c0 00 |.........?......|
-0B31F  1f 9e 1e 78 78 e0 73 81 c0 00 3f 9c 0e 70 38 e0 |...xx.s...?..p8.|
-0B32F  73 81 c0 00 7b 9c 0e 70 38 e0 03 81 c0 00 f3 80 |s...{..p8.......|
-0B33F  0e 70 78 e0 03 83 c0 00 e3 80 1e 70 f8 e0 03 ff |.px........p....|
-0B34F  80 00 03 80 3c 71 f8 e0 03 ff 0f fc 03 80 78 73 |....<q........xs|
-0B35F  b8 e0 03 fe 0f fc 03 80 78 77 38 e3 f3 9c 0f fc |........xw8.....|
-0B36F  03 80 3c 7e 38 e3 f3 8e 00 00 03 80 1e 7c 38 e3 |..<~8........|8.|
-0B37F  f3 8e 00 00 03 80 0e 78 38 e0 f3 87 00 00 03 9c |.......x8.......|
-0B38F  0e 70 38 e0 f3 87 00 00 03 9c 0e 70 38 f0 f3 83 |.p8........p8...|
-0B39F  80 00 03 9e 1e 78 78 7f e3 83 80 00 03 8f fc 3f |.....xx........?|
-0B3AF  f0 3f c3 81 c0 00 03 87 f8 1f e0 1f 83 81 c0 00 |.?..............|
-0B3BF  03 83 f0 0f c0 0c 0b ff ff ff ff ff ff ff ff ff |................|
-0B3CF  FF to 0B3DE
-0B3DF  ff c7 bb c7 bf bb c7 c7 c7 ff ff ff ff bb 9b bb |................|
-0B3EF  bf bb bb ef bb ff ff ff ff bb 9b bb bf bb bf ef |................|
-0B3FF  bf ff ff ff ff bb ab bb bf d7 c7 ef c7 ff ff ff |................|
-0B40F  ff 83 b3 83 bf ef fb ef fb ff ff ff ff bb b3 bb |................|
-0B41F  bf ef bb ef bb ff ff ff ff bb bb bb 83 ef c7 c7 |................|
-0B42F  c7 ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff |................|
-0B43F  ff ff ff ff ff ff ff ff ff ff ff 0c 0b ff ff ff |................|
-0B44F  FF to 0B45E
-0B45F  ff ff ff ff ff ff bb c7 c7 bb ff bb 83 bb bb ff |................|
-0B46F  ff ff 93 bb ef 9b ff 93 bf 9b bb ff ff ff ab bb |................|
-0B47F  ef 9b ff ab bf 9b bb ff ff ff ab bb ef ab ff ab |................|
-0B48F  87 ab bb ff ff ff bb 83 ef b3 ff bb bf b3 bb ff |................|
-0B49F  ff ff bb bb ef b3 ff bb bf b3 bb ff ff ff bb bb |................|
-0B4AF  c7 bb ff bb 83 bb c7 ff ff ff ff ff ff ff ff ff |................|
-0B4BF  FF to 0B4CE
-0B4CF  ff 0c 0b ff ff ff ff ff ff ff ff ff ff ff ff ff |................|
-0B4DF  ff ff ff ff ff ff ff ff ff ff ff ff c7 bb c7 bf |................|
-0B4EF  bb c7 c7 c7 ff ef ff ff bb 9b bb bf bb bb ef bb |................|
-0B4FF  ff cf ff ff bb 9b bb bf bb bf ef bf ff ef ff ff |................|
-0B50F  bb ab bb bf d7 c7 ef c7 83 ef ff ff 83 b3 83 bf |................|
-0B51F  ef fb ef fb ff ef ff ff bb b3 bb bf ef bb ef bb |................|
-0B52F  ff ef ff ff bb bb bb 83 ef c7 c7 c7 ff c7 ff ff |................|
-0B53F  FF to 0B54E
-0B54F  ff ff ff ff ff ff ff 0c 0b ff ff ff ff ff ff ff |................|
-0B55F  FF to 0B56E
-0B56F  ff ff bb c7 c7 bb 83 83 bb c7 bb c7 83 ff 93 bb |................|
-0B57F  ef 9b ef bf 9b bb 9b bb bf ff ab bb ef 9b ef bf |................|
-0B58F  9b bb 9b bf bf ff ab bb ef ab ef 87 ab bb ab bf |................|
-0B59F  87 ff bb 83 ef b3 ef bf b3 83 b3 bf bf ff bb bb |................|
-0B5AF  ef b3 ef bf b3 bb b3 bb bf ff bb bb c7 bb ef 83 |................|
-0B5BF  bb bb bb c7 83 ff ff ff ff ff ff ff ff ff ff ff |................|
-0B5CF  ff ff ff ff ff ff ff ff ff ff ff ff ff 0c 0b ff |................|
-0B5DF  FF to 0B5EE
-0B5EF  ff ff ff ff ff ff ff ff ff ff c7 83 83 ff bb 87 |................|
-0B5FF  ff ff ff ff ff ff bb bf ef ff bb bb ff ff ff ff |................|
-0B60F  ff ff bf bf ef ff bb bb ff ff ff ff ff ff c7 87 |................|
-0B61F  ef ff bb 87 ff ff ff ff ff ff fb bf ef ff bb bf |................|
-0B62F  ff ff ff ff ff ff bb bf ef ff bb bf ff ff ff ff |................|
-0B63F  ff ff c7 83 ef ff c7 bf ff ff ff ff ff ff ff ff |................|
-0B64F  FF to 0B65E
-0B65F  ff ff ff 0c 0b ff ff ff ff ff ff ff ff ff ff ff |................|
-0B66F  ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff c7 |................|
-0B67F  83 83 ff bb 87 ff ef ff ff ff ff bb bf ef ff bb |................|
-0B68F  bb ff cf ff ff ff ff bf bf ef ff bb bb ff ef ff |................|
-0B69F  ff ff ff c7 87 ef ff bb 87 ff ef ff ff ff ff fb |................|
-0B6AF  bf ef ff bb bf ff ef ff ff ff ff bb bf ef ff bb |................|
-0B6BF  bf ff ef ff ff ff ff c7 83 ef ff c7 bf ff c7 ff |................|
-0B6CF  FF to 0B6DE
-0B6DF  ff ff ff ff ff ff ff ff ff 0c 0b ff ff ff ff ff |................|
-0B6EF  FF to 0B6FE
-0B6FF  ff ff ff ff ff c7 83 83 ff bb 87 ff c7 ff ff ff |................|
-0B70F  ff bb bf ef ff bb bb ff bb ff ff ff ff bf bf ef |................|
-0B71F  ff bb bb ff fb ff ff ff ff c7 87 ef ff bb 87 ff |................|
-0B72F  f7 ff ff ff ff fb bf ef ff bb bf ff ef ff ff ff |................|
-0B73F  ff bb bf ef ff bb bf ff df ff ff ff ff c7 83 ef |................|
-0B74F  ff c7 bf ff 83 ff ff ff ff ff ff ff ff ff ff ff |................|
-0B75F  ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff 0c |................|
-0B76F  0b ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff |................|
-0B77F  ff ff ff ff ff ff ff ff ff ff ff c7 83 83 ff bb |................|
-0B78F  87 ff 83 ff ff ff ff bb bf ef ff bb bb ff f7 ff |................|
-0B79F  ff ff ff bf bf ef ff bb bb ff ef ff ff ff ff c7 |................|
-0B7AF  87 ef ff bb 87 ff f7 ff ff ff ff fb bf ef ff bb |................|
-0B7BF  bf ff fb ff ff ff ff bb bf ef ff bb bf ff bb ff |................|
-0B7CF  ff ff ff c7 83 ef ff c7 bf ff c7 ff ff ff ff ff |................|
-0B7DF  FF to 0B7EE
-0B7EF  ff ff ff ff ff 0c 0b ff ff ff ff ff ff ff ff ff |................|
-0B7FF  FF to 0B80E
-0B80F  ff c7 83 83 ff bb 87 ff f7 ff ff ff ff bb bf ef |................|
-0B81F  ff bb bb ff e7 ff ff ff ff bf bf ef ff bb bb ff |................|
-0B82F  d7 ff ff ff ff c7 87 ef ff bb 87 ff b7 ff ff ff |................|
-0B83F  ff fb bf ef ff bb bf ff 83 ff ff ff ff bb bf ef |................|
-0B84F  ff bb bf ff f7 ff ff ff ff c7 83 ef ff c7 bf ff |................|
-0B85F  f7 ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff |................|
-0B86F  ff ff ff ff ff ff ff ff ff ff ff 0c 0b ff ff ff |................|
-0B87F  FF to 0B88E
-0B88F  ff ff ff ff ff ff ff c7 83 83 ff bb 87 ff 07 ff |................|
-0B89F  ff ff ff bb bf ef ff bb bb ff 7f ff ff ff ff bf |................|
-0B8AF  bf ef ff bb bb ff 0f ff ff ff ff c7 87 ef ff bb |................|
-0B8BF  87 ff f7 ff ff ff ff fb bf ef ff bb bf ff f7 ff |................|
-0B8CF  ff ff ff bb bf ef ff bb bf ff 77 ff ff ff ff c7 |..........w.....|
-0B8DF  83 ef ff c7 bf ff 8f ff ff ff ff ff ff ff ff ff |................|
-0B8EF  FF to 0B8FE
-0B8FF  ff 0c 0b ff ff ff ff ff ff ff ff ff ff ff ff ff |................|
-0B90F  ff ff ff ff ff ff ff ff ff ff ff ff ff ff c7 bb |................|
-0B91F  87 bb 83 bb ff ff ff ff ff ff bb bb bb bb bf bb |................|
-0B92F  ff ff ff ff ff ff bf bb bb bb bf bb ff ff ff ff |................|
-0B93F  ff ff c7 bb 87 bb 87 d7 ff ff ff ff ff ff fb bb |................|
-0B94F  af bb bf ef ff ff ff ff ff ff bb bb b7 d7 bf ef |................|
-0B95F  ff ff ff ff ff ff c7 c7 bb ef 83 ef ff ff ff ff |................|
-0B96F  FF to 0B97E
-0B97F  ff ff ff ff ff ff ff 0c 0b ff ff ff ff ff ff ff |................|
-0B98F  FF to 0B99E
-0B99F  ff ff ff ff ff c7 83 c7 87 ff ff ff ff ff ff ff |................|
-0B9AF  ff bb ef bb bb ff ff ff ff ff ff ff ff bf ef bb |................|
-0B9BF  bb ff ff ff ff ff ff ff ff c7 ef bb 87 ff ff ff |................|
-0B9CF  ff ff ff ff ff fb ef 83 bb ff ff ff ff ff ff ff |................|
-0B9DF  ff bb ef bb bb ff ff ff ff ff ff ff ff c7 ef bb |................|
-0B9EF  87 ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff |................|
-0B9FF  ff ff ff ff ff ff ff ff ff ff ff ff ff 0c 0b ff |................|
-0BA0F  FF to 0BA1E
-0BA1F  ff ff ff ff ff ff ff ff 8f c7 c7 83 ff bb 83 83 |................|
-0BA2F  83 87 ff ff b7 bb bb bf ff 93 bf ef bf bb ff ff |................|
-0BA3F  bb bb bf bf ff ab bf ef bf bb ff ff bb bb c7 87 |................|
-0BA4F  ff ab 87 ef 87 87 ff ff bb bb fb bf ff bb bf ef |................|
-0BA5F  bf af ff ff b7 bb bb bf ff bb bf ef bf b7 ff ff |................|
-0BA6F  8f c7 c7 83 ff bb 83 ef 83 bb ff ff ff ff ff ff |................|
-0BA7F  FF to 0BA8E
-0BA8F  ff ff ff 0c 0b ff ff ff ff ff ff ff ff ff ff ff |................|
-0BA9F  ff ff ff ff ff ff ff ff ff ff ff ff ff ff 8f c7 |................|
-0BAAF  83 c7 ff bb 83 bb c7 87 bb ff b7 bb ef bb ff 93 |................|
-0BABF  bf 93 bb bb bb ff bb bb ef bb ff ab bf ab bb bb |................|
-0BACF  bb ff bb bb ef bb ff ab 87 ab bb 87 d7 ff bb 83 |................|
-0BADF  ef 83 ff bb bf bb bb af ef ff b7 bb ef bb ff bb |................|
-0BAEF  bf bb bb b7 ef ff 8f bb ef bb ff bb 83 bb c7 bb |................|
-0BAFF  ef ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff |................|
-0BB0F  ff ff ff ff ff ff ff ff ff 0c 0b ff ff ff ff ff |................|
-0BB1F  FF to 0BB2E
-0BB2F  ff ff ff ff ff ff ff 87 c7 c7 cf c7 ff ff ff ff |................|
-0BB3F  ff ff ff bb bb ef ef bb ff ff ff ff ff ff ff bb |................|
-0BB4F  bb ef df bf ff ff ff ff ff ff ff 87 bb ef ff c7 |................|
-0BB5F  ff ff ff ff ff ff ff af bb ef ff fb ff ff ff ff |................|
-0BB6F  ff ff ff b7 bb ef ff bb ff ff ff ff ff ff ff bb |................|
-0BB7F  c7 c7 ff c7 ff ff ff ff ff ff ff ff ff ff ff ff |................|
-0BB8F  ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff 0c |................|
-0BB9F  0b ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff |................|
-0BBAF  ff ff ff ff ff ff ff ff ff ff ff ff ff 87 83 c7 |................|
-0BBBF  bb c7 ff ff ff ff ff ff ff bb bf bb b7 bb ff ff |................|
-0BBCF  ff ff ff ff ff bb bf bb af bf ff ff ff ff ff ff |................|
-0BBDF  ff 87 87 bb 9f c7 ff ff ff ff ff ff ff bf bf 83 |................|
-0BBEF  af fb ff ff ff ff ff ff ff bf bf bb b7 bb ff ff |................|
-0BBFF  ff ff ff ff ff bf 83 bb bb c7 ff ff ff ff ff ff |................|
-0BC0F  FF to 0BC1E
-0BC1F  ff ff ff ff ff 0c 0b ff ff ff ff ff ff ff ff ff |................|
-0BC2F  FF to 0BC3E
-0BC3F  bb bb c7 bf ff c7 8f 83 bb 83 ff ff 9b bb bb bf |................|
-0BC4F  ff ef b7 bf 9b ef ff ff 9b bb bf bf ff ef bb bf |................|
-0BC5F  9b ef ff ff ab bb bf bf ff ef bb 87 ab ef ff ff |................|
-0BC6F  b3 bb bf bf ff ef bb bf b3 ef ff ff b3 bb bb bf |................|
-0BC7F  ff ef b7 bf b3 ef ff ff bb c7 c7 83 ff c7 8f 83 |................|
-0BC8F  bb ef ff ff ff ff ff ff ff ff ff ff ff ff ff ff |................|
-0BC9F  ff ff ff ff ff ff ff ff ff ff ff 0c 0b ff ff ff |................|
-0BCAF  FF to 0BCBE
-0BCBF  ff ff ff ff ff ff ff c7 c7 bf ff c7 bf c7 c7 bb |................|
-0BCCF  ff ff ff bb bb bf fb bb bf bb bb b7 ff ff ff bf |................|
-0BCDF  bb bf f7 bf bf bb bf af ff ff ff bf bb bf ef bf |................|
-0BCEF  bf bb bf 9f ff ff ff bf 83 bf df bf bf bb bf af |................|
-0BCFF  ff ff ff bb bb bf bf bb bf bb bb b7 ff ff ff c7 |................|
-0BD0F  bb 83 ff c7 83 c7 c7 bb ff ff ff ff ff ff ff ff |................|
-0BD1F  FF to 0BD2E
-0BD2F  ff 0c 0b ff ff ff ff ff ff ff ff ff ff ff ff ff |................|
-0BD3F  ff ff ff ff ff ff ff ff ff ff ff ff ff c7 8f c7 |................|
-0BD4F  ff 83 83 c7 83 ff ff ff ff bb b7 bb ff ef bf bb |................|
-0BD5F  ef ff ff ff ff bb bb bf ff ef bf bf ef ff ff ff |................|
-0BD6F  ff bb bb bf ff ef 87 c7 ef ff ff ff ff 83 bb bf |................|
-0BD7F  ff ef bf fb ef ff ff ff ff bb b7 bb ff ef bf bb |................|
-0BD8F  ef ff ff ff ff bb 8f c7 ff ef 83 c7 ef ff ff ff |................|
-0BD9F  FF to 0BDAE
-0BDAF  ff ff ff ff ff ff ff 0c 0b ff ff ff ff ff ff ff |................|
-0BDBF  FF to 0BDCE
-0BDCF  ff ff ff ff 87 83 bb c7 83 83 ff ff ff ff ff ff |................|
-0BDDF  bb bf 93 bb ef bf ff ff ff ff ff ff bb bf ab bb |................|
-0BDEF  ef bf ff ff ff ff ff ff 87 87 ab bb ef 87 ff ff |................|
-0BDFF  ff ff ff ff af bf bb bb ef bf ff ff ff ff ff ff |................|
-0BE0F  b7 bf bb bb ef bf ff ff ff ff ff ff bb 83 bb c7 |................|
-0BE1F  ef 83 ff ff ff ff ff ff ff ff ff ff ff ff ff ff |................|
-0BE2F  ff ff ff ff ff ff ff ff ff ff ff ff ff 0c 0b ff |................|
-0BE3F  FF to 0BE4E
-0BE4F  ff ff ff ff ff ff ff c7 87 83 c7 83 87 bb bb ff |................|
-0BE5F  87 c7 ff bb bb bf bb ef bb bb 93 fb bb bb ff bf |................|
-0BE6F  bb bf bf ef bb bb ab fd bb bf ff c7 87 87 bf ef |................|
-0BE7F  87 bb ab 0e 87 bf ff fb bf bf bf ef af bb bb fd |................|
-0BE8F  bf bf ff bb bf bf bb ef b7 bb bb fb bf bb ff c7 |................|
-0BE9F  bf 83 c7 ef bb c7 bb ff bf c7 ff ff ff ff ff ff |................|
-0BEAF  FF to 0BEBE
-0BEBF  ff ff ff 0c 0b ff ff ff ff ff ff ff ff ff ff ff |................|
-0BECF  ff ff ff ff ff ff ff ff ff ff ff ff ff c7 87 83 |................|
-0BEDF  c7 83 87 bb bb ff bb 83 bb bb bb bf bb ef bb bb |................|
-0BEEF  93 fb 93 bf 93 bf bb bf bf ef bb bb ab fd ab bf |................|
-0BEFF  ab c7 87 87 bf ef 87 bb ab 0e ab 87 ab fb bf bf |................|
-0BF0F  bf ef af bb bb fd bb bf bb bb bf bf bb ef b7 bb |................|
-0BF1F  bb fb bb bf bb c7 bf 83 c7 ef bb c7 bb ff bb 83 |................|
-0BF2F  bb ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff |................|
-0BF3F  ff ff ff ff ff ff ff ff ff 0c 0b ff ff ff ff ff |................|
-0BF4F  FF to 0BF5E
-0BF5F  ff ff ff ff c7 bb c7 bf bb c7 c7 c7 ff bb ff ff |................|
-0BF6F  bb 9b bb bf bb bb ef bb ff 93 ff ff bb 9b bb bf |................|
-0BF7F  bb bf ef bf ff ab ff ff bb ab bb bf d7 c7 ef c7 |................|
-0BF8F  83 ab ff ff 83 b3 83 bf ef fb ef fb ff bb ff ff |................|
-0BF9F  bb b3 bb bf ef bb ef bb ff bb ff ff bb bb bb 83 |................|
-0BFAF  ef c7 c7 c7 ff bb ff ff ff ff ff ff ff ff ff ff |................|
-0BFBF  ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff 0c |................|
-0BFCF  0b ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff |................|
-0BFDF  ff ff ff ff ff ff ff ff ff ff c7 bb 87 bb 83 bb |................|
-0BFEF  ff ff ff 87 c7 ff bb bb bb bb bf bb ff fb ff bb |................|
-0BFFF  bb ff bf bb bb bb bf bb ff fd ff bb bf ff c7 bb |................|
-0C00F  87 bb 87 d7 ff 0e ff 87 bf ff fb bb af bb bf ef |................|
-0C01F  ff fd ff bf bf ff bb bb b7 d7 bf ef ff fb ff bf |................|
-0C02F  bb ff c7 c7 bb ef 83 ef ff ff ff bf c7 ff ff ff |................|
-0C03F  FF to 0C04E
-0C04F  ff ff ff ff ff 0c 0b ff ff ff ff ff ff ff ff ff |................|
-0C05F  ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff c7 |................|
-0C06F  bb 87 bb 83 bb ff ff ff bb 83 bb bb bb bb bb bf |................|
-0C07F  bb ff fb ff 93 bf 93 bf bb bb bb bf bb ff fd ff |................|
-0C08F  ab bf ab c7 bb 87 bb 87 d7 ff 0e ff bb 87 bb fb |................|
-0C09F  bb af bb bf ef ff fd ff bb bf bb bb bb b7 d7 bf |................|
-0C0AF  ef ff fb ff bb bf bb c7 c7 bb ef 83 ef ff ff ff |................|
-0C0BF  bb 83 bb ff ff ff ff ff ff ff ff ff ff ff ff ff |................|
-0C0CF  ff ff ff ff ff ff ff ff ff ff ff 0c 0b ff ff ff |................|
-0C0DF  FF to 0C0EE
-0C0EF  ff ff ff ff ff ff 8f c7 c7 83 ff ff ff bb 83 bb |................|
-0C0FF  ff ff b7 bb bb bf ff fb ff 93 bf 93 ff ff bb bb |................|
-0C10F  bf bf ff fd ff ab bf ab ff ff bb bb c7 87 ff 0e |................|
-0C11F  ff bb 87 bb ff ff bb bb fb bf ff fd ff bb bf bb |................|
-0C12F  ff ff b7 bb bb bf ff fb ff bb bf bb ff ff 8f c7 |................|
-0C13F  c7 83 ff ff ff bb 83 bb ff ff ff ff ff ff ff ff |................|
-0C14F  FF to 0C15E
-0C15F  ff 0c 0b ff ff ff ff ff ff ff ff ff ff ff ff ff |................|
-0C16F  ff ff ff ff ff ff ff ff ff ff ff ff ff 8f c7 c7 |................|
-0C17F  83 ff ff ff 87 c7 ff ff ff b7 bb bb bf ff fb ff |................|
-0C18F  bb bb ff ff ff bb bb bf bf ff fd ff bb bf ff ff |................|
-0C19F  ff bb bb c7 87 ff 0e ff 87 bf ff ff ff bb bb fb |................|
-0C1AF  bf ff fd ff bf bf ff ff ff b7 bb bb bf ff fb ff |................|
-0C1BF  bf bb ff ff ff 8f c7 c7 83 ff ff ff bf c7 ff ff |................|
-0C1CF  FF to 0C1DE
-0C1DF  ff ff ff ff ff ff ff 04 0b 01 ff ff ff 01 00 00 |................|
-0C1EF  01 01 00 00 01 0f 00 00 01 0f 00 00 01 0f 00 00 |................|
-0C1FF  01 0f 00 00 01 0f 00 00 01 01 00 00 01 01 00 00 |................|
-0C20F  01 01 ff ff ff 00 00 01 40 38 45 40 44 55 40 44 |........@8E@DU@D|
-0C21F  55 40 44 55 40 44 55 40 44 55 7c 38 29 00 00 01 |U@DU@DU@DU|8)...|
-0C22F  06 0f ff e0 ff 80 ff 80 ff e0 ff e0 ff e0 ff e0 |................|
-0C23F  ff e0 ff e0 e0 00 e0 f0 e0 f0 e0 00 e0 70 e0 70 |.............p.p|
-0C24F  e0 00 e0 f0 e0 f0 ff 80 ff e0 ff e0 ff 80 ff e0 |................|
-0C25F  ff e0 ff 80 ff 80 ff 80 e0 00 e1 c0 e1 c0 e0 00 |................|
-0C26F  e1 c0 e1 c0 e0 00 e0 e0 e0 e0 ff e0 e0 e0 e0 e0 |................|
-0C27F  ff e0 e0 70 e0 70 ff e0 e0 70 e0 70 0d 0e 03 fc |...p.p...p.p....|
-0C28F  c3 3f 8c 33 30 c7 e0 07 e3 fc ff 03 fc c3 3f cc |.?.30.........?.|
-0C29F  33 30 cf f0 0f f3 fc ff 00 60 c3 30 ce 33 38 cc |30.......`.0.38.|
-0C2AF  30 0c 33 00 c0 00 60 c3 30 ce 33 38 cc 30 0c 33 |0.3...`.0.38.0.3|
-0C2BF  00 c0 00 60 c3 30 cf 33 3c cc 30 0c 33 00 c0 00 |...`.0.3<.0.3...|
-0C2CF  60 c3 30 cf 33 3c cc 00 0c 33 00 c0 00 60 c3 3f |`.0.3<...3...`.?|
-0C2DF  cd b3 36 cc 00 0c 33 f0 fc 00 60 c3 3f 8d b3 36 |..6...3...`.?..6|
-0C2EF  cc f0 0c 33 f0 fc 00 60 c3 31 8c f3 33 cc f0 0c |...3...`.1..3...|
-0C2FF  33 00 c0 00 60 c3 31 cc f3 33 cc 30 0c 33 00 c0 |3...`.1..3.0.3..|
-0C30F  00 60 c3 30 cc 73 31 cc 30 0c 33 00 c0 00 60 c3 |.`.0.s1.0.3...`.|
-0C31F  30 cc 73 31 cc 30 0c 33 00 c0 00 60 ff 30 cc 33 |0.s1.0.3...`.0.3|
-0C32F  30 cf f0 0f f3 00 c0 00 60 7e 30 cc 33 30 c7 e0 |0.......`~0.30..|
-0C33F  07 e3 00 c0 03 08 00 00 00 0f ff f8 0f f8 08 0f |................|
-0C34F  f8 08 0f f8 08 0f f8 08 0f ff f8 00 00 00 03 08 |................|
-0C35F  00 00 00 0f ff f8 08 7f 08 08 7f 08 08 7f 08 08 |................|
-0C36F  7f 08 0f ff f8 00 00 00 03 08 00 00 00 0f ff f8 |................|
-0C37F  08 0f f8 08 0f f8 08 0f f8 08 0f f8 0f ff f8 00 |................|
-0C38F  00 00 03 08 00 00 00 00 00 00 00 00 00 00 00 00 |................|
-0C39F  00 00 00 00 00 00 00 00 00 00 00 00             |............|
+
+tab_magic:   LUCINKAX206
+0B07F  4c 55 43 49 4e 4b 41 58 32 30 36                |LUCINKAX206|
+
+tab_digits:   16 x 16 dot digits, 34 bytes each
+0B08A  02 10 1f 80 7f e0 7f e0 f0 f0 e0 70 e0 70 e0 70 |...........p.p.p|
+0B09A  e0 70 e0 70 e0 70 e0 70 e0 70 f0 f0 7f e0 7f e0 |.p.p.p.p.p......|
+0B0AA  1f 80 02 10 01 80 03 80 03 80 07 80 0f 80 3f 80 |..............?.|
+0B0BA  3f 80 03 80 03 80 03 80 03 80 03 80 03 80 03 80 |?...............|
+0B0CA  03 80 03 80 02 10 1f 80 7f e0 7f e0 f0 f0 e0 70 |...............p|
+0B0DA  e0 70 00 f0 03 e0 0f e0 3f 80 7e 00 78 00 f0 00 |.p......?.~.x...|
+0B0EA  ff f0 ff f0 ff f0 02 10 1f 80 7f e0 7f e0 f0 f0 |................|
+0B0FA  e0 70 00 e0 03 e0 03 c0 03 e0 00 e0 00 70 e0 70 |.p...........p.p|
+0B10A  f0 f0 7f e0 7f e0 1f 80 02 10 00 e0 01 e0 03 e0 |................|
+0B11A  07 e0 0f e0 1e e0 3c e0 78 e0 f0 e0 ff f0 ff f0 |......<.x.......|
+0B12A  ff f0 00 e0 00 e0 00 e0 00 e0 02 10 ff e0 ff e0 |................|
+0B13A  ff e0 e0 00 e0 00 ef 80 ff e0 ff e0 f0 f0 00 70 |...............p|
+0B14A  00 70 e0 70 f0 f0 7f e0 7f e0 1f 80 02 10 1f 80 |.p.p............|
+0B15A  7f e0 7f e0 f0 f0 e0 70 e0 00 ef 80 ff e0 ff e0 |.......p........|
+0B16A  f0 f0 e0 70 e0 70 f0 f0 7f e0 7f e0 1f 80 02 10 |...p.p..........|
+0B17A  ff f0 ff f0 ff f0 01 e0 03 c0 07 80 0f 00 0e 00 |................|
+0B18A  1e 00 1c 00 3c 00 38 00 38 00 78 00 70 00 70 00 |....<.8.8.x.p.p.|
+0B19A  02 10 1f 80 7f e0 7f e0 f0 f0 e0 70 70 e0 7f e0 |...........pp...|
+0B1AA  3f c0 7f e0 70 e0 e0 70 e0 70 f0 f0 7f e0 7f e0 |?...p..p.p......|
+0B1BA  1f 80 02 10 1f 80 7f e0 7f e0 f0 f0 e0 70 e0 70 |.............p.p|
+0B1CA  f0 f0 7f f0 7f f0 1f 70 00 70 e0 70 f0 f0 7f e0 |.......p.p.p....|
+0B1DA  7f e0 1f 80 02 10 00 00 00 00 00 00 00 00 00 00 |................|
+0B1EA  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 |................|
+0B1FA  00 00 00 00 00 00 02 10 00 00 00 00 00 00 00 00 |................|
+0B20A  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 |................|
+0B21A  00 00 07 00 07 00 07 00 01 10 00 40 60 70 38 1c |...........@`p8.|
+0B22A  0e 06 06 0e 1c 38 70 60 40 00 0e 0e ff 18 63 f0 |.....8p`@.....c.|
+0B23A  60 03 c1 f8 0f 06 18 c6 18 c3 ff 18 63 f8 60 07 |`...........c.`.|
+0B24A  e1 fc 1f 86 18 c6 18 c3 c0 18 63 0c 60 0c 31 86 |..........c.`.1.|
+0B25A  30 c7 18 c6 18 e7 c0 0c c3 0c 60 0c 31 86 30 c7 |0.........`.1.0.|
+0B26A  18 c6 18 e7 c0 0f c3 0c 60 0c 31 86 30 c7 98 c6 |........`.1.0...|
+0B27A  18 ff c0 07 83 0c 60 0c 31 86 30 c7 98 c6 18 db |......`.1.0.....|
+0B28A  fc 03 03 f8 60 0c 31 fc 3f c6 d8 c6 18 c3 fc 03 |....`.1.?.......|
+0B29A  03 f0 60 0c 31 f8 3f c6 d8 c6 18 c3 c0 07 83 00 |..`.1.?.........|
+0B2AA  60 0c 31 98 30 c6 78 c6 18 c3 c0 0f c3 00 60 0c |`.1.0.x.......`.|
+0B2BA  31 8c 30 c6 78 c6 18 c3 c0 0c c3 00 60 0c 31 8c |1.0.x.......`.1.|
+0B2CA  30 c6 38 c6 18 c3 c0 18 63 00 60 0c 31 86 30 c6 |0.8.....c.`.1.0.|
+0B2DA  38 c6 18 c3 ff 18 63 00 7f 87 e1 86 30 c6 18 c3 |8.....c.....0...|
+0B2EA  f0 c3 ff 18 63 00 7f 83 c1 86 30 c6 18 c1 e0 c3 |....c.....0.....|
+0B2FA  0a 14 1f 83 fe 00 00 03 83 f0 0f c0 3f c3 ff 00 |............?...|
+0B30A  00 07 87 f8 1f e0 7f e3 ff 80 00 0f 8f fc 3f f0 |..............?.|
+0B31A  f0 f3 83 c0 00 1f 9e 1e 78 78 e0 73 81 c0 00 3f |........xx.s...?|
+0B32A  9c 0e 70 38 e0 73 81 c0 00 7b 9c 0e 70 38 e0 03 |..p8.s...{..p8..|
+0B33A  81 c0 00 f3 80 0e 70 78 e0 03 83 c0 00 e3 80 1e |......px........|
+0B34A  70 f8 e0 03 ff 80 00 03 80 3c 71 f8 e0 03 ff 0f |p........<q.....|
+0B35A  fc 03 80 78 73 b8 e0 03 fe 0f fc 03 80 78 77 38 |...xs........xw8|
+0B36A  e3 f3 9c 0f fc 03 80 3c 7e 38 e3 f3 8e 00 00 03 |.......<~8......|
+0B37A  80 1e 7c 38 e3 f3 8e 00 00 03 80 0e 78 38 e0 f3 |..|8........x8..|
+0B38A  87 00 00 03 9c 0e 70 38 e0 f3 87 00 00 03 9c 0e |......p8........|
+0B39A  70 38 f0 f3 83 80 00 03 9e 1e 78 78 7f e3 83 80 |p8........xx....|
+0B3AA  00 03 8f fc 3f f0 3f c3 81 c0 00 03 87 f8 1f e0 |....?.?.........|
+0B3BA  1f 83 81 c0 00 03 83 f0 0f c0 0c 0b ff ff ff ff |................|
+0B3CA  FF to 0B3D9
+0B3DA  ff ff ff ff ff ff c7 bb c7 bf bb c7 c7 c7 ff ff |................|
+0B3EA  ff ff bb 9b bb bf bb bb ef bb ff ff ff ff bb 9b |................|
+0B3FA  bb bf bb bf ef bf ff ff ff ff bb ab bb bf d7 c7 |................|
+0B40A  ef c7 ff ff ff ff 83 b3 83 bf ef fb ef fb ff ff |................|
+0B41A  ff ff bb b3 bb bf ef bb ef bb ff ff ff ff bb bb |................|
+0B42A  bb 83 ef c7 c7 c7 ff ff ff ff ff ff ff ff ff ff |................|
+0B43A  FF to 0B449
+0B44A  0c 0b ff ff ff ff ff ff ff ff ff ff ff ff ff ff |................|
+0B45A  ff ff ff ff ff ff ff ff ff ff ff bb c7 c7 bb ff |................|
+0B46A  bb 83 bb bb ff ff ff 93 bb ef 9b ff 93 bf 9b bb |................|
+0B47A  ff ff ff ab bb ef 9b ff ab bf 9b bb ff ff ff ab |................|
+0B48A  bb ef ab ff ab 87 ab bb ff ff ff bb 83 ef b3 ff |................|
+0B49A  bb bf b3 bb ff ff ff bb bb ef b3 ff bb bf b3 bb |................|
+0B4AA  ff ff ff bb bb c7 bb ff bb 83 bb c7 ff ff ff ff |................|
+0B4BA  FF to 0B4C9
+0B4CA  ff ff ff ff ff ff 0c 0b ff ff ff ff ff ff ff ff |................|
+0B4DA  FF to 0B4E9
+0B4EA  ff c7 bb c7 bf bb c7 c7 c7 ff ef ff ff bb 9b bb |................|
+0B4FA  bf bb bb ef bb ff cf ff ff bb 9b bb bf bb bf ef |................|
+0B50A  bf ff ef ff ff bb ab bb bf d7 c7 ef c7 83 ef ff |................|
+0B51A  ff 83 b3 83 bf ef fb ef fb ff ef ff ff bb b3 bb |................|
+0B52A  bf ef bb ef bb ff ef ff ff bb bb bb 83 ef c7 c7 |................|
+0B53A  c7 ff c7 ff ff ff ff ff ff ff ff ff ff ff ff ff |................|
+0B54A  ff ff ff ff ff ff ff ff ff ff ff ff 0c 0b ff ff |................|
+0B55A  FF to 0B569
+0B56A  ff ff ff ff ff ff ff bb c7 c7 bb 83 83 bb c7 bb |................|
+0B57A  c7 83 ff 93 bb ef 9b ef bf 9b bb 9b bb bf ff ab |................|
+0B58A  bb ef 9b ef bf 9b bb 9b bf bf ff ab bb ef ab ef |................|
+0B59A  87 ab bb ab bf 87 ff bb 83 ef b3 ef bf b3 83 b3 |................|
+0B5AA  bf bf ff bb bb ef b3 ef bf b3 bb b3 bb bf ff bb |................|
+0B5BA  bb c7 bb ef 83 bb bb bb c7 83 ff ff ff ff ff ff |................|
+0B5CA  FF to 0B5D9
+0B5DA  ff ff 0c 0b ff ff ff ff ff ff ff ff ff ff ff ff |................|
+0B5EA  ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff c7 |................|
+0B5FA  83 83 ff bb 87 ff ff ff ff ff ff bb bf ef ff bb |................|
+0B60A  bb ff ff ff ff ff ff bf bf ef ff bb bb ff ff ff |................|
+0B61A  ff ff ff c7 87 ef ff bb 87 ff ff ff ff ff ff fb |................|
+0B62A  bf ef ff bb bf ff ff ff ff ff ff bb bf ef ff bb |................|
+0B63A  bf ff ff ff ff ff ff c7 83 ef ff c7 bf ff ff ff |................|
+0B64A  FF to 0B659
+0B65A  ff ff ff ff ff ff ff ff 0c 0b ff ff ff ff ff ff |................|
+0B66A  FF to 0B679
+0B67A  ff ff ff ff c7 83 83 ff bb 87 ff ef ff ff ff ff |................|
+0B68A  bb bf ef ff bb bb ff cf ff ff ff ff bf bf ef ff |................|
+0B69A  bb bb ff ef ff ff ff ff c7 87 ef ff bb 87 ff ef |................|
+0B6AA  ff ff ff ff fb bf ef ff bb bf ff ef ff ff ff ff |................|
+0B6BA  bb bf ef ff bb bf ff ef ff ff ff ff c7 83 ef ff |................|
+0B6CA  c7 bf ff c7 ff ff ff ff ff ff ff ff ff ff ff ff |................|
+0B6DA  ff ff ff ff ff ff ff ff ff ff ff ff ff ff 0c 0b |................|
+0B6EA  FF to 0B6F9
+0B6FA  ff ff ff ff ff ff ff ff ff ff c7 83 83 ff bb 87 |................|
+0B70A  ff c7 ff ff ff ff bb bf ef ff bb bb ff bb ff ff |................|
+0B71A  ff ff bf bf ef ff bb bb ff fb ff ff ff ff c7 87 |................|
+0B72A  ef ff bb 87 ff f7 ff ff ff ff fb bf ef ff bb bf |................|
+0B73A  ff ef ff ff ff ff bb bf ef ff bb bf ff df ff ff |................|
+0B74A  ff ff c7 83 ef ff c7 bf ff 83 ff ff ff ff ff ff |................|
+0B75A  FF to 0B769
+0B76A  ff ff ff ff 0c 0b ff ff ff ff ff ff ff ff ff ff |................|
+0B77A  FF to 0B789
+0B78A  c7 83 83 ff bb 87 ff 83 ff ff ff ff bb bf ef ff |................|
+0B79A  bb bb ff f7 ff ff ff ff bf bf ef ff bb bb ff ef |................|
+0B7AA  ff ff ff ff c7 87 ef ff bb 87 ff f7 ff ff ff ff |................|
+0B7BA  fb bf ef ff bb bf ff fb ff ff ff ff bb bf ef ff |................|
+0B7CA  bb bf ff bb ff ff ff ff c7 83 ef ff c7 bf ff c7 |................|
+0B7DA  FF to 0B7E9
+0B7EA  ff ff ff ff ff ff ff ff ff ff 0c 0b ff ff ff ff |................|
+0B7FA  FF to 0B809
+0B80A  ff ff ff ff ff ff c7 83 83 ff bb 87 ff f7 ff ff |................|
+0B81A  ff ff bb bf ef ff bb bb ff e7 ff ff ff ff bf bf |................|
+0B82A  ef ff bb bb ff d7 ff ff ff ff c7 87 ef ff bb 87 |................|
+0B83A  ff b7 ff ff ff ff fb bf ef ff bb bf ff 83 ff ff |................|
+0B84A  ff ff bb bf ef ff bb bf ff f7 ff ff ff ff c7 83 |................|
+0B85A  ef ff c7 bf ff f7 ff ff ff ff ff ff ff ff ff ff |................|
+0B86A  FF to 0B879
+0B87A  0c 0b ff ff ff ff ff ff ff ff ff ff ff ff ff ff |................|
+0B88A  ff ff ff ff ff ff ff ff ff ff ff ff c7 83 83 ff |................|
+0B89A  bb 87 ff 07 ff ff ff ff bb bf ef ff bb bb ff 7f |................|
+0B8AA  ff ff ff ff bf bf ef ff bb bb ff 0f ff ff ff ff |................|
+0B8BA  c7 87 ef ff bb 87 ff f7 ff ff ff ff fb bf ef ff |................|
+0B8CA  bb bf ff f7 ff ff ff ff bb bf ef ff bb bf ff 77 |...............w|
+0B8DA  ff ff ff ff c7 83 ef ff c7 bf ff 8f ff ff ff ff |................|
+0B8EA  FF to 0B8F9
+0B8FA  ff ff ff ff ff ff 0c 0b ff ff ff ff ff ff ff ff |................|
+0B90A  FF to 0B919
+0B91A  ff ff ff c7 bb 87 bb 83 bb ff ff ff ff ff ff bb |................|
+0B92A  bb bb bb bf bb ff ff ff ff ff ff bf bb bb bb bf |................|
+0B93A  bb ff ff ff ff ff ff c7 bb 87 bb 87 d7 ff ff ff |................|
+0B94A  ff ff ff fb bb af bb bf ef ff ff ff ff ff ff bb |................|
+0B95A  bb b7 d7 bf ef ff ff ff ff ff ff c7 c7 bb ef 83 |................|
+0B96A  ef ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff |................|
+0B97A  ff ff ff ff ff ff ff ff ff ff ff ff 0c 0b ff ff |................|
+0B98A  FF to 0B999
+0B99A  ff ff ff ff ff ff ff ff ff ff c7 83 c7 87 ff ff |................|
+0B9AA  ff ff ff ff ff ff bb ef bb bb ff ff ff ff ff ff |................|
+0B9BA  ff ff bf ef bb bb ff ff ff ff ff ff ff ff c7 ef |................|
+0B9CA  bb 87 ff ff ff ff ff ff ff ff fb ef 83 bb ff ff |................|
+0B9DA  ff ff ff ff ff ff bb ef bb bb ff ff ff ff ff ff |................|
+0B9EA  ff ff c7 ef bb 87 ff ff ff ff ff ff ff ff ff ff |................|
+0B9FA  FF to 0BA09
+0BA0A  ff ff 0c 0b ff ff ff ff ff ff ff ff ff ff ff ff |................|
+0BA1A  ff ff ff ff ff ff ff ff ff ff ff ff ff 8f c7 c7 |................|
+0BA2A  83 ff bb 83 83 83 87 ff ff b7 bb bb bf ff 93 bf |................|
+0BA3A  ef bf bb ff ff bb bb bf bf ff ab bf ef bf bb ff |................|
+0BA4A  ff bb bb c7 87 ff ab 87 ef 87 87 ff ff bb bb fb |................|
+0BA5A  bf ff bb bf ef bf af ff ff b7 bb bb bf ff bb bf |................|
+0BA6A  ef bf b7 ff ff 8f c7 c7 83 ff bb 83 ef 83 bb ff |................|
+0BA7A  FF to 0BA89
+0BA8A  ff ff ff ff ff ff ff ff 0c 0b ff ff ff ff ff ff |................|
+0BA9A  FF to 0BAA9
+0BAAA  ff ff ff 8f c7 83 c7 ff bb 83 bb c7 87 bb ff b7 |................|
+0BABA  bb ef bb ff 93 bf 93 bb bb bb ff bb bb ef bb ff |................|
+0BACA  ab bf ab bb bb bb ff bb bb ef bb ff ab 87 ab bb |................|
+0BADA  87 d7 ff bb 83 ef 83 ff bb bf bb bb af ef ff b7 |................|
+0BAEA  bb ef bb ff bb bf bb bb b7 ef ff 8f bb ef bb ff |................|
+0BAFA  bb 83 bb c7 bb ef ff ff ff ff ff ff ff ff ff ff |................|
+0BB0A  ff ff ff ff ff ff ff ff ff ff ff ff ff ff 0c 0b |................|
+0BB1A  FF to 0BB29
+0BB2A  ff ff ff ff ff ff ff ff ff ff ff ff 87 c7 c7 cf |................|
+0BB3A  c7 ff ff ff ff ff ff ff bb bb ef ef bb ff ff ff |................|
+0BB4A  ff ff ff ff bb bb ef df bf ff ff ff ff ff ff ff |................|
+0BB5A  87 bb ef ff c7 ff ff ff ff ff ff ff af bb ef ff |................|
+0BB6A  fb ff ff ff ff ff ff ff b7 bb ef ff bb ff ff ff |................|
+0BB7A  ff ff ff ff bb c7 c7 ff c7 ff ff ff ff ff ff ff |................|
+0BB8A  FF to 0BB99
+0BB9A  ff ff ff ff 0c 0b ff ff ff ff ff ff ff ff ff ff |................|
+0BBAA  FF to 0BBB9
+0BBBA  ff ff 87 83 c7 bb c7 ff ff ff ff ff ff ff bb bf |................|
+0BBCA  bb b7 bb ff ff ff ff ff ff ff bb bf bb af bf ff |................|
+0BBDA  ff ff ff ff ff ff 87 87 bb 9f c7 ff ff ff ff ff |................|
+0BBEA  ff ff bf bf 83 af fb ff ff ff ff ff ff ff bf bf |................|
+0BBFA  bb b7 bb ff ff ff ff ff ff ff bf 83 bb bb c7 ff |................|
+0BC0A  FF to 0BC19
+0BC1A  ff ff ff ff ff ff ff ff ff ff 0c 0b ff ff ff ff |................|
+0BC2A  FF to 0BC39
+0BC3A  ff ff ff ff ff bb bb c7 bf ff c7 8f 83 bb 83 ff |................|
+0BC4A  ff 9b bb bb bf ff ef b7 bf 9b ef ff ff 9b bb bf |................|
+0BC5A  bf ff ef bb bf 9b ef ff ff ab bb bf bf ff ef bb |................|
+0BC6A  87 ab ef ff ff b3 bb bf bf ff ef bb bf b3 ef ff |................|
+0BC7A  ff b3 bb bb bf ff ef b7 bf b3 ef ff ff bb c7 c7 |................|
+0BC8A  83 ff c7 8f 83 bb ef ff ff ff ff ff ff ff ff ff |................|
+0BC9A  FF to 0BCA9
+0BCAA  0c 0b ff ff ff ff ff ff ff ff ff ff ff ff ff ff |................|
+0BCBA  ff ff ff ff ff ff ff ff ff ff ff ff c7 c7 bf ff |................|
+0BCCA  c7 bf c7 c7 bb ff ff ff bb bb bf fb bb bf bb bb |................|
+0BCDA  b7 ff ff ff bf bb bf f7 bf bf bb bf af ff ff ff |................|
+0BCEA  bf bb bf ef bf bf bb bf 9f ff ff ff bf 83 bf df |................|
+0BCFA  bf bf bb bf af ff ff ff bb bb bf bf bb bf bb bb |................|
+0BD0A  b7 ff ff ff c7 bb 83 ff c7 83 c7 c7 bb ff ff ff |................|
+0BD1A  FF to 0BD29
+0BD2A  ff ff ff ff ff ff 0c 0b ff ff ff ff ff ff ff ff |................|
+0BD3A  FF to 0BD49
+0BD4A  ff ff c7 8f c7 ff 83 83 c7 83 ff ff ff ff bb b7 |................|
+0BD5A  bb ff ef bf bb ef ff ff ff ff bb bb bf ff ef bf |................|
+0BD6A  bf ef ff ff ff ff bb bb bf ff ef 87 c7 ef ff ff |................|
+0BD7A  ff ff 83 bb bf ff ef bf fb ef ff ff ff ff bb b7 |................|
+0BD8A  bb ff ef bf bb ef ff ff ff ff bb 8f c7 ff ef 83 |................|
+0BD9A  c7 ef ff ff ff ff ff ff ff ff ff ff ff ff ff ff |................|
+0BDAA  ff ff ff ff ff ff ff ff ff ff ff ff 0c 0b ff ff |................|
+0BDBA  FF to 0BDC9
+0BDCA  ff ff ff ff ff ff ff ff ff 87 83 bb c7 83 83 ff |................|
+0BDDA  ff ff ff ff ff bb bf 93 bb ef bf ff ff ff ff ff |................|
+0BDEA  ff bb bf ab bb ef bf ff ff ff ff ff ff 87 87 ab |................|
+0BDFA  bb ef 87 ff ff ff ff ff ff af bf bb bb ef bf ff |................|
+0BE0A  ff ff ff ff ff b7 bf bb bb ef bf ff ff ff ff ff |................|
+0BE1A  ff bb 83 bb c7 ef 83 ff ff ff ff ff ff ff ff ff |................|
+0BE2A  FF to 0BE39
+0BE3A  ff ff 0c 0b ff ff ff ff ff ff ff ff ff ff ff ff |................|
+0BE4A  ff ff ff ff ff ff ff ff ff ff ff ff c7 87 83 c7 |................|
+0BE5A  83 87 bb bb ff 87 c7 ff bb bb bf bb ef bb bb 93 |................|
+0BE6A  fb bb bb ff bf bb bf bf ef bb bb ab fd bb bf ff |................|
+0BE7A  c7 87 87 bf ef 87 bb ab 0e 87 bf ff fb bf bf bf |................|
+0BE8A  ef af bb bb fd bf bf ff bb bf bf bb ef b7 bb bb |................|
+0BE9A  fb bf bb ff c7 bf 83 c7 ef bb c7 bb ff bf c7 ff |................|
+0BEAA  FF to 0BEB9
+0BEBA  ff ff ff ff ff ff ff ff 0c 0b ff ff ff ff ff ff |................|
+0BECA  FF to 0BED9
+0BEDA  ff ff c7 87 83 c7 83 87 bb bb ff bb 83 bb bb bb |................|
+0BEEA  bf bb ef bb bb 93 fb 93 bf 93 bf bb bf bf ef bb |................|
+0BEFA  bb ab fd ab bf ab c7 87 87 bf ef 87 bb ab 0e ab |................|
+0BF0A  87 ab fb bf bf bf ef af bb bb fd bb bf bb bb bf |................|
+0BF1A  bf bb ef b7 bb bb fb bb bf bb c7 bf 83 c7 ef bb |................|
+0BF2A  c7 bb ff bb 83 bb ff ff ff ff ff ff ff ff ff ff |................|
+0BF3A  ff ff ff ff ff ff ff ff ff ff ff ff ff ff 0c 0b |................|
+0BF4A  FF to 0BF59
+0BF5A  ff ff ff ff ff ff ff ff ff c7 bb c7 bf bb c7 c7 |................|
+0BF6A  c7 ff bb ff ff bb 9b bb bf bb bb ef bb ff 93 ff |................|
+0BF7A  ff bb 9b bb bf bb bf ef bf ff ab ff ff bb ab bb |................|
+0BF8A  bf d7 c7 ef c7 83 ab ff ff 83 b3 83 bf ef fb ef |................|
+0BF9A  fb ff bb ff ff bb b3 bb bf ef bb ef bb ff bb ff |................|
+0BFAA  ff bb bb bb 83 ef c7 c7 c7 ff bb ff ff ff ff ff |................|
+0BFBA  FF to 0BFC9
+0BFCA  ff ff ff ff 0c 0b ff ff ff ff ff ff ff ff ff ff |................|
+0BFDA  ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff c7 |................|
+0BFEA  bb 87 bb 83 bb ff ff ff 87 c7 ff bb bb bb bb bf |................|
+0BFFA  bb ff fb ff bb bb ff bf bb bb bb bf bb ff fd ff |................|
+0C00A  bb bf ff c7 bb 87 bb 87 d7 ff 0e ff 87 bf ff fb |................|
+0C01A  bb af bb bf ef ff fd ff bf bf ff bb bb b7 d7 bf |................|
+0C02A  ef ff fb ff bf bb ff c7 c7 bb ef 83 ef ff ff ff |................|
+0C03A  bf c7 ff ff ff ff ff ff ff ff ff ff ff ff ff ff |................|
+0C04A  ff ff ff ff ff ff ff ff ff ff 0c 0b ff ff ff ff |................|
+0C05A  FF to 0C069
+0C06A  ff ff ff ff c7 bb 87 bb 83 bb ff ff ff bb 83 bb |................|
+0C07A  bb bb bb bb bf bb ff fb ff 93 bf 93 bf bb bb bb |................|
+0C08A  bf bb ff fd ff ab bf ab c7 bb 87 bb 87 d7 ff 0e |................|
+0C09A  ff bb 87 bb fb bb af bb bf ef ff fd ff bb bf bb |................|
+0C0AA  bb bb b7 d7 bf ef ff fb ff bb bf bb c7 c7 bb ef |................|
+0C0BA  83 ef ff ff ff bb 83 bb ff ff ff ff ff ff ff ff |................|
+0C0CA  FF to 0C0D9
+0C0DA  0c 0b ff ff ff ff ff ff ff ff ff ff ff ff ff ff |................|
+0C0EA  ff ff ff ff ff ff ff ff ff ff ff 8f c7 c7 83 ff |................|
+0C0FA  ff ff bb 83 bb ff ff b7 bb bb bf ff fb ff 93 bf |................|
+0C10A  93 ff ff bb bb bf bf ff fd ff ab bf ab ff ff bb |................|
+0C11A  bb c7 87 ff 0e ff bb 87 bb ff ff bb bb fb bf ff |................|
+0C12A  fd ff bb bf bb ff ff b7 bb bb bf ff fb ff bb bf |................|
+0C13A  bb ff ff 8f c7 c7 83 ff ff ff bb 83 bb ff ff ff |................|
+0C14A  FF to 0C159
+0C15A  ff ff ff ff ff ff 0c 0b ff ff ff ff ff ff ff ff |................|
+0C16A  FF to 0C179
+0C17A  ff ff 8f c7 c7 83 ff ff ff 87 c7 ff ff ff b7 bb |................|
+0C18A  bb bf ff fb ff bb bb ff ff ff bb bb bf bf ff fd |................|
+0C19A  ff bb bf ff ff ff bb bb c7 87 ff 0e ff 87 bf ff |................|
+0C1AA  ff ff bb bb fb bf ff fd ff bf bf ff ff ff b7 bb |................|
+0C1BA  bb bf ff fb ff bf bb ff ff ff 8f c7 c7 83 ff ff |................|
+0C1CA  ff bf c7 ff ff ff ff ff ff ff ff ff ff ff ff ff |................|
+0C1DA  ff ff ff ff ff ff ff ff ff ff ff ff 04 0b 01 ff |................|
+0C1EA  ff ff 01 00 00 01 01 00 00 01 0f 00 00 01 0f 00 |................|
+0C1FA  00 01 0f 00 00 01 0f 00 00 01 0f 00 00 01 01 00 |................|
+0C20A  00 01 01 00 00 01 01 ff ff ff 00 00 01 40 38 45 |.............@8E|
+0C21A  40 44 55 40 44 55 40 44 55 40 44 55 40 44 55 7c |@DU@DU@DU@DU@DU||
+0C22A  38 29 00 00 01 06 0f ff e0 ff 80 ff 80 ff e0 ff |8)..............|
+0C23A  e0 ff e0 ff e0 ff e0 ff e0 e0 00 e0 f0 e0 f0 e0 |................|
+0C24A  00 e0 70 e0 70 e0 00 e0 f0 e0 f0 ff 80 ff e0 ff |..p.p...........|
+0C25A  e0 ff 80 ff e0 ff e0 ff 80 ff 80 ff 80 e0 00 e1 |................|
+0C26A  c0 e1 c0 e0 00 e1 c0 e1 c0 e0 00 e0 e0 e0 e0 ff |................|
+0C27A  e0 e0 e0 e0 e0 ff e0 e0 70 e0 70 ff e0 e0 70 e0 |........p.p...p.|
+0C28A  70 0d 0e 03 fc c3 3f 8c 33 30 c7 e0 07 e3 fc ff |p.....?.30......|
+0C29A  03 fc c3 3f cc 33 30 cf f0 0f f3 fc ff 00 60 c3 |...?.30.......`.|
+0C2AA  30 ce 33 38 cc 30 0c 33 00 c0 00 60 c3 30 ce 33 |0.38.0.3...`.0.3|
+0C2BA  38 cc 30 0c 33 00 c0 00 60 c3 30 cf 33 3c cc 30 |8.0.3...`.0.3<.0|
+0C2CA  0c 33 00 c0 00 60 c3 30 cf 33 3c cc 00 0c 33 00 |.3...`.0.3<...3.|
+0C2DA  c0 00 60 c3 3f cd b3 36 cc 00 0c 33 f0 fc 00 60 |..`.?..6...3...`|
+0C2EA  c3 3f 8d b3 36 cc f0 0c 33 f0 fc 00 60 c3 31 8c |.?..6...3...`.1.|
+0C2FA  f3 33 cc f0 0c 33 00 c0 00 60 c3 31 cc f3 33 cc |.3...3...`.1..3.|
+0C30A  30 0c 33 00 c0 00 60 c3 30 cc 73 31 cc 30 0c 33 |0.3...`.0.s1.0.3|
+0C31A  00 c0 00 60 c3 30 cc 73 31 cc 30 0c 33 00 c0 00 |...`.0.s1.0.3...|
+0C32A  60 ff 30 cc 33 30 cf f0 0f f3 00 c0 00 60 7e 30 |`.0.30.......`~0|
+0C33A  cc 33 30 c7 e0 07 e3 00 c0 03 08 00 00 00 0f ff |.30.............|
+0C34A  f8 0f f8 08 0f f8 08 0f f8 08 0f f8 08 0f ff f8 |................|
+0C35A  00 00 00 03 08 00 00 00 0f ff f8 08 7f 08 08 7f |................|
+0C36A  08 08 7f 08 08 7f 08 0f ff f8 00 00 00 03 08 00 |................|
+0C37A  00 00 0f ff f8 08 0f f8 08 0f f8 08 0f f8 08 0f |................|
+0C38A  f8 0f ff f8 00 00 00 03 08 00 00 00 00 00 00 00 |................|
+0C39A  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 |................|
+0C3AA  00                                              |.|
 
 ; ---- gfx_show ----  copy the graphics buffer 14CC to the display
 ; called from 0143 0378 03DF 0462 058B 05F8 0A4A 0A8E 0C8D 0D33 11B5 15F7 and 28 more
@@ -24932,7 +24937,7 @@ gfx_show:
 0C3C1  7442      MOV    A, #42h
 0C3C3  f3        MOVX   @R1, A
 0C3C4  d2af      SETB   EA
-0C3C6  9014cc    MOV    DPTR, #14CCh
+0C3C6  9014cc    MOV    DPTR, #gfx_buf
 0C3C9  7a08      MOV    R2, #08h
 0C3CB  7900      MOV    R1, #00h
 LC3CD:
@@ -25058,7 +25063,7 @@ LC45A:
 0C463  a3        INC    DPTR
 0C464  7a0e      MOV    R2, #0Eh
 0C466  d9ee      DJNZ   R1, LC456
-0C468  901f3a    MOV    DPTR, #1F3Ah
+0C468  901f3a    MOV    DPTR, #grid_shift
 0C46B  e0        MOVX   A, @DPTR
 0C46C  04        INC    A
 0C46D  b40902    CJNE   A, #09h, LC472
@@ -25165,7 +25170,7 @@ spectrum_fold:
 0C4FF  7900      MOV    R1, #00h
 0C501  7a00      MOV    R2, #00h
 0C503  758601    MOV    DPS, #01h
-0C506  90247f    MOV    DPTR, #247Fh
+0C506  90247f    MOV    DPTR, #view_buf  ; word[128], the spectrum as drawn
 0C509  758600    MOV    DPS, #00h
 0C50C  7880      MOV    R0, #80h
 0C50E  ef        MOV    A, R7
@@ -25178,7 +25183,7 @@ spectrum_fold:
 0C518  6044      JZ     LC55E
 0C51A  02c51d    LJMP   LC51D
 LC51D:
-0C51D  900005    MOV    DPTR, #0005h
+0C51D  900005    MOV    DPTR, #spectrum  ; word[256]
 LC520:
 0C520  e0        MOVX   A, @DPTR
 0C521  a3        INC    DPTR
@@ -25222,7 +25227,7 @@ LC54D:
 0C54D  d8d1      DJNZ   R0, LC520
 0C54F  02c589    LJMP   LC589
 LC552:
-0C552  900005    MOV    DPTR, #0005h
+0C552  900005    MOV    DPTR, #spectrum  ; word[256]
 0C555  02c564    LJMP   LC564
 LC558:
 0C558  900085    MOV    DPTR, #0085h
@@ -25258,7 +25263,7 @@ LC566:
 LC587:
 0C587  d8dd      DJNZ   R0, LC566
 LC589:
-0C589  30211c    JNB    24.1, LC5A8
+0C589  30211c    JNB    auto_scale, LC5A8
 0C58C  7b00      MOV    R3, #00h
 LC58E:
 0C58E  e9        MOV    A, R1
@@ -25289,18 +25294,18 @@ LC5A8:
 ; ---- end_time ----
 ; called from 1BEB
 end_time:
-0C5A9  90fe08    MOV    DPTR, #FE08h
+0C5A9  90fe08    MOV    DPTR, #p_repeat_min
 0C5AC  e0        MOVX   A, @DPTR
 0C5AD  a3        INC    DPTR
 0C5AE  fe        MOV    R6, A
 0C5AF  0e        INC    R6
 0C5B0  e0        MOVX   A, @DPTR
 0C5B1  ff        MOV    R7, A
-0C5B2  90210c    MOV    DPTR, #210Ch
+0C5B2  90210c    MOV    DPTR, #t_sec
 0C5B5  e0        MOVX   A, @DPTR
-0C5B6  9014bf    MOV    DPTR, #14BFh
+0C5B6  9014bf    MOV    DPTR, #next_sec
 0C5B9  f0        MOVX   @DPTR, A
-0C5BA  90210d    MOV    DPTR, #210Dh
+0C5BA  90210d    MOV    DPTR, #t_min
 0C5BD  e0        MOVX   A, @DPTR
 0C5BE  fd        MOV    R5, A
 0C5BF  a3        INC    DPTR
@@ -25346,10 +25351,10 @@ LC5EA:
 0C5FC  c4        SWAP   A
 0C5FD  25f0      ADD    A, B
 0C5FF  fc        MOV    R4, A
-0C600  901cd2    MOV    DPTR, #1CD2h
+0C600  901cd2    MOV    DPTR, #next_min
 0C603  ed        MOV    A, R5
 0C604  f0        MOVX   @DPTR, A
-0C605  9014cb    MOV    DPTR, #14CBh
+0C605  9014cb    MOV    DPTR, #next_hour
 0C608  ec        MOV    A, R4
 0C609  f0        MOVX   @DPTR, A
 0C60A  22        RET    
@@ -25367,292 +25372,334 @@ bcd_to_bin:
 0C617  ff        MOV    R7, A
 0C618  22        RET    
 
-; data 0C619-0D9E8
-0C619  05 c6 1f 05 c6 22 54 03 d9 53 0a 86 05 c6 3a 05 |....."T..S....:.|
-0C629  c7 09 05 c7 9e 05 c9 1f 05 c9 ee 02 f0 00 05 c8 |................|
-0C639  6d 00 b4 4a 07 01 02 03 06 53 55 52 56 45 59 00 |m..J.....SURVEY.|
-0C649  00 00 00 00 00 00 00 00 00 00 45 50 f8 54 00 00 |..........EP.T..|
-0C659  00 03 02 02 05 0d 53 54 41 42 49 4c 49 5a 41 54 |......STABILIZAT|
-0C669  49 4f 4e 00 00 00 00 45 71 d3 54 02 00 01 03 03 |ION....Eq.T.....|
-0C679  02 07 08 41 4e 41 4c 59 53 49 53 00 00 00 00 00 |...ANALYSIS.....|
-0C689  00 00 00 00 45 1b 67 54 02 02 01 03 04 02 09 0a |....E.gT........|
-0C699  44 4f 53 45 20 4d 45 54 45 52 00 00 00 00 00 00 |DOSE METER......|
-0C6A9  00 45 5f 56 54 03 00 03 03 05 02 0b 0b 44 41 54 |.E_VT........DAT|
-0C6B9  41 20 4d 45 4d 4f 52 59 00 00 00 00 00 00 54 00 |A MEMORY......T.|
-0C6C9  04 54 ff 00 ff 00 06 02 0d 06 53 45 54 20 55 50 |.T........SET UP|
-0C6D9  00 00 00 00 00 00 00 00 00 00 00 54 ff 03 54 ff |...........T..T.|
-0C6E9  00 ff 00 07 02 0f 0b 4d 41 49 4e 54 45 4e 41 4e |.......MAINTENAN|
-0C6F9  43 45 00 00 00 00 00 00 54 ff 01 54 ff 00 ff 00 |CE......T..T....|
-0C709  01 b5 56 05 01 02 03 07 4c 49 42 52 41 52 59 00 |..V.....LIBRARY.|
-0C719  00 00 00 00 00 00 00 00 00 45 91 09 54 05 01 ff |.........E..T...|
-0C729  00 02 02 05 09 4e 69 43 64 20 43 4f 4e 44 00 00 |.....NiCd COND..|
-0C739  00 00 00 00 00 00 45 8e ab 54 ff 01 ff 00 03 02 |......E..T......|
-0C749  07 06 52 45 4d 4f 54 45 00 00 00 00 00 00 00 00 |..REMOTE........|
-0C759  00 00 00 45 7a 7e 54 ff 00 ff 00 04 02 09 07 44 |...Ez~T........D|
-0C769  45 46 41 55 4c 54 00 00 00 00 00 00 00 00 00 00 |EFAULT..........|
-0C779  45 19 59 54 05 00 ff 08 05 02 0b 09 4d 41 49 4e |E.YT........MAIN|
-0C789  20 4d 45 4e 55 00 00 00 00 00 00 00 00 54 ff 00 | MENU........T..|
-0C799  54 ff 00 ff 08 02 b4 d0 07 01 01 03 0e 53 54 4f |T............STO|
-0C7A9  52 45 20 53 50 45 43 54 52 55 4d 00 00 00 45 3a |RE SPECTRUM...E:|
-0C7B9  78 54 01 02 00 09 02 01 05 0a 53 54 41 52 54 20 |xT........START |
-0C7C9  4d 45 41 53 00 00 00 00 00 00 00 45 1b 67 54 ff |MEAS.......E.gT.|
-0C7D9  02 ff 09 03 01 07 0c 53 45 45 20 53 50 45 43 54 |.......SEE SPECT|
-0C7E9  52 55 4d 00 00 00 00 00 45 26 86 54 01 02 02 09 |RUM.....E&.T....|
-0C7F9  04 01 09 0d 50 45 41 4b 20 41 4e 41 4c 59 53 49 |....PEAK ANALYSI|
-0C809  53 00 00 00 00 45 35 d7 54 01 02 03 09 05 01 0b |S....E5.T.......|
-0C819  0d 4e 55 43 4c 49 44 45 20 49 44 45 4e 54 00 00 |.NUCLIDE IDENT..|
-0C829  00 00 45 2d 50 54 01 02 04 09 06 01 0d 0f 4f 55 |..E-PT........OU|
-0C839  54 50 55 54 20 53 50 45 43 54 52 55 4d 00 00 45 |TPUT SPECTRUM..E|
-0C849  38 4e 54 01 02 05 09 07 01 0f 09 4d 41 49 4e 20 |8NT........MAIN |
-0C859  4d 45 4e 55 00 00 00 00 00 00 00 00 54 02 00 54 |MENU........T..T|
-0C869  ff 00 ff 09 06 bf 48 06 01 01 03 09 53 50 45 43 |......H.....SPEC|
-0C879  20 53 43 41 4e 00 00 00 00 00 00 00 00 45 91 bc | SCAN........E..|
-0C889  54 01 05 ff 09 02 01 05 0a 53 54 41 52 54 20 4d |T........START M|
-0C899  45 41 53 00 00 00 00 00 00 00 45 1b 67 54 ff 02 |EAS.......E.gT..|
-0C8A9  ff 09 03 01 07 0c 53 45 45 20 53 50 45 43 54 52 |......SEE SPECTR|
-0C8B9  55 4d 00 00 00 00 00 45 26 86 54 03 06 ff 09 04 |UM.....E&.T.....|
-0C8C9  01 09 0d 50 45 41 4b 20 41 4e 41 4c 59 53 49 53 |...PEAK ANALYSIS|
-0C8D9  00 00 00 00 45 35 d7 54 04 06 ff 09 05 01 0b 0d |....E5.T........|
-0C8E9  4e 55 43 4c 49 44 45 20 49 44 45 4e 54 00 00 00 |NUCLIDE IDENT...|
-0C8F9  00 45 2d 50 54 05 06 ff 09 06 01 0d 09 4d 41 49 |.E-PT........MAI|
-0C909  4e 20 4d 45 4e 55 00 00 00 00 00 00 00 00 54 02 |N MENU........T.|
-0C919  00 54 ff 00 ff 09 03 b5 dc 07 01 02 03 06 53 55 |.T............SU|
-0C929  52 56 45 59 00 00 00 00 00 00 00 00 00 00 00 53 |RVEY...........S|
-0C939  00 00 45 00 00 00 00 02 02 05 08 41 4e 41 4c 59 |..E........ANALY|
-0C949  53 49 53 00 00 00 00 00 00 00 00 00 53 00 01 45 |SIS.........S..E|
-0C959  00 00 02 00 03 02 07 05 52 4f 49 27 53 00 00 00 |........ROI'S...|
-0C969  00 00 00 00 00 00 00 00 00 45 3b d1 54 02 00 02 |.........E;.T...|
-0C979  00 04 02 09 0a 44 4f 53 45 20 4d 45 54 45 52 00 |.....DOSE METER.|
-0C989  00 00 00 00 00 00 53 00 02 45 00 00 03 00 05 02 |......S..E......|
-0C999  0b 09 43 41 4c 2f 43 4c 4f 43 4b 00 00 00 00 00 |..CAL/CLOCK.....|
-0C9A9  00 00 00 45 81 7f 54 00 00 ff 00 06 02 0d 07 42 |...E..T........B|
-0C9B9  41 54 54 45 52 59 00 00 00 00 00 00 00 00 00 00 |ATTERY..........|
-0C9C9  53 00 03 45 00 00 ff 00 07 02 0f 09 4d 41 49 4e |S..E........MAIN|
-0C9D9  20 4d 45 4e 55 00 00 00 00 00 00 00 00 54 00 00 | MENU........T..|
-0C9E9  45 00 00 ff 00 04 ba 92 05 01 02 03 06 53 54 41 |E............STA|
-0C9F9  54 55 53 00 00 00 00 00 00 00 00 00 00 00 45 7d |TUS...........E}|
-0CA09  35 54 04 04 ff 00 02 02 05 04 44 55 4d 50 00 00 |5T........DUMP..|
-0CA19  00 00 00 00 00 00 00 00 00 00 00 45 7d 53 54 02 |...........E}ST.|
-0CA29  04 ff 00 03 02 07 05 45 52 41 53 45 00 00 00 00 |.......ERASE....|
-0CA39  00 00 00 00 00 00 00 00 45 80 4e 54 04 04 ff 00 |........E.NT....|
-0CA49  04 02 09 09 53 50 45 43 20 53 43 41 4e 00 00 00 |....SPEC SCAN...|
-0CA59  00 00 00 00 00 45 91 bc 54 04 04 ff 00 05 02 0b |.....E..T.......|
-0CA69  09 4d 41 49 4e 20 4d 45 4e 55 00 00 00 00 00 00 |.MAIN MENU......|
-0CA79  00 00 54 ff 00 54 ff 00 ff 00 05 bc 24 00 01 01 |..T..T......$...|
-0CA89  03 0e 00 00 00 00 00 00 00 00 00 00 00 00 00 00 |................|
-0CA99  00 00 00 45 33 78 54 01 05 ff 00 02 01 05 0e 00 |...E3xT.........|
-0CAA9  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 |................|
-0CAB9  45 33 78 54 02 05 ff 00 03 01 07 0e 00 00 00 00 |E3xT............|
-0CAC9  00 00 00 00 00 00 00 00 00 00 00 00 00 45 33 78 |.............E3x|
-0CAD9  54 03 05 ff 00 04 01 09 0e 00 00 00 00 00 00 00 |T...............|
-0CAE9  00 00 00 00 00 00 00 00 00 00 45 33 78 54 04 05 |..........E3xT..|
-0CAF9  ff 00 05 01 0b 0e 00 00 00 00 00 00 00 00 00 00 |................|
-0CB09  00 00 00 00 00 00 00 45 33 78 54 05 05 ff 00 06 |.......E3xT.....|
-0CB19  01 0d 0e 00 00 00 00 00 00 00 00 00 00 00 00 00 |................|
-0CB29  00 00 00 00 45 33 78 54 06 05 ff 00 07 01 0f 0e |....E3xT........|
-0CB39  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 |................|
-0CB49  00 45 33 78 54 ff 00 ff 00 05 cb 61 05 cd a7 05 |.E3xT......a....|
-0CB59  d0 00 05 d2 cb 05 ff ff 00 b6 62 54 00 00 05 01 |..........bT....|
-0CB69  45 00 05 09 4f 55 54 50 55 54 20 54 4f 00 00 00 |E...OUTPUT TO...|
-0CB79  00 00 00 00 00 0d 05 03 02 fe 2a 03 05 cc 26 01 |..........*...&.|
-0CB89  cc 32 05 cc 35 02 45 00 07 10 53 41 4d 50 4c 45 |.2..5.E...SAMPLE|
-0CB99  20 54 49 4d 45 20 20 20 20 73 00 0c 07 02 02 fe | TIME    s......|
-0CBA9  26 0f 05 cc 3b 01 cc 68 05 cc 77 03 45 00 09 0b |&...;..h..w.E...|
-0CBB9  43 48 41 52 54 20 52 41 4e 47 45 00 00 00 00 00 |CHART RANGE.....|
-0CBC9  00 0c 09 04 02 fe 27 0a 05 cc 95 03 cc c7 05 cc |......'.........|
-0CBD9  db 04 45 00 0b 0b 41 55 44 49 4f 20 4d 45 54 45 |..E...AUDIO METE|
-0CBE9  52 00 00 00 00 00 00 0d 0b 03 02 fe 29 07 05 cc |R...........)...|
-0CBF9  ef 01 cd 0b 05 cd 12 05 45 00 0d 0b 41 4c 41 52 |........E...ALAR|
-0CC09  4d 20 4c 45 56 45 4c 00 00 00 00 00 00 0c 0d 04 |M LEVEL.........|
-0CC19  02 fe 2b 0f 05 cd 20 03 cd 6b 05 cd 89 4f 46 46 |..+... ..k...OFF|
-0CC29  00 4d 45 4d 00 20 50 43 00 00 01 02 03 01 03 01 |.MEM. PC........|
-0CC39  03 0a 20 31 00 20 32 00 20 33 00 20 34 00 20 35 |.. 1. 2. 3. 4. 5|
-0CC49  00 20 36 00 20 37 00 20 38 00 20 39 00 31 30 00 |. 6. 7. 8. 9.10.|
-0CC59  32 30 00 33 30 00 34 30 00 35 30 00 36 30 00 01 |20.30.40.50.60..|
-0CC69  02 03 04 05 06 07 08 09 0a 14 1e 28 32 3c ff 00 |...........(2<..|
-0CC79  ff 00 ff 00 ff 00 ff 00 ff 00 ff 00 ff 00 ff 00 |................|
-0CC89  ff 00 ff 00 ff 00 ff 00 ff 00 ff 00 41 55 54 4f |............AUTO|
-0CC99  00 20 31 30 30 00 20 32 30 30 00 20 35 30 30 00 |. 100. 200. 500.|
-0CCA9  20 20 31 6b 00 20 20 32 6b 00 20 20 35 6b 00 20 |  1k.  2k.  5k. |
-0CCB9  31 30 6b 00 20 32 30 6b 00 20 35 30 6b 00 00 00 |10k. 20k. 50k...|
-0CCC9  00 64 00 c8 01 f4 03 e8 07 d0 13 88 27 10 4e 20 |.d..........'.N |
-0CCD9  c3 50 ff 00 ff 00 ff 00 ff 00 ff 00 ff 00 ff 00 |.P..............|
-0CCE9  ff 00 ff 00 ff 00 20 4f 4e 00 20 35 30 00 31 30 |...... ON. 50.10|
-0CCF9  30 00 31 35 30 00 32 30 30 00 32 35 30 00 4f 46 |0.150.200.250.OF|
-0CD09  46 00 01 32 64 96 c8 fa 00 04 00 04 00 04 00 04 |F..2d...........|
-0CD19  00 04 00 04 00 04 01 20 4f 46 46 00 20 31 30 30 |....... OFF. 100|
-0CD29  00 20 32 30 30 00 20 32 35 30 00 20 33 30 30 00 |. 200. 250. 300.|
-0CD39  20 33 35 30 00 20 34 30 30 00 20 34 35 30 00 20 | 350. 400. 450. |
-0CD49  35 30 30 00 20 36 30 30 00 20 37 30 30 00 31 30 |500. 600. 700.10|
-0CD59  30 30 00 32 30 30 30 00 35 30 30 30 00 39 30 30 |00.2000.5000.900|
-0CD69  30 00 00 00 00 64 00 c8 00 fa 01 2c 01 5e 01 90 |0....d.....,.^..|
-0CD79  01 c2 01 f4 02 58 02 bc 03 e8 07 d0 13 88 23 28 |.....X........#(|
-0CD89  ff 00 ff 00 ff 00 ff 00 ff 00 ff 00 ff 00 ff 00 |................|
-0CD99  ff 00 ff 00 ff 00 ff 00 ff 00 ff 00 ff 00 01 b6 |................|
-0CDA9  e8 54 02 00 07 01 45 00 03 10 44 49 53 50 20 4d |.T....E...DISP M|
-0CDB9  4f 44 45 20 20 20 20 20 63 68 00 0a 03 03 02 fe |ODE     ch......|
-0CDC9  07 02 05 ce b8 01 ce c0 05 ce c2 02 45 00 05 10 |............E...|
-0CDD9  4d 45 41 53 20 54 49 4d 45 20 20 20 20 20 20 73 |MEAS TIME      s|
-0CDE9  00 0a 05 04 02 fe 01 13 05 ce c6 03 cf 25 05 cf |.............%..|
-0CDF9  4b 03 45 00 07 09 4d 45 41 53 20 4d 4f 44 45 00 |K.E...MEAS MODE.|
-0CE09  00 00 00 00 00 00 00 0b 07 05 02 fe 03 02 05 cf |................|
-0CE19  71 01 cf 7d 05 cf 7f 04 45 00 09 10 52 41 4e 47 |q..}....E...RANG|
-0CE29  45 20 20 20 20 20 20 20 20 4d 65 56 00 09 09 03 |E        MeV....|
-0CE39  02 fe 04 02 05 cf 83 01 cf 8b 05 cf 8d 05 45 00 |..............E.|
-0CE49  0b 05 41 55 44 49 4f 00 00 00 00 00 00 00 00 00 |..AUDIO.........|
-0CE59  00 00 00 0d 0b 03 02 fe 05 02 05 cf 91 01 cf 99 |................|
-0CE69  05 cf 9b 06 45 00 0d 08 53 41 4d 50 4c 49 4e 47 |....E...SAMPLING|
-0CE79  00 00 00 00 00 00 00 00 00 09 0d 07 02 fe 06 03 |................|
-0CE89  05 cf 9f 01 cf b7 05 cf ba 07 45 00 0f 10 52 45 |..........E...RE|
-0CE99  50 2e 54 49 4d 45 20 20 20 20 20 6d 69 6e 00 09 |P.TIME     min..|
-0CEA9  0f 03 02 fe 08 08 05 cf c0 03 cf e0 05 cf f0 32 |...............2|
-0CEB9  35 36 00 31 32 38 00 00 01 ff 00 ff 00 20 20 33 |56.128.......  3|
-0CEC9  30 00 20 20 34 30 00 20 20 35 30 00 20 20 36 30 |0.  40.  50.  60|
-0CED9  00 20 20 37 30 00 20 20 38 30 00 20 20 39 30 00 |.  70.  80.  90.|
-0CEE9  20 31 30 30 00 20 32 30 30 00 20 33 30 30 00 20 | 100. 200. 300. |
-0CEF9  34 30 30 00 20 35 30 30 00 20 36 30 30 00 31 32 |400. 500. 600.12|
-0CF09  30 30 00 31 38 30 30 00 33 36 30 30 00 35 34 30 |00.1800.3600.540|
-0CF19  30 00 20 20 31 30 00 20 20 32 30 00 00 1e 00 28 |0.  10.  20....(|
-0CF29  00 32 00 3c 00 46 00 50 00 5a 00 64 00 c8 01 2c |.2.<.F.P.Z.d...,|
-0CF39  01 90 01 f4 02 58 04 b0 07 08 0e 10 15 18 00 0a |.....X..........|
-0CF49  00 14 01 3e 01 3e 01 3e 01 3e 01 3e 01 3e 01 3e |...>.>.>.>.>.>.>|
-0CF59  01 3e 01 3e 01 3e 01 3e 01 3e 01 3e 01 3e 01 3e |.>.>.>.>.>.>.>.>|
-0CF69  01 3e 01 3e 01 3e 01 3e 4c 49 56 45 20 00 43 4c |.>.>.>.>LIVE .CL|
-0CF79  4f 43 4b 00 00 01 ff 00 ff 00 31 2e 35 00 33 2e |OCK.......1.5.3.|
-0CF89  30 00 00 01 ff 00 ff 00 4f 46 46 00 4f 4e 20 00 |0.......OFF.ON .|
-0CF99  00 01 ff 00 ff 00 53 49 4e 47 4c 45 20 00 52 45 |......SINGLE .RE|
-0CFA9  50 2d 4d 45 4d 00 52 45 50 2d 50 43 20 00 00 01 |P-MEM.REP-PC ...|
-0CFB9  02 06 00 06 01 06 01 20 20 31 00 20 31 30 00 20 |.......  1. 10. |
-0CFC9  32 30 00 20 33 30 00 20 34 30 00 20 35 30 00 20 |20. 30. 40. 50. |
-0CFD9  36 30 00 31 32 30 00 00 01 00 0a 00 14 00 1e 00 |60.120..........|
-0CFE9  28 00 32 00 3c 00 78 01 3e 01 3e 01 3e 01 3e 01 |(.2.<.x.>.>.>.>.|
-0CFF9  3e 01 3e 01 3e 01 3e 02 b7 6e 54 03 00 08 01 45 |>.>.>.>..nT....E|
-0D009  00 03 09 4f 55 54 50 55 54 20 54 4f 00 00 00 00 |...OUTPUT TO....|
-0D019  00 00 00 00 0d 03 03 02 fe 2f 03 05 d1 37 01 d1 |........./...7..|
-0D029  43 05 d1 46 02 45 00 05 09 4d 45 41 53 20 55 4e |C..F.E...MEAS UN|
-0D039  49 54 00 00 00 00 00 00 00 00 0e 05 02 02 fe 2e |IT..............|
-0D049  03 05 d1 4c 01 d1 55 05 d1 58 03 45 00 07 07 41 |...L..U..X.E...A|
-0D059  56 45 52 41 47 45 00 00 00 00 00 00 00 00 00 00 |VERAGE..........|
-0D069  0d 07 03 02 fe 30 02 05 d1 5e 01 d1 66 05 d1 68 |.....0...^..f..h|
-0D079  04 45 00 09 10 53 41 4d 50 4c 45 20 54 49 4d 45 |.E...SAMPLE TIME|
-0D089  20 20 20 20 73 00 0c 09 02 02 fe 2d 0f 05 d1 6c |    s......-...l|
-0D099  01 d1 99 05 d1 a8 05 45 00 09 10 41 56 45 52 2e |.......E...AVER.|
-0D0A9  20 54 49 4d 45 20 20 20 20 20 73 00 0c 09 02 02 | TIME     s.....|
-0D0B9  fe 31 03 05 d1 c6 01 d1 cf 05 d1 d2 06 45 00 0b |.1...........E..|
-0D0C9  10 43 4f 52 52 45 43 54 49 4f 4e 20 20 20 20 20 |.CORRECTION     |
-0D0D9  25 00 0b 0b 03 02 fe 38 09 05 d1 d8 01 d1 fc 05 |%......8........|
-0D0E9  d2 05 07 45 00 0d 0b 41 4c 41 52 4d 20 4c 45 56 |...E...ALARM LEV|
-0D0F9  45 4c 00 00 00 00 00 00 0c 0d 04 02 fe 32 0a 05 |EL...........2..|
-0D109  d2 17 03 d2 49 05 d2 5d 08 45 00 0d 0b 41 4c 41 |....I..].E...ALA|
-0D119  52 4d 20 4c 45 56 45 4c 00 00 00 00 00 00 0c 0d |RM LEVEL........|
-0D129  04 02 fe 32 0a 05 d2 71 03 d2 a3 05 d2 b7 4f 46 |...2...q......OF|
-0D139  46 00 20 50 43 00 4d 45 4d 00 00 01 02 ff 00 ff |F. PC.MEM.......|
-0D149  00 ff 00 53 76 00 20 52 00 47 79 00 02 00 01 76 |...Sv. R.Gy....v|
-0D159  02 67 02 76 02 20 4f 4e 00 4f 46 46 00 01 00 43 |.g.v. ON.OFF...C|
-0D169  02 34 02 20 31 00 20 32 00 20 33 00 20 34 00 20 |.4. 1. 2. 3. 4. |
-0D179  35 00 20 36 00 20 37 00 20 38 00 20 39 00 31 30 |5. 6. 7. 8. 9.10|
-0D189  00 32 30 00 33 30 00 34 30 00 35 30 00 36 30 00 |.20.30.40.50.60.|
-0D199  01 02 03 04 05 06 07 08 09 0a 14 1e 28 32 3c ff |............(2<.|
-0D1A9  00 ff 00 ff 00 ff 00 ff 00 ff 00 ff 00 ff 00 ff |................|
-0D1B9  00 ff 00 ff 00 ff 00 ff 00 ff 00 ff 00 20 35 00 |............. 5.|
-0D1C9  31 30 00 20 33 00 05 0a 03 ff 00 ff 00 ff 00 20 |10. 3.......... |
-0D1D9  20 30 00 20 20 35 00 20 31 30 00 20 31 35 00 20 | 0.  5. 10. 15. |
-0D1E9  32 30 00 2d 32 30 00 2d 31 35 00 2d 31 30 00 20 |20.-20.-15.-10. |
-0D1F9  2d 35 00 64 69 6e 73 78 50 55 5a 5f ff 00 ff 00 |-5.dinsxPUZ_....|
-0D209  ff 00 ff 00 ff 00 ff 00 ff 00 ff 00 ff 00 20 4f |.............. O|
-0D219  46 46 00 20 20 31 30 00 20 20 32 30 00 20 20 35 |FF.  10.  20.  5|
-0D229  30 00 20 31 30 30 00 20 32 30 30 00 20 35 30 30 |0. 100. 200. 500|
-0D239  00 31 30 30 30 00 32 30 30 30 00 35 30 30 30 00 |.1000.2000.5000.|
-0D249  00 00 00 01 00 02 00 05 00 0a 00 14 00 32 00 64 |.............2.d|
-0D259  00 c8 01 f4 ff 00 ff 00 ff 00 ff 00 ff 00 ff 00 |................|
-0D269  ff 00 ff 00 ff 00 ff 00 20 4f 46 46 00 30 2e 31 |........ OFF.0.1|
-0D279  30 00 30 2e 32 30 00 30 2e 35 30 00 31 2e 30 30 |0.0.20.0.50.1.00|
-0D289  00 32 2e 30 30 00 35 2e 30 30 00 31 30 2e 30 00 |.2.00.5.00.10.0.|
-0D299  32 30 2e 30 00 35 30 2e 30 00 00 00 00 01 00 02 |20.0.50.0.......|
-0D2A9  00 05 00 0a 00 14 00 32 00 64 00 c8 01 f4 ff 00 |.......2.d......|
-0D2B9  ff 00 ff 00 ff 00 ff 00 ff 00 ff 00 ff 00 ff 00 |................|
-0D2C9  ff 00 03 b8 7a 54 05 00 01 01 45 02 07 0c 42 41 |....zT....E...BA|
-0D2D9  54 54 45 52 59 20 54 59 50 45 00 00 00 00 00 04 |TTERY TYPE......|
-0D2E9  09 08 02 fe 49 02 05 d2 f8 01 d3 0a 05 d3 0c 41 |....I..........A|
-0D2F9  4c 4b 41 4c 49 4e 45 00 20 20 4e 69 43 64 20 20 |LKALINE.  NiCd  |
-0D309  00 00 01 ff 00 ff 00 04 06 02 02 ff fd 31 01 01 |.............1..|
-0D319  07 06 02 02 ff fe 12 01 01 0a 06 02 02 ff ff 99 |................|
-0D329  00 01 04 0c 02 02 ff fb 23 00 01 07 0c 02 02 ff |........#.......|
-0D339  fa 59 00 01 0a 0c 02 09 06 03 02 fe 0a fe 02 01 |.Y..............|
-0D349  09 07 03 02 fe 12 fe 02 01 09 09 03 02 fe 0b fe |................|
-0D359  02 01 09 0a 03 02 fe 13 fe 02 01 09 0c 03 02 fe |................|
-0D369  0c fe 02 01 09 0d 03 02 fe 14 fe 02 01 20 36 34 |............. 64|
-0D379  00 31 32 38 00 32 35 36 00 35 31 32 00 20 31 6b |.128.256.512. 1k|
-0D389  00 20 32 6b 00 20 34 6b 00 20 38 6b 00 31 36 6b |. 2k. 4k. 8k.16k|
-0D399  00 33 32 6b 00 36 34 6b 00 00 40 00 80 01 00 02 |.32k.64k..@.....|
-0D3A9  00 04 00 08 00 10 00 20 00 40 00 80 00 ff ff 64 |....... .@.....d|
-0D3B9  62 60 5d 59 55 64 5d 55 4e 46 3f 20 6e 52 2f 68 |b`]YUd]UNF? nR/h|
-0D3C9  00 20 75 52 2f 68 00 20 6d 52 2f 68 00 20 20 52 |. uR/h. mR/h.  R|
-0D3D9  2f 68 00 6e 53 76 2f 68 00 75 53 76 2f 68 00 6d |/h.nSv/h.uSv/h.m|
-0D3E9  53 76 2f 68 00 20 53 76 2f 68 00 6e 47 79 2f 68 |Sv/h. Sv/h.nGy/h|
-0D3F9  00 75 47 79 2f 68 00 6d 47 79 2f 68 00 20 47 79 |.uGy/h.mGy/h. Gy|
-0D409  2f 68 00 20 6e 52 00 20 75 52 00 20 6d 52 00 20 |/h. nR. uR. mR. |
-0D419  20 52 00 6e 53 76 00 75 53 76 00 6d 53 76 00 20 | R.nSv.uSv.mSv. |
-0D429  53 76 00 6e 47 79 00 75 47 79 00 6d 47 79 00 20 |Sv.nGy.uGy.mGy. |
-0D439  47 79 00 00 00 40 80 fe 7f bf ff 00 40 7f 80 c0 |Gy...@......@...|
-0D449  ff 20 20 20 20 20 20 46 42 49 20 20 20 20 20 20 |.      FBI      |
-0D459  20 00 02 04 fe 48 02 44 02 d5 03 53 04 38 55 2d | ....H.D...S.8U-|
-0D469  32 33 33 20 20 00 02 02 ff 48 00 8f 00 5d 00 00 |233  ....H...]..|
-0D479  00 00 55 2d 32 33 35 20 20 00 02 03 ff 48 02 fe |..U-235  ....H..|
-0D489  03 e9 00 8f 00 5d 55 2d 4e 61 74 20 20 00 02 03 |.....]U-Nat  ...|
-0D499  fc 17 02 fe 00 5d 00 00 00 00 55 2d 4e 61 74 20 |.....]....U-Nat |
-0D4A9  20 00 02 03 00 3c 00 68 01 73 00 c8 02 77 50 75 | ....<.h.s...wPu|
-0D4B9  2d 57 45 50 20 00 03 05 01 27 01 60 fd 9f 04 60 |-WEP ....'.`...`|
-0D4C9  00 50 52 61 2d 32 32 36 20 00 03 05 00 ef fd b9 |.PRa-226 .......|
-0D4D9  01 52 01 fe 00 57 54 68 2d 32 33 32 20 00 01 01 |.R...WTh-232 ...|
-0D4E9  00 3c 00 1a 00 72 00 00 00 00 41 6d 2d 32 34 31 |.<...r....Am-241|
-0D4F9  20 00 01 01 02 96 00 1e 00 c5 01 af 00 00 43 73 | .............Cs|
-0D509  2d 31 33 37 20 00 02 02 04 95 05 34 00 dd 03 89 |-137 ......4....|
-0D519  00 00 43 6f 2d 36 30 20 20 00 02 02 01 64 01 2e |..Co-60  ....d..|
-0D529  00 51 00 a0 00 1e 42 61 2d 31 33 33 20 00 02 02 |.Q....Ba-133 ...|
-0D539  00 46 00 a7 00 87 00 00 00 00 54 6c 2d 32 30 31 |.F........Tl-201|
-0D549  20 00 02 02 01 3a 01 d4 02 5e 00 00 00 00 49 72 | ....:...^....Ir|
-0D559  2d 31 39 32 20 00 03 03 02 77 01 73 00 c8 00 68 |-192 ....w.s...h|
-0D569  00 3c 50 75 2d 50 62 20 20 00 02 03 fe 94 02 d2 |.<Pu-Pb  .......|
-0D579  02 7d 00 6a 00 00 49 2d 31 33 31 20 20 00 01 01 |.}.j..I-131  ...|
-0D589  05 b5 00 00 00 00 00 00 00 00 4b 2d 34 30 20 20 |..........K-40  |
-0D599  20 00 01 01 00 7d 00 60 00 00 00 00 00 00 43 6f | ....}.`......Co|
-0D5A9  2d 35 37 20 20 00 02 03 ff 11 00 57 02 47 01 52 |-57  ......W.G.R|
-0D5B9  01 fe 54 68 2d 32 33 32 20 00 03 03 01 64 00 51 |..Th-232 ....d.Q|
-0D5C9  00 1e 00 00 00 00 42 61 2d 31 33 33 20 00 ff ff |......Ba-133 ...|
-0D5D9  FF to 0D5E8
-0D5E9  ff ff 00 00 00 00 00 00 00 00 00 00 03 de 03 00 |................|
-0D5F9  02 e5 02 de 02 f4 02 9e 02 48 02 6f 02 7e 02 8a |.........H.o.~..|
-0D609  02 5a 02 9b 02 e2 03 2d 03 7e 03 d3 04 2d 04 8b |.Z.....-.~...-..|
-0D619  04 ee 05 54 05 be 06 2c 06 9d 07 12 07 89 08 04 |...T...,........|
-0D629  08 81 09 00 09 82 0a 07 0a 8d 0b 15 0b 9f 0c 2a |...............*|
-0D639  0c b7 0d 45 0d d5 0e 66 0e f7 0f 8a 10 1d 10 b1 |...E...f........|
-0D649  11 46 11 dc 12 72 13 08 13 9f 14 36 14 ce 15 66 |.F...r.....6...f|
-0D659  15 fe 16 96 17 2e 17 c7 18 60 18 f8 19 91 1a 2a |.........`.....*|
-0D669  1a c3 1b 5b 1b f4 1c 8d 1d 26 1d bf 1e 58 1e f0 |...[.....&...X..|
-0D679  1f 89 20 22 20 bb 21 54 21 ed 22 86 23 1f 23 b8 |.. " .!T!.".#.#.|
-0D689  24 51 24 ea 25 83 26 1c 26 b6 27 50 27 e9 28 83 |$Q$.%.&.&.'P'.(.|
-0D699  29 1d 29 b8 2a 52 2a ed 2b 88 2c 24 2c bf 2d 5c |).).*R*.+.,$,.-\|
-0D6A9  2d f8 2e 95 2f 32 2f cf 30 6d 31 0c 31 ab 32 4a |-.../2/.0m1.1.2J|
-0D6B9  32 ea 33 8b 34 2c 34 ce 35 70 36 13 36 b7 37 5b |2.3.4,4.5p6.6.7[|
-0D6C9  38 00 38 a6 39 4d 39 f4 3a 9c 3b 45 3b ef 3c 9a |8.8.9M9.:.;E;.<.|
-0D6D9  3d 46 3d f2 3e a0 3f 4e 3f fe 40 ae 41 60 42 13 |=F=.>.?N?.@.A`B.|
-0D6E9  42 c7 43 7c 44 32 44 e9 45 a2 46 5b 47 16 47 d3 |B.C|D2D.E.F[G.G.|
-0D6F9  48 90 49 4f 4a 0f 4a d1 4b 94 4c 59 4d 1f 4d e6 |H.IOJ.J.K.LYM.M.|
-0D709  4e af 4f 7a 50 46 51 14 51 e3 52 b4 53 87 54 5c |N.OzPFQ.Q.R.S.T\|
-0D719  55 32 56 0a 56 e4 57 bf 58 9d 59 7c 5a 5e 5b 41 |U2V.V.W.X.Y|Z^[A|
-0D729  5c 26 5d 0d 5d f6 5e e2 5f cf 60 bf 61 b1 62 a4 |\&].].^._.`.a.b.|
-0D739  63 9b 64 93 65 8e 66 8b 67 8a 68 8c 69 90 6a 96 |c.d.e.f.g.h.i.j.|
-0D749  6b a0 6c ab 6d b9 6e ca 6f dd 70 f3 72 0c 73 28 |k.l.m.n.o.p.r.s(|
-0D759  74 46 75 67 76 8b 77 b2 78 db 7a 08 7b 37 7c 6a |tFugv.w.x.z.{7|j|
-0D769  7d a0 7e d9 80 15 81 54 82 96 83 dc 85 25 86 71 |}.~....T.....%.q|
-0D779  87 c1 89 14 8a 6b 8b c5 8d 23 8e 85 8f ea 91 52 |.....k...#.....R|
-0D789  92 bf 94 2f 95 a4 97 1c 98 98 9a 18 9b 9c 9d 24 |.../...........$|
-0D799  9e b1 a0 41 a1 d6 a3 70 a5 0d a6 af a8 55 aa 00 |...A...p.....U..|
-0D7A9  ab b0 ad 64 af 1d b0 db b2 9d b4 64 b6 31 b8 02 |...d.......d.1..|
-0D7B9  b9 d8 bb b3 bd 94 bf 7a c1 65 c3 55 c5 4b c7 46 |.......z.e.U.K.F|
-0D7C9  c9 47 cb 4e cd 5a cf 6c d1 84 d3 a2 d5 c6 d7 ef |.G.N.Z.l........|
-0D7D9  da 1f dc 55 de 92 e0 d5 e3 1e e5 6d e7 c4 ea 21 |...U.......m...!|
+; data 0C619-0C624
+0C619  05 c6 1f 05 c6 22 54 03 d9 53 0a 86             |....."T..S..|
+
+tab_menu_screens:   3 bytes each: pointer to a menu
+0C625  05 c6 3a 05 c7 09 05 c7 9e 05 c9 1f 05 c9 ee 02 |..:.............|
+0C635  f0 00 05 c8 6d 00 b4 4a 07 01 02 03 06 53 55 52 |....m..J.....SUR|
+0C645  56 45 59 00 00 00 00 00 00 00 00 00 00 00 45 50 |VEY...........EP|
+0C655  f8 54 00 00 00 03 02 02 05 0d 53 54 41 42 49 4c |.T........STABIL|
+0C665  49 5a 41 54 49 4f 4e 00 00 00 00 45 71 d3 54 02 |IZATION....Eq.T.|
+0C675  00 01 03 03 02 07 08 41 4e 41 4c 59 53 49 53 00 |.......ANALYSIS.|
+0C685  00 00 00 00 00 00 00 00 45 1b 67 54 02 02 01 03 |........E.gT....|
+0C695  04 02 09 0a 44 4f 53 45 20 4d 45 54 45 52 00 00 |....DOSE METER..|
+0C6A5  00 00 00 00 00 45 5f 56 54 03 00 03 03 05 02 0b |.....E_VT.......|
+0C6B5  0b 44 41 54 41 20 4d 45 4d 4f 52 59 00 00 00 00 |.DATA MEMORY....|
+0C6C5  00 00 54 00 04 54 ff 00 ff 00 06 02 0d 06 53 45 |..T..T........SE|
+0C6D5  54 20 55 50 00 00 00 00 00 00 00 00 00 00 00 54 |T UP...........T|
+0C6E5  ff 03 54 ff 00 ff 00 07 02 0f 0b 4d 41 49 4e 54 |..T........MAINT|
+0C6F5  45 4e 41 4e 43 45 00 00 00 00 00 00 54 ff 01 54 |ENANCE......T..T|
+0C705  ff 00 ff 00 01 b5 56 05 01 02 03 07 4c 49 42 52 |......V.....LIBR|
+0C715  41 52 59 00 00 00 00 00 00 00 00 00 00 45 91 09 |ARY..........E..|
+0C725  54 05 01 ff 00 02 02 05 09 4e 69 43 64 20 43 4f |T........NiCd CO|
+0C735  4e 44 00 00 00 00 00 00 00 00 45 8e ab 54 ff 01 |ND........E..T..|
+0C745  ff 00 03 02 07 06 52 45 4d 4f 54 45 00 00 00 00 |......REMOTE....|
+0C755  00 00 00 00 00 00 00 45 7a 7e 54 ff 00 ff 00 04 |.......Ez~T.....|
+0C765  02 09 07 44 45 46 41 55 4c 54 00 00 00 00 00 00 |...DEFAULT......|
+0C775  00 00 00 00 45 19 59 54 05 00 ff 08 05 02 0b 09 |....E.YT........|
+0C785  4d 41 49 4e 20 4d 45 4e 55 00 00 00 00 00 00 00 |MAIN MENU.......|
+0C795  00 54 ff 00 54 ff 00 ff 08 02 b4 d0 07 01 01 03 |.T..T...........|
+0C7A5  0e 53 54 4f 52 45 20 53 50 45 43 54 52 55 4d 00 |.STORE SPECTRUM.|
+0C7B5  00 00 45 3a 78 54 01 02 00 09 02 01 05 0a 53 54 |..E:xT........ST|
+0C7C5  41 52 54 20 4d 45 41 53 00 00 00 00 00 00 00 45 |ART MEAS.......E|
+0C7D5  1b 67 54 ff 02 ff 09 03 01 07 0c 53 45 45 20 53 |.gT........SEE S|
+0C7E5  50 45 43 54 52 55 4d 00 00 00 00 00 45 26 86 54 |PECTRUM.....E&.T|
+0C7F5  01 02 02 09 04 01 09 0d 50 45 41 4b 20 41 4e 41 |........PEAK ANA|
+0C805  4c 59 53 49 53 00 00 00 00 45 35 d7 54 01 02 03 |LYSIS....E5.T...|
+0C815  09 05 01 0b 0d 4e 55 43 4c 49 44 45 20 49 44 45 |.....NUCLIDE IDE|
+0C825  4e 54 00 00 00 00 45 2d 50 54 01 02 04 09 06 01 |NT....E-PT......|
+0C835  0d 0f 4f 55 54 50 55 54 20 53 50 45 43 54 52 55 |..OUTPUT SPECTRU|
+0C845  4d 00 00 45 38 4e 54 01 02 05 09 07 01 0f 09 4d |M..E8NT........M|
+0C855  41 49 4e 20 4d 45 4e 55 00 00 00 00 00 00 00 00 |AIN MENU........|
+0C865  54 02 00 54 ff 00 ff 09 06 bf 48 06 01 01 03 09 |T..T......H.....|
+0C875  53 50 45 43 20 53 43 41 4e 00 00 00 00 00 00 00 |SPEC SCAN.......|
+0C885  00 45 91 bc 54 01 05 ff 09 02 01 05 0a 53 54 41 |.E..T........STA|
+0C895  52 54 20 4d 45 41 53 00 00 00 00 00 00 00 45 1b |RT MEAS.......E.|
+0C8A5  67 54 ff 02 ff 09 03 01 07 0c 53 45 45 20 53 50 |gT........SEE SP|
+0C8B5  45 43 54 52 55 4d 00 00 00 00 00 45 26 86 54 03 |ECTRUM.....E&.T.|
+0C8C5  06 ff 09 04 01 09 0d 50 45 41 4b 20 41 4e 41 4c |.......PEAK ANAL|
+0C8D5  59 53 49 53 00 00 00 00 45 35 d7 54 04 06 ff 09 |YSIS....E5.T....|
+0C8E5  05 01 0b 0d 4e 55 43 4c 49 44 45 20 49 44 45 4e |....NUCLIDE IDEN|
+0C8F5  54 00 00 00 00 45 2d 50 54 05 06 ff 09 06 01 0d |T....E-PT.......|
+0C905  09 4d 41 49 4e 20 4d 45 4e 55 00 00 00 00 00 00 |.MAIN MENU......|
+0C915  00 00 54 02 00 54 ff 00 ff 09 03 b5 dc 07 01 02 |..T..T..........|
+0C925  03 06 53 55 52 56 45 59 00 00 00 00 00 00 00 00 |..SURVEY........|
+0C935  00 00 00 53 00 00 45 00 00 00 00 02 02 05 08 41 |...S..E........A|
+0C945  4e 41 4c 59 53 49 53 00 00 00 00 00 00 00 00 00 |NALYSIS.........|
+0C955  53 00 01 45 00 00 02 00 03 02 07 05 52 4f 49 27 |S..E........ROI'|
+0C965  53 00 00 00 00 00 00 00 00 00 00 00 00 45 3b d1 |S............E;.|
+0C975  54 02 00 02 00 04 02 09 0a 44 4f 53 45 20 4d 45 |T........DOSE ME|
+0C985  54 45 52 00 00 00 00 00 00 00 53 00 02 45 00 00 |TER.......S..E..|
+0C995  03 00 05 02 0b 09 43 41 4c 2f 43 4c 4f 43 4b 00 |......CAL/CLOCK.|
+0C9A5  00 00 00 00 00 00 00 45 81 7f 54 00 00 ff 00 06 |.......E..T.....|
+0C9B5  02 0d 07 42 41 54 54 45 52 59 00 00 00 00 00 00 |...BATTERY......|
+0C9C5  00 00 00 00 53 00 03 45 00 00 ff 00 07 02 0f 09 |....S..E........|
+0C9D5  4d 41 49 4e 20 4d 45 4e 55 00 00 00 00 00 00 00 |MAIN MENU.......|
+0C9E5  00 54 00 00 45 00 00 ff 00 04 ba 92 05 01 02 03 |.T..E...........|
+0C9F5  06 53 54 41 54 55 53 00 00 00 00 00 00 00 00 00 |.STATUS.........|
+0CA05  00 00 45 7d 35 54 04 04 ff 00 02 02 05 04 44 55 |..E}5T........DU|
+0CA15  4d 50 00 00 00 00 00 00 00 00 00 00 00 00 00 45 |MP.............E|
+0CA25  7d 53 54 02 04 ff 00 03 02 07 05 45 52 41 53 45 |}ST........ERASE|
+0CA35  00 00 00 00 00 00 00 00 00 00 00 00 45 80 4e 54 |............E.NT|
+0CA45  04 04 ff 00 04 02 09 09 53 50 45 43 20 53 43 41 |........SPEC SCA|
+0CA55  4e 00 00 00 00 00 00 00 00 45 91 bc 54 04 04 ff |N........E..T...|
+0CA65  00 05 02 0b 09 4d 41 49 4e 20 4d 45 4e 55 00 00 |.....MAIN MENU..|
+0CA75  00 00 00 00 00 00 54 ff 00 54 ff 00 ff 00       |......T..T....|
+
+tab_result_menu:   copied to F000
+0CA83  05 bc 24 00 01 01 03 0e 00 00 00 00 00 00 00 00 |..$.............|
+0CA93  00 00 00 00 00 00 00 00 00 45 33 78 54 01 05 ff |.........E3xT...|
+0CAA3  00 02 01 05 0e 00 00 00 00 00 00 00 00 00 00 00 |................|
+0CAB3  00 00 00 00 00 00 45 33 78 54 02 05 ff 00 03 01 |......E3xT......|
+0CAC3  07 0e 00 00 00 00 00 00 00 00 00 00 00 00 00 00 |................|
+0CAD3  00 00 00 45 33 78 54 03 05 ff 00 04 01 09 0e 00 |...E3xT.........|
+0CAE3  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 |................|
+0CAF3  45 33 78 54 04 05 ff 00 05 01 0b 0e 00 00 00 00 |E3xT............|
+0CB03  00 00 00 00 00 00 00 00 00 00 00 00 00 45 33 78 |.............E3x|
+0CB13  54 05 05 ff 00 06 01 0d 0e 00 00 00 00 00 00 00 |T...............|
+0CB23  00 00 00 00 00 00 00 00 00 00 45 33 78 54 06 05 |..........E3xT..|
+0CB33  ff 00 07 01 0f 0e 00 00 00 00 00 00 00 00 00 00 |................|
+0CB43  00 00 00 00 00 00 00 45 33 78 54 ff 00 ff 00    |.......E3xT....|
+
+tab_setup_screens:   3 bytes each: pointer to a settings screen
+0CB52  05 cb 61 05 cd a7 05 d0 00 05 d2 cb 05 ff ff 00 |..a.............|
+0CB62  b6 62 54 00 00 05 01 45 00 05 09 4f 55 54 50 55 |.bT....E...OUTPU|
+0CB72  54 20 54 4f 00 00 00 00 00 00 00 00 0d 05 03 02 |T TO............|
+0CB82  fe 2a 03 05 cc 26 01 cc 32 05 cc 35 02 45 00 07 |.*...&..2..5.E..|
+0CB92  10 53 41 4d 50 4c 45 20 54 49 4d 45 20 20 20 20 |.SAMPLE TIME    |
+0CBA2  73 00 0c 07 02 02 fe 26 0f 05 cc 3b 01 cc 68 05 |s......&...;..h.|
+0CBB2  cc 77 03 45 00 09 0b 43 48 41 52 54 20 52 41 4e |.w.E...CHART RAN|
+0CBC2  47 45 00 00 00 00 00 00 0c 09 04 02 fe 27 0a 05 |GE...........'..|
+0CBD2  cc 95 03 cc c7 05 cc db 04 45 00 0b 0b 41 55 44 |.........E...AUD|
+0CBE2  49 4f 20 4d 45 54 45 52 00 00 00 00 00 00 0d 0b |IO METER........|
+0CBF2  03 02 fe 29 07 05 cc ef 01 cd 0b 05 cd 12 05 45 |...)...........E|
+0CC02  00 0d 0b 41 4c 41 52 4d 20 4c 45 56 45 4c 00 00 |...ALARM LEVEL..|
+0CC12  00 00 00 00 0c 0d 04 02 fe 2b 0f 05 cd 20 03 cd |.........+... ..|
+0CC22  6b 05 cd 89 4f 46 46 00 4d 45 4d 00 20 50 43 00 |k...OFF.MEM. PC.|
+0CC32  00 01 02 03 01 03 01 03 0a 20 31 00 20 32 00 20 |......... 1. 2. |
+0CC42  33 00 20 34 00 20 35 00 20 36 00 20 37 00 20 38 |3. 4. 5. 6. 7. 8|
+0CC52  00 20 39 00 31 30 00 32 30 00 33 30 00 34 30 00 |. 9.10.20.30.40.|
+0CC62  35 30 00 36 30 00 01 02 03 04 05 06 07 08 09 0a |50.60...........|
+0CC72  14 1e 28 32 3c ff 00 ff 00 ff 00 ff 00 ff 00 ff |..(2<...........|
+0CC82  00 ff 00 ff 00 ff 00 ff 00 ff 00 ff 00 ff 00 ff |................|
+0CC92  00 ff 00 41 55 54 4f 00 20 31 30 30 00 20 32 30 |...AUTO. 100. 20|
+0CCA2  30 00 20 35 30 30 00 20 20 31 6b 00 20 20 32 6b |0. 500.  1k.  2k|
+0CCB2  00 20 20 35 6b 00 20 31 30 6b 00 20 32 30 6b 00 |.  5k. 10k. 20k.|
+0CCC2  20 35 30 6b 00                                  | 50k.|
+
+tab_survey_scales:   
+0CCC7  00 00 00 64 00 c8 01 f4 03 e8 07 d0 13 88 27 10 |...d..........'.|
+0CCD7  4e 20 c3 50 ff 00 ff 00 ff 00 ff 00 ff 00 ff 00 |N .P............|
+0CCE7  ff 00 ff 00 ff 00 ff 00 20 4f 4e 00 20 35 30 00 |........ ON. 50.|
+0CCF7  31 30 30 00 31 35 30 00 32 30 30 00 32 35 30 00 |100.150.200.250.|
+0CD07  4f 46 46 00 01 32 64 96 c8 fa 00 04 00 04 00 04 |OFF..2d.........|
+0CD17  00 04 00 04 00 04 00 04 01 20 4f 46 46 00 20 31 |......... OFF. 1|
+0CD27  30 30 00 20 32 30 30 00 20 32 35 30 00 20 33 30 |00. 200. 250. 30|
+0CD37  30 00 20 33 35 30 00 20 34 30 30 00 20 34 35 30 |0. 350. 400. 450|
+0CD47  00 20 35 30 30 00 20 36 30 30 00 20 37 30 30 00 |. 500. 600. 700.|
+0CD57  31 30 30 30 00 32 30 30 30 00 35 30 30 30 00 39 |1000.2000.5000.9|
+0CD67  30 30 30 00 00 00 00 64 00 c8 00 fa 01 2c 01 5e |000....d.....,.^|
+0CD77  01 90 01 c2 01 f4 02 58 02 bc 03 e8 07 d0 13 88 |.......X........|
+0CD87  23 28 ff 00 ff 00 ff 00 ff 00 ff 00 ff 00 ff 00 |#(..............|
+0CD97  ff 00 ff 00 ff 00 ff 00 ff 00 ff 00 ff 00 ff 00 |................|
+0CDA7  01 b6 e8 54 02 00 07 01 45 00 03 10 44 49 53 50 |...T....E...DISP|
+0CDB7  20 4d 4f 44 45 20 20 20 20 20 63 68 00 0a 03 03 | MODE     ch....|
+0CDC7  02 fe 07 02 05 ce b8 01 ce c0 05 ce c2 02 45 00 |..............E.|
+0CDD7  05 10 4d 45 41 53 20 54 49 4d 45 20 20 20 20 20 |..MEAS TIME     |
+0CDE7  20 73 00 0a 05 04 02 fe 01 13 05 ce c6 03 cf 25 | s.............%|
+0CDF7  05 cf 4b 03 45 00 07 09 4d 45 41 53 20 4d 4f 44 |..K.E...MEAS MOD|
+0CE07  45 00 00 00 00 00 00 00 00 0b 07 05 02 fe 03 02 |E...............|
+0CE17  05 cf 71 01 cf 7d 05 cf 7f 04 45 00 09 10 52 41 |..q..}....E...RA|
+0CE27  4e 47 45 20 20 20 20 20 20 20 20 4d 65 56 00 09 |NGE        MeV..|
+0CE37  09 03 02 fe 04 02 05 cf 83 01 cf 8b 05 cf 8d 05 |................|
+0CE47  45 00 0b 05 41 55 44 49 4f 00 00 00 00 00 00 00 |E...AUDIO.......|
+0CE57  00 00 00 00 00 0d 0b 03 02 fe 05 02 05 cf 91 01 |................|
+0CE67  cf 99 05 cf 9b 06 45 00 0d 08 53 41 4d 50 4c 49 |......E...SAMPLI|
+0CE77  4e 47 00 00 00 00 00 00 00 00 00 09 0d 07 02 fe |NG..............|
+0CE87  06 03 05 cf 9f 01 cf b7 05 cf ba 07 45 00 0f 10 |............E...|
+0CE97  52 45 50 2e 54 49 4d 45 20 20 20 20 20 6d 69 6e |REP.TIME     min|
+0CEA7  00 09 0f 03 02 fe 08 08 05 cf c0 03 cf e0 05 cf |................|
+0CEB7  f0 32 35 36 00 31 32 38 00 00 01 ff 00 ff 00 20 |.256.128....... |
+0CEC7  20 33 30 00 20 20 34 30 00 20 20 35 30 00 20 20 | 30.  40.  50.  |
+0CED7  36 30 00 20 20 37 30 00 20 20 38 30 00 20 20 39 |60.  70.  80.  9|
+0CEE7  30 00 20 31 30 30 00 20 32 30 30 00 20 33 30 30 |0. 100. 200. 300|
+0CEF7  00 20 34 30 30 00 20 35 30 30 00 20 36 30 30 00 |. 400. 500. 600.|
+0CF07  31 32 30 30 00 31 38 30 30 00 33 36 30 30 00 35 |1200.1800.3600.5|
+0CF17  34 30 30 00 20 20 31 30 00 20 20 32 30 00 00 1e |400.  10.  20...|
+0CF27  00 28 00 32 00 3c 00 46 00 50 00 5a 00 64 00 c8 |.(.2.<.F.P.Z.d..|
+0CF37  01 2c 01 90 01 f4 02 58 04 b0 07 08 0e 10 15 18 |.,.....X........|
+0CF47  00 0a 00 14 01 3e 01 3e 01 3e 01 3e 01 3e 01 3e |.....>.>.>.>.>.>|
+0CF57  01 3e 01 3e 01 3e 01 3e 01 3e 01 3e 01 3e 01 3e |.>.>.>.>.>.>.>.>|
+0CF67  01 3e 01 3e 01 3e 01 3e 01 3e 4c 49 56 45 20 00 |.>.>.>.>.>LIVE .|
+0CF77  43 4c 4f 43 4b 00 00 01 ff 00 ff 00 31 2e 35 00 |CLOCK.......1.5.|
+0CF87  33 2e 30 00 00 01 ff 00 ff 00 4f 46 46 00 4f 4e |3.0.......OFF.ON|
+0CF97  20 00 00 01 ff 00 ff 00 53 49 4e 47 4c 45 20 00 | .......SINGLE .|
+0CFA7  52 45 50 2d 4d 45 4d 00 52 45 50 2d 50 43 20 00 |REP-MEM.REP-PC .|
+0CFB7  00 01 02 06 00 06 01 06 01 20 20 31 00 20 31 30 |.........  1. 10|
+0CFC7  00 20 32 30 00 20 33 30 00 20 34 30 00 20 35 30 |. 20. 30. 40. 50|
+0CFD7  00 20 36 30 00 31 32 30 00 00 01 00 0a 00 14 00 |. 60.120........|
+0CFE7  1e 00 28 00 32 00 3c 00 78 01 3e 01 3e 01 3e 01 |..(.2.<.x.>.>.>.|
+0CFF7  3e 01 3e 01 3e 01 3e 01 3e 02 b7 6e 54 03 00 08 |>.>.>.>.>..nT...|
+0D007  01 45 00 03 09 4f 55 54 50 55 54 20 54 4f 00 00 |.E...OUTPUT TO..|
+0D017  00 00 00 00 00 00 0d 03 03 02 fe 2f 03 05 d1 37 |.........../...7|
+0D027  01 d1 43 05 d1 46 02 45 00 05 09 4d 45 41 53 20 |..C..F.E...MEAS |
+0D037  55 4e 49 54 00 00 00 00 00 00 00 00 0e 05 02 02 |UNIT............|
+0D047  fe 2e 03 05 d1 4c 01 d1 55 05 d1 58 03 45 00 07 |.....L..U..X.E..|
+0D057  07 41 56 45 52 41 47 45 00 00 00 00 00 00 00 00 |.AVERAGE........|
+0D067  00 00 0d 07 03 02 fe 30 02 05 d1 5e 01 d1 66 05 |.......0...^..f.|
+0D077  d1 68 04 45 00 09 10 53 41 4d 50 4c 45 20 54 49 |.h.E...SAMPLE TI|
+0D087  4d 45 20 20 20 20 73 00 0c 09 02 02 fe 2d 0f 05 |ME    s......-..|
+0D097  d1 6c 01 d1 99 05 d1 a8 05 45 00 09 10 41 56 45 |.l.......E...AVE|
+0D0A7  52 2e 20 54 49 4d 45 20 20 20 20 20 73 00 0c 09 |R. TIME     s...|
+0D0B7  02 02 fe 31 03 05 d1 c6 01 d1 cf 05 d1 d2 06 45 |...1...........E|
+0D0C7  00 0b 10 43 4f 52 52 45 43 54 49 4f 4e 20 20 20 |...CORRECTION   |
+0D0D7  20 20 25 00 0b 0b 03 02 fe 38 09 05 d1 d8 01 d1 |  %......8......|
+0D0E7  fc 05 d2 05 07 45 00 0d 0b 41 4c 41 52 4d 20 4c |.....E...ALARM L|
+0D0F7  45 56 45 4c 00 00 00 00 00 00 0c 0d 04 02 fe 32 |EVEL...........2|
+0D107  0a 05 d2 17 03 d2 49 05 d2 5d 08 45 00 0d 0b 41 |......I..].E...A|
+0D117  4c 41 52 4d 20 4c 45 56 45 4c 00 00 00 00 00 00 |LARM LEVEL......|
+0D127  0c 0d 04 02 fe 32 0a 05 d2 71 03 d2 a3 05 d2 b7 |.....2...q......|
+0D137  4f 46 46 00 20 50 43 00 4d 45 4d 00 00 01 02 ff |OFF. PC.MEM.....|
+0D147  00 ff 00 ff 00 53 76 00 20 52 00 47 79 00 02 00 |.....Sv. R.Gy...|
+0D157  01 76 02 67 02 76 02 20 4f 4e 00 4f 46 46 00 01 |.v.g.v. ON.OFF..|
+0D167  00 43 02 34 02 20 31 00 20 32 00 20 33 00 20 34 |.C.4. 1. 2. 3. 4|
+0D177  00 20 35 00 20 36 00 20 37 00 20 38 00 20 39 00 |. 5. 6. 7. 8. 9.|
+0D187  31 30 00 32 30 00 33 30 00 34 30 00 35 30 00 36 |10.20.30.40.50.6|
+0D197  30 00 01 02 03 04 05 06 07 08 09 0a 14 1e 28 32 |0.............(2|
+0D1A7  3c ff 00 ff 00 ff 00 ff 00 ff 00 ff 00 ff 00 ff |<...............|
+0D1B7  00 ff 00 ff 00 ff 00 ff 00 ff 00 ff 00 ff 00 20 |............... |
+0D1C7  35 00 31 30 00 20 33 00 05 0a 03 ff 00 ff 00 ff |5.10. 3.........|
+0D1D7  00 20 20 30 00 20 20 35 00 20 31 30 00 20 31 35 |.  0.  5. 10. 15|
+0D1E7  00 20 32 30 00 2d 32 30 00 2d 31 35 00 2d 31 30 |. 20.-20.-15.-10|
+0D1F7  00 20 2d 35 00 64 69 6e 73 78 50 55 5a 5f ff 00 |. -5.dinsxPUZ_..|
+0D207  ff 00 ff 00 ff 00 ff 00 ff 00 ff 00 ff 00 ff 00 |................|
+0D217  20 4f 46 46 00 20 20 31 30 00 20 20 32 30 00 20 | OFF.  10.  20. |
+0D227  20 35 30 00 20 31 30 30 00 20 32 30 30 00 20 35 | 50. 100. 200. 5|
+0D237  30 30 00 31 30 30 30 00 32 30 30 30 00 35 30 30 |00.1000.2000.500|
+0D247  30 00 00 00 00 01 00 02 00 05 00 0a 00 14 00 32 |0..............2|
+0D257  00 64 00 c8 01 f4 ff 00 ff 00 ff 00 ff 00 ff 00 |.d..............|
+0D267  ff 00 ff 00 ff 00 ff 00 ff 00 20 4f 46 46 00 30 |.......... OFF.0|
+0D277  2e 31 30 00 30 2e 32 30 00 30 2e 35 30 00 31 2e |.10.0.20.0.50.1.|
+0D287  30 30 00 32 2e 30 30 00 35 2e 30 30 00 31 30 2e |00.2.00.5.00.10.|
+0D297  30 00 32 30 2e 30 00 35 30 2e 30 00 00 00 00 01 |0.20.0.50.0.....|
+0D2A7  00 02 00 05 00 0a 00 14 00 32 00 64 00 c8 01 f4 |.........2.d....|
+0D2B7  ff 00 ff 00 ff 00 ff 00 ff 00 ff 00 ff 00 ff 00 |................|
+0D2C7  ff 00 ff 00 03 b8 7a 54 05 00 01 01 45 02 07 0c |......zT....E...|
+0D2D7  42 41 54 54 45 52 59 20 54 59 50 45 00 00 00 00 |BATTERY TYPE....|
+0D2E7  00 04 09 08 02 fe 49 02 05 d2 f8 01 d3 0a 05 d3 |......I.........|
+0D2F7  0c 41 4c 4b 41 4c 49 4e 45 00 20 20 4e 69 43 64 |.ALKALINE.  NiCd|
+0D307  20 20 00 00 01 ff 00 ff 00                      |  .......|
+
+tab_clock_fields:   
+0D310  04 06 02 02 ff fd 31 01 01 07 06 02 02 ff fe 12 |......1.........|
+0D320  01 01 0a 06 02 02 ff ff 99 00 01 04 0c 02 02 ff |................|
+0D330  fb 23 00 01 07 0c 02 02 ff fa 59 00 01 0a 0c 02 |.#........Y.....|
+
+tab_roi_fields:   
+0D340  09 06 03 02 fe 0a fe 02 01 09 07 03 02 fe 12 fe |................|
+0D350  02 01 09 09 03 02 fe 0b fe 02 01 09 0a 03 02 fe |................|
+0D360  13 fe 02 01 09 0c 03 02 fe 0c fe 02 01 09 0d 03 |................|
+0D370  02 fe 14 fe 02 01                               |......|
+
+tab_yscale_text:   
+0D376  20 36 34 00 31 32 38 00 32 35 36 00 35 31 32 00 | 64.128.256.512.|
+0D386  20 31 6b 00 20 32 6b 00 20 34 6b 00 20 38 6b 00 | 1k. 2k. 4k. 8k.|
+0D396  31 36 6b 00 33 32 6b 00 36 34 6b 00 00 40 00 80 |16k.32k.64k..@..|
+0D3A6  01 00 02 00 04 00 08 00 10 00 20 00 40 00 80 00 |.......... .@...|
+0D3B6  ff ff 64 62 60 5d 59 55 64 5d 55 4e 46 3f       |..db`]YUd]UNF?|
+
+tab_rate_r:   
+0D3C4  20 6e 52 2f 68 00 20 75 52 2f 68 00 20 6d 52 2f | nR/h. uR/h. mR/|
+0D3D4  68 00 20 20 52 2f 68 00                         |h.  R/h.|
+
+tab_rate_sv:   
+0D3DC  6e 53 76 2f 68 00 75 53 76 2f 68 00 6d 53 76 2f |nSv/h.uSv/h.mSv/|
+0D3EC  68 00 20 53 76 2f 68 00                         |h. Sv/h.|
+
+tab_rate_gy:   
+0D3F4  6e 47 79 2f 68 00 75 47 79 2f 68 00 6d 47 79 2f |nGy/h.uGy/h.mGy/|
+0D404  68 00 20 47 79 2f 68 00                         |h. Gy/h.|
+
+tab_dose_r:   
+0D40C  20 6e 52 00 20 75 52 00 20 6d 52 00 20 20 52 00 | nR. uR. mR.  R.|
+
+tab_dose_sv:   
+0D41C  6e 53 76 00 75 53 76 00 6d 53 76 00 20 53 76 00 |nSv.uSv.mSv. Sv.|
+
+tab_dose_gy:   
+0D42C  6e 47 79 00 75 47 79 00 6d 47 79 00 20 47 79 00 |nGy.uGy.mGy. Gy.|
+
+tab_segment_from:   
+0D43C  00 00 40 80                                     |..@.|
+
+tab_segment_to:   
+0D440  fe 7f bf ff 00 40 7f 80 c0 ff                   |.....@....|
+
+tab_library:   
+0D44A  20 20 20 20 20 20 46 42 49 20 20 20 20 20 20 20 |      FBI       |
+0D45A  00 02 04 fe 48 02 44 02 d5 03 53 04 38 55 2d 32 |....H.D...S.8U-2|
+0D46A  33 33 20 20 00 02 02 ff 48 00 8f 00 5d 00 00 00 |33  ....H...]...|
+0D47A  00 55 2d 32 33 35 20 20 00 02 03 ff 48 02 fe 03 |.U-235  ....H...|
+0D48A  e9 00 8f 00 5d 55 2d 4e 61 74 20 20 00 02 03 fc |....]U-Nat  ....|
+0D49A  17 02 fe 00 5d 00 00 00 00 55 2d 4e 61 74 20 20 |....]....U-Nat  |
+0D4AA  00 02 03 00 3c 00 68 01 73 00 c8 02 77 50 75 2d |....<.h.s...wPu-|
+0D4BA  57 45 50 20 00 03 05 01 27 01 60 fd 9f 04 60 00 |WEP ....'.`...`.|
+0D4CA  50 52 61 2d 32 32 36 20 00 03 05 00 ef fd b9 01 |PRa-226 ........|
+0D4DA  52 01 fe 00 57 54 68 2d 32 33 32 20 00 01 01 00 |R...WTh-232 ....|
+0D4EA  3c 00 1a 00 72 00 00 00 00 41 6d 2d 32 34 31 20 |<...r....Am-241 |
+0D4FA  00 01 01 02 96 00 1e 00 c5 01 af 00 00 43 73 2d |.............Cs-|
+0D50A  31 33 37 20 00 02 02 04 95 05 34 00 dd 03 89 00 |137 ......4.....|
+0D51A  00 43 6f 2d 36 30 20 20 00 02 02 01 64 01 2e 00 |.Co-60  ....d...|
+0D52A  51 00 a0 00 1e 42 61 2d 31 33 33 20 00 02 02 00 |Q....Ba-133 ....|
+0D53A  46 00 a7 00 87 00 00 00 00 54 6c 2d 32 30 31 20 |F........Tl-201 |
+0D54A  00 02 02 01 3a 01 d4 02 5e 00 00 00 00 49 72 2d |....:...^....Ir-|
+0D55A  31 39 32 20 00 03 03 02 77 01 73 00 c8 00 68 00 |192 ....w.s...h.|
+0D56A  3c 50 75 2d 50 62 20 20 00 02 03 fe 94 02 d2 02 |<Pu-Pb  ........|
+0D57A  7d 00 6a 00 00 49 2d 31 33 31 20 20 00 01 01 05 |}.j..I-131  ....|
+0D58A  b5 00 00 00 00 00 00 00 00 4b 2d 34 30 20 20 20 |.........K-40   |
+0D59A  00 01 01 00 7d 00 60 00 00 00 00 00 00 43 6f 2d |....}.`......Co-|
+0D5AA  35 37 20 20 00 02 03 ff 11 00 57 02 47 01 52 01 |57  ......W.G.R.|
+0D5BA  fe 54 68 2d 32 33 32 20 00 03 03 01 64 00 51 00 |.Th-232 ....d.Q.|
+0D5CA  1e 00 00 00 00 42 61 2d 31 33 33 20 00 ff ff ff |.....Ba-133 ....|
+0D5DA  FF to 0D5E9
+0D5EA  ff                                              |.|
+
+tab_dose_weight:   
+0D5EB  00 00 00 00 00 00 00 00 00 00 03 de 03 00 02 e5 |................|
+0D5FB  02 de 02 f4 02 9e 02 48 02 6f 02 7e 02 8a 02 5a |.......H.o.~...Z|
+0D60B  02 9b 02 e2 03 2d 03 7e 03 d3 04 2d 04 8b 04 ee |.....-.~...-....|
+0D61B  05 54 05 be 06 2c 06 9d 07 12 07 89 08 04 08 81 |.T...,..........|
+0D62B  09 00 09 82 0a 07 0a 8d 0b 15 0b 9f 0c 2a 0c b7 |.............*..|
+0D63B  0d 45 0d d5 0e 66 0e f7 0f 8a 10 1d 10 b1 11 46 |.E...f.........F|
+0D64B  11 dc 12 72 13 08 13 9f 14 36 14 ce 15 66 15 fe |...r.....6...f..|
+0D65B  16 96 17 2e 17 c7 18 60 18 f8 19 91 1a 2a 1a c3 |.......`.....*..|
+0D66B  1b 5b 1b f4 1c 8d 1d 26 1d bf 1e 58 1e f0 1f 89 |.[.....&...X....|
+0D67B  20 22 20 bb 21 54 21 ed 22 86 23 1f 23 b8 24 51 | " .!T!.".#.#.$Q|
+0D68B  24 ea 25 83 26 1c 26 b6 27 50 27 e9 28 83 29 1d |$.%.&.&.'P'.(.).|
+0D69B  29 b8 2a 52 2a ed 2b 88 2c 24 2c bf 2d 5c 2d f8 |).*R*.+.,$,.-\-.|
+0D6AB  2e 95 2f 32 2f cf 30 6d 31 0c 31 ab 32 4a 32 ea |../2/.0m1.1.2J2.|
+0D6BB  33 8b 34 2c 34 ce 35 70 36 13 36 b7 37 5b 38 00 |3.4,4.5p6.6.7[8.|
+0D6CB  38 a6 39 4d 39 f4 3a 9c 3b 45 3b ef 3c 9a 3d 46 |8.9M9.:.;E;.<.=F|
+0D6DB  3d f2 3e a0 3f 4e 3f fe 40 ae 41 60 42 13 42 c7 |=.>.?N?.@.A`B.B.|
+0D6EB  43 7c 44 32 44 e9 45 a2 46 5b 47 16 47 d3 48 90 |C|D2D.E.F[G.G.H.|
+0D6FB  49 4f 4a 0f 4a d1 4b 94 4c 59 4d 1f 4d e6 4e af |IOJ.J.K.LYM.M.N.|
+0D70B  4f 7a 50 46 51 14 51 e3 52 b4 53 87 54 5c 55 32 |OzPFQ.Q.R.S.T\U2|
+0D71B  56 0a 56 e4 57 bf 58 9d 59 7c 5a 5e 5b 41 5c 26 |V.V.W.X.Y|Z^[A\&|
+0D72B  5d 0d 5d f6 5e e2 5f cf 60 bf 61 b1 62 a4 63 9b |].].^._.`.a.b.c.|
+0D73B  64 93 65 8e 66 8b 67 8a 68 8c 69 90 6a 96 6b a0 |d.e.f.g.h.i.j.k.|
+0D74B  6c ab 6d b9 6e ca 6f dd 70 f3 72 0c 73 28 74 46 |l.m.n.o.p.r.s(tF|
+0D75B  75 67 76 8b 77 b2 78 db 7a 08 7b 37 7c 6a 7d a0 |ugv.w.x.z.{7|j}.|
+0D76B  7e d9 80 15 81 54 82 96 83 dc 85 25 86 71 87 c1 |~....T.....%.q..|
+0D77B  89 14 8a 6b 8b c5 8d 23 8e 85 8f ea 91 52 92 bf |...k...#.....R..|
+0D78B  94 2f 95 a4 97 1c 98 98 9a 18 9b 9c 9d 24 9e b1 |./...........$..|
+0D79B  a0 41 a1 d6 a3 70 a5 0d a6 af a8 55 aa 00 ab b0 |.A...p.....U....|
+0D7AB  ad 64 af 1d b0 db b2 9d b4 64 b6 31 b8 02 b9 d8 |.d.......d.1....|
+0D7BB  bb b3 bd 94 bf 7a c1 65 c3 55 c5 4b c7 46 c9 47 |.....z.e.U.K.F.G|
+0D7CB  cb 4e cd 5a cf 6c d1 84 d3 a2 d5 c6 d7 ef da 1f |.N.Z.l..........|
+0D7DB  dc 55 de 92 e0 d5 e3 1e e5 6d e7 c4 ea 21       |.U.......m...!|
+
+tab_dose_weight_sv:   
 0D7E9  00 00 00 00 00 5b 00 49 00 38 00 2a 00 1f 00 1b |.....[.I.8.*....|
 0D7F9  00 1c 00 1f 00 22 00 26 00 29 00 2c 00 31 00 36 |.....".&.).,.1.6|
 0D809  00 3c 00 42 00 49 00 50 00 58 00 60 00 69 00 72 |.<.B.I.P.X.`.i.r|
@@ -26724,9 +26771,9 @@ sub_DF79:
 0DF8D  8883      MOV    DPH, R0
 0DF8F  22        RET    
 
-; ---- sub_DF90 ----
+; ---- sqrt_core ----
 ; called from EF33
-sub_DF90:
+sqrt_core:
 0DF90  7901      MOV    R1, #01h
 0DF92  8ef0      MOV    B, R6
 0DF94  a2f7      MOV    C, B.7
@@ -26893,9 +26940,9 @@ LE07B:
 0E07F  e2        MOVX   A, @R0
 0E080  22        RET    
 
-; ---- sub_E081 ----
+; ---- add_byte_at ----  *(R3:R2:R1) += A
 ; called from 3FCF 835F 83ED 840A
-sub_E081:
+add_byte_at:
 0E081  bb0209    CJNE   R3, #02h, LE08D
 0E084  8982      MOV    DPL, R1
 0E086  8a83      MOV    DPH, R2
@@ -28873,9 +28920,9 @@ sub_EC7D:
 0EC88  40f3      JC     sub_EC7D
 0EC8A  80aa      SJMP   sub_EC36
 
-; ---- sub_EC8C ----
+; ---- sscanf ----
 ; called from 0111 194B
-sub_EC8C:
+sscanf:
 0EC8C  d237      SETB   26.7
 0EC8E  8002      SJMP   LEC92
 
@@ -29266,10 +29313,10 @@ LEF2D:
 LEF32:
 0EF32  22        RET    
 
-; ---- sub_EF33 ----
+; ---- sqrt ----
 ; called from 54C7
-sub_EF33:
-0EF33  12df90    LCALL  sub_DF90
+sqrt:
+0EF33  12df90    LCALL  sqrt_core
 0EF36  40f2      JC     LEF2A
 0EF38  d9f3      DJNZ   R1, LEF2D
 0EF3A  60f6      JZ     LEF32
@@ -29495,9 +29542,9 @@ LF0A9:
 0F0AA  e4        CLR    A
 0F0AB  73        JMP    @A+DPTR
 
-; ---- sub_F0AC ----
+; ---- slquot ----  signed long division
 ; called from 5D8B 5E62
-sub_F0AC:
+slquot:
 0F0AC  c2d5      CLR    F0
 0F0AE  ec        MOV    A, R4
 0F0AF  30e70f    JNB    ACC.7, LF0C1
@@ -29741,29 +29788,59 @@ getkey:
 0F1F3  7e00      MOV    R6, #00h
 0F1F5  22        RET    
 
-; data 0F1F6-0FFFF
+; data 0F1F6-0FF4F
 0F1F6  FF to 0FEF5
 0FEF6  ff ff ff ff ff ff ff ff ff ff 20 20 20 20 20 20 |..........      |
 0FF06  20 20 20 20 20 20 20 20 20 20 20 20 45 58 50 4c |            EXPL|
 0FF16  4f 52 41 4e 49 55 4d 20 20 20 20 28 63 29 20 45 |ORANIUM    (c) E|
 0FF26  4e 56 49 20 42 52 4e 4f 20 20 20 20 20 20 47 52 |NVI BRNO      GR|
 0FF36  2d 31 33 30 20 20 20 20 20 20 20 32 30 30 31 2d |-130       2001-|
-0FF46  31 30 2d 30 32 20 20 20 20 20 35 31 36 20 31 34 |10-02     516 14|
-0FF56  37 35 20 20 20 20 20 20 20 20 2d 45 30 2d 2d 45 |75        -E0--E|
-0FF66  31 2d 2d 45 32 2d 2d 65 30 2d d6 e7 ed c0 b3 54 |1--E2--e0-.....T|
-0FF76  3c 41 f9 d2 ee 3b 00 00 0c 42 48 ff 2c c6 c5 4c |<A...;...BH.,..L|
-0FF86  be 44 07 0a 3c 3c 32 07 9c 37 00 79 00 82 ff ff |.D..<<2..7.y....|
-0FF96  FF to 0FFF5
-0FFF6  ff ff ff ff ff ff ff ff ff ff                   |..........|
+0FF46  31 30 2d 30 32 20 20 20 20 20                   |10-02     |
 
-; ---- sub_10000 ----
-sub_10000:
+tab_cal_id:   
+0FF50  35 31 36 20 31 34 37 35 20 20 20 20 20 20 20 20 |516 1475        |
+0FF60  2d 45 30 2d 2d 45 31 2d 2d 45 32 2d 2d 65 30 2d |-E0--E1--E2--e0-|
+
+tab_cal_e0:   
+0FF70  d6 e7 ed c0                                     |....|
+
+tab_cal_e1:   
+0FF74  b3 54 3c 41                                     |.T<A|
+
+tab_cal_e2:   
+0FF78  f9 d2 ee 3b                                     |...;|
+
+tab_cal_nai:   
+0FF7C  00 00 0c 42                                     |...B|
+
+tab_cal_gm_c0:   
+0FF80  48 ff 2c c6                                     |H.,.|
+
+tab_cal_gm_c1:   
+0FF84  c5 4c be 44                                     |.L.D|
+
+tab_cal_gm_c2:   
+0FF88  07 0a 3c 3c                                     |..<<|
+
+tab_cal_gm_c3:   
+0FF8C  32 07 9c 37                                     |2..7|
+
+tab_cal_nai_percent:   
+0FF90  00 79                                           |.y|
+
+tab_cal_gm_percent:   
+0FF92  00 82 ff ff ff ff ff ff ff ff ff ff ff ff ff ff |................|
+0FFA2  FF to 0FFF1
+0FFF2  ff ff ff ff ff ff ff ff ff ff ff ff ff ff       |..............|
+
+; ---- reset_b1 ----  only reached when a reset happens with bank 1 selected
+reset_b1:
 10000  020066    LJMP   L10066
 L10003:
 10003  22        RET    
 
-; ---- sub_10004 ----
-sub_10004:
+; ---- idle_b1 ----
+idle_b1:
 10004  787f      MOV    R0, #7Fh
 10006  e4        CLR    A
 L10007:
@@ -29772,7 +29849,7 @@ L10007:
 1000A  75813b    MOV    SP, #3Bh
 1000D  020003    LJMP   L10003
 
-; data 10010-10065
+tab_width_poly:   [filter 0 to 4][a, b, c] floats: real width from the smoothed width
 10010  a6 9b c4 bb 5d dc 8e 3f ce aa 2f bf f4 fd 54 bc |....]..?../...T.|
 10020  c3 f5 a0 3f 75 93 c8 bf 5a f5 b9 bc b5 15 bb 3f |...?u...Z......?|
 10030  ea 95 36 c0 03 09 0a bd 08 3d db 3f 63 7f 91 c0 |..6......=.?c...|
@@ -29792,7 +29869,7 @@ L10066:
 10072  00        NOP    
 10073  d294      SETB   P1.4
 10075  d295      SETB   P1.5
-10077  020004    LJMP   sub_10004
+10077  020004    LJMP   idle_b1
 
 ; data 1007A-100D4
 1007A  ff ff ff ff ff ff 90 00 00 d0 e0 f0 a3 d0 e0 f0 |................|
@@ -29843,7 +29920,7 @@ L100D8:
 10113  052a      INC    i
 10115  80c1      SJMP   L100D8
 L10117:
-10117  901543    MOV    DPTR, #1543h
+10117  901543    MOV    DPTR, #filt_dst
 1011A  7402      MOV    A, #02h
 1011C  f0        MOVX   @DPTR, A
 1011D  a3        INC    DPTR
@@ -29856,7 +29933,7 @@ L10117:
 10127  7a06      MOV    R2, #06h
 10129  7905      MOV    R1, #05h
 1012B  1203b0    LCALL  smooth
-1012E  901543    MOV    DPTR, #1543h
+1012E  901543    MOV    DPTR, #filt_dst
 10131  7402      MOV    A, #02h
 10133  f0        MOVX   @DPTR, A
 10134  a3        INC    DPTR
@@ -29878,7 +29955,7 @@ L10117:
 1014A  7a02      MOV    R2, #02h
 1014C  7905      MOV    R1, #05h
 1014E  1201d6    LCALL  derivative
-10151  901543    MOV    DPTR, #1543h
+10151  901543    MOV    DPTR, #filt_dst
 10154  7402      MOV    A, #02h
 10156  f0        MOVX   @DPTR, A
 10157  a3        INC    DPTR
@@ -29900,7 +29977,7 @@ L10117:
 1016D  7a02      MOV    R2, #02h
 1016F  7905      MOV    R1, #05h
 10171  1201d6    LCALL  derivative
-10174  9013f1    MOV    DPTR, #13F1h
+10174  9013f1    MOV    DPTR, #f3
 10177  121fbc    LCALL  sub_11FBC
 1017A  00000000  DB     constant
 1017E  752a14    MOV    i, #14h
@@ -29909,7 +29986,7 @@ L10181:
 10183  c3        CLR    C
 10184  94fa      SUBB   A, #FAh
 10186  5046      JNC    L101CE
-10188  9013f1    MOV    DPTR, #13F1h
+10188  9013f1    MOV    DPTR, #f3
 1018B  121f94    LCALL  sub_11F94
 1018E  12201f    LCALL  sub_1201F
 10191  e52a      MOV    A, i
@@ -29933,23 +30010,23 @@ L10181:
 101B7  3402      ADDC   A, #02h
 101B9  f583      MOV    DPH, A
 101BB  121f94    LCALL  sub_11F94
-101BE  9013f1    MOV    DPTR, #13F1h
+101BE  9013f1    MOV    DPTR, #f3
 101C1  121fb0    LCALL  sub_11FB0
-101C4  752b00    MOV    2Bh, #00h
+101C4  752b00    MOV    top_ch, #00h
 101C7  852a2c    MOV    2Ch, i
 L101CA:
 101CA  052a      INC    i
 101CC  80b3      SJMP   L10181
 L101CE:
 101CE  af2c      MOV    R7, 2Ch
-101D0  ae2b      MOV    R6, 2Bh
+101D0  ae2b      MOV    R6, top_ch
 101D2  120650    LCALL  peak_measure
 101D5  22        RET    
 
 ; ---- derivative ----  seven or more point filter from the table at 1:190F
 ; called from 1014E 10171 111C3 111E6
 derivative:
-101D6  901540    MOV    DPTR, #1540h
+101D6  901540    MOV    DPTR, #filt_src
 101D9  eb        MOV    A, R3
 101DA  f0        MOVX   @DPTR, A
 101DB  a3        INC    DPTR
@@ -29959,10 +30036,10 @@ derivative:
 101DF  e9        MOV    A, R1
 101E0  f0        MOVX   @DPTR, A
 101E1  e4        CLR    A
-101E2  9014ae    MOV    DPTR, #14AEh
+101E2  9014ae    MOV    DPTR, #filt_i
 101E5  f0        MOVX   @DPTR, A
 L101E6:
-101E6  9014ae    MOV    DPTR, #14AEh
+101E6  9014ae    MOV    DPTR, #filt_i
 101E9  e0        MOVX   A, @DPTR
 101EA  ff        MOV    R7, A
 101EB  c3        CLR    C
@@ -29972,7 +30049,7 @@ L101E6:
 101F1  75f004    MOV    B, #04h
 101F4  a4        MUL    AB
 101F5  ff        MOV    R7, A
-101F6  901543    MOV    DPTR, #1543h
+101F6  901543    MOV    DPTR, #filt_dst
 101F9  e0        MOVX   A, @DPTR
 101FA  fb        MOV    R3, A
 101FB  a3        INC    DPTR
@@ -29985,17 +30062,17 @@ L101E6:
 10203  85f083    MOV    DPH, B
 10206  121fed    LCALL  sub_11FED
 10209  00000000  DB     constant
-1020D  9014ae    MOV    DPTR, #14AEh
+1020D  9014ae    MOV    DPTR, #filt_i
 10210  e0        MOVX   A, @DPTR
 10211  04        INC    A
 10212  f0        MOVX   @DPTR, A
 10213  80d1      SJMP   L101E6
 L10215:
-10215  9014ae    MOV    DPTR, #14AEh
+10215  9014ae    MOV    DPTR, #filt_i
 10218  7403      MOV    A, #03h
 1021A  f0        MOVX   @DPTR, A
 L1021B:
-1021B  9014ae    MOV    DPTR, #14AEh
+1021B  9014ae    MOV    DPTR, #filt_i
 1021E  e0        MOVX   A, @DPTR
 1021F  c3        CLR    C
 10220  94f8      SUBB   A, #F8h
@@ -30007,7 +30084,7 @@ L10227:
 10229  75f004    MOV    B, #04h
 1022C  a4        MUL    AB
 1022D  ff        MOV    R7, A
-1022E  901543    MOV    DPTR, #1543h
+1022E  901543    MOV    DPTR, #filt_dst
 10231  e0        MOVX   A, @DPTR
 10232  fb        MOV    R3, A
 10233  a3        INC    DPTR
@@ -30034,32 +30111,32 @@ L10252:
 10252  d8fc      DJNZ   R0, L10250
 10254  90190f    MOV    DPTR, #190Fh
 10257  93        MOVC   A, @A+DPTR
-10258  9014b0    MOV    DPTR, #14B0h
+10258  9014b0    MOV    DPTR, #filt_width
 1025B  f0        MOVX   @DPTR, A
 1025C  25e0      ADD    A, ACC
 1025E  2405      ADD    A, #05h
-10260  9014b1    MOV    DPTR, #14B1h
+10260  9014b1    MOV    DPTR, #filt_end
 10263  f0        MOVX   @DPTR, A
 10264  e4        CLR    A
-10265  9014af    MOV    DPTR, #14AFh
+10265  9014af    MOV    DPTR, #filt_j
 10268  f0        MOVX   @DPTR, A
 L10269:
-10269  9014b1    MOV    DPTR, #14B1h
+10269  9014b1    MOV    DPTR, #filt_end
 1026C  e0        MOVX   A, @DPTR
 1026D  ff        MOV    R7, A
-1026E  9014af    MOV    DPTR, #14AFh
+1026E  9014af    MOV    DPTR, #filt_j
 10271  e0        MOVX   A, @DPTR
 10272  c3        CLR    C
 10273  9f        SUBB   A, R7
 10274  4003      JC     L10279
 10276  020337    LJMP   L10337
 L10279:
-10279  9014ae    MOV    DPTR, #14AEh
+10279  9014ae    MOV    DPTR, #filt_i
 1027C  e0        MOVX   A, @DPTR
 1027D  75f004    MOV    B, #04h
 10280  a4        MUL    AB
 10281  ff        MOV    R7, A
-10282  901543    MOV    DPTR, #1543h
+10282  901543    MOV    DPTR, #filt_dst
 10285  e0        MOVX   A, @DPTR
 10286  fb        MOV    R3, A
 10287  a3        INC    DPTR
@@ -30077,7 +30154,7 @@ L10279:
 10296  c001      PUSH   01h
 10298  121efe    LCALL  sub_11EFE
 1029B  12201f    LCALL  sub_1201F
-1029E  901546    MOV    DPTR, #1546h
+1029E  901546    MOV    DPTR, #filt_coef
 102A1  e0        MOVX   A, @DPTR
 102A2  fb        MOV    R3, A
 102A3  a3        INC    DPTR
@@ -30086,7 +30163,7 @@ L10279:
 102A6  a3        INC    DPTR
 102A7  e0        MOVX   A, @DPTR
 102A8  f9        MOV    R1, A
-102A9  9014b0    MOV    DPTR, #14B0h
+102A9  9014b0    MOV    DPTR, #filt_width
 102AC  e0        MOVX   A, @DPTR
 102AD  75f01c    MOV    B, #1Ch
 102B0  a4        MUL    AB
@@ -30094,7 +30171,7 @@ L10279:
 102B3  85f083    MOV    DPH, B
 102B6  c083      PUSH   DPH
 102B8  c082      PUSH   DPL
-102BA  9014af    MOV    DPTR, #14AFh
+102BA  9014af    MOV    DPTR, #filt_j
 102BD  e0        MOVX   A, @DPTR
 102BE  25e0      ADD    A, ACC
 102C0  ff        MOV    R7, A
@@ -30115,14 +30192,14 @@ L10279:
 102D8  ec        MOV    A, R4
 102D9  121cae    LCALL  sub_11CAE
 102DC  12201f    LCALL  sub_1201F
-102DF  9014ae    MOV    DPTR, #14AEh
+102DF  9014ae    MOV    DPTR, #filt_i
 102E2  e0        MOVX   A, @DPTR
 102E3  24fe      ADD    A, #FEh
 102E5  ff        MOV    R7, A
 102E6  e4        CLR    A
 102E7  34ff      ADDC   A, #FFh
 102E9  fe        MOV    R6, A
-102EA  9014b0    MOV    DPTR, #14B0h
+102EA  9014b0    MOV    DPTR, #filt_width
 102ED  e0        MOVX   A, @DPTR
 102EE  fd        MOV    R5, A
 102EF  c3        CLR    C
@@ -30132,7 +30209,7 @@ L10279:
 102F3  ee        MOV    A, R6
 102F4  9400      SUBB   A, #00h
 102F6  fe        MOV    R6, A
-102F7  9014af    MOV    DPTR, #14AFh
+102F7  9014af    MOV    DPTR, #filt_j
 102FA  e0        MOVX   A, @DPTR
 102FB  7c00      MOV    R4, #00h
 102FD  2f        ADD    A, R7
@@ -30150,7 +30227,7 @@ L10305:
 10309  ce        XCH    A, R6
 1030A  d8f9      DJNZ   R0, L10305
 1030C  ff        MOV    R7, A
-1030D  901540    MOV    DPTR, #1540h
+1030D  901540    MOV    DPTR, #filt_src
 10310  e0        MOVX   A, @DPTR
 10311  fb        MOV    R3, A
 10312  a3        INC    DPTR
@@ -30168,18 +30245,18 @@ L10305:
 10327  d002      POP    02h
 10329  d003      POP    03h
 1032B  121f52    LCALL  sub_11F52
-1032E  9014af    MOV    DPTR, #14AFh
+1032E  9014af    MOV    DPTR, #filt_j
 10331  e0        MOVX   A, @DPTR
 10332  04        INC    A
 10333  f0        MOVX   @DPTR, A
 10334  020269    LJMP   L10269
 L10337:
-10337  9014ae    MOV    DPTR, #14AEh
+10337  9014ae    MOV    DPTR, #filt_i
 1033A  e0        MOVX   A, @DPTR
 1033B  75f004    MOV    B, #04h
 1033E  a4        MUL    AB
 1033F  ff        MOV    R7, A
-10340  901543    MOV    DPTR, #1543h
+10340  901543    MOV    DPTR, #filt_dst
 10343  e0        MOVX   A, @DPTR
 10344  fb        MOV    R3, A
 10345  a3        INC    DPTR
@@ -30197,7 +30274,7 @@ L10337:
 10354  c001      PUSH   01h
 10356  121efe    LCALL  sub_11EFE
 10359  12201f    LCALL  sub_1201F
-1035C  901546    MOV    DPTR, #1546h
+1035C  901546    MOV    DPTR, #filt_coef
 1035F  e0        MOVX   A, @DPTR
 10360  fb        MOV    R3, A
 10361  a3        INC    DPTR
@@ -30206,7 +30283,7 @@ L10337:
 10364  a3        INC    DPTR
 10365  e0        MOVX   A, @DPTR
 10366  f9        MOV    R1, A
-10367  9014b0    MOV    DPTR, #14B0h
+10367  9014b0    MOV    DPTR, #filt_width
 1036A  e0        MOVX   A, @DPTR
 1036B  75f01c    MOV    B, #1Ch
 1036E  a4        MUL    AB
@@ -30214,7 +30291,7 @@ L10337:
 10371  85f083    MOV    DPH, B
 10374  c083      PUSH   DPH
 10376  c082      PUSH   DPL
-10378  9014b1    MOV    DPTR, #14B1h
+10378  9014b1    MOV    DPTR, #filt_end
 1037B  e0        MOVX   A, @DPTR
 1037C  25e0      ADD    A, ACC
 1037E  ff        MOV    R7, A
@@ -30239,7 +30316,7 @@ L10337:
 1039F  d002      POP    02h
 103A1  d003      POP    03h
 103A3  121f52    LCALL  sub_11F52
-103A6  9014ae    MOV    DPTR, #14AEh
+103A6  9014ae    MOV    DPTR, #filt_i
 103A9  e0        MOVX   A, @DPTR
 103AA  04        INC    A
 103AB  f0        MOVX   @DPTR, A
@@ -30250,7 +30327,7 @@ L103AF:
 ; ---- smooth ----
 ; called from 1012B 111A0
 smooth:
-103B0  901540    MOV    DPTR, #1540h
+103B0  901540    MOV    DPTR, #filt_src
 103B3  eb        MOV    A, R3
 103B4  f0        MOVX   @DPTR, A
 103B5  a3        INC    DPTR
@@ -30259,11 +30336,11 @@ smooth:
 103B8  a3        INC    DPTR
 103B9  e9        MOV    A, R1
 103BA  f0        MOVX   @DPTR, A
-103BB  9014ae    MOV    DPTR, #14AEh
+103BB  9014ae    MOV    DPTR, #filt_i
 103BE  7402      MOV    A, #02h
 103C0  f0        MOVX   @DPTR, A
 L103C1:
-103C1  9014ae    MOV    DPTR, #14AEh
+103C1  9014ae    MOV    DPTR, #filt_i
 103C4  e0        MOVX   A, @DPTR
 103C5  ff        MOV    R7, A
 103C6  c3        CLR    C
@@ -30279,7 +30356,7 @@ L103CE:
 103D5  75f004    MOV    B, #04h
 103D8  a4        MUL    AB
 103D9  ff        MOV    R7, A
-103DA  901540    MOV    DPTR, #1540h
+103DA  901540    MOV    DPTR, #filt_src
 103DD  e0        MOVX   A, @DPTR
 103DE  fb        MOV    R3, A
 103DF  a3        INC    DPTR
@@ -30292,12 +30369,12 @@ L103CE:
 103E7  85f083    MOV    DPH, B
 103EA  121f20    LCALL  sub_11F20
 103ED  12201f    LCALL  sub_1201F
-103F0  9014ae    MOV    DPTR, #14AEh
+103F0  9014ae    MOV    DPTR, #filt_i
 103F3  e0        MOVX   A, @DPTR
 103F4  75f004    MOV    B, #04h
 103F7  a4        MUL    AB
 103F8  ff        MOV    R7, A
-103F9  901543    MOV    DPTR, #1543h
+103F9  901543    MOV    DPTR, #filt_dst
 103FC  e0        MOVX   A, @DPTR
 103FD  fb        MOV    R3, A
 103FE  a3        INC    DPTR
@@ -30315,7 +30392,7 @@ L10412:
 10412  90fe04    MOV    DPTR, #p_range
 10415  e0        MOVX   A, @DPTR
 10416  ff        MOV    R7, A
-10417  9014ae    MOV    DPTR, #14AEh
+10417  9014ae    MOV    DPTR, #filt_i
 1041A  e0        MOVX   A, @DPTR
 1041B  fe        MOV    R6, A
 1041C  a807      MOV    R0, 07h
@@ -30328,7 +30405,7 @@ L10423:
 10423  d8fc      DJNZ   R0, L10421
 10425  90190f    MOV    DPTR, #190Fh
 10428  93        MOVC   A, @A+DPTR
-10429  9014b0    MOV    DPTR, #14B0h
+10429  9014b0    MOV    DPTR, #filt_width
 1042C  f0        MOVX   @DPTR, A
 1042D  75f00e    MOV    B, #0Eh
 10430  a4        MUL    AB
@@ -30346,12 +30423,12 @@ L10423:
 10441  e4        CLR    A
 10442  121cae    LCALL  sub_11CAE
 10445  12201f    LCALL  sub_1201F
-10448  9014ae    MOV    DPTR, #14AEh
+10448  9014ae    MOV    DPTR, #filt_i
 1044B  e0        MOVX   A, @DPTR
 1044C  75f004    MOV    B, #04h
 1044F  a4        MUL    AB
 10450  ff        MOV    R7, A
-10451  901540    MOV    DPTR, #1540h
+10451  901540    MOV    DPTR, #filt_src
 10454  e0        MOVX   A, @DPTR
 10455  fb        MOV    R3, A
 10456  a3        INC    DPTR
@@ -30365,12 +30442,12 @@ L10423:
 10461  121f20    LCALL  sub_11F20
 10464  121b32    LCALL  sub_11B32
 10467  12201f    LCALL  sub_1201F
-1046A  9014ae    MOV    DPTR, #14AEh
+1046A  9014ae    MOV    DPTR, #filt_i
 1046D  e0        MOVX   A, @DPTR
 1046E  75f004    MOV    B, #04h
 10471  a4        MUL    AB
 10472  ff        MOV    R7, A
-10473  901543    MOV    DPTR, #1543h
+10473  901543    MOV    DPTR, #filt_dst
 10476  e0        MOVX   A, @DPTR
 10477  fb        MOV    R3, A
 10478  a3        INC    DPTR
@@ -30383,27 +30460,27 @@ L10423:
 10480  85f083    MOV    DPH, B
 10483  122050    LCALL  sub_12050
 10486  121f6e    LCALL  sub_11F6E
-10489  9014af    MOV    DPTR, #14AFh
+10489  9014af    MOV    DPTR, #filt_j
 1048C  7401      MOV    A, #01h
 1048E  f0        MOVX   @DPTR, A
 L1048F:
-1048F  9014b0    MOV    DPTR, #14B0h
+1048F  9014b0    MOV    DPTR, #filt_width
 10492  e0        MOVX   A, @DPTR
 10493  04        INC    A
 10494  ff        MOV    R7, A
-10495  9014af    MOV    DPTR, #14AFh
+10495  9014af    MOV    DPTR, #filt_j
 10498  e0        MOVX   A, @DPTR
 10499  d3        SETB   C
 1049A  9f        SUBB   A, R7
 1049B  4003      JC     L104A0
 1049D  020560    LJMP   L10560
 L104A0:
-104A0  9014ae    MOV    DPTR, #14AEh
+104A0  9014ae    MOV    DPTR, #filt_i
 104A3  e0        MOVX   A, @DPTR
 104A4  75f004    MOV    B, #04h
 104A7  a4        MUL    AB
 104A8  ff        MOV    R7, A
-104A9  901543    MOV    DPTR, #1543h
+104A9  901543    MOV    DPTR, #filt_dst
 104AC  e0        MOVX   A, @DPTR
 104AD  fb        MOV    R3, A
 104AE  a3        INC    DPTR
@@ -30421,10 +30498,10 @@ L104A0:
 104BD  c001      PUSH   01h
 104BF  121efe    LCALL  sub_11EFE
 104C2  12201f    LCALL  sub_1201F
-104C5  9014af    MOV    DPTR, #14AFh
+104C5  9014af    MOV    DPTR, #filt_j
 104C8  e0        MOVX   A, @DPTR
 104C9  ff        MOV    R7, A
-104CA  9014ae    MOV    DPTR, #14AEh
+104CA  9014ae    MOV    DPTR, #filt_i
 104CD  e0        MOVX   A, @DPTR
 104CE  2f        ADD    A, R7
 104CF  ff        MOV    R7, A
@@ -30441,7 +30518,7 @@ L104D6:
 104DA  ce        XCH    A, R6
 104DB  d8f9      DJNZ   R0, L104D6
 104DD  ff        MOV    R7, A
-104DE  901540    MOV    DPTR, #1540h
+104DE  901540    MOV    DPTR, #filt_src
 104E1  e0        MOVX   A, @DPTR
 104E2  fb        MOV    R3, A
 104E3  a3        INC    DPTR
@@ -30454,10 +30531,10 @@ L104D6:
 104EB  8e83      MOV    DPH, R6
 104ED  121f20    LCALL  sub_11F20
 104F0  12201f    LCALL  sub_1201F
-104F3  9014af    MOV    DPTR, #14AFh
+104F3  9014af    MOV    DPTR, #filt_j
 104F6  e0        MOVX   A, @DPTR
 104F7  ff        MOV    R7, A
-104F8  9014ae    MOV    DPTR, #14AEh
+104F8  9014ae    MOV    DPTR, #filt_i
 104FB  e0        MOVX   A, @DPTR
 104FC  c3        CLR    C
 104FD  9f        SUBB   A, R7
@@ -30479,7 +30556,7 @@ L10506:
 10511  121f20    LCALL  sub_11F20
 10514  121a27    LCALL  sub_11A27
 10517  12201f    LCALL  sub_1201F
-1051A  9014b0    MOV    DPTR, #14B0h
+1051A  9014b0    MOV    DPTR, #filt_width
 1051D  e0        MOVX   A, @DPTR
 1051E  75f00e    MOV    B, #0Eh
 10521  a4        MUL    AB
@@ -30490,7 +30567,7 @@ L10506:
 10529  f583      MOV    DPH, A
 1052B  c083      PUSH   DPH
 1052D  c082      PUSH   DPL
-1052F  9014af    MOV    DPTR, #14AFh
+1052F  9014af    MOV    DPTR, #filt_j
 10532  e0        MOVX   A, @DPTR
 10533  d082      POP    DPL
 10535  d083      POP    DPH
@@ -30510,18 +30587,18 @@ L10506:
 10550  d002      POP    02h
 10552  d003      POP    03h
 10554  121f52    LCALL  sub_11F52
-10557  9014af    MOV    DPTR, #14AFh
+10557  9014af    MOV    DPTR, #filt_j
 1055A  e0        MOVX   A, @DPTR
 1055B  04        INC    A
 1055C  f0        MOVX   @DPTR, A
 1055D  02048f    LJMP   L1048F
 L10560:
-10560  9014ae    MOV    DPTR, #14AEh
+10560  9014ae    MOV    DPTR, #filt_i
 10563  e0        MOVX   A, @DPTR
 10564  75f004    MOV    B, #04h
 10567  a4        MUL    AB
 10568  ff        MOV    R7, A
-10569  901543    MOV    DPTR, #1543h
+10569  901543    MOV    DPTR, #filt_dst
 1056C  e0        MOVX   A, @DPTR
 1056D  fb        MOV    R3, A
 1056E  a3        INC    DPTR
@@ -30549,7 +30626,7 @@ L10560:
 10594  d003      POP    03h
 10596  121f52    LCALL  sub_11F52
 L10599:
-10599  9014ae    MOV    DPTR, #14AEh
+10599  9014ae    MOV    DPTR, #filt_i
 1059C  e0        MOVX   A, @DPTR
 1059D  04        INC    A
 1059E  f0        MOVX   @DPTR, A
@@ -30578,9 +30655,9 @@ channel_to_energy_b1:
 L105C9:
 105C9  90fe1a    MOV    DPTR, #p_e0
 105CC  121f94    LCALL  sub_11F94
-105CF  9014aa    MOV    DPTR, #14AAh
+105CF  9014aa    MOV    DPTR, #energy
 105D2  121fb0    LCALL  sub_11FB0
-105D5  9014aa    MOV    DPTR, #14AAh
+105D5  9014aa    MOV    DPTR, #energy
 105D8  121f94    LCALL  sub_11F94
 105DB  12201f    LCALL  sub_1201F
 105DE  901542    MOV    DPTR, #1542h
@@ -30590,9 +30667,9 @@ L105C9:
 105EA  121f94    LCALL  sub_11F94
 105ED  121b32    LCALL  sub_11B32
 105F0  121a27    LCALL  sub_11A27
-105F3  9014aa    MOV    DPTR, #14AAh
+105F3  9014aa    MOV    DPTR, #energy
 105F6  121fb0    LCALL  sub_11FB0
-105F9  9014aa    MOV    DPTR, #14AAh
+105F9  9014aa    MOV    DPTR, #energy
 105FC  121f94    LCALL  sub_11F94
 105FF  12201f    LCALL  sub_1201F
 10602  901542    MOV    DPTR, #1542h
@@ -30606,29 +30683,29 @@ L105C9:
 1061A  121f94    LCALL  sub_11F94
 1061D  121b32    LCALL  sub_11B32
 10620  121a27    LCALL  sub_11A27
-10623  9014aa    MOV    DPTR, #14AAh
+10623  9014aa    MOV    DPTR, #energy
 10626  121fb0    LCALL  sub_11FB0
 10629  7f00      MOV    R7, #00h
 1062B  7e00      MOV    R6, #00h
 1062D  7d00      MOV    R5, #00h
 1062F  7c00      MOV    R4, #00h
 10631  12201f    LCALL  sub_1201F
-10634  9014aa    MOV    DPTR, #14AAh
+10634  9014aa    MOV    DPTR, #energy
 10637  121f94    LCALL  sub_11F94
 1063A  121c59    LCALL  sub_11C59
 1063D  500a      JNC    L10649
-1063F  9014aa    MOV    DPTR, #14AAh
+1063F  9014aa    MOV    DPTR, #energy
 10642  121fbc    LCALL  sub_11FBC
 10645  00000000  DB     constant
 L10649:
-10649  9014aa    MOV    DPTR, #14AAh
+10649  9014aa    MOV    DPTR, #energy
 1064C  121f94    LCALL  sub_11F94
 1064F  22        RET    
 
 ; ---- peak_measure ----  centre, width and limits of one peak; 1 = rejected
 ; called from 101D2 11246
 peak_measure:
-10650  901540    MOV    DPTR, #1540h
+10650  901540    MOV    DPTR, #filt_src
 10653  ee        MOV    A, R6
 10654  f0        MOVX   @DPTR, A
 10655  a3        INC    DPTR
@@ -30642,7 +30719,7 @@ L1065D:
 10660  e0        MOVX   A, @DPTR
 10661  2402      ADD    A, #02h
 10663  ff        MOV    R7, A
-10664  901540    MOV    DPTR, #1540h
+10664  901540    MOV    DPTR, #filt_src
 10667  e0        MOVX   A, @DPTR
 10668  3400      ADDC   A, #00h
 1066A  fe        MOV    R6, A
@@ -30776,7 +30853,7 @@ L10768:
 1076B  e0        MOVX   A, @DPTR
 1076C  2402      ADD    A, #02h
 1076E  ff        MOV    R7, A
-1076F  901540    MOV    DPTR, #1540h
+1076F  901540    MOV    DPTR, #filt_src
 10772  e0        MOVX   A, @DPTR
 10773  3400      ADDC   A, #00h
 10775  fe        MOV    R6, A
@@ -30791,7 +30868,7 @@ L10768:
 10781  7f01      MOV    R7, #01h
 10783  22        RET    
 L10784:
-10784  901540    MOV    DPTR, #1540h
+10784  901540    MOV    DPTR, #filt_src
 10787  ec        MOV    A, R4
 10788  f0        MOVX   @DPTR, A
 10789  a3        INC    DPTR
@@ -30888,7 +30965,7 @@ L10849:
 10849  901255    MOV    DPTR, #this_ch
 1084C  121f94    LCALL  sub_11F94
 1084F  1205a3    LCALL  channel_to_energy_b1
-10852  901471    MOV    DPTR, #1471h
+10852  901471    MOV    DPTR, #f_target
 10855  121fb0    LCALL  sub_11FB0
 10858  90fe04    MOV    DPTR, #p_range
 1085B  e0        MOVX   A, @DPTR
@@ -30901,17 +30978,17 @@ L10849:
 10867  f583      MOV    DPH, A
 10869  121f94    LCALL  sub_11F94
 1086C  12201f    LCALL  sub_1201F
-1086F  901471    MOV    DPTR, #1471h
+1086F  901471    MOV    DPTR, #f_target
 10872  121f94    LCALL  sub_11F94
 10875  12211b    LCALL  sub_1211B
 10878  121baa    LCALL  sub_11BAA
 1087B  12201f    LCALL  sub_1201F
-1087E  901471    MOV    DPTR, #1471h
+1087E  901471    MOV    DPTR, #f_target
 10881  121f94    LCALL  sub_11F94
 10884  121b32    LCALL  sub_11B32
-10887  901471    MOV    DPTR, #1471h
+10887  901471    MOV    DPTR, #f_target
 1088A  121fb0    LCALL  sub_11FB0
-1088D  901471    MOV    DPTR, #1471h
+1088D  901471    MOV    DPTR, #f_target
 10890  121f94    LCALL  sub_11F94
 10893  12201f    LCALL  sub_1201F
 10896  90fe04    MOV    DPTR, #p_range
@@ -30935,9 +31012,9 @@ L108A9:
 108AE  ec        MOV    A, R4
 108AF  121cae    LCALL  sub_11CAE
 108B2  121baa    LCALL  sub_11BAA
-108B5  901471    MOV    DPTR, #1471h
+108B5  901471    MOV    DPTR, #f_target
 108B8  121fb0    LCALL  sub_11FB0
-108BB  901471    MOV    DPTR, #1471h
+108BB  901471    MOV    DPTR, #f_target
 108BE  121f94    LCALL  sub_11F94
 108C1  12201f    LCALL  sub_1201F
 108C4  7f3c      MOV    R7, #3Ch
@@ -30945,9 +31022,9 @@ L108A9:
 108C8  7dc2      MOV    R5, #C2h
 108CA  7c8f      MOV    R4, #8Fh
 108CC  121b32    LCALL  sub_11B32
-108CF  901471    MOV    DPTR, #1471h
+108CF  901471    MOV    DPTR, #f_target
 108D2  121fb0    LCALL  sub_11FB0
-108D5  901471    MOV    DPTR, #1471h
+108D5  901471    MOV    DPTR, #f_target
 108D8  121f94    LCALL  sub_11F94
 108DB  12201f    LCALL  sub_1201F
 108DE  7f3f      MOV    R7, #3Fh
@@ -30955,19 +31032,19 @@ L108A9:
 108E2  7d00      MOV    R5, #00h
 108E4  7c00      MOV    R4, #00h
 108E6  121a27    LCALL  sub_11A27
-108E9  901471    MOV    DPTR, #1471h
+108E9  901471    MOV    DPTR, #f_target
 108EC  121fb0    LCALL  sub_11FB0
-108EF  901471    MOV    DPTR, #1471h
+108EF  901471    MOV    DPTR, #f_target
 108F2  121f94    LCALL  sub_11F94
 108F5  121ce6    LCALL  sub_11CE6
-108F8  901475    MOV    DPTR, #1475h
+108F8  901475    MOV    DPTR, #search_width
 108FB  ef        MOV    A, R7
 108FC  f0        MOVX   @DPTR, A
 108FD  901541    MOV    DPTR, #1541h
 10900  e0        MOVX   A, @DPTR
 10901  2f        ADD    A, R7
 10902  ff        MOV    R7, A
-10903  901540    MOV    DPTR, #1540h
+10903  901540    MOV    DPTR, #filt_src
 10906  e0        MOVX   A, @DPTR
 10907  3400      ADDC   A, #00h
 10909  fe        MOV    R6, A
@@ -30985,14 +31062,14 @@ L10916:
 1091A  2402      ADD    A, #02h
 1091C  f52a      MOV    i, A
 L1091E:
-1091E  901475    MOV    DPTR, #1475h
+1091E  901475    MOV    DPTR, #search_width
 10921  e0        MOVX   A, @DPTR
 10922  ff        MOV    R7, A
 10923  901541    MOV    DPTR, #1541h
 10926  e0        MOVX   A, @DPTR
 10927  2f        ADD    A, R7
 10928  ff        MOV    R7, A
-10929  901540    MOV    DPTR, #1540h
+10929  901540    MOV    DPTR, #filt_src
 1092C  e0        MOVX   A, @DPTR
 1092D  3400      ADDC   A, #00h
 1092F  fe        MOV    R6, A
@@ -31023,7 +31100,7 @@ L1095D:
 1095D  052a      INC    i
 1095F  80bd      SJMP   L1091E
 L10961:
-10961  9013f6    MOV    DPTR, #13F6h
+10961  9013f6    MOV    DPTR, #pk_right
 10964  e52a      MOV    A, i
 10966  f0        MOVX   @DPTR, A
 10967  e0        MOVX   A, @DPTR
@@ -31035,12 +31112,12 @@ L10961:
 10972  3402      ADDC   A, #02h
 10974  f583      MOV    DPH, A
 10976  121f94    LCALL  sub_11F94
-10979  901476    MOV    DPTR, #1476h
+10979  901476    MOV    DPTR, #bg_right
 1097C  121fb0    LCALL  sub_11FB0
-1097F  901475    MOV    DPTR, #1475h
+1097F  901475    MOV    DPTR, #search_width
 10982  e0        MOVX   A, @DPTR
 10983  ff        MOV    R7, A
-10984  901540    MOV    DPTR, #1540h
+10984  901540    MOV    DPTR, #filt_src
 10987  e0        MOVX   A, @DPTR
 10988  fc        MOV    R4, A
 10989  a3        INC    DPTR
@@ -31060,7 +31137,7 @@ L10996:
 1099A  24fe      ADD    A, #FEh
 1099C  f52a      MOV    i, A
 L1099E:
-1099E  901475    MOV    DPTR, #1475h
+1099E  901475    MOV    DPTR, #search_width
 109A1  e0        MOVX   A, @DPTR
 109A2  ff        MOV    R7, A
 109A3  c3        CLR    C
@@ -31068,7 +31145,7 @@ L1099E:
 109A7  e0        MOVX   A, @DPTR
 109A8  9f        SUBB   A, R7
 109A9  ff        MOV    R7, A
-109AA  901540    MOV    DPTR, #1540h
+109AA  901540    MOV    DPTR, #filt_src
 109AD  e0        MOVX   A, @DPTR
 109AE  9400      SUBB   A, #00h
 109B0  fe        MOV    R6, A
@@ -31097,7 +31174,7 @@ L1099E:
 109DC  152a      DEC    i
 109DE  80be      SJMP   L1099E
 L109E0:
-109E0  9013f5    MOV    DPTR, #13F5h
+109E0  9013f5    MOV    DPTR, #pk_left
 109E3  e52a      MOV    A, i
 109E5  f0        MOVX   @DPTR, A
 109E6  e0        MOVX   A, @DPTR
@@ -31110,9 +31187,9 @@ L109E0:
 109F2  3402      ADDC   A, #02h
 109F4  f583      MOV    DPH, A
 109F6  121f94    LCALL  sub_11F94
-109F9  90147a    MOV    DPTR, #147Ah
+109F9  90147a    MOV    DPTR, #bg_left
 109FC  121fb0    LCALL  sub_11FB0
-109FF  9013f6    MOV    DPTR, #13F6h
+109FF  9013f6    MOV    DPTR, #pk_right
 10A02  e0        MOVX   A, @DPTR
 10A03  ff        MOV    R7, A
 10A04  eb        MOV    A, R3
@@ -31120,17 +31197,17 @@ L109E0:
 10A08  7f01      MOV    R7, #01h
 10A0A  22        RET    
 L10A0B:
-10A0B  90147a    MOV    DPTR, #147Ah
+10A0B  90147a    MOV    DPTR, #bg_left
 10A0E  121f94    LCALL  sub_11F94
 10A11  12201f    LCALL  sub_1201F
-10A14  901476    MOV    DPTR, #1476h
+10A14  901476    MOV    DPTR, #bg_right
 10A17  121f94    LCALL  sub_11F94
 10A1A  121a23    LCALL  sub_11A23
 10A1D  12201f    LCALL  sub_1201F
-10A20  9013f5    MOV    DPTR, #13F5h
+10A20  9013f5    MOV    DPTR, #pk_left
 10A23  e0        MOVX   A, @DPTR
 10A24  ff        MOV    R7, A
-10A25  9013f6    MOV    DPTR, #13F6h
+10A25  9013f6    MOV    DPTR, #pk_right
 10A28  e0        MOVX   A, @DPTR
 10A29  c3        CLR    C
 10A2A  9f        SUBB   A, R7
@@ -31138,24 +31215,24 @@ L10A0B:
 10A2C  e4        CLR    A
 10A2D  121cb2    LCALL  sub_11CB2
 10A30  121baa    LCALL  sub_11BAA
-10A33  90141d    MOV    DPTR, #141Dh
+10A33  90141d    MOV    DPTR, #bg_slope
 10A36  121fb0    LCALL  sub_11FB0
-10A39  9013f5    MOV    DPTR, #13F5h
+10A39  9013f5    MOV    DPTR, #pk_left
 10A3C  e0        MOVX   A, @DPTR
 10A3D  fc        MOV    R4, A
 10A3E  e4        CLR    A
 10A3F  121cb2    LCALL  sub_11CB2
 10A42  12201f    LCALL  sub_1201F
-10A45  90141d    MOV    DPTR, #141Dh
+10A45  90141d    MOV    DPTR, #bg_slope
 10A48  121f94    LCALL  sub_11F94
 10A4B  121b32    LCALL  sub_11B32
 10A4E  12201f    LCALL  sub_1201F
-10A51  90147a    MOV    DPTR, #147Ah
+10A51  90147a    MOV    DPTR, #bg_left
 10A54  121f94    LCALL  sub_11F94
 10A57  121a23    LCALL  sub_11A23
-10A5A  901419    MOV    DPTR, #1419h
+10A5A  901419    MOV    DPTR, #bg_offset
 10A5D  121fb0    LCALL  sub_11FB0
-10A60  901540    MOV    DPTR, #1540h
+10A60  901540    MOV    DPTR, #filt_src
 10A63  e0        MOVX   A, @DPTR
 10A64  fe        MOV    R6, A
 10A65  a3        INC    DPTR
@@ -31180,9 +31257,9 @@ L10A69:
 10A83  7d00      MOV    R5, #00h
 10A85  7c00      MOV    R4, #00h
 10A87  121b32    LCALL  sub_11B32
-10A8A  90147e    MOV    DPTR, #147Eh
+10A8A  90147e    MOV    DPTR, #step_a
 10A8D  121fb0    LCALL  sub_11FB0
-10A90  901540    MOV    DPTR, #1540h
+10A90  901540    MOV    DPTR, #filt_src
 10A93  e0        MOVX   A, @DPTR
 10A94  fe        MOV    R6, A
 10A95  a3        INC    DPTR
@@ -31209,10 +31286,10 @@ L10A99:
 10AB2  7f01      MOV    R7, #01h
 10AB4  22        RET    
 L10AB5:
-10AB5  90147e    MOV    DPTR, #147Eh
+10AB5  90147e    MOV    DPTR, #step_a
 10AB8  121f94    LCALL  sub_11F94
 10ABB  12201f    LCALL  sub_1201F
-10ABE  901540    MOV    DPTR, #1540h
+10ABE  901540    MOV    DPTR, #filt_src
 10AC1  e0        MOVX   A, @DPTR
 10AC2  fe        MOV    R6, A
 10AC3  a3        INC    DPTR
@@ -31232,9 +31309,9 @@ L10AC7:
 10AD5  f583      MOV    DPH, A
 10AD7  121f94    LCALL  sub_11F94
 10ADA  121baa    LCALL  sub_11BAA
-10ADD  90147e    MOV    DPTR, #147Eh
+10ADD  90147e    MOV    DPTR, #step_a
 10AE0  121fb0    LCALL  sub_11FB0
-10AE3  901540    MOV    DPTR, #1540h
+10AE3  901540    MOV    DPTR, #filt_src
 10AE6  e0        MOVX   A, @DPTR
 10AE7  fe        MOV    R6, A
 10AE8  a3        INC    DPTR
@@ -31254,7 +31331,7 @@ L10AEC:
 10AFA  f583      MOV    DPH, A
 10AFC  121f94    LCALL  sub_11F94
 10AFF  12201f    LCALL  sub_1201F
-10B02  90147e    MOV    DPTR, #147Eh
+10B02  90147e    MOV    DPTR, #step_a
 10B05  121f94    LCALL  sub_11F94
 10B08  121b32    LCALL  sub_11B32
 10B0B  12201f    LCALL  sub_1201F
@@ -31264,7 +31341,7 @@ L10AEC:
 10B14  7c00      MOV    R4, #00h
 10B16  121baa    LCALL  sub_11BAA
 10B19  12201f    LCALL  sub_1201F
-10B1C  901540    MOV    DPTR, #1540h
+10B1C  901540    MOV    DPTR, #filt_src
 10B1F  e0        MOVX   A, @DPTR
 10B20  fe        MOV    R6, A
 10B21  a3        INC    DPTR
@@ -31285,11 +31362,11 @@ L10B25:
 10B35  121f94    LCALL  sub_11F94
 10B38  121a27    LCALL  sub_11A27
 10B3B  12201f    LCALL  sub_1201F
-10B3E  90147e    MOV    DPTR, #147Eh
+10B3E  90147e    MOV    DPTR, #step_a
 10B41  121f94    LCALL  sub_11F94
 10B44  121b32    LCALL  sub_11B32
 10B47  12201f    LCALL  sub_1201F
-10B4A  901540    MOV    DPTR, #1540h
+10B4A  901540    MOV    DPTR, #filt_src
 10B4D  e0        MOVX   A, @DPTR
 10B4E  fe        MOV    R6, A
 10B4F  a3        INC    DPTR
@@ -31309,9 +31386,9 @@ L10B53:
 10B61  f583      MOV    DPH, A
 10B63  121f94    LCALL  sub_11F94
 10B66  121a27    LCALL  sub_11A27
-10B69  901486    MOV    DPTR, #1486h
+10B69  901486    MOV    DPTR, #top_a
 10B6C  121fb0    LCALL  sub_11FB0
-10B6F  901540    MOV    DPTR, #1540h
+10B6F  901540    MOV    DPTR, #filt_src
 10B72  e0        MOVX   A, @DPTR
 10B73  fe        MOV    R6, A
 10B74  a3        INC    DPTR
@@ -31336,9 +31413,9 @@ L10B78:
 10B92  7d00      MOV    R5, #00h
 10B94  7c00      MOV    R4, #00h
 10B96  121b32    LCALL  sub_11B32
-10B99  901482    MOV    DPTR, #1482h
+10B99  901482    MOV    DPTR, #step_b
 10B9C  121fb0    LCALL  sub_11FB0
-10B9F  901540    MOV    DPTR, #1540h
+10B9F  901540    MOV    DPTR, #filt_src
 10BA2  e0        MOVX   A, @DPTR
 10BA3  fe        MOV    R6, A
 10BA4  a3        INC    DPTR
@@ -31365,10 +31442,10 @@ L10BA8:
 10BC1  7f01      MOV    R7, #01h
 10BC3  22        RET    
 L10BC4:
-10BC4  901482    MOV    DPTR, #1482h
+10BC4  901482    MOV    DPTR, #step_b
 10BC7  121f94    LCALL  sub_11F94
 10BCA  12201f    LCALL  sub_1201F
-10BCD  901540    MOV    DPTR, #1540h
+10BCD  901540    MOV    DPTR, #filt_src
 10BD0  e0        MOVX   A, @DPTR
 10BD1  fe        MOV    R6, A
 10BD2  a3        INC    DPTR
@@ -31388,9 +31465,9 @@ L10BD6:
 10BE4  f583      MOV    DPH, A
 10BE6  121f94    LCALL  sub_11F94
 10BE9  121baa    LCALL  sub_11BAA
-10BEC  901482    MOV    DPTR, #1482h
+10BEC  901482    MOV    DPTR, #step_b
 10BEF  121fb0    LCALL  sub_11FB0
-10BF2  901540    MOV    DPTR, #1540h
+10BF2  901540    MOV    DPTR, #filt_src
 10BF5  e0        MOVX   A, @DPTR
 10BF6  fe        MOV    R6, A
 10BF7  a3        INC    DPTR
@@ -31411,9 +31488,9 @@ L10BFB:
 10C0A  3402      ADDC   A, #02h
 10C0C  f583      MOV    DPH, A
 10C0E  121f94    LCALL  sub_11F94
-10C11  90148a    MOV    DPTR, #148Ah
+10C11  90148a    MOV    DPTR, #top_b
 10C14  121fb0    LCALL  sub_11FB0
-10C17  90148a    MOV    DPTR, #148Ah
+10C17  90148a    MOV    DPTR, #top_b
 10C1A  121f94    LCALL  sub_11F94
 10C1D  12201f    LCALL  sub_1201F
 10C20  7409      MOV    A, #09h
@@ -31424,7 +31501,7 @@ L10BFB:
 10C28  f583      MOV    DPH, A
 10C2A  121f94    LCALL  sub_11F94
 10C2D  12201f    LCALL  sub_1201F
-10C30  901482    MOV    DPTR, #1482h
+10C30  901482    MOV    DPTR, #step_b
 10C33  121f94    LCALL  sub_11F94
 10C36  121b32    LCALL  sub_11B32
 10C39  12201f    LCALL  sub_1201F
@@ -31434,7 +31511,7 @@ L10BFB:
 10C42  7c00      MOV    R4, #00h
 10C44  121baa    LCALL  sub_11BAA
 10C47  12201f    LCALL  sub_1201F
-10C4A  901540    MOV    DPTR, #1540h
+10C4A  901540    MOV    DPTR, #filt_src
 10C4D  e0        MOVX   A, @DPTR
 10C4E  fe        MOV    R6, A
 10C4F  a3        INC    DPTR
@@ -31455,17 +31532,17 @@ L10C53:
 10C63  121f94    LCALL  sub_11F94
 10C66  121a27    LCALL  sub_11A27
 10C69  12201f    LCALL  sub_1201F
-10C6C  901482    MOV    DPTR, #1482h
+10C6C  901482    MOV    DPTR, #step_b
 10C6F  121f94    LCALL  sub_11F94
 10C72  121b32    LCALL  sub_11B32
 10C75  121a27    LCALL  sub_11A27
-10C78  90148a    MOV    DPTR, #148Ah
+10C78  90148a    MOV    DPTR, #top_b
 10C7B  121fb0    LCALL  sub_11FB0
-10C7E  90147e    MOV    DPTR, #147Eh
+10C7E  90147e    MOV    DPTR, #step_a
 10C81  121f94    LCALL  sub_11F94
 10C84  1220e4    LCALL  fabs_b1
 10C87  12201f    LCALL  sub_1201F
-10C8A  901482    MOV    DPTR, #1482h
+10C8A  901482    MOV    DPTR, #step_b
 10C8D  121f94    LCALL  sub_11F94
 10C90  1220e4    LCALL  fabs_b1
 10C93  121c59    LCALL  sub_11C59
@@ -31478,45 +31555,45 @@ L10C53:
 10CA3  901255    MOV    DPTR, #this_ch
 10CA6  121f94    LCALL  sub_11F94
 10CA9  121a27    LCALL  sub_11A27
-10CAC  901415    MOV    DPTR, #1415h
+10CAC  901415    MOV    DPTR, #pk_centre
 10CAF  121fb0    LCALL  sub_11FB0
-10CB2  901415    MOV    DPTR, #1415h
+10CB2  901415    MOV    DPTR, #pk_centre
 10CB5  121f94    LCALL  sub_11F94
 10CB8  12201f    LCALL  sub_1201F
-10CBB  90141d    MOV    DPTR, #141Dh
+10CBB  90141d    MOV    DPTR, #bg_slope
 10CBE  121f94    LCALL  sub_11F94
 10CC1  121b32    LCALL  sub_11B32
 10CC4  12201f    LCALL  sub_1201F
-10CC7  901419    MOV    DPTR, #1419h
+10CC7  901419    MOV    DPTR, #bg_offset
 10CCA  121f94    LCALL  sub_11F94
 10CCD  12201f    LCALL  sub_1201F
-10CD0  90148a    MOV    DPTR, #148Ah
+10CD0  90148a    MOV    DPTR, #top_b
 10CD3  121f94    LCALL  sub_11F94
 10CD6  121a23    LCALL  sub_11A23
 10CD9  121a23    LCALL  sub_11A23
-10CDC  901411    MOV    DPTR, #1411h
+10CDC  901411    MOV    DPTR, #pk_height
 10CDF  121fb0    LCALL  sub_11FB0
 10CE2  803c      SJMP   L10D20
 L10CE4:
 10CE4  901255    MOV    DPTR, #this_ch
 10CE7  121f94    LCALL  sub_11F94
-10CEA  901415    MOV    DPTR, #1415h
+10CEA  901415    MOV    DPTR, #pk_centre
 10CED  121fb0    LCALL  sub_11FB0
-10CF0  901415    MOV    DPTR, #1415h
+10CF0  901415    MOV    DPTR, #pk_centre
 10CF3  121f94    LCALL  sub_11F94
 10CF6  12201f    LCALL  sub_1201F
-10CF9  90141d    MOV    DPTR, #141Dh
+10CF9  90141d    MOV    DPTR, #bg_slope
 10CFC  121f94    LCALL  sub_11F94
 10CFF  121b32    LCALL  sub_11B32
 10D02  12201f    LCALL  sub_1201F
-10D05  901419    MOV    DPTR, #1419h
+10D05  901419    MOV    DPTR, #bg_offset
 10D08  121f94    LCALL  sub_11F94
 10D0B  12201f    LCALL  sub_1201F
-10D0E  901486    MOV    DPTR, #1486h
+10D0E  901486    MOV    DPTR, #top_a
 10D11  121f94    LCALL  sub_11F94
 10D14  121a23    LCALL  sub_11A23
 10D17  121a23    LCALL  sub_11A23
-10D1A  901411    MOV    DPTR, #1411h
+10D1A  901411    MOV    DPTR, #pk_height
 10D1D  121fb0    LCALL  sub_11FB0
 L10D20:
 10D20  901541    MOV    DPTR, #1541h
@@ -31524,7 +31601,7 @@ L10D20:
 10D24  14        DEC    A
 10D25  f52a      MOV    i, A
 L10D27:
-10D27  9013f5    MOV    DPTR, #13F5h
+10D27  9013f5    MOV    DPTR, #pk_left
 10D2A  e0        MOVX   A, @DPTR
 10D2B  ff        MOV    R7, A
 10D2C  e52a      MOV    A, i
@@ -31537,15 +31614,15 @@ L10D35:
 10D37  e4        CLR    A
 10D38  121cb2    LCALL  sub_11CB2
 10D3B  12201f    LCALL  sub_1201F
-10D3E  90141d    MOV    DPTR, #141Dh
+10D3E  90141d    MOV    DPTR, #bg_slope
 10D41  121f94    LCALL  sub_11F94
 10D44  121b32    LCALL  sub_11B32
 10D47  12201f    LCALL  sub_1201F
-10D4A  901419    MOV    DPTR, #1419h
+10D4A  901419    MOV    DPTR, #bg_offset
 10D4D  121f94    LCALL  sub_11F94
 10D50  121a27    LCALL  sub_11A27
 10D53  12201f    LCALL  sub_1201F
-10D56  901411    MOV    DPTR, #1411h
+10D56  901411    MOV    DPTR, #pk_height
 10D59  121f94    LCALL  sub_11F94
 10D5C  12201f    LCALL  sub_1201F
 10D5F  7f40      MOV    R7, #40h
@@ -31554,9 +31631,9 @@ L10D35:
 10D65  7c00      MOV    R4, #00h
 10D67  121baa    LCALL  sub_11BAA
 10D6A  121a27    LCALL  sub_11A27
-10D6D  90148e    MOV    DPTR, #148Eh
+10D6D  90148e    MOV    DPTR, #half_level
 10D70  121fb0    LCALL  sub_11FB0
-10D73  90148e    MOV    DPTR, #148Eh
+10D73  90148e    MOV    DPTR, #half_level
 10D76  121f94    LCALL  sub_11F94
 10D79  12201f    LCALL  sub_1201F
 10D7C  e52a      MOV    A, i
@@ -31574,7 +31651,7 @@ L10D35:
 L10D96:
 10D96  e52a      MOV    A, i
 10D98  04        INC    A
-10D99  9013f7    MOV    DPTR, #13F7h
+10D99  9013f7    MOV    DPTR, #half_left
 10D9C  f0        MOVX   @DPTR, A
 10D9D  75f004    MOV    B, #04h
 10DA0  a4        MUL    AB
@@ -31584,7 +31661,7 @@ L10D96:
 10DA7  3402      ADDC   A, #02h
 10DA9  f583      MOV    DPH, A
 10DAB  121f94    LCALL  sub_11F94
-10DAE  901492    MOV    DPTR, #1492h
+10DAE  901492    MOV    DPTR, #half_left_y
 10DB1  121fb0    LCALL  sub_11FB0
 10DB4  8005      SJMP   L10DBB
 L10DB6:
@@ -31596,7 +31673,7 @@ L10DBB:
 10DBF  04        INC    A
 10DC0  f52a      MOV    i, A
 L10DC2:
-10DC2  9013f6    MOV    DPTR, #13F6h
+10DC2  9013f6    MOV    DPTR, #pk_right
 10DC5  e0        MOVX   A, @DPTR
 10DC6  ff        MOV    R7, A
 10DC7  e52a      MOV    A, i
@@ -31609,15 +31686,15 @@ L10DD0:
 10DD2  e4        CLR    A
 10DD3  121cb2    LCALL  sub_11CB2
 10DD6  12201f    LCALL  sub_1201F
-10DD9  90141d    MOV    DPTR, #141Dh
+10DD9  90141d    MOV    DPTR, #bg_slope
 10DDC  121f94    LCALL  sub_11F94
 10DDF  121b32    LCALL  sub_11B32
 10DE2  12201f    LCALL  sub_1201F
-10DE5  901419    MOV    DPTR, #1419h
+10DE5  901419    MOV    DPTR, #bg_offset
 10DE8  121f94    LCALL  sub_11F94
 10DEB  121a27    LCALL  sub_11A27
 10DEE  12201f    LCALL  sub_1201F
-10DF1  901411    MOV    DPTR, #1411h
+10DF1  901411    MOV    DPTR, #pk_height
 10DF4  121f94    LCALL  sub_11F94
 10DF7  12201f    LCALL  sub_1201F
 10DFA  7f40      MOV    R7, #40h
@@ -31626,9 +31703,9 @@ L10DD0:
 10E00  7c00      MOV    R4, #00h
 10E02  121baa    LCALL  sub_11BAA
 10E05  121a27    LCALL  sub_11A27
-10E08  90148e    MOV    DPTR, #148Eh
+10E08  90148e    MOV    DPTR, #half_level
 10E0B  121fb0    LCALL  sub_11FB0
-10E0E  90148e    MOV    DPTR, #148Eh
+10E0E  90148e    MOV    DPTR, #half_level
 10E11  121f94    LCALL  sub_11F94
 10E14  12201f    LCALL  sub_1201F
 10E17  e52a      MOV    A, i
@@ -31646,7 +31723,7 @@ L10DD0:
 L10E31:
 10E31  e52a      MOV    A, i
 10E33  14        DEC    A
-10E34  9013f8    MOV    DPTR, #13F8h
+10E34  9013f8    MOV    DPTR, #half_right
 10E37  f0        MOVX   @DPTR, A
 10E38  75f004    MOV    B, #04h
 10E3B  a4        MUL    AB
@@ -31656,29 +31733,29 @@ L10E31:
 10E42  3402      ADDC   A, #02h
 10E44  f583      MOV    DPH, A
 10E46  121f94    LCALL  sub_11F94
-10E49  901496    MOV    DPTR, #1496h
+10E49  901496    MOV    DPTR, #half_right_y
 10E4C  121fb0    LCALL  sub_11FB0
 10E4F  8005      SJMP   L10E56
 L10E51:
 10E51  052a      INC    i
 10E53  020dc2    LJMP   L10DC2
 L10E56:
-10E56  9013f7    MOV    DPTR, #13F7h
+10E56  9013f7    MOV    DPTR, #half_left
 10E59  e0        MOVX   A, @DPTR
 10E5A  f52a      MOV    i, A
 10E5C  ac2a      MOV    R4, i
 10E5E  e4        CLR    A
 10E5F  121cb2    LCALL  sub_11CB2
 10E62  12201f    LCALL  sub_1201F
-10E65  90141d    MOV    DPTR, #141Dh
+10E65  90141d    MOV    DPTR, #bg_slope
 10E68  121f94    LCALL  sub_11F94
 10E6B  121b32    LCALL  sub_11B32
 10E6E  12201f    LCALL  sub_1201F
-10E71  901419    MOV    DPTR, #1419h
+10E71  901419    MOV    DPTR, #bg_offset
 10E74  121f94    LCALL  sub_11F94
 10E77  121a27    LCALL  sub_11A27
 10E7A  12201f    LCALL  sub_1201F
-10E7D  901411    MOV    DPTR, #1411h
+10E7D  901411    MOV    DPTR, #pk_height
 10E80  121f94    LCALL  sub_11F94
 10E83  12201f    LCALL  sub_1201F
 10E86  7f40      MOV    R7, #40h
@@ -31688,15 +31765,15 @@ L10E56:
 10E8E  121baa    LCALL  sub_11BAA
 10E91  121a27    LCALL  sub_11A27
 10E94  12201f    LCALL  sub_1201F
-10E97  901492    MOV    DPTR, #1492h
+10E97  901492    MOV    DPTR, #half_left_y
 10E9A  121f94    LCALL  sub_11F94
 10E9D  121a23    LCALL  sub_11A23
-10EA0  90149a    MOV    DPTR, #149Ah
+10EA0  90149a    MOV    DPTR, #frac_left
 10EA3  121fb0    LCALL  sub_11FB0
-10EA6  90141d    MOV    DPTR, #141Dh
+10EA6  90141d    MOV    DPTR, #bg_slope
 10EA9  121f94    LCALL  sub_11F94
 10EAC  12201f    LCALL  sub_1201F
-10EAF  9013f7    MOV    DPTR, #13F7h
+10EAF  9013f7    MOV    DPTR, #half_left
 10EB2  e0        MOVX   A, @DPTR
 10EB3  75f004    MOV    B, #04h
 10EB6  a4        MUL    AB
@@ -31707,13 +31784,13 @@ L10E56:
 10EBF  f583      MOV    DPH, A
 10EC1  121f94    LCALL  sub_11F94
 10EC4  12201f    LCALL  sub_1201F
-10EC7  901492    MOV    DPTR, #1492h
+10EC7  901492    MOV    DPTR, #half_left_y
 10ECA  121f94    LCALL  sub_11F94
 10ECD  121a23    LCALL  sub_11A23
 10ED0  121a23    LCALL  sub_11A23
-10ED3  9013e9    MOV    DPTR, #13E9h
+10ED3  9013e9    MOV    DPTR, #f1
 10ED6  121fb0    LCALL  sub_11FB0
-10ED9  9013e9    MOV    DPTR, #13E9h
+10ED9  9013e9    MOV    DPTR, #f1
 10EDC  121f94    LCALL  sub_11F94
 10EDF  ec        MOV    A, R4
 10EE0  4d        ORL    A, R5
@@ -31723,30 +31800,30 @@ L10E56:
 10EE5  7f01      MOV    R7, #01h
 10EE7  22        RET    
 L10EE8:
-10EE8  90149a    MOV    DPTR, #149Ah
+10EE8  90149a    MOV    DPTR, #frac_left
 10EEB  121f94    LCALL  sub_11F94
 10EEE  12201f    LCALL  sub_1201F
-10EF1  9013e9    MOV    DPTR, #13E9h
+10EF1  9013e9    MOV    DPTR, #f1
 10EF4  121f94    LCALL  sub_11F94
 10EF7  121baa    LCALL  sub_11BAA
-10EFA  90149a    MOV    DPTR, #149Ah
+10EFA  90149a    MOV    DPTR, #frac_left
 10EFD  121fb0    LCALL  sub_11FB0
-10F00  9013f8    MOV    DPTR, #13F8h
+10F00  9013f8    MOV    DPTR, #half_right
 10F03  e0        MOVX   A, @DPTR
 10F04  f52a      MOV    i, A
 10F06  ac2a      MOV    R4, i
 10F08  e4        CLR    A
 10F09  121cb2    LCALL  sub_11CB2
 10F0C  12201f    LCALL  sub_1201F
-10F0F  90141d    MOV    DPTR, #141Dh
+10F0F  90141d    MOV    DPTR, #bg_slope
 10F12  121f94    LCALL  sub_11F94
 10F15  121b32    LCALL  sub_11B32
 10F18  12201f    LCALL  sub_1201F
-10F1B  901419    MOV    DPTR, #1419h
+10F1B  901419    MOV    DPTR, #bg_offset
 10F1E  121f94    LCALL  sub_11F94
 10F21  121a27    LCALL  sub_11A27
 10F24  12201f    LCALL  sub_1201F
-10F27  901411    MOV    DPTR, #1411h
+10F27  901411    MOV    DPTR, #pk_height
 10F2A  121f94    LCALL  sub_11F94
 10F2D  12201f    LCALL  sub_1201F
 10F30  7f40      MOV    R7, #40h
@@ -31756,12 +31833,12 @@ L10EE8:
 10F38  121baa    LCALL  sub_11BAA
 10F3B  121a27    LCALL  sub_11A27
 10F3E  12201f    LCALL  sub_1201F
-10F41  901496    MOV    DPTR, #1496h
+10F41  901496    MOV    DPTR, #half_right_y
 10F44  121f94    LCALL  sub_11F94
 10F47  121a23    LCALL  sub_11A23
-10F4A  90149e    MOV    DPTR, #149Eh
+10F4A  90149e    MOV    DPTR, #frac_right
 10F4D  121fb0    LCALL  sub_11FB0
-10F50  9013f8    MOV    DPTR, #13F8h
+10F50  9013f8    MOV    DPTR, #half_right
 10F53  e0        MOVX   A, @DPTR
 10F54  75f004    MOV    B, #04h
 10F57  a4        MUL    AB
@@ -31772,16 +31849,16 @@ L10EE8:
 10F60  f583      MOV    DPH, A
 10F62  121f94    LCALL  sub_11F94
 10F65  12201f    LCALL  sub_1201F
-10F68  901496    MOV    DPTR, #1496h
+10F68  901496    MOV    DPTR, #half_right_y
 10F6B  121f94    LCALL  sub_11F94
 10F6E  121a23    LCALL  sub_11A23
 10F71  12201f    LCALL  sub_1201F
-10F74  90141d    MOV    DPTR, #141Dh
+10F74  90141d    MOV    DPTR, #bg_slope
 10F77  121f94    LCALL  sub_11F94
 10F7A  121a27    LCALL  sub_11A27
-10F7D  9013e9    MOV    DPTR, #13E9h
+10F7D  9013e9    MOV    DPTR, #f1
 10F80  121fb0    LCALL  sub_11FB0
-10F83  9013e9    MOV    DPTR, #13E9h
+10F83  9013e9    MOV    DPTR, #f1
 10F86  121f94    LCALL  sub_11F94
 10F89  ec        MOV    A, R4
 10F8A  4d        ORL    A, R5
@@ -31791,18 +31868,18 @@ L10EE8:
 10F8F  7f01      MOV    R7, #01h
 10F91  22        RET    
 L10F92:
-10F92  90149e    MOV    DPTR, #149Eh
+10F92  90149e    MOV    DPTR, #frac_right
 10F95  121f94    LCALL  sub_11F94
 10F98  12201f    LCALL  sub_1201F
-10F9B  9013e9    MOV    DPTR, #13E9h
+10F9B  9013e9    MOV    DPTR, #f1
 10F9E  121f94    LCALL  sub_11F94
 10FA1  121baa    LCALL  sub_11BAA
-10FA4  90149e    MOV    DPTR, #149Eh
+10FA4  90149e    MOV    DPTR, #frac_right
 10FA7  121fb0    LCALL  sub_11FB0
-10FAA  9013f7    MOV    DPTR, #13F7h
+10FAA  9013f7    MOV    DPTR, #half_left
 10FAD  e0        MOVX   A, @DPTR
 10FAE  ff        MOV    R7, A
-10FAF  9013f8    MOV    DPTR, #13F8h
+10FAF  9013f8    MOV    DPTR, #half_right
 10FB2  e0        MOVX   A, @DPTR
 10FB3  c3        CLR    C
 10FB4  9f        SUBB   A, R7
@@ -31810,19 +31887,19 @@ L10F92:
 10FB6  e4        CLR    A
 10FB7  121cb2    LCALL  sub_11CB2
 10FBA  12201f    LCALL  sub_1201F
-10FBD  90149a    MOV    DPTR, #149Ah
+10FBD  90149a    MOV    DPTR, #frac_left
 10FC0  121f94    LCALL  sub_11F94
 10FC3  121a27    LCALL  sub_11A27
 10FC6  12201f    LCALL  sub_1201F
-10FC9  90149e    MOV    DPTR, #149Eh
+10FC9  90149e    MOV    DPTR, #frac_right
 10FCC  121f94    LCALL  sub_11F94
 10FCF  121a27    LCALL  sub_11A27
-10FD2  9013f9    MOV    DPTR, #13F9h
+10FD2  9013f9    MOV    DPTR, #width_raw
 10FD5  121fb0    LCALL  sub_11FB0
 10FD8  90fe04    MOV    DPTR, #p_range
 10FDB  e0        MOVX   A, @DPTR
 10FDC  ff        MOV    R7, A
-10FDD  901540    MOV    DPTR, #1540h
+10FDD  901540    MOV    DPTR, #filt_src
 10FE0  e0        MOVX   A, @DPTR
 10FE1  fe        MOV    R6, A
 10FE2  a3        INC    DPTR
@@ -31854,11 +31931,11 @@ L10FEE:
 11006  f583      MOV    DPH, A
 11008  121fa0    LCALL  sub_11FA0
 1100B  12201f    LCALL  sub_1201F
-1100E  9013f9    MOV    DPTR, #13F9h
+1100E  9013f9    MOV    DPTR, #width_raw
 11011  121f94    LCALL  sub_11F94
 11014  121b32    LCALL  sub_11B32
 11017  12201f    LCALL  sub_1201F
-1101A  9013f9    MOV    DPTR, #13F9h
+1101A  9013f9    MOV    DPTR, #width_raw
 1101D  121f94    LCALL  sub_11F94
 11020  121b32    LCALL  sub_11B32
 11023  9013e5    MOV    DPTR, #this_fwhm
@@ -31869,7 +31946,7 @@ L10FEE:
 11032  90fe04    MOV    DPTR, #p_range
 11035  e0        MOVX   A, @DPTR
 11036  ff        MOV    R7, A
-11037  901540    MOV    DPTR, #1540h
+11037  901540    MOV    DPTR, #filt_src
 1103A  e0        MOVX   A, @DPTR
 1103B  fe        MOV    R6, A
 1103C  a3        INC    DPTR
@@ -31901,7 +31978,7 @@ L11048:
 11060  f583      MOV    DPH, A
 11062  121fa0    LCALL  sub_11FA0
 11065  12201f    LCALL  sub_1201F
-11068  9013f9    MOV    DPTR, #13F9h
+11068  9013f9    MOV    DPTR, #width_raw
 1106B  121f94    LCALL  sub_11F94
 1106E  121b32    LCALL  sub_11B32
 11071  121a27    LCALL  sub_11A27
@@ -31913,7 +31990,7 @@ L11048:
 11083  90fe04    MOV    DPTR, #p_range
 11086  e0        MOVX   A, @DPTR
 11087  ff        MOV    R7, A
-11088  901540    MOV    DPTR, #1540h
+11088  901540    MOV    DPTR, #filt_src
 1108B  e0        MOVX   A, @DPTR
 1108C  fe        MOV    R6, A
 1108D  a3        INC    DPTR
@@ -31989,7 +32066,7 @@ peak_search:
 11113  f0        MOVX   @DPTR, A
 11114  900004    MOV    DPTR, #nuclide_count
 11117  f0        MOVX   @DPTR, A
-11118  900605    MOV    DPTR, #0605h
+11118  900605    MOV    DPTR, #raw_buf  ; bank 1: float[255], the spectrum as floats
 1111B  121fbc    LCALL  sub_11FBC
 1111E  00000000  DB     constant
 11122  900609    MOV    DPTR, #0609h
@@ -32043,7 +32120,7 @@ L1114D:
 11188  052a      INC    i
 1118A  80c1      SJMP   L1114D
 L1118C:
-1118C  901543    MOV    DPTR, #1543h
+1118C  901543    MOV    DPTR, #filt_dst
 1118F  7402      MOV    A, #02h
 11191  f0        MOVX   @DPTR, A
 11192  a3        INC    DPTR
@@ -32056,7 +32133,7 @@ L1118C:
 1119C  7a06      MOV    R2, #06h
 1119E  7905      MOV    R1, #05h
 111A0  1203b0    LCALL  smooth
-111A3  901543    MOV    DPTR, #1543h
+111A3  901543    MOV    DPTR, #filt_dst
 111A6  7402      MOV    A, #02h
 111A8  f0        MOVX   @DPTR, A
 111A9  a3        INC    DPTR
@@ -32078,7 +32155,7 @@ L1118C:
 111BF  7a02      MOV    R2, #02h
 111C1  7905      MOV    R1, #05h
 111C3  1201d6    LCALL  derivative
-111C6  901543    MOV    DPTR, #1543h
+111C6  901543    MOV    DPTR, #filt_dst
 111C9  7402      MOV    A, #02h
 111CB  f0        MOVX   @DPTR, A
 111CC  a3        INC    DPTR
@@ -32100,10 +32177,10 @@ L1118C:
 111E2  7a02      MOV    R2, #02h
 111E4  7905      MOV    R1, #05h
 111E6  1201d6    LCALL  derivative
-111E9  752804    MOV    28h, #04h
+111E9  752804    MOV    k, #04h
 L111EC:
-111EC  0528      INC    28h
-111EE  e528      MOV    A, 28h
+111EC  0528      INC    k
+111EE  e528      MOV    A, k
 111F0  c3        CLR    C
 111F1  94f8      SUBB   A, #F8h
 111F3  4003      JC     L111F8
@@ -32114,7 +32191,7 @@ L111F8:
 111FC  7d00      MOV    R5, #00h
 111FE  7c00      MOV    R4, #00h
 11200  12201f    LCALL  sub_1201F
-11203  e528      MOV    A, 28h
+11203  e528      MOV    A, k
 11205  75f004    MOV    B, #04h
 11208  a4        MUL    AB
 11209  2401      ADD    A, #01h
@@ -32131,7 +32208,7 @@ L111F8:
 11221  7d00      MOV    R5, #00h
 11223  7c00      MOV    R4, #00h
 11225  12201f    LCALL  sub_1201F
-11228  e528      MOV    A, 28h
+11228  e528      MOV    A, k
 1122A  75f004    MOV    B, #04h
 1122D  a4        MUL    AB
 1122E  2409      ADD    A, #09h
@@ -32144,7 +32221,7 @@ L111F8:
 1123E  6002      JZ     L11242
 11240  50aa      JNC    L111EC
 L11242:
-11242  af28      MOV    R7, 28h
+11242  af28      MOV    R7, k
 11244  7e00      MOV    R6, #00h
 11246  120650    LCALL  peak_measure
 11249  ef        MOV    A, R7
@@ -32203,9 +32280,9 @@ L112A4:
 112B1  3413      ADDC   A, #13h
 112B3  f583      MOV    DPH, A
 112B5  121f94    LCALL  sub_11F94
-112B8  9013d5    MOV    DPTR, #13D5h
+112B8  9013d5    MOV    DPTR, #width_expected
 112BB  121fb0    LCALL  sub_11FB0
-112BE  9013d5    MOV    DPTR, #13D5h
+112BE  9013d5    MOV    DPTR, #width_expected
 112C1  121f94    LCALL  sub_11F94
 112C4  12201f    LCALL  sub_1201F
 112C7  900003    MOV    DPTR, #peak_count
@@ -32220,23 +32297,23 @@ L112A4:
 112D8  121f94    LCALL  sub_11F94
 112DB  12211b    LCALL  sub_1211B
 112DE  121baa    LCALL  sub_11BAA
-112E1  9013d5    MOV    DPTR, #13D5h
+112E1  9013d5    MOV    DPTR, #width_expected
 112E4  121fb0    LCALL  sub_11FB0
 112E7  9013e5    MOV    DPTR, #this_fwhm
 112EA  121f94    LCALL  sub_11F94
 112ED  12201f    LCALL  sub_1201F
-112F0  9013d5    MOV    DPTR, #13D5h
+112F0  9013d5    MOV    DPTR, #width_expected
 112F3  121f94    LCALL  sub_11F94
 112F6  121a23    LCALL  sub_11A23
-112F9  9013e1    MOV    DPTR, #13E1h
+112F9  9013e1    MOV    DPTR, #width_error
 112FC  121fb0    LCALL  sub_11FB0
-112FF  9013e1    MOV    DPTR, #13E1h
+112FF  9013e1    MOV    DPTR, #width_error
 11302  121f94    LCALL  sub_11F94
 11305  12201f    LCALL  sub_1201F
-11308  9013d5    MOV    DPTR, #13D5h
+11308  9013d5    MOV    DPTR, #width_expected
 1130B  121f94    LCALL  sub_11F94
 1130E  121baa    LCALL  sub_11BAA
-11311  9013e1    MOV    DPTR, #13E1h
+11311  9013e1    MOV    DPTR, #width_error
 11314  121fb0    LCALL  sub_11FB0
 11317  7f43      MOV    R7, #43h
 11319  7e10      MOV    R6, #10h
@@ -32255,7 +32332,7 @@ L112A4:
 11333  121f94    LCALL  sub_11F94
 11336  121c59    LCALL  sub_11C59
 11339  500a      JNC    L11345
-1133B  9013e1    MOV    DPTR, #13E1h
+1133B  9013e1    MOV    DPTR, #width_error
 1133E  121fbc    LCALL  sub_11FBC
 11341  00000000  DB     constant
 L11345:
@@ -32276,14 +32353,14 @@ L11345:
 11361  121f94    LCALL  sub_11F94
 11364  121c59    LCALL  sub_11C59
 11367  500a      JNC    L11373
-11369  9013e1    MOV    DPTR, #13E1h
+11369  9013e1    MOV    DPTR, #width_error
 1136C  121fbc    LCALL  sub_11FBC
 1136F  00000000  DB     constant
 L11373:
-11373  9013e1    MOV    DPTR, #13E1h
+11373  9013e1    MOV    DPTR, #width_error
 11376  121f94    LCALL  sub_11F94
 11379  1220e4    LCALL  fabs_b1
-1137C  9013e1    MOV    DPTR, #13E1h
+1137C  9013e1    MOV    DPTR, #width_error
 1137F  121fb0    LCALL  sub_11FB0
 11382  7f43      MOV    R7, #43h
 11384  7e96      MOV    R6, #96h
@@ -32302,19 +32379,19 @@ L11373:
 1139E  121f94    LCALL  sub_11F94
 113A1  121c59    LCALL  sub_11C59
 113A4  500c      JNC    L113B2
-113A6  9013f1    MOV    DPTR, #13F1h
+113A6  9013f1    MOV    DPTR, #f3
 113A9  121fbc    LCALL  sub_11FBC
 113AC  3333b33e  DB     constant
 113B0  800a      SJMP   L113BC
 L113B2:
-113B2  9013f1    MOV    DPTR, #13F1h
+113B2  9013f1    MOV    DPTR, #f3
 113B5  121fbc    LCALL  sub_11FBC
 113B8  0000803e  DB     constant
 L113BC:
-113BC  9013f1    MOV    DPTR, #13F1h
+113BC  9013f1    MOV    DPTR, #f3
 113BF  121f94    LCALL  sub_11F94
 113C2  12201f    LCALL  sub_1201F
-113C5  9013e1    MOV    DPTR, #13E1h
+113C5  9013e1    MOV    DPTR, #width_error
 113C8  121f94    LCALL  sub_11F94
 113CB  121c59    LCALL  sub_11C59
 113CE  4003      JC     L113D3
@@ -32359,11 +32436,11 @@ L113E0:
 11418  f583      MOV    DPH, A
 1141A  121fbc    LCALL  sub_11FBC
 1141D  00000000  DB     constant
-11421  9013f5    MOV    DPTR, #13F5h
+11421  9013f5    MOV    DPTR, #pk_left
 11424  e0        MOVX   A, @DPTR
 11425  f529      MOV    j, A
 L11427:
-11427  9013f6    MOV    DPTR, #13F6h
+11427  9013f6    MOV    DPTR, #pk_right
 1142A  e0        MOVX   A, @DPTR
 1142B  ff        MOV    R7, A
 1142C  e529      MOV    A, j
@@ -32406,16 +32483,16 @@ L11435:
 1146B  e4        CLR    A
 1146C  121cb2    LCALL  sub_11CB2
 1146F  12201f    LCALL  sub_1201F
-11472  90141d    MOV    DPTR, #141Dh
+11472  90141d    MOV    DPTR, #bg_slope
 11475  121f94    LCALL  sub_11F94
 11478  121b32    LCALL  sub_11B32
 1147B  12201f    LCALL  sub_1201F
-1147E  901419    MOV    DPTR, #1419h
+1147E  901419    MOV    DPTR, #bg_offset
 11481  121f94    LCALL  sub_11F94
 11484  121a27    LCALL  sub_11A27
-11487  90140d    MOV    DPTR, #140Dh
+11487  90140d    MOV    DPTR, #line_y
 1148A  121fb0    LCALL  sub_11FB0
-1148D  90140d    MOV    DPTR, #140Dh
+1148D  90140d    MOV    DPTR, #line_y
 11490  121f94    LCALL  sub_11F94
 11493  12201f    LCALL  sub_1201F
 11496  e529      MOV    A, j
@@ -32708,7 +32785,7 @@ L116BF:
 116DB  121f94    LCALL  sub_11F94
 116DE  121c59    LCALL  sub_11C59
 116E1  5038      JNC    L1171B
-116E3  9013f5    MOV    DPTR, #13F5h
+116E3  9013f5    MOV    DPTR, #pk_left
 116E6  e0        MOVX   A, @DPTR
 116E7  ff        MOV    R7, A
 116E8  900003    MOV    DPTR, #peak_count
@@ -32721,7 +32798,7 @@ L116BF:
 116F4  f583      MOV    DPH, A
 116F6  ef        MOV    A, R7
 116F7  f0        MOVX   @DPTR, A
-116F8  9013f6    MOV    DPTR, #13F6h
+116F8  9013f6    MOV    DPTR, #pk_right
 116FB  e0        MOVX   A, @DPTR
 116FC  ff        MOV    R7, A
 116FD  74ad      MOV    A, #ADh
@@ -32746,13 +32823,13 @@ L116BF:
 1171A  f0        MOVX   @DPTR, A
 L1171B:
 1171B  7403      MOV    A, #03h
-1171D  2528      ADD    A, 28h
-1171F  f528      MOV    28h, A
+1171D  2528      ADD    A, k
+1171F  f528      MOV    k, A
 11721  0211ec    LJMP   L111EC
 L11724:
 11724  22        RET    
 
-; data 11725-11A08
+; data 11725-117B0
 11725  ff fd 00 0c 00 11 00 0c ff fd 00 23 00 00 00 00 |...........#....|
 11735  00 00 00 00 00 00 00 00 00 00 00 00 ff fe 00 03 |................|
 11745  00 06 00 07 00 06 00 03 ff fe 00 15 00 00 00 00 |................|
@@ -32761,45 +32838,54 @@ L11724:
 11775  00 00 00 00 ff dc 00 09 00 2c 00 45 00 54 00 59 |.........,.E.T.Y|
 11785  00 54 00 45 00 2c 00 09 ff dc 01 ad 00 00 00 00 |.T.E.,..........|
 11795  ff f5 00 00 00 09 00 10 00 15 00 18 00 19 00 18 |................|
-117A5  00 15 00 10 00 09 00 00 ff f5 00 8f ff fe ff ff |................|
-117B5  00 00 00 01 00 02 00 0a 00 00 00 00 00 00 00 00 |................|
-117C5  00 00 00 00 00 00 00 00 ff fd ff fe ff ff 00 00 |................|
-117D5  00 01 00 02 00 03 00 1c 00 00 00 00 00 00 00 00 |................|
-117E5  00 00 00 00 ff fc ff fd ff fe ff ff 00 00 00 01 |................|
-117F5  00 02 00 03 00 04 00 3c 00 00 00 00 00 00 00 00 |.......<........|
-11805  ff fb ff fc ff fd ff fe ff ff 00 00 00 01 00 02 |................|
-11815  00 03 00 04 00 05 00 6e 00 00 00 00 ff fa ff fb |.......n........|
-11825  ff fc ff fd ff fe ff ff 00 00 00 01 00 02 00 03 |................|
-11835  00 04 00 05 00 06 00 b6 00 02 ff ff ff fe ff ff |................|
-11845  00 02 00 07 00 00 00 00 00 00 00 00 00 00 00 00 |................|
-11855  00 00 00 00 00 05 00 00 ff fd ff fc ff fd 00 00 |................|
-11865  00 05 00 2a 00 00 00 00 00 00 00 00 00 00 00 00 |...*............|
-11875  00 1c 00 07 ff f8 ff ef ff ec ff ef ff f8 00 07 |................|
-11885  00 1c 01 ce 00 00 00 00 00 00 00 00 00 0f 00 06 |................|
-11895  ff ff ff fa ff f7 ff f6 ff f7 ff fa ff ff 00 06 |................|
-118A5  00 0f 01 ad 00 00 00 00 00 16 00 0b 00 02 ff fb |................|
-118B5  ff f6 ff f3 ff f2 ff f3 ff f6 ff fb 00 02 00 0b |................|
-118C5  00 16 03 e9 17 5f 07 96 00 43 00 00 00 00 00 00 |....._...C......|
-118D5  00 00 0f 97 09 74 02 1c 00 2c 00 00 00 00 00 00 |.....t...,......|
-118E5  0b b2 08 d4 03 cc 00 ee 00 21 00 00 00 00 09 5c |.........!.....\|
-118F5  07 d1 04 8e 01 da 00 87 00 1b 00 00 07 cd 06 e2 |................|
-11905  04 bb 02 88 01 0e 00 58 00 16 00 00 00 00 00 00 |.......X........|
-11915  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 |................|
-11925  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 |................|
-11935  00 00 00 00 00 01 01 01 01 01 01 01 01 01 01 01 |................|
-11945  01 01 01 01 01 01 01 01 01 01 01 01 01 01 01 01 |................|
-11955  01 01 01 01 01 01 01 02 02 02 02 02 02 02 02 02 |................|
-11965  02 02 02 02 02 02 02 02 02 02 02 02 02 02 02 02 |................|
-11975  02 02 02 02 02 02 02 02 02 02 02 02 02 02 02 02 |................|
-11985  02 02 02 02 03 03 03 03 03 03 03 03 03 03 03 03 |................|
-11995  03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 |................|
-119A5  03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 |................|
-119B5  03 03 03 03 03 03 03 03 03 03 03 04 04 04 04 04 |................|
-119C5  04 04 04 04 04 04 04 04 04 04 04 04 04 04 04 04 |................|
-119D5  04 04 04 04 04 04 04 04 04 04 04 04 04 04 04 04 |................|
-119E5  04 04 04 04 04 04 04 04 04 04 04 04 04 04 04 04 |................|
-119F5  04 04 04 04 04 04 04 04 04 04 04 04 04 04 04 04 |................|
-11A05  03 02 01 00                                     |....|
+117A5  00 15 00 10 00 09 00 00 ff f5 00 8f             |............|
+
+tab_deriv1_coef:   [filter 0 to 4][14] words, the last used one is the divisor
+117B1  ff fe ff ff 00 00 00 01 00 02 00 0a 00 00 00 00 |................|
+117C1  00 00 00 00 00 00 00 00 00 00 00 00 ff fd ff fe |................|
+117D1  ff ff 00 00 00 01 00 02 00 03 00 1c 00 00 00 00 |................|
+117E1  00 00 00 00 00 00 00 00 ff fc ff fd ff fe ff ff |................|
+117F1  00 00 00 01 00 02 00 03 00 04 00 3c 00 00 00 00 |...........<....|
+11801  00 00 00 00 ff fb ff fc ff fd ff fe ff ff 00 00 |................|
+11811  00 01 00 02 00 03 00 04 00 05 00 6e 00 00 00 00 |...........n....|
+11821  ff fa ff fb ff fc ff fd ff fe ff ff 00 00 00 01 |................|
+11831  00 02 00 03 00 04 00 05 00 06 00 b6             |............|
+
+tab_deriv2_coef:   the same for the second derivative
+1183D  00 02 ff ff ff fe ff ff 00 02 00 07 00 00 00 00 |................|
+1184D  00 00 00 00 00 00 00 00 00 00 00 00 00 05 00 00 |................|
+1185D  ff fd ff fc ff fd 00 00 00 05 00 2a 00 00 00 00 |...........*....|
+1186D  00 00 00 00 00 00 00 00 00 1c 00 07 ff f8 ff ef |................|
+1187D  ff ec ff ef ff f8 00 07 00 1c 01 ce 00 00 00 00 |................|
+1188D  00 00 00 00 00 0f 00 06 ff ff ff fa ff f7 ff f6 |................|
+1189D  ff f7 ff fa ff ff 00 06 00 0f 01 ad 00 00 00 00 |................|
+118AD  00 16 00 0b 00 02 ff fb ff f6 ff f3 ff f2 ff f3 |................|
+118BD  ff f6 ff fb 00 02 00 0b 00 16 03 e9             |............|
+
+tab_smooth_coef:   [filter 0 to 4][7] words, sum 10000
+118C9  17 5f 07 96 00 43 00 00 00 00 00 00 00 00 0f 97 |._...C..........|
+118D9  09 74 02 1c 00 2c 00 00 00 00 00 00 0b b2 08 d4 |.t...,..........|
+118E9  03 cc 00 ee 00 21 00 00 00 00 09 5c 07 d1 04 8e |.....!.....\....|
+118F9  01 da 00 87 00 1b 00 00 07 cd 06 e2 04 bb 02 88 |................|
+11909  01 0e 00 58 00 16                               |...X..|
+
+tab_filter_no:   filter for each channel (channel / 2 in the 3 MeV range)
+1190F  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 |................|
+1191F  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 |................|
+1192F  00 00 00 00 00 00 00 00 00 00 00 01 01 01 01 01 |................|
+1193F  01 01 01 01 01 01 01 01 01 01 01 01 01 01 01 01 |................|
+1194F  01 01 01 01 01 01 01 01 01 01 01 01 01 02 02 02 |................|
+1195F  02 02 02 02 02 02 02 02 02 02 02 02 02 02 02 02 |................|
+1196F  02 02 02 02 02 02 02 02 02 02 02 02 02 02 02 02 |................|
+1197F  02 02 02 02 02 02 02 02 02 02 03 03 03 03 03 03 |................|
+1198F  03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 |................|
+1199F  03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 |................|
+119AF  03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 |................|
+119BF  03 04 04 04 04 04 04 04 04 04 04 04 04 04 04 04 |................|
+119CF  04 04 04 04 04 04 04 04 04 04 04 04 04 04 04 04 |................|
+119DF  04 04 04 04 04 04 04 04 04 04 04 04 04 04 04 04 |................|
+119EF  04 04 04 04 04 04 04 04 04 04 04 04 04 04 04 04 |................|
+119FF  04 04 04 04 04 04 03 02 01 00                   |..........|
 L11A09:
 11A09  da0c      DJNZ   R2, L11A17
 11A0B  d902      DJNZ   R1, L11A0F
@@ -34266,12 +34352,12 @@ L1219C:
 
 121B2  empty (FF) to 1FDFF
 
-; ---- sub_1FE00 ----
-sub_1FE00:
+; ---- entry_peak_search ----  jump table of bank 1
+entry_peak_search:
 1FE00  02110f    LJMP   peak_search
 
-; ---- sub_1FE03 ----
-sub_1FE03:
+; ---- entry_cs_peak_find ----
+entry_cs_peak_find:
 1FE03  0200d5    LJMP   cs_peak_find
 
 ; data 1FE06-1FF8F

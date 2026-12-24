@@ -24,7 +24,13 @@ The result must be 10 to 250. So the electronics can correct the total gain by a
 
 1. Repeat with only a Cs-137 source close to the head. Another nuclide can cause the same error.
 2. Read the gain shown at the end. **Near 128 is healthy. Near 250 means the detector is getting weak.** Unit 1475 was at 220.
-3. If error #4 stays: a note kept with the original files says to turn P4 while watching the 662 keV peak in ANALYSIS until it is in the right place, then stabilize. The unit is open and powered during this, so **keep away from the photomultiplier's high voltage**. The note names no torque or number of turns. Mark the original position first.
+3. If error #4 stays, adjust the coarse gain. **This worked on unit 1475 in July 2024.** The steps come from a company that services the GR-130, by e-mail to the owner in 2024:
+   1. MAINTENANCE > DEFAULT, to start from the factory values. **This erases stored data**, so DUMP first.
+   2. Switch off, take the outer can off, put the batteries in, switch on. **Keep away from the photomultiplier's high voltage.**
+   3. Measure Cs-137 for 30 s in ANALYSIS. In SEE SPECTRUM, move the cursor to 662 keV.
+   4. Mark the position of P4 on the [87030 board](../../87030-mca/README.md). It is beside the mu-metal cover.
+   5. Turn P4 a little and measure again, until the 662 keV peak is at the cursor.
+   6. Stabilize. It should pass now, and the gain shown should be near 128.
 
 ## DEFAULT LOADED at every start
 

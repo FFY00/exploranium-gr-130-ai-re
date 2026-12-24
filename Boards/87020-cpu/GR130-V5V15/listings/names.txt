@@ -143,7 +143,7 @@ D:46 key
 D:41 seconds
 D:44 slave_err
 X:20CB cursor_ch
-X:0500 spectrum
+X:0005 spectrum ; word[256]
 X:2118 stab_time
 X:21B6 time_now
 X:2185 backlight_s
@@ -233,7 +233,7 @@ X:3DE3 dose_bytes
 X:1F6B win_low
 X:1F42 win_high
 X:1F53 roi_counts
-X:1F5F cursor_counts
+X:1F5F total_counts ; region 0 is channels 2 to 254
 X:218D cps
 X:20C9 cps_max
 X:FE26 p_survey_period
@@ -259,3 +259,303 @@ X:FE1E p_e1
 X:FE22 p_e2
 X:FE0A p_roi_from
 X:FE12 p_roi_to
+C:0000 main ; reset vector: self test, checks of the memory, then the first menu
+C:000B vec_timer0
+C:0013 vec_int1
+C:001B vec_timer1 ; not used
+C:0023 vec_serial0
+C:002B vec_timer2 ; not used
+C:0033 vec_power_fail ; not used
+C:003B vec_serial1 ; not used, the slave port is polled
+C:0043 vec_int2 ; not used
+C:004B vec_int3 ; not used
+C:0053 vec_int4 ; not used
+C:005B vec_int5 ; not used
+C:0063 vec_watchdog
+C:28F4 cursor_place ; screen column and height of the channel cursor
+C:293D cursor_erase
+C:2975 cursor_draw
+C:29A2 spectrum_box
+C:29DB spectrum_plot
+C:2ADD roi_fill ; hatch the three regions under the curve
+C:2BB7 peaks_fill ; hatch the found peaks above their background line
+C:362F peak_table ; R7 = 1: only peaks no nuclide has used
+C:374E spectrum_send ; build and send one 230h byte record
+C:38A7 spectrum_store ; write one record to the store
+C:DEA6 sqrt_core
+C:DF97 add_byte_at ; *(R3:R2:R1) += A
+C:EBA2 sscanf
+C:EE49 sqrt
+C:EFC2 slquot ; signed long division
+C:10000 reset_b1 ; only reached when a reset happens with bank 1 selected
+C:10004 idle_b1
+C:1FE00 entry_peak_search ; jump table of bank 1
+C:1FE03 entry_cs_peak_find
+B:20.1 stab_ok
+B:20.2 print_digit_seen
+B:20.3 stab_report ; stabilisation was started with a short LEFT: send the numbers to the PC
+B:20.4 storing ; survey or dose record is open in the store
+B:20.5 rx_commands ; received bytes are remote commands, not data
+B:21.0 key_scan ; timer 0 runs at 1 ms
+B:21.1 key_hold_wait
+B:21.4 setup_again
+B:21.5 clock_colon
+B:21.7 survey_ready ; one survey period is complete
+B:22.1 survey_second
+B:22.2 ser_p14
+B:22.3 ser_p15
+B:22.6 tick_p14
+B:22.7 tick_p15
+B:23.0 first_block
+B:23.4 slave_started
+B:23.6 lcd_busy
+B:23.7 tick_counts_ready
+B:24.1 auto_scale
+B:24.2 key_all_up
+B:24.3 repeat_now
+B:24.4 overflow
+B:24.5 overload
+B:24.6 batt_low
+B:24.7 batt_blink
+B:26.0 alarm_on
+B:26.1 batt_beeped
+B:26.2 stored_view ; the spectrum shown comes from the store
+D:18 y_prev
+D:19 nuc_i
+D:1A line_i
+D:28 k
+D:2B top_ch
+D:34 key_code
+D:35 key_code_prev
+D:39 key_t1
+D:3A key_t2
+D:3B key_t3
+D:3C key_state
+D:3D dead_ms
+D:42 seconds_lo
+D:43 beep_pattern
+D:45 key_accel
+D:48 top_count
+D:4A tick20
+D:4C peak_col
+D:4E bcd_digit
+D:50 ser_byte
+D:51 long1
+D:56 long2
+D:5A n1
+D:5C n2
+D:5E n3
+D:60 ms50
+D:61 alarm_ticks
+D:62 n4
+D:65 px
+D:67 py
+D:68 stab_left
+X:0002 sp_saved
+X:0205 smooth_buf ; bank 1: float[255], smoothed spectrum
+X:0605 raw_buf ; bank 1: float[255], the spectrum as floats
+X:0A05 deriv1 ; bank 1: float[255]
+X:0E05 deriv2 ; bank 1: float[255]
+X:13D5 width_expected
+X:13DD res_const_3mev
+X:13E1 width_error
+X:13E9 f1
+X:13ED f2
+X:13F1 f3
+X:13F5 pk_left
+X:13F6 pk_right
+X:13F7 half_left
+X:13F8 half_right
+X:13F9 width_raw
+X:13FD line_y1
+X:1401 line_y2
+X:1405 line_dx
+X:140D line_y
+X:1411 pk_height
+X:1415 pk_centre
+X:1419 bg_offset
+X:141D bg_slope
+X:1471 f_target
+X:1475 search_width
+X:1476 bg_right
+X:147A bg_left
+X:147E step_a
+X:1482 step_b
+X:1486 top_a
+X:148A top_b
+X:148E half_level
+X:1492 half_left_y
+X:1496 half_right_y
+X:149A frac_left
+X:149E frac_right
+X:14AA energy
+X:14AE filt_i
+X:14AF filt_j
+X:14B0 filt_width
+X:14B1 filt_end
+X:14BF next_sec
+X:14C0 scale_no
+X:14C1 cps_pos
+X:14C2 gm_rate
+X:14C9 cps_draw_pos
+X:14CB next_hour
+X:14CC gfx_buf
+X:1540 filt_src
+X:1543 filt_dst
+X:1546 filt_coef
+X:1CCC match_list
+X:1CD2 next_min
+X:1CD7 item_p
+X:1CDA screen_p
+X:1CDD dose_fmt
+X:1CE0 dose_fmt_digits
+X:1CE3 win_half
+X:1CE7 decade_prev
+X:1CE8 gm_ring ; long[5], but only 4 are ever written
+X:1CFC live_ms_sum
+X:1D00 gain_f_saved
+X:1D04 gm_ring_pos
+X:1F34 out_checksum
+X:1F39 gm_in_use
+X:1F3A grid_shift
+X:1F3B range_saved
+X:1F3F setup_items
+X:1F40 other_time ; clock time in live mode, live time in clock mode, s
+X:1F44 rx_end
+X:1F46 menu_pos ; last line used in each menu
+X:1F50 must_have_ok
+X:1F63 tx_end
+X:1F67 dose_n
+X:1F68 rec_read_p
+X:1F6D block_counts
+X:1F71 line_offset
+X:1F75 fwhm_pos
+X:1F77 line_slope
+X:1F7B setup_visible
+X:1F8B dose_period_saved
+X:1F8C stored_serial
+X:1F8E fwhm_n
+X:1F90 dose_rate
+X:1F95 stored_version
+X:1F97 stab_counts ; 1024 counts wanted at the top of the peak
+X:1F99 pulses_block
+X:1F9D rx_buf
+X:20CC cursor_y
+X:20CD line_sign
+X:20CE dose_avg
+X:20F6 dose_total
+X:20FA tx_p
+X:20FF list_page
+X:2100 magic ; "LUCINKAX206" when the memory is valid
+X:210B dose_avg_n
+X:210C t_sec
+X:210D t_min
+X:210E t_hour
+X:210F t_date
+X:2110 t_month
+X:2111 t_year
+X:2114 pileup
+X:211C setup_index
+X:212C unused_l
+X:2130 ptr1
+X:2133 gain_saved
+X:2134 nuclide_area
+X:2184 alarm_dash
+X:2186 last_seconds
+X:2188 list_return
+X:218B view_no
+X:218F ptr3
+X:21A6 tick_counts
+X:21A8 setup_item
+X:21A9 word1
+X:21AC ptr2
+X:21AF f_dose
+X:21B5 overflow_ch
+X:21BA dose_unit_factor
+X:21C6 nuclide_rec ; word[], offset of the library entry, 00FFh = not identified
+X:21EE f4
+X:21F2 list_next
+X:21F3 segment ; 0 all 256 channels in pairs, 1 to 3 a 128 channel part
+X:21F4 real_ms
+X:21F8 livetime_saved
+X:21F9 pitch_slope
+X:21FF pitch_offset
+X:2203 last_sec
+X:2205 rx_get
+X:2209 tick_word
+X:2211 slave_spectrum
+X:2413 rec_addr
+X:2415 rx_put
+X:247B dose_sum
+X:247F view_buf ; word[128], the spectrum as drawn
+X:2581 stab_goal
+X:38BB scale_max
+X:38CE last_sec2
+X:38CF px_prev
+X:38D1 cursor_x
+X:38D2 scan_list ; 9 bytes per stored spectrum: pointer, date and time
+X:3D3C cps_hist ; word[60]
+X:3DB4 nuclide_order
+X:3DC8 segment_prev
+X:3DC9 tick_ring ; word[11], counts of the last 50 ms ticks
+X:3DDF counts_period
+X:3DE7 counts_last
+X:3DEF stab_ch_before
+X:3DF3 stab_gain_before
+X:3DF7 tick_ring_pos
+X:3DFA click_level
+X:3DFC ana_time_saved
+X:3DFE counts_second
+X:3E02 pulses_base
+X:3E06 dead_sum
+X:3E0B setup_items2
+X:3E0C nai_rate
+X:3E10 gm_cps
+X:3E14 fwhm_ring ; float[5]
+X:3E28 only_unused
+X:3E29 peak_no
+X:3E2A peak_line
+X:3E39 stab_seconds
+X:F000 result_menu
+X:FE05 p_ana_sound
+X:FE06 p_ana_repeat
+X:FE07 p_ana_zoom
+X:FE08 p_repeat_min
+C:FE66 tab_cal_id
+C:FE86 tab_cal_e0
+C:FE8A tab_cal_e1
+C:FE8E tab_cal_e2
+C:FE92 tab_cal_nai
+C:FE96 tab_cal_gm_c0
+C:FE9A tab_cal_gm_c1
+C:FE9E tab_cal_gm_c2
+C:FEA2 tab_cal_gm_c3
+C:FEA6 tab_cal_nai_percent
+C:FEA8 tab_cal_gm_percent
+C:9B56 tab_key_step ; steps of the cursor while a side button is held
+C:A351 tab_battery ; [count of the pulse width] to volts x 20, first used index 41h
+C:B071 tab_magic ; LUCINKAX206
+C:B07C tab_digits ; 16 x 16 dot digits, 34 bytes each
+C:C617 tab_menu_screens ; 3 bytes each: pointer to a menu
+C:CA75 tab_result_menu ; copied to F000
+C:CB44 tab_setup_screens ; 3 bytes each: pointer to a settings screen
+C:CCB9 tab_survey_scales
+C:D368 tab_yscale_text
+C:D302 tab_clock_fields
+C:D332 tab_roi_fields
+C:D3B6 tab_rate_r
+C:D3CE tab_rate_sv
+C:D3E6 tab_rate_gy
+C:D3FE tab_dose_r
+C:D40E tab_dose_sv
+C:D41E tab_dose_gy
+C:D42E tab_segment_from
+C:D432 tab_segment_to
+C:D43C tab_library
+C:D5DD tab_dose_weight
+C:D7DB tab_dose_weight_sv
+C:10010 tab_width_poly ; [filter 0 to 4][a, b, c] floats: real width from the smoothed width
+C:117B1 tab_deriv1_coef ; [filter 0 to 4][14] words, the last used one is the divisor
+C:1183D tab_deriv2_coef ; the same for the second derivative
+C:118C9 tab_smooth_coef ; [filter 0 to 4][7] words, sum 10000
+C:1190F tab_filter_no ; filter for each channel (channel / 2 in the 3 MeV range)

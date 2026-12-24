@@ -15,7 +15,7 @@ From unit 1502. Almost the same as [5.16F](../GR130-V5V16F/README.md), whose pag
 
 There is also a small index correction in the nuclide code.
 
-**"F" probably stands for FBI**, from the library name. *I* It is not a general bug-fix release: a user who wants the library of 5.15 can [upload it](../../../Communication/serial-port/README.md) instead of changing chips.
+**"F" stands for FBI**: 5.16F is a special version made for the FBI. This comes from a company that services the GR-130, by e-mail to the owner in 2024, and the library name agrees. It is not a general bug-fix release: a user who wants the library of 5.15 can [upload it](../../../Communication/serial-port/README.md) instead of changing chips.
 
 ## Addresses
 

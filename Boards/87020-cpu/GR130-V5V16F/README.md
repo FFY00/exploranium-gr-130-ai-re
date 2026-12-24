@@ -10,6 +10,7 @@ An 8051 program written in Keil C, 128 KB in two banks, for the DS80C320 on [boa
 | [4 Firmware](4-firmware.md) | How it stabilizes, finds peaks, names nuclides and calculates dose |
 | [5 Serial protocol](5-serial-protocol.md) | The link to the measuring processor |
 | [6 Reference](6-reference.md) | Calibration block, settings, library, addresses |
+| [7 Data](7-data.md) | Every table, text and picture in the chip, with all settings values |
 | [listings](listings) | `program.asm`, `program.pseudo.c`, names, and the script that makes them |
 
 The PC link has [its own page](../../../Communication/serial-port/README.md). Marks such as *F: 1D0A* are explained in the [main README](../../../README.md#how-far-to-trust-a-statement).

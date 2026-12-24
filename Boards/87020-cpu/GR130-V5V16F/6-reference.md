@@ -60,7 +60,7 @@ The manual's Appendix C.5 lists region **ends** as a second set of starts. That 
 |---|---|
 | 0 | How many lines must be found |
 | 1 | How many of the first lines count for that |
-| 2 to 11 | Five energies in keV, signed words, high byte first. 0 = none, negative = one of these must be present |
+| 2 to 11 | Five energies in keV, signed words, high byte first. 0 = none, negative = must be present, and the last negative one decides |
 | 12 to 19 | Name, 7 letters and a zero |
 
 ## Built-in library of 5.16F, "FBI"

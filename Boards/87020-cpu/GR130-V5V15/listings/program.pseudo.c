@@ -1,7 +1,7 @@
 /* made by Tools/m8051lift.py, see there for the notation */
 
-/* 00000 */
-void sub_0000(R0)
+/* 00000  reset vector: self test, checks of the memory, then the first menu */
+void main(R0)
 {
   P1.4 = 0;
   P1.5 = 0;
@@ -16,8 +16,8 @@ void sub_0000(R0)
     x3E7D_l = 0x051AFE02;
     x3E81_l = 0x1F65021F;
     x3E85 = 0x51;
-    sub_EBA2(c:cFF50);
-    x2209_w = 0;
+    sscanf(c:cFF50);
+    tick_word_w = 0;
     batt_on = 0;
     lcd_clear_text();
     gfx_clear();
@@ -46,16 +46,16 @@ void sub_0000(R0)
     j_w = 0;
     while (1) {
       if (i >= 0x0B) break;
-      if (x[0x2100 + i] != c[0xB071 + i]) {
+      if (x[&magic + i] != c[&tab_magic + i]) {
         j = 1;
       }
       i++;
     }
-    if (x1F95 == version) {
-      if (x1F96 == x1F66) {
-        A = x1F8C ^ serial_no;
-        if (x1F8C == serial_no) {
-          A = x1F8D ^ x1F52;
+    if (stored_version == version) {
+      if (stored_version[1] == version[1]) {
+        A = stored_serial ^ serial_no;
+        if (stored_serial == serial_no) {
+          A = stored_serial[1] ^ serial_no[1];
         }
         if (A == 0) goto L025A;
       }
@@ -66,16 +66,16 @@ L025A:
       load_defaults();
       i = 0;
       while (1) {
-        R2R1 = c[0xCB45 + LO(i * 3)]_w;
-        A = ~(c[0xCB46 + LO(i * 3)]);
-        R3 = c[0xCB44 + LO(i * 3)];
-        if (c[0xCB46 + LO(i * 3)] == 0xFF) {
+        R2R1 = c[tab_setup_screens + 1 + LO(i * 3)]_w;
+        A = ~(c[tab_setup_screens + 2 + LO(i * 3)]);
+        R3 = c[&tab_setup_screens + LO(i * 3)];
+        if (c[tab_setup_screens + 2 + LO(i * 3)] == 0xFF) {
           A = ~(R2);
         }
         if (A == 0) break;
-        x1CDA = R3;
-        x1CDB = R2;
-        x1CDC = R1;
+        screen_p = R3;
+        screen_p[1] = R2;
+        screen_p[2] = R1;
         i++;
         setup_sync(R3R2R1, 1);
       }
@@ -87,17 +87,17 @@ L025A:
     rtc_day = rtc_day & 7;
     rtc_control = 0;
     key_step = 1;
-    20.1 = 0;
-    24.1 = 1;
+    stab_ok = 0;
+    auto_scale = 1;
     backlight_s = 0x3C;
     contrast_set(p_contrast, R5);
     dac_write(0x2113, gain);
-    xFE0D = 2;
-    xFE15 = 0xFE;
+    p_roi_from[3] = 2;
+    p_roi_to[3] = 0xFE;
     xFE11 = 2;
     xFE19 = 0xFE;
     remote = 0;
-    20.5 = 0;
+    rx_commands = 0;
     slave_reset();
     slave_link_init();
     t2 = slave_hello();
@@ -112,16 +112,16 @@ L025A:
     j = t4 + j;
     i = 0;
     while (1) {
-      R2R1 = c[0xCB45 + LO(i * 3)]_w;
-      A = ~(c[0xCB46 + LO(i * 3)]);
-      R3 = c[0xCB44 + LO(i * 3)];
-      if (c[0xCB46 + LO(i * 3)] == 0xFF) {
+      R2R1 = c[tab_setup_screens + 1 + LO(i * 3)]_w;
+      A = ~(c[tab_setup_screens + 2 + LO(i * 3)]);
+      R3 = c[&tab_setup_screens + LO(i * 3)];
+      if (c[tab_setup_screens + 2 + LO(i * 3)] == 0xFF) {
         A = ~(R2);
       }
       if (A == 0) break;
-      x1CDA = R3;
-      x1CDB = R2;
-      x1CDC = R1;
+      screen_p = R3;
+      screen_p[1] = R2;
+      screen_p[2] = R1;
       i++;
       setup_sync(R3R2R1, 0);
     }
@@ -141,11 +141,11 @@ L025A:
       }
     }
     if (next_state == 0x54) {
-      if (x1F3E == 2) goto L03B6;
+      if (next_state[2] == 2) goto L03B6;
     }
     menu_no = 0;
 L03B6:
-    seconds_w = x2186_w;
+    seconds_w = last_seconds_w;
     batt_on = 1;
     IE1 = 0;
     EX1 = 1;
@@ -158,80 +158,80 @@ L1B5A:
       d[R0] = A;
       t5 = R0 - 1 != 0;
       R0 = R0 - 1;
-      if (t5) continue;
+      if (!t5) break;
     }
     SP = 0x7E;
   }
 }
 
 /* 0000B */
-void sub_000B(R6R7, DPHDPL, R5, A, B)
+void vec_timer0(R6R7, DPHDPL, R5, A, B)
 {
   isr_tick(R6R7, DPHDPL, DPH1DPL1, R5, A);
 }
 
 /* 00013 */
-void sub_0013()
+void vec_int1()
 {
   isr_key();
 }
 
-/* 0001B */
-void sub_001B()
+/* 0001B  not used */
+void vec_timer1()
 {
   return /*RETI*/;
 }
 
 /* 00023 */
-void sub_0023(DPHDPL, A)
+void vec_serial0(DPHDPL, A)
 {
   isr_serial0(DPHDPL, A);
 }
 
-/* 0002B */
-void sub_002B()
+/* 0002B  not used */
+void vec_timer2()
 {
   return /*RETI*/;
 }
 
-/* 00033 */
-void sub_0033()
+/* 00033  not used */
+void vec_power_fail()
 {
   return /*RETI*/;
 }
 
-/* 0003B */
-void sub_003B()
+/* 0003B  not used, the slave port is polled */
+void vec_serial1()
 {
   return /*RETI*/;
 }
 
-/* 00043 */
-void sub_0043()
+/* 00043  not used */
+void vec_int2()
 {
   return /*RETI*/;
 }
 
-/* 0004B */
-void sub_004B()
+/* 0004B  not used */
+void vec_int3()
 {
   return /*RETI*/;
 }
 
-/* 00053 */
-void sub_0053()
+/* 00053  not used */
+void vec_int4()
 {
   return /*RETI*/;
 }
 
-/* 0005B */
-void sub_005B()
+/* 0005B  not used */
+void vec_int5()
 {
   return /*RETI*/;
 }
 
 /* 00063 */
-void sub_0063(A, C)
+void vec_watchdog(A, C)
 {
   isr_watchdog_beep(A);
 }
@@ -272,11 +272,11 @@ void menu_run(R6)
   lcd_clear_text();
   gfx_show();
   while (1) {
-    x1CDA_p = c[0xC617 + LO(menu_no * 3)]_p;
+    screen_p = c[&tab_menu_screens + LO(menu_no * 3)]_p;
     gfx_clear();
     lcd_clear_text();
     gfx_pos(0, 0);
-    gfx_bitmap_ref(x1CDA_p, DPH1DPL1);
+    gfx_bitmap_ref(screen_p, DPH1DPL1);
     gfx_pos(0x0C, 0);
     t1 = gfx_bitmap(DPH1DPL1, c:cC1D8);
     t2 = battery_draw({R6,0x0C}, BYTE2(t1));
@@ -306,33 +306,33 @@ L044D:
     }
     i = 0;
     while (1) {
-      if (i >= *[x1CDA_p + 3]) break;
-      d5A_w = i;
-      x1CD7 = x1CDA;
-      x1CD8_w = x1CDB_w + d5A_w * 0x001D;
-      d65 = *[{x1CDA,x1CDB_w + d5A_w * 0x001D + 5}];
-      d67 = *[{x1CDA,x1CDB_w + d5A_w * 0x001D + 6}];
-      text_pos(d65, *[{x1CDA,x1CDB_w + d5A_w * 0x001D + 6}]);
-      print(x1CD7_p + 8);
+      if (i >= *[screen_p + 3]) break;
+      n1_w = i;
+      item_p = screen_p;
+      item_p[1]_w = screen_p[1]_w + n1_w * 0x001D;
+      px = *[{screen_p,screen_p[1]_w + n1_w * 0x001D + 5}];
+      py = *[{screen_p,screen_p[1]_w + n1_w * 0x001D + 6}];
+      text_pos(px, *[{screen_p,screen_p[1]_w + n1_w * 0x001D + 6}]);
+      print(item_p + 8);
       i++;
     }
-    R6 = *[x1CDA_p];
-    if ((*[x1CDA_p + 3] - 1 < x[0x1F46 + *[x1CDA_p]])) {
-      x[0x1F46 + *[x1CDA_p]] = 0;
+    R6 = *[screen_p];
+    if ((*[screen_p + 3] - 1 < x[&menu_pos + *[screen_p]])) {
+      x[&menu_pos + *[screen_p]] = 0;
     }
-    i = x[0x1F46 + R6];
-    d5A_w = x[0x1F46 + R6];
-    x1CD7 = x1CDA;
-    x1CD8_w = x1CDB_w + d5A_w * 0x001D;
-    d65 = *[{x1CDA,x1CDB_w + d5A_w * 0x001D + 5}];
-    d67 = *[{x1CDA,x1CDB_w + d5A_w * 0x001D + 6}];
-    t5 = HI(d5A_w * 0x001D);
-    gfx_pos(d65 - 1, d67);
+    i = x[&menu_pos + R6];
+    n1_w = x[&menu_pos + R6];
+    item_p = screen_p;
+    item_p[1]_w = screen_p[1]_w + n1_w * 0x001D;
+    px = *[{screen_p,screen_p[1]_w + n1_w * 0x001D + 5}];
+    py = *[{screen_p,screen_p[1]_w + n1_w * 0x001D + 6}];
+    t5 = HI(n1_w * 0x001D);
+    gfx_pos(px - 1, py);
     gfx_row(6, DPH1DPL1, 3);
     j = 1;
     R6 = t5;
     while (1) {
-      if ((*[x1CD7_p + 7] < j)) break;
+      if ((*[item_p + 7] < j)) break;
       gfx_row(7, DPH1DPL1, 0xFF);
       j++;
     }
@@ -346,10 +346,10 @@ L044D:
         R5 = BYTE2(t6);
         R6 = BYTE1(t6);
       } else {
-        d65 = 0;
-        d67 = *[x1CD7_p + 6];
-        t7 = *[x1CD7_p + 6];
-        gfx_pos(d65, *[x1CD7_p + 6]);
+        px = 0;
+        py = *[item_p + 6];
+        t7 = *[item_p + 6];
+        gfx_pos(px, *[item_p + 6]);
         t8 = key_get();
         key = t8;
         R5 = t7;
@@ -399,7 +399,7 @@ L0626:
             beep(0x54);
             goto L09CA;
 L064E:
-            if ((i < *[x1CDA_p + 3] - 1)) {
+            if ((i < *[screen_p + 3] - 1)) {
               i++;
             } else {
               i = 0;
@@ -408,36 +408,36 @@ L0672:
               if (i != 0) {
                 i--;
               } else {
-                i = *[x1CDA_p + 3] - 1;
+                i = *[screen_p + 3] - 1;
                 goto L09CA;
 L0692:
-                R2R1 = x1CD8_w;
-                R3 = x1CD7;
-                if (*[x1CD7_p + 0x001D] != 0xFF) {
-                  x[0x1F46 + *[{R3,R2R1 + 0x001E}]] = *[x1CD7_p + 0x001D];
+                R2R1 = item_p[1]_w;
+                R3 = item_p;
+                if (*[item_p + 0x001D] != 0xFF) {
+                  x[&menu_pos + *[{R3,R2R1 + 0x001E}]] = *[item_p + 0x001D];
                 }
                 if (*[{R3,R2R1 + 0x001F}] != 0xFF) {
-                  x[0x1F46 + *[{R3,R2R1 + 0x0020}]] = *[{R3,R2R1 + 0x001F}];
+                  x[&menu_pos + *[{R3,R2R1 + 0x0020}]] = *[{R3,R2R1 + 0x001F}];
                 }
                 if (*[{R3,R2R1 + 0x0019}] == 0x54) {
                   menu_no = *[{R3,R2R1 + 0x001B}];
                   if (*[{R3,R2R1 + 0x001A}] != 0xFF) {
-                    x[0x1F46 + menu_no] = *[{R3,R2R1 + 0x001A}];
+                    x[&menu_pos + menu_no] = *[{R3,R2R1 + 0x001A}];
                   }
                   key = 0x51;
-                  sprintf(&msg_buf, "*T%c%c", menu_no, x[0x1F46 + menu_no]);
+                  sprintf(&msg_buf, "*T%c%c", menu_no, x[&menu_pos + menu_no]);
                   t12 = remote_send4(&msg_buf);
                   R5 = BYTE2(t12);
                   R6 = BYTE1(t12);
                 } else {
-                  if (*[x1CD7_p + 0x0019] == 0x53) {
-                    menu_no = *[x1CD7_p + 0x001B];
+                  if (*[item_p + 0x0019] == 0x53) {
+                    menu_no = *[item_p + 0x001B];
                     t13 = goto_state(cC60E_p);
                     R5 = BYTE2(t13);
                     R6 = BYTE1(t13);
                   }
-                  if (*[x1CD7_p + 0x0019] == 0x45) {
-                    t14 = goto_state(x1CD7_p + 0x0019);
+                  if (*[item_p + 0x0019] == 0x45) {
+                    t14 = goto_state(item_p + 0x0019);
                     R5 = BYTE2(t14);
                     R6 = BYTE1(t14);
                     goto L09CA;
@@ -450,20 +450,20 @@ L0790:
                     R6 = HI(t15);
                     goto L09CA;
 L07CA:
-                    20.5 = 0;
+                    rx_commands = 0;
                     sprintf(&msg_buf, "*H%c%c", 0, key);
                     remote_send4(&msg_buf);
-                    d61 = 0x0A;
+                    alarm_ticks = 0x0A;
                     while (1) {
                       timer55 = 2;
                       wait_timer55(A);
-                      d61--;
+                      alarm_ticks--;
                       checksum = 0;
                       if (rx_count >= 0x4A) break;
-                      A = d61;
-                      if (d61 != 0) continue;
+                      A = alarm_ticks;
+                      if (alarm_ticks == 0) break;
                     }
-                    if (d61 != 0) {
+                    if (alarm_ticks != 0) {
                       j = 0;
                       while (1) {
                         if (j >= 0x4A) break;
@@ -486,42 +486,42 @@ L07CA:
                       R5 = BYTE2(t18);
                       R6 = BYTE1(t18);
                     }
-                    20.5 = 1;
+                    rx_commands = 1;
                     goto L09CA;
 L08AE:
                     checksum = 0;
-                    20.5 = 0;
+                    rx_commands = 0;
                     sprintf(&msg_buf, "*H%c%c", 0, key);
                     remote_send4(&msg_buf);
-                    d61 = 5;
-                    d5A_w = 0;
+                    alarm_ticks = 5;
+                    n1_w = 0;
                     while (1) {
                       if (rx_count != 0) {
                         t19 = com_get();
-                        x[&library + d5A_w] = t19;
-                        checksum = checksum ^ x[&library + d5A_w];
-                        d5B++;
-                        if (d5B == 0) {
-                          d5A++;
+                        x[&library + n1_w] = t19;
+                        checksum = checksum ^ x[&library + n1_w];
+                        n1[1]++;
+                        if (n1[1] == 0) {
+                          n1++;
                         }
-                        d61 = 5;
+                        alarm_ticks = 5;
                       } else {
                         timer55 = 2;
                         wait_timer55(rx_count);
-                        d61--;
+                        alarm_ticks--;
                       }
-                      if (d61 != 0) continue;
+                      if (alarm_ticks == 0) break;
                     }
-                    d5C_w = d5A_w;
+                    n2_w = n1_w;
                     while (1) {
-                      if (d5C_w >= d5A_w + 0x001E /*signed*/) break;
-                      x[&library + d5C_w] = 0xFF;
-                      d5D++;
-                      if (d5D == 0) {
-                        d5C++;
+                      if (n2_w >= n1_w + 0x001E /*signed*/) break;
+                      x[&library + n2_w] = 0xFF;
+                      n2[1]++;
+                      if (n2[1] == 0) {
+                        n2++;
                       }
                     }
-                    20.5 = 1;
+                    rx_commands = 1;
                     sprintf(&msg_buf, "*K%c%c", 0, checksum);
                     t20 = remote_send4(&msg_buf);
                     R5 = BYTE2(t20);
@@ -543,16 +543,16 @@ L0993:
 L09CA:
         if (key != 0x51) {
           if ((0x13 < key)) {
-            d5A_w = i;
-            x1CD7 = x1CDA;
-            x1CD8_w = x1CDB_w + d5A_w * 0x001D;
-            d65 = *[{x1CDA,x1CDB_w + d5A_w * 0x001D + 5}];
-            d67 = *[{x1CDA,x1CDB_w + d5A_w * 0x001D + 6}];
-            gfx_pos(d65 - 1, d67);
+            n1_w = i;
+            item_p = screen_p;
+            item_p[1]_w = screen_p[1]_w + n1_w * 0x001D;
+            px = *[{screen_p,screen_p[1]_w + n1_w * 0x001D + 5}];
+            py = *[{screen_p,screen_p[1]_w + n1_w * 0x001D + 6}];
+            gfx_pos(px - 1, py);
             gfx_row(6, DPH1DPL1, 3);
             j = 1;
             while (1) {
-              if ((*[x1CD7_p + 7] < j)) break;
+              if ((*[item_p + 7] < j)) break;
               gfx_row(7, DPH1DPL1, 0xFF);
               j++;
             }
@@ -572,75 +572,75 @@ L09CA:
 /* 00A86  state S: show a settings screen */
 void setup_run(R6)
 {
-  21.4 = 1;
+  setup_again = 1;
   gfx_clear();
   lcd_clear_text();
   gfx_show();
-  if (26.2) {
-    p_range = x1F3B;
+  if (stored_view) {
+    p_range = range_saved;
   }
-  x1CDA_p = c[0xCB44 + LO(menu_no * 3)]_p;
+  screen_p = c[&tab_setup_screens + LO(menu_no * 3)]_p;
   gfx_pos(0, 0);
-  gfx_bitmap_ref(x1CDA_p, DPH1DPL1);
+  gfx_bitmap_ref(screen_p, DPH1DPL1);
   gfx_pos(0x0C, 0);
   t1 = gfx_bitmap(DPH1DPL1, c:cC1D8);
   battery_draw({R6,0x0C}, BYTE2(t1));
-  setup_sync(x1CDA_p, 0);
-  x3E0B = *[x1CDA_p + 6];
-  x1F3F = *[x1CDA_p + 6];
+  setup_sync(screen_p, 0);
+  setup_items2 = *[screen_p + 6];
+  setup_items = *[screen_p + 6];
   i = 0;
   while (1) {
-    if (i >= x1F3F) break;
-    x[0x1F7B + i] = 1;
+    if (i >= setup_items) break;
+    x[&setup_visible + i] = 1;
     i++;
   }
   i = 0;
   while (1) {
-    if (i >= x1F3F) {
+    if (i >= setup_items) {
       break;
     }
-    d5A_w = i;
-    x1CD7 = x1CDA;
-    x1CD8_w = x1CDB_w + d5A_w * 0x0026;
-    t2 = table_value(x[0x211C + i] * 2, HI(x1CDB_w + d5A_w * 0x0026 + 0x002A), x1CDC + d5B * 0x26 + 0x2A);
+    n1_w = i;
+    item_p = screen_p;
+    item_p[1]_w = screen_p[1]_w + n1_w * 0x0026;
+    t2 = table_value(x[&setup_index + i] * 2, HI(screen_p[1]_w + n1_w * 0x0026 + 0x002A), screen_p[2] + n1[1] * 0x26 + 0x2A);
     j = t2;
     if (j != 0xFF) {
-      t3 = table_value(x[0x211C + i] * 2 + 1, HI(x1CD8_w + 0x002A), x1CD9 + 0x2A);
-      d28 = t3;
+      t3 = table_value(x[&setup_index + i] * 2 + 1, HI(item_p[1]_w + 0x002A), item_p[2] + 0x2A);
+      k = t3;
       if (t3 != 0) {
         if (t3 != 2) {
           if (t3 != 0x0A) {
             if (t3 == 1) {
-              x[0x1F7B + j] = 1;
+              x[&setup_visible + j] = 1;
             }
           } else {
-            x[0x1F7B + j] = 0;
-            x[0x211C + j] = 0;
+            x[&setup_visible + j] = 0;
+            x[&setup_index + j] = 0;
           }
         } else {
-          x[0x1F7B + (j & 0x0F)] = 0;
-          x[0x1F7B + (swap(j & 0xF0) & 0x0F)] = 1;
+          x[&setup_visible + (j & 0x0F)] = 0;
+          x[&setup_visible + (swap(j & 0xF0) & 0x0F)] = 1;
         }
       } else {
-        x[0x1F7B + j] = 0;
+        x[&setup_visible + j] = 0;
       }
     }
     i++;
   }
   i = 0;
   while (1) {
-    if (i >= x1F3F) break;
-    if (x[0x1F7B + i] != 0) {
-      setup_draw_item(x1CDA_p, i);
+    if (i >= setup_items) break;
+    if (x[&setup_visible + i] != 0) {
+      setup_draw_item(screen_p, i);
     }
     i++;
   }
   i = 0;
-  d5A_w = i;
-  x1CD7 = x1CDA;
-  x1CD8_w = x1CDB_w + d5A_w * 0x0026;
-  t4 = HI(d5A_w * 0x0026);
-  setup_mark(x1CDA_p + d5A_w * 0x0026);
+  n1_w = i;
+  item_p = screen_p;
+  item_p[1]_w = screen_p[1]_w + n1_w * 0x0026;
+  t4 = HI(n1_w * 0x0026);
+  setup_mark(screen_p + n1_w * 0x0026);
   gfx_pos(0x0C, 0);
   gfx_show();
   R5 = 0;
@@ -729,50 +729,50 @@ L0CB3:
       goto L0DB0;
     }
 L0D25:
-    t7 = setup_unmark(x1CD7_p);
+    t7 = setup_unmark(item_p);
     gfx_show();
     R5 = BYTE2(t7);
     goto L0E24;
 L0D39:
-    if ((0 < x[0x211C + i])) {
-      x[0x211C + i]--;
+    if ((0 < x[&setup_index + i])) {
+      x[&setup_index + i]--;
       R0 = A;
     } else {
-      x[0x211C + i] = *[x1CD7_p + 0x0023] - 1;
+      x[&setup_index + i] = *[item_p + 0x0023] - 1;
       R0 = A;
       goto L0E24;
 L0D73:
-      if ((x[0x211C + i] < *[x1CD7_p + 0x0023] - 1)) {
-        x[0x211C + i] = x[0x211C + i] + 1;
+      if ((x[&setup_index + i] < *[item_p + 0x0023] - 1)) {
+        x[&setup_index + i] = x[&setup_index + i] + 1;
         R0 = A;
       } else {
-        x[0x211C + i] = 0;
+        x[&setup_index + i] = 0;
         R0 = A;
         goto L0E24;
 L0DA1:
-        t8 = x1F3F - 1;
-        t9 = setup_next(i, x1F3F - 1);
+        t8 = setup_items - 1;
+        t9 = setup_next(i, setup_items - 1);
         i = LO(t9);
         R0 = A;
         R5 = t8;
         R6 = HI(t9);
         goto L0E24;
 L0DB0:
-        t10 = x1F3F - 1;
-        t11 = setup_prev(i, x1F3F - 1);
+        t10 = setup_items - 1;
+        t11 = setup_prev(i, setup_items - 1);
         i = LO(t11);
         R0 = A;
         R5 = t10;
         R6 = HI(t11);
         goto L0E24;
 L0DBF:
-        if (*[x1CDA_p + 3] == 0x54) {
-          x21F8 = p_ana_livetime;
-          x3DFC_w = p_ana_time_w;
-          x1F3B = p_range;
-          26.2 = 0;
-          menu_no = *[x1CDA_p + 5];
-          x[0x1F46 + *[x1CDA_p + 5]] = *[x1CDA_p + 4];
+        if (*[screen_p + 3] == 0x54) {
+          livetime_saved = p_ana_livetime;
+          ana_time_saved_w = p_ana_time_w;
+          range_saved = p_range;
+          stored_view = 0;
+          menu_no = *[screen_p + 5];
+          x[&menu_pos + *[screen_p + 5]] = *[screen_p + 4];
           t12 = goto_state(cC60B_p);
           R5 = BYTE2(t12);
           R6 = BYTE1(t12);
@@ -789,106 +789,106 @@ L0E24:
       }
     }
     if (key != 0x30) {
-      if (key != 0x31) {
-      }
+      if (key == 0x31) goto L0E6D;
     } else {
-      d5A_w = i;
-      x1CD7 = x1CDA;
-      x1CD8_w = x1CDB_w + d5A_w * 0x0026;
-      d65 = *[{x1CDA,x1CDB_w + d5A_w * 0x0026 + 0x001D}];
-      d67 = *[{x1CDA,x1CDB_w + d5A_w * 0x0026 + 0x001E}];
-      text_pos(d65, *[{x1CDA,x1CDB_w + d5A_w * 0x0026 + 0x001E}]);
-      d62 = *[x1CD7_p + 0x001F] + 1;
-      t14 = table_ptr(LO(d62 * x[0x211C + i]), HI(x1CD8_w + 0x0024), x1CD9 + 0x24);
+L0E6D:
+      n1_w = i;
+      item_p = screen_p;
+      item_p[1]_w = screen_p[1]_w + n1_w * 0x0026;
+      px = *[{screen_p,screen_p[1]_w + n1_w * 0x0026 + 0x001D}];
+      py = *[{screen_p,screen_p[1]_w + n1_w * 0x0026 + 0x001E}];
+      text_pos(px, *[{screen_p,screen_p[1]_w + n1_w * 0x0026 + 0x001E}]);
+      n4 = *[item_p + 0x001F] + 1;
+      t14 = table_ptr(LO(n4 * x[&setup_index + i]), HI(item_p[1]_w + 0x0024), item_p[2] + 0x24);
       print(t14);
-      setup_store(x1CDA_p, i);
-      x21A8 = i;
+      setup_store(screen_p, i);
+      setup_item = i;
       while (1) {
-        21.4 = 0;
-        d5A_w = i;
-        x1CD7 = x1CDA;
-        x1CD8_w = x1CDB_w + d5A_w * 0x0026;
-        t15 = table_value(x[0x211C + i] * 2, HI(x1CDB_w + d5A_w * 0x0026 + 0x002A), x1CDC + d5B * 0x26 + 0x2A);
+        setup_again = 0;
+        n1_w = i;
+        item_p = screen_p;
+        item_p[1]_w = screen_p[1]_w + n1_w * 0x0026;
+        t15 = table_value(x[&setup_index + i] * 2, HI(screen_p[1]_w + n1_w * 0x0026 + 0x002A), screen_p[2] + n1[1] * 0x26 + 0x2A);
         j = t15;
         if (j != 0xFF) {
-          21.4 = 1;
-          t16 = table_value(x[0x211C + i] * 2 + 1, HI(x1CD8_w + 0x002A), x1CD9 + 0x2A);
-          d28 = t16;
-          x[0x1F7B + j] = d28;
-          if (d28 != 0) {
-            if (d28 != 1) {
-              if (d28 == 2) goto L0FDA;
-              if (d28 == 0x3E) {
+          setup_again = 1;
+          t16 = table_value(x[&setup_index + i] * 2 + 1, HI(item_p[1]_w + 0x002A), item_p[2] + 0x2A);
+          k = t16;
+          x[&setup_visible + j] = k;
+          if (k != 0) {
+            if (k != 1) {
+              if (k == 2) goto L0FDA;
+              if (k == 0x3E) {
                 goto L1050;
               }
-              if (d28 != 0x0A) {
+              if (k != 0x0A) {
                 goto L113E;
               }
-              setup_clear_item(x1CDA_p, j);
-              x[0x211C + j] = 0;
+              setup_clear_item(screen_p, j);
+              x[&setup_index + j] = 0;
               goto L113E;
             }
-            setup_draw_item(x1CDA_p, j);
-            setup_store(x1CDA_p, j);
+            setup_draw_item(screen_p, j);
+            setup_store(screen_p, j);
             goto L113E;
 L0FDA:
-            setup_clear_item(x1CDA_p, j & 0x0F);
-            x[0x1F7B + (j & 0x0F)] = 0;
-            setup_draw_item(x1CDA_p, swap(j & 0xF0) & 0x0F);
-            x[0x1F7B + (swap(j & 0xF0) & 0x0F)] = 1;
+            setup_clear_item(screen_p, j & 0x0F);
+            x[&setup_visible + (j & 0x0F)] = 0;
+            setup_draw_item(screen_p, swap(j & 0xF0) & 0x0F);
+            x[&setup_visible + (swap(j & 0xF0) & 0x0F)] = 1;
             j = swap(j & 0xF0) & 0x0F;
-            setup_store(x1CDA_p, j);
+            setup_store(screen_p, j);
             goto L113E;
           }
-          setup_clear_item(x1CDA_p, j);
+          setup_clear_item(screen_p, j);
           goto L113E;
 L1050:
-          21.4 = 0;
-          if (xFE06 != 0) {
+          setup_again = 0;
+          if (p_ana_repeat != 0) {
             while (1) {
-              d5A_w = 1;
-              x14C6 = x1CDA;
-              x14C7_w = x1CDB_w + d5A_w * 0x0026;
-              t17 = table_value(x211D * 2, HI(x1CDB_w + d5A_w * 0x0026 + 0x0027), x1CDC + d5B * 0x26 + 0x27);
-              d5A_w = t17;
-              d5C_w = 6;
-              x14C6 = x1CDA;
-              x14C7_w = x1CDB_w + d5C_w * 0x0026;
-              t18 = table_value(x2122 * 2, HI(x1CDB_w + d5C_w * 0x0026 + 0x0027), x1CDC + d5D * 0x26 + 0x27);
-              d5C_w = t18;
-              d5C_w = t18 * 0x003C;
-              if ((d5A_w < d5C_w /*signed*/)) break;
+              n1_w = 1;
+              x14C6 = screen_p;
+              x14C7_w = screen_p[1]_w + n1_w * 0x0026;
+              t17 = table_value(setup_index[1] * 2, HI(screen_p[1]_w + n1_w * 0x0026 + 0x0027), screen_p[2] + n1[1] * 0x26 + 0x27);
+              n1_w = t17;
+              n2_w = 6;
+              x14C6 = screen_p;
+              x14C7_w = screen_p[1]_w + n2_w * 0x0026;
+              t18 = table_value(x2122 * 2, HI(screen_p[1]_w + n2_w * 0x0026 + 0x0027), screen_p[2] + n2[1] * 0x26 + 0x27);
+              n2_w = t18;
+              n2_w = t18 * 0x003C;
+              if ((n1_w < n2_w /*signed*/)) break;
               if ((x2122 < *[x14C6_p + 0x0023] - 1)) {
                 x2122++;
                 continue;
               }
               x2122 = 0;
             }
-            setup_draw_item(x1CDA_p, 6);
-            setup_store(x1CDA_p, 6);
+            setup_draw_item(screen_p, 6);
+            setup_store(screen_p, 6);
           }
 L113E:
           i = j;
         }
-        if (!21.4) break;
+        if (!setup_again) break;
       }
-      i = x21A8;
-      d5A_w = i;
-      x1CD7 = x1CDA;
-      x1CD8_w = x1CDB_w + d5A_w * 0x0026;
+      i = setup_item;
+      n1_w = i;
+      item_p = screen_p;
+      item_p[1]_w = screen_p[1]_w + n1_w * 0x0026;
       R5 = 0x26;
-      R6 = HI(d5A_w * 0x0026);
+      R6 = HI(n1_w * 0x0026);
     }
     if (key != 0x32) {
       if (key != 0x33) {
         continue;
       }
     }
-    d5A_w = i;
-    x1CD7 = x1CDA;
-    x1CD8_w = x1CDB_w + d5A_w * 0x0026;
-    t19 = HI(d5A_w * 0x0026);
-    t20 = setup_mark(x1CDA_p + d5A_w * 0x0026);
+    n1_w = i;
+    item_p = screen_p;
+    item_p[1]_w = screen_p[1]_w + n1_w * 0x0026;
+    t19 = HI(n1_w * 0x0026);
+    t20 = setup_mark(screen_p + n1_w * 0x0026);
     gfx_show();
     R5 = BYTE2(t20);
     R6 = t19;
@@ -907,10 +907,10 @@ void setup_sync(R3R2R1, R5)
     if (x3F2B >= *[x3F24_p + 6]) {
       break;
     }
-    d5A_w = x3F2B;
-    x[0x211C + x3F2B] = 0;
+    n1_w = x3F2B;
+    x[&setup_index + x3F2B] = 0;
     x3F28 = x3F24;
-    x3F29_w = x3F25_w + d5A_w * 0x0026;
+    x3F29_w = x3F25_w + n1_w * 0x0026;
     x3F2C = 0;
     while (1) {
       if (x3F2C >= *[x3F28_p + 0x0023]) {
@@ -919,59 +919,59 @@ void setup_sync(R3R2R1, R5)
       if (*[x3F28_p + 0x0027] != 3) {
         if (*[x3F28_p + 0x0027] == 1) {
           t1 = table_ptr(0, HI(x3F29_w + 0x0020), x3F2A + 0x20);
-          x2130 = BYTE2(t1);
-          x2131 = BYTE1(t1);
-          x2132 = LO(t1);
+          ptr1 = BYTE2(t1);
+          ptr1[1] = BYTE1(t1);
+          ptr1[2] = LO(t1);
           t2 = table_value(x3F2C, HI(x3F29_w + 0x0027), x3F2A + 0x27);
-          A = *[x2130_p] ^ LO(t2);
-          if (*[x2130_p] == LO(t2)) {
+          A = *[ptr1_p] ^ LO(t2);
+          if (*[ptr1_p] == LO(t2)) {
             A = HI(t2);
           }
           if (A == 0) {
-            x[0x211C + x3F2B] = x3F2C;
+            x[&setup_index + x3F2B] = x3F2C;
             x3F2C = 0xFE;
           }
         }
       } else {
         t3 = table_ptr(0, HI(x3F29_w + 0x0020), x3F2A + 0x20);
-        x218F = BYTE2(t3);
-        x2190 = BYTE1(t3);
-        x2191 = LO(t3);
+        ptr3 = BYTE2(t3);
+        ptr3[1] = BYTE1(t3);
+        ptr3[2] = LO(t3);
         t4 = table_value(x3F2C * 2, HI(x3F29_w + 0x0027), x3F2A + 0x27);
-        A = *[x218F_p + 1] ^ LO(t4);
-        if (*[x218F_p + 1] == LO(t4)) {
-          A = HI(t4) ^ *[x218F_p];
+        A = *[ptr3_p + 1] ^ LO(t4);
+        if (*[ptr3_p + 1] == LO(t4)) {
+          A = HI(t4) ^ *[ptr3_p];
         }
         if (A == 0) {
-          x[0x211C + x3F2B] = x3F2C;
+          x[&setup_index + x3F2B] = x3F2C;
           x3F2C = 0xFE;
         }
       }
       x3F2C++;
     }
     if (x3F27 != 0) {
-      x[0x211C + x3F2B] = 0;
+      x[&setup_index + x3F2B] = 0;
     }
     setup_store(x3F24_p, x3F2B);
     x3F2B++;
   }
-  x1F3B = p_range;
+  range_saved = p_range;
 }
 
 /* 01360  called from 0C83 11B2 */
 R5 setup_mark(R3R2R1)
 {
-  x14B3 = R3;
-  x14B4 = R2;
+  filt_end[2] = R3;
+  filt_end[3] = R2;
   x14B5 = R1;
-  d65 = *[{R3,R2R1 + 0x001D}];
-  d67 = *[{R3,R2R1 + 0x001E}];
-  gfx_pos(d65 - 1, d67);
+  px = *[{R3,R2R1 + 0x001D}];
+  py = *[{R3,R2R1 + 0x001E}];
+  gfx_pos(px - 1, py);
   t1 = gfx_row(0x001E, DPH1DPL1, 3);
   x14B6 = 1;
   R5 = BYTE2(t1);
   while (1) {
-    if ((*[x14B3_p + 0x001F] < x14B6)) break;
+    if ((*[filt_end[2]_p + 0x001F] < x14B6)) break;
     t2 = gfx_row(0x14B6, DPH1DPL1, 0xFF);
     x14B6++;
     R5 = BYTE2(t2);
@@ -984,10 +984,10 @@ R5 setup_unmark(R3R2R1)
   x14B7 = R3;
   x14B8 = R2;
   x14B9 = R1;
-  d65 = *[{R3,R2R1 + 0x001D}] - 1;
-  d67 = *[{R3,R2R1 + 0x001E}];
+  px = *[{R3,R2R1 + 0x001D}] - 1;
+  py = *[{R3,R2R1 + 0x001E}];
   t1 = *[{R3,R2R1 + 0x001E}];
-  gfx_pos(d65, *[{R3,R2R1 + 0x001E}]);
+  gfx_pos(px, *[{R3,R2R1 + 0x001E}]);
   x14BA = 0;
   R5 = t1;
   while (1) {
@@ -1007,10 +1007,10 @@ R6R7 setup_next(R7, R5)
     if (!t1) {
       R7 = 0;
     }
-    if (x[0x1F7B + R7] == 0) continue;
-    if (x[0x1F7B + R7] == 0x0A) continue;
+    if (x[&setup_visible + R7] == 0) continue;
+    if (x[&setup_visible + R7] != 0x0A) break;
   }
-  return {R4,R5,x[0x1F7B + R7],R7};
+  return {R4,R5,x[&setup_visible + R7],R7};
 }
 
 /* 01421  called from 0DB8 */
@@ -1022,36 +1022,36 @@ R6R7 setup_prev(R7, R5)
     if (!t1) {
       R7 = R5;
     }
-    if (x[0x1F7B + R7] == 0) continue;
-    if (x[0x1F7B + R7] == 0x0A) continue;
+    if (x[&setup_visible + R7] == 0) continue;
+    if (x[&setup_visible + R7] != 0x0A) break;
   }
-  return {R4,R5,x[0x1F7B + R7],R7};
+  return {R4,R5,x[&setup_visible + R7],R7};
 }
 
 /* 0143B  called from 0C50 0FC4 1010 112B */
 void setup_draw_item(R3R2R1, R5)
 {
   x14BB = R5;
-  d5A_w = x14BB;
+  n1_w = x14BB;
   x14BC = R3;
-  x14BD_w = R2R1 + d5A_w * 0x0026;
-  d65 = *[{R3,R2R1 + d5A_w * 0x0026 + 9}];
-  d67 = *[{R3,R2R1 + d5A_w * 0x0026 + 0x000A}];
-  text_pos(d65, *[{R3,R2R1 + d5A_w * 0x0026 + 0x000A}]);
+  x14BD_w = R2R1 + n1_w * 0x0026;
+  px = *[{R3,R2R1 + n1_w * 0x0026 + 9}];
+  py = *[{R3,R2R1 + n1_w * 0x0026 + 0x000A}];
+  text_pos(px, *[{R3,R2R1 + n1_w * 0x0026 + 0x000A}]);
   print(x14BC_p + 0x000C);
-  d65 = *[x14BC_p + 0x001D];
-  d67 = *[x14BC_p + 0x001E];
-  text_pos(d65, *[x14BC_p + 0x001E]);
-  t1 = table_ptr(LO(x[0x211C + x14BB] * (*[x14BC_p + 0x001F] + 1)), HI(x14BD_w + 0x0024), x14BE + 0x24);
+  px = *[x14BC_p + 0x001D];
+  py = *[x14BC_p + 0x001E];
+  text_pos(px, *[x14BC_p + 0x001E]);
+  t1 = table_ptr(LO(x[&setup_index + x14BB] * (*[x14BC_p + 0x001F] + 1)), HI(x14BD_w + 0x0024), x14BE + 0x24);
   print(t1);
 }
 
 /* 014DD  called from 0FA4 0FEA 104A */
 void setup_clear_item(R3R2R1, R5)
 {
-  d65 = 0;
-  d67 = *[{R3,R2R1 + R5 * 0x0026 + 0x000A}];
-  text_pos(d65, *[{R3,R2R1 + R5 * 0x0026 + 0x000A}]);
+  px = 0;
+  py = *[{R3,R2R1 + R5 * 0x0026 + 0x000A}];
+  text_pos(px, *[{R3,R2R1 + R5 * 0x0026 + 0x000A}]);
   print("                ");
 }
 
@@ -1066,19 +1066,19 @@ void setup_store(R3R2R1, R5)
       goto L15E0;
     }
     t1 = table_ptr(0, HI(x3F2F_w + 0x0020), x3F30 + 0x20);
-    x2130 = BYTE2(t1);
-    x2131 = BYTE1(t1);
-    x2132 = LO(t1);
-    t2 = table_value(x[0x211C + x3F2D], HI(x3F2F_w + 0x0027), x3F30 + 0x27);
-    *(x2130_p) = t2;
+    ptr1 = BYTE2(t1);
+    ptr1[1] = BYTE1(t1);
+    ptr1[2] = LO(t1);
+    t2 = table_value(x[&setup_index + x3F2D], HI(x3F2F_w + 0x0027), x3F30 + 0x27);
+    *(ptr1_p) = t2;
     return;
   }
   t3 = table_ptr(0, HI(x3F2F_w + 0x0020), x3F30 + 0x20);
-  x218F = BYTE2(t3);
-  x2190 = BYTE1(t3);
-  x2191 = LO(t3);
-  t4 = table_value(x[0x211C + x3F2D] * 2, HI(x3F2F_w + 0x0027), x3F30 + 0x27);
-  *(x218F_p)_w = t4;
+  ptr3 = BYTE2(t3);
+  ptr3[1] = BYTE1(t3);
+  ptr3[2] = LO(t3);
+  t4 = table_value(x[&setup_index + x3F2D] * 2, HI(x3F2F_w + 0x0027), x3F30 + 0x27);
+  *(ptr3_p)_w = t4;
 L15E0:
 }
 
@@ -1092,45 +1092,45 @@ R5R6 power_off_countdown()
   gfx_show();
   com_off();
   remote = 0;
-  d5E_w = 3;
+  n3_w = 3;
   while (1) {
     gfx_pos(7, 8);
-    t1 = HI(d5E_w * 0x0022);
-    t2 = gfx_bitmap(DPH1DPL1, c:(0xB07C + d5E_w * 0x0022));
+    t1 = HI(n3_w * 0x0022);
+    t2 = gfx_bitmap(DPH1DPL1, c:(&tab_digits + n3_w * 0x0022));
     gfx_show();
     R5 = BYTE2(t2);
     R6 = t1;
-    if (d5E_w != 0) {
-      t3 = d5F;
-      d5F--;
+    if (n3_w != 0) {
+      t3 = n3[1];
+      n3[1]--;
       if (t3 == 0) {
-        d5E--;
+        n3--;
       }
     }
-    d5C_w = 0;
+    n2_w = 0;
 L163A:
-    if (d5C_w >= 3 /*signed*/) continue;
+    if ((n2_w < 3 /*signed*/)) break;
   }
-  if (d5C_w == 1) {
+  if (n2_w == 1) {
     TR2 = 0;
   }
-  d5A_w = 0;
+  n1_w = 0;
   while (1) {
-    if (d5A_w >= 0x9C40) break;
+    if (n1_w >= 0x9C40) break;
     if (P3.3) {
       EIE = 0;
       T2MOD = 0;
       key_flush();
       return R4R5R6R7;
     }
-    d5B++;
-    if (d5B == 0) {
-      d5A++;
+    n1[1]++;
+    if (n1[1] == 0) {
+      n1++;
     }
   }
-  d5D++;
-  if (d5D == 0) {
-    d5C++;
+  n2[1]++;
+  if (n2[1] == 0) {
+    n2++;
   }
   goto L163A;
 }
@@ -1154,7 +1154,7 @@ R5 load_defaults()
   i = 0;
   while (1) {
     if (i >= 0x0B) break;
-    x[0x2100 + i] = c[0xB071 + i];
+    x[&magic + i] = c[&tab_magic + i];
     i++;
   }
   p_roi_from_l = 0x64B2CC02;
@@ -1162,33 +1162,33 @@ R5 load_defaults()
   xFE0E_l = 0x32596602;
   xFE16_l = 0x3C6471FE;
   p_ana_time_w = 0x003C;
-  x1F46_w = 0x0500;
-  x1F49 = 0;
+  menu_pos_w = 0x0500;
+  state_msg[2] = 0;
   x1F4E_w = 2;
   cursor_ch = 1;
-  x21F3 = 1;
+  segment = 1;
   gain = 0x80;
   gain_f_l = 67;
-  x2133 = 0x80;
-  x1D00_l = 67;
+  gain_saved = 0x80;
+  gain_f_saved_l = 67;
   rec_count_w = 0;
   rec_end_p = 0x000000;
-  x1F68_p = 0x000000;
+  rec_read_p = 0x000000;
   x[&rec_table + 3 * 0]_p = 0x000000;
   this_fwhm_l = 0;
   stab_fwhm_l = 0;
-  x3E14_l = 0;
+  fwhm_ring_l = 0;
   x3E18_l = 0;
   x3E1C_l = 0;
   x3E20_l = 0;
   x3E24_l = 0;
-  x1F8E_w = 0;
-  x1F75_w = 0;
+  fwhm_n_w = 0;
+  fwhm_pos_w = 0;
   this_ch_l = 0;
   stab_peak_l = this_ch_l;
   stab_fwhm_l = this_fwhm_l;
   p_contrast = 0x20;
-  x1F97_w = 0x0400;
+  stab_counts_w = 0x0400;
   p_e2_l = cFF78_l;
   p_e1_l = cFF74_l;
   p_e0_l = cFF70_l;
@@ -1198,34 +1198,34 @@ R5 load_defaults()
   p_gm_c2_l = cFF88_l;
   p_gm_c3_l = cFF8C_l;
   res_const_l = 179.9f;
-  x13DD_l = 179.9f;
-  d5A_w = 0;
+  res_const_3mev_l = 179.9f;
+  n1_w = 0;
   while (1) {
-    if (d5A_w >= 0x0011 /*signed*/) break;
-    x[&library + d5A_w] = c[0xD43C + d5A_w];
-    d5B++;
-    if (d5B == 0) {
-      d5A++;
+    if (n1_w >= 0x0011 /*signed*/) break;
+    x[&library + n1_w] = c[&tab_library + n1_w];
+    n1[1]++;
+    if (n1[1] == 0) {
+      n1++;
     }
   }
   while (1) {
-    if (c[0xD43C + d5A_w] == 0xFF) break;
+    if (c[&tab_library + n1_w] == 0xFF) break;
     i = 0;
     while (1) {
       if (i >= 0x14) break;
-      x[&library + d5A_w + i] = c[0xD43C + d5A_w + i];
+      x[&library + n1_w + i] = c[&tab_library + n1_w + i];
       i++;
     }
-    t1 = carry(0x14, d5B);
-    d5B += 0x14;
-    d5A += CY(t1);
+    t1 = carry(0x14, n1[1]);
+    n1[1] += 0x14;
+    n1 += CY(t1);
   }
-  x[&library + d5A_w] = 0xFF;
+  x[&library + n1_w] = 0xFF;
   x3E7D_l = 0x051AFE02;
   x3E81_l = 0x1F95021F;
   x3E85 = 0x8C;
-  t2 = sub_EBA2(c:cFF50);
-  x212C_l = 0;
+  t2 = sscanf(c:cFF50);
+  unused_l = 0;
 }
 
 /* 01959 */
@@ -1257,28 +1257,28 @@ void state_default()
       print(" LOAD");
     }
     i++;
-    if (i != 3) continue;
+    if (i == 3) break;
   }
   t2 = load_defaults();
   contrast_set(p_contrast, BYTE2(t2));
   dac_write(0x2113, gain);
   i = 0;
   while (1) {
-    R2R1 = c[0xCB45 + LO(i * 3)]_w;
-    A = ~(c[0xCB46 + LO(i * 3)]);
-    R3 = c[0xCB44 + LO(i * 3)];
-    if (c[0xCB46 + LO(i * 3)] == 0xFF) {
+    R2R1 = c[tab_setup_screens + 1 + LO(i * 3)]_w;
+    A = ~(c[tab_setup_screens + 2 + LO(i * 3)]);
+    R3 = c[&tab_setup_screens + LO(i * 3)];
+    if (c[tab_setup_screens + 2 + LO(i * 3)] == 0xFF) {
       A = ~(R2);
     }
     if (A == 0) break;
-    x1CDA = R3;
-    x1CDB = R2;
-    x1CDC = R1;
+    screen_p = R3;
+    screen_p[1] = R2;
+    screen_p[2] = R1;
     i++;
     setup_sync(R3R2R1, 1);
   }
-  x2186_w = p_ana_time_w;
-  x3DFC_w = p_ana_time_w;
+  last_seconds_w = p_ana_time_w;
+  ana_time_saved_w = p_ana_time_w;
   t3 = p_ana_time;
   lcd_clear_text();
   text_pos(0, 6);
@@ -1298,10 +1298,10 @@ R5R6 idle(R6, R5, R0)
   R7 = t1;
   while (1) {
     if (key_count != 0) break;
-    if (backlight_s != 0) continue;
+    if (backlight_s == 0) break;
   }
   if (key_count == 0) {
-    if (!21.0) {
+    if (!key_scan) {
       EA = 0;
       if (batt_on) {
         battery_measure();
@@ -1321,7 +1321,7 @@ R5R6 idle(R6, R5, R0)
       EA = 1;
       PCON = PCON | 1;
       if (remote) {
-        20.5 = 1;
+        rx_commands = 1;
       }
     }
   }
@@ -1331,11 +1331,11 @@ R5R6 idle(R6, R5, R0)
 /* 01B66 */
 void state_analysis()
 {
-  26.2 = 0;
+  stored_view = 0;
   t1 = clock_seconds();
   time_now_l = t1;
   R6 = BYTE1(t1);
-  if (xFE06 != 0) {
+  if (p_ana_repeat != 0) {
     while (1) {
       key = 0;
       clock_on = 1;
@@ -1350,23 +1350,23 @@ void state_analysis()
       if (slave_err != 0) {
         goto L1CF5;
       }
-      if ((x2413_w < 0xFDE7)) {
-        if (xFE06 == 1) {
-          sub_38A7();
+      if ((rec_addr_w < 0xFDE7)) {
+        if (p_ana_repeat == 1) {
+          spectrum_store();
         }
       } else {
         text_pos(2, 7);
         print("MEMORY FULL!");
         beep(0x54);
       }
-      if (xFE06 == 2) {
-        sub_374E();
+      if (p_ana_repeat == 2) {
+        spectrum_send();
       }
       lcd_clear_text();
       gfx_clear();
       gfx_show();
       end_time();
-      24.3 = 0;
+      repeat_now = 0;
       text_pos(0, 5);
       print("  WAIT FOR NEXT ");
       text_pos(0, 7);
@@ -1375,31 +1375,31 @@ void state_analysis()
         TR0 = 0;
         while (1) {
           rtc_control = 0xC0;
-          x2207 = rtc_sec;
+          rx_get[2] = rtc_sec;
           rtc_control = 0;
           R7 = rtc_sec;
-          if (rtc_sec != x38CE) break;
-          if (key_count == 0) continue;
+          if (rtc_sec != last_sec2) break;
+          if (key_count != 0) break;
         }
         TH0 = 0x3C;
         TL0 = 0xB5;
-        d4A = 5;
+        tick20 = 5;
         TR0 = 1;
         rtc_control = 0xC0;
         sprintf(&msg_buf, "%02bX:%02bX:%02bX", rtc_hour, rtc_min, R7);
-        x38CE = rtc_sec;
+        last_sec2 = rtc_sec;
         rtc_control = 0;
         text_pos(4, 0x0C);
         print(&msg_buf);
-        t2 = sprintf(&text_buf, "%02bX:%02bX:%02bX", x14CB, x1CD2, x14BF);
+        t2 = sprintf(&text_buf, "%02bX:%02bX:%02bX", next_hour, next_min, next_sec);
         text_pos(4, 0x0A);
         print(&text_buf);
         t3 = memcmp(2, 2);
         R6 = HI(t2);
         if (t3 == 0) {
-          24.3 = 1;
+          repeat_now = 1;
         }
-        if (24.3) break;
+        if (repeat_now) break;
         if (key_count != 0) break;
       }
       if (key_count != 0) break;
@@ -1444,7 +1444,7 @@ L1D33:
       R6 = BYTE1(t4);
     }
     if (key == 0xB2) break;
-    if (key != 0x33) continue;
+    if (key == 0x33) break;
   }
   lcd_clear_text();
 L1DC0:
@@ -1454,43 +1454,43 @@ L1DC0:
 /* 01DC3  called from 1B81 */
 void analysis_measure(R6)
 {
-  R7 = xFE07;
-  if (xFE07 != 0) {
+  R7 = p_ana_zoom;
+  if (p_ana_zoom != 0) {
     if ((cursor_ch < 0x40)) {
-      x21F3 = 1;
+      segment = 1;
       R6 = cursor_ch;
     } else {
-      x21F3 = (LO({swap(cursor_ch + 0xC0),rrc(swap(cursor_ch + 0xC0), carry(cursor_ch, 0xC0))} >> 1) & 3) + 1;
+      segment = (LO({swap(cursor_ch + 0xC0),rrc(swap(cursor_ch + 0xC0), carry(cursor_ch, 0xC0))} >> 1) & 3) + 1;
       R6 = cursor_ch + 0xC0;
     }
   }
-  x21F3 = LO(x21F3 * R7);
+  segment = LO(segment * R7);
   peak_count_w = 0;
-  24.4 = 0;
-  d4C = 0;
-  x21B5 = 0;
+  overflow = 0;
+  peak_col = 0;
+  overflow_ch = 0;
   screen_title(c:cB3B6, R6);
-  sub_29A2(DPHDPL);
+  spectrum_box(DPHDPL);
   gfx_show();
   t1 = stab_timeout_check();
   if (t1 != 0xB2) {
     next_state_p = 0x540000;
-    x1F46 = 1;
-    if (xFE06 != 0) {
+    menu_pos = 1;
+    if (p_ana_repeat != 0) {
       SP--;
       SP--;
     }
     goto_state(&next_state);
   }
   dac_write(0x2113, gain);
-  p_range = x1F3B;
-  range_set(x1F3B);
+  p_range = range_saved;
+  range_set(range_saved);
   slave_reset();
   text_pos(0x0C, 2);
   print("MEAS");
   A = spec_count;
   if (spec_count == 0) {
-    A = x3DE6;
+    A = spec_count[1];
   }
   if (A != 0) {
     text_pos(7, 2);
@@ -1530,22 +1530,22 @@ void analysis_measure(R6)
     beep(0x54);
     wait_key({BYTE1(t5),0xB2}, BYTE2(t5));
     clock_on = 0;
-    if (xFE06 != 0) {
+    if (p_ana_repeat != 0) {
       goto L2323;
     }
-    x1F48 = x1F4F;
+    state_msg[1] = x1F4F;
     goto_state(&next_state);
   }
   clock_read();
-  24.1 = 1;
+  auto_scale = 1;
   clock_on = 1;
   second_flag = 0;
-  23.0 = 1;
+  first_block = 1;
   slave_first_done = 0;
-  23.4 = 0;
+  slave_started = 0;
   ana_running = 1;
   while (1) {
-    if (!23.4) continue;
+    if (!slave_started) continue;
     while (1) {
       if (!ana_running) {
         break;
@@ -1566,29 +1566,29 @@ void analysis_measure(R6)
         beep(0x54);
         wait_key({BYTE1(t6),0xB2}, BYTE2(t6));
         clock_on = 0;
-        x2186_w = seconds_w;
-        if (xFE06 != 0) {
+        last_seconds_w = seconds_w;
+        if (p_ana_repeat != 0) {
           goto L2323;
         }
-        x1F48 = x1F4F;
+        state_msg[1] = x1F4F;
         t7 = goto_state(&next_state);
         R6 = HI(t7);
         goto L206C;
       }
-      if (23.0) {
-        23.0 = 0;
-        d48_w = 0;
+      if (first_block) {
+        first_block = 0;
+        top_count_w = 0;
         dead_time_w = 0x03E8;
-        x3E06_l = 0;
-        x3E02_l = pulses_total_l;
-        x1F99_l = 0;
-        R6 = x220F;
+        dead_sum_l = 0;
+        pulses_base_l = pulses_total_l;
+        pulses_block_l = 0;
+        R6 = pulses_total[2];
       } else {
         t8 = analysis_accumulate();
         R6 = HI(t8);
       }
 L206C:
-      if (24.4) {
+      if (overflow) {
         spectrum_frame();
         gfx_show();
         text_pos(0, 6);
@@ -1601,13 +1601,13 @@ L206C:
         IE1 = 0;
         EX1 = 1;
         TMOD = TMOD & 0xF7;
-        t9 = d42;
-        d42--;
+        t9 = seconds_lo;
+        seconds_lo--;
         R5 = 2;
         if (t9 == 0) {
           seconds--;
         }
-        if (xFE06 != 0) {
+        if (p_ana_repeat != 0) {
           break;
         }
         wait_key({R6,0xB2}, R5);
@@ -1615,21 +1615,21 @@ L206C:
       }
       A = dead_time;
       if (dead_time == 0) {
-        A = x220C;
+        A = dead_time[1];
       }
       if (A != 0) {
-        d3D_l = dead_time_w;
+        dead_ms_l = dead_time_w;
         if (p_ana_livetime != 0) {
-          x21EE_l = (1000f -. float({d3D,d3E,dead_time,x220C})) /. 10f;
+          f4_l = (1000f -. float({dead_ms,dead_ms[1],dead_time,dead_time[1]})) /. 10f;
         } else {
-          x21EE_l = (float(d3D_l) +. -1000f) *. 100f;
-          x21EE_l = x21EE_l /. float(d3D_l);
+          f4_l = (float(dead_ms_l) +. -1000f) *. 100f;
+          f4_l = f4_l /. float(dead_ms_l);
         }
-        x21EE_l = x21EE_l +. 0.5f;
-        if ((x21EE_l < 0 /*float*/)) {
-          x21EE_l = 0;
+        f4_l = f4_l +. 0.5f;
+        if ((f4_l < 0 /*float*/)) {
+          f4_l = 0;
         }
-        sprintf(&text_buf, "%3.0f", x21EE_l);
+        sprintf(&text_buf, "%3.0f", f4_l);
         text_pos(3, 0x0C);
         print(&text_buf);
         print("%");
@@ -1638,15 +1638,15 @@ L206C:
       sprintf(&text_buf, "%5u", seconds_w);
       print(&text_buf);
       spectrum_frame();
-      spectrum_fold(x21F3);
-      sub_28F4();
-      sub_2975();
+      spectrum_fold(segment);
+      cursor_place();
+      cursor_draw();
       roi_sums();
       draw_info_lines();
       text_pos(0, 0x0D);
       sprintf(&text_buf, "CA%5bu CC%6u", cursor_ch, x[cursor_ch * 2 + 5]_w);
       print(&text_buf);
-      sub_29DB();
+      spectrum_plot();
       text_pos(0x0D, 0x0C);
       print(c:(LO(y_scale * 4) + 0xD300 + {HI(y_scale * 4),0x68}));
       while (1) {
@@ -1661,30 +1661,30 @@ L206C:
         key_flush();
         IE1 = 0;
         EX1 = 1;
-        x2186_w = seconds_w;
-        if (xFE06 != 0) {
+        last_seconds_w = seconds_w;
+        if (p_ana_repeat != 0) {
           key = 0xB2;
           return;
         }
         clock_on = 0;
-        x1F48 = x1F4F;
+        state_msg[1] = x1F4F;
         goto_state(&next_state);
       }
       second_flag = 0;
     }
-    if (d42 == xFE02) {
+    if (seconds_lo == p_ana_time[1]) {
       if (seconds == p_ana_time) {
         analysis_accumulate();
       }
     }
-    x2186_w = seconds_w;
+    last_seconds_w = seconds_w;
     slave_cmd(0x53);
-    if (xFE05 != 0) {
+    if (p_ana_sound != 0) {
       beep(0x57);
     }
     clock_on = 0;
-    if (xFE06 != 0) break;
-    x1F48 = x1F4F;
+    if (p_ana_repeat != 0) break;
+    state_msg[1] = x1F4F;
     goto_state(&next_state);
   }
 L2323:
@@ -1693,57 +1693,55 @@ L2323:
 /* 02324  called from 2069 22EA */
 R6 analysis_accumulate()
 {
-  d5E_w = 2;
+  n3_w = 2;
   while (1) {
-    if (d5E >= 1) {
+    if (n3 >= 1) {
       break;
     }
-    if ((x[0x2211 + d5E_w * 2]_w + x[d5E_w * 2 + 5]_w < x[0x2211 + d5E_w * 2]_w)) {
+    if ((x[&slave_spectrum + n3_w * 2]_w + x[n3_w * 2 + 5]_w < x[&slave_spectrum + n3_w * 2]_w)) {
       if (p_range == 0) {
-        R6 = x[0x2211 + d5E_w * 2];
-        if (8 >= d5E_w) goto L23D2;
-        if (d5E_w >= 0x000E) goto L23D2;
-        if (x21B5 != 0) goto L23D2;
-        x21B5 = d5F;
-        d5E_w = 0x00FF;
+        R6 = x[&slave_spectrum + n3_w * 2];
+        if (8 >= n3_w) goto L23D2;
+        if (n3_w >= 0x000E) goto L23D2;
+        if (overflow_ch != 0) goto L23D2;
+        overflow_ch = n3[1];
+        n3_w = 0x00FF;
       } else {
-        R6 = x[0x2211 + d5E_w * 2];
-        if ((4 < d5E_w)) {
-          if ((d5E_w < 7)) {
-            if (x21B5 == 0) {
-              x21B5 = d5F;
-              d5E_w = 0x00FF;
-            }
-          }
+        R6 = x[&slave_spectrum + n3_w * 2];
+        if ((4 < n3_w)) {
+          if (n3_w >= 7) goto L23D2;
+          if (overflow_ch != 0) goto L23D2;
+          overflow_ch = n3[1];
+          n3_w = 0x00FF;
         } else {
 L23D2:
-          if (x21B5 == 0) {
-            24.4 = 1;
+          if (overflow_ch == 0) {
+            overflow = 1;
             return;
           }
         }
       }
     }
-    d5F++;
-    if (d5F == 0) {
-      d5E++;
+    n3[1]++;
+    if (n3[1] == 0) {
+      n3++;
     }
   }
-  d5E_w = 2;
+  n3_w = 2;
   while (1) {
-    if (d5E >= 1) break;
-    x[d5E_w * 2 + 5]_w = x[d5E_w * 2 + 5]_w + {x[0x2212 + d5E_w * 2],x[0x2211 + d5E_w * 2]};
-    if ((d48_w < x[d5E_w * 2 + 5]_w)) {
-      d48_w = x[d5E_w * 2 + 5]_w;
-      d2B_w = d5E_w;
+    if (n3 >= 1) break;
+    x[n3_w * 2 + 5]_w = x[n3_w * 2 + 5]_w + {x[0x2212 + n3_w * 2],x[&slave_spectrum + n3_w * 2]};
+    if ((top_count_w < x[n3_w * 2 + 5]_w)) {
+      top_count_w = x[n3_w * 2 + 5]_w;
+      top_ch_w = n3_w;
     }
-    d5F++;
-    if (d5F == 0) {
-      d5E++;
+    n3[1]++;
+    if (n3[1] == 0) {
+      n3++;
     }
   }
-  x3E06_l += dead_time_w;
-  x1F99_l = pulses_total_l - x3E02_l;
+  dead_sum_l += dead_time_w;
+  pulses_block_l = pulses_total_l - pulses_base_l;
 }
 
 /* 0247D  called from 2282 28B7 */
@@ -1762,12 +1760,12 @@ R5R6R7 analysis_keys()
       if (t1 == 0x33) goto L24D0;
       if (t1 != 0x10) goto L24E1;
     }
-    sub_293D();
+    cursor_erase();
     spectrum_show();
     goto L24E1;
 L24B0:
-    24.1 = 0;
-    sub_293D();
+    auto_scale = 0;
+    cursor_erase();
     spectrum_frame();
     spectrum_show();
     goto L24E1;
@@ -1788,54 +1786,54 @@ L24D8:
     }
 L24E1:
     if (key != 0x31) {
-      if (key != 0x30) {
-      }
+      if (key == 0x30) goto L24F0;
     } else {
-      if (xFE07 != 0) {
+L24F0:
+      if (p_ana_zoom != 0) {
         if (cursor_ch != 0) {
           while (1) {
             if (cursor_ch == 0xFF) {
-              x21F3 = 3;
+              segment = 3;
               break;
             }
             if (cursor_ch == 1) {
-              x21F3 = 1;
+              segment = 1;
               break;
             }
             R7 = cursor_ch;
-            if ((cursor_ch < c[0xD42E + x21F3])) {
-              if (x21F3 == 1) {
-                x21F3 = 3;
+            if ((cursor_ch < c[&tab_segment_from + segment])) {
+              if (segment == 1) {
+                segment = 3;
               } else {
-                x21F3--;
+                segment--;
               }
             }
-            if ((c[0xD432 + x21F3] < R7)) {
-              if (x21F3 == 3) {
-                x21F3 = 1;
+            if ((c[&tab_segment_to + segment] < R7)) {
+              if (segment == 3) {
+                segment = 1;
               } else {
-                x21F3++;
+                segment++;
               }
             }
-            if ((R7 < c[0xD42E + x21F3])) continue;
-            if ((c[0xD432 + x21F3] < R7)) continue;
+            if ((R7 < c[&tab_segment_from + segment])) continue;
+            if (c[&tab_segment_to + segment] >= R7) break;
           }
         }
       }
-      if (x21F3 != x3DC8) {
+      if (segment != segment_prev) {
         spectrum_frame();
-        spectrum_fold(x21F3);
+        spectrum_fold(segment);
         text_pos(0x0D, 0x0C);
         print(c:(LO(y_scale * 4) + 0xD300 + {HI(y_scale * 4),0x68}));
-        sub_28F4();
-        sub_2975();
-        sub_29DB();
+        cursor_place();
+        cursor_draw();
+        spectrum_plot();
       } else {
-        sub_28F4();
-        sub_2975();
+        cursor_place();
+        cursor_draw();
         spectrum_show();
       }
-      x3DC8 = x21F3;
+      segment_prev = segment;
       text_pos(0, 0x0D);
       sprintf(&text_buf, "CA%5bu CC%6u", cursor_ch, x[cursor_ch * 2 + 5]_w);
       print(&text_buf);
@@ -1850,9 +1848,9 @@ L24E1:
     if (key != 0x32) {
       if (key != 0x33) goto L2666;
     }
-    sub_28F4();
-    sub_2975();
-    sub_29DB();
+    cursor_place();
+    cursor_draw();
+    spectrum_plot();
 L2666:
     sprintf(&msg_buf, "*C%c%c", 0, key);
     t3 = remote_send4(&msg_buf);
@@ -1866,27 +1864,27 @@ L2666:
 void state_see_spectrum(R6)
 {
   screen_title(c:cB3B6, R6);
-  R7 = xFE07;
-  if (xFE07 != 0) {
+  R7 = p_ana_zoom;
+  if (p_ana_zoom != 0) {
     if ((cursor_ch < 0x40)) {
-      x21F3 = 1;
+      segment = 1;
     } else {
-      x21F3 = (LO({swap(cursor_ch + 0xC0),rrc(swap(cursor_ch + 0xC0), carry(cursor_ch, 0xC0))} >> 1) & 3) + 1;
+      segment = (LO({swap(cursor_ch + 0xC0),rrc(swap(cursor_ch + 0xC0), carry(cursor_ch, 0xC0))} >> 1) & 3) + 1;
     }
   }
-  x21F3 = LO(x21F3 * R7);
-  sub_29A2(0x21F3);
+  segment = LO(segment * R7);
+  spectrum_box(0x21F3);
   gfx_show();
   text_pos(0x0C, 2);
   print("STOP");
   A = spec_count;
   if (spec_count == 0) {
-    A = x3DE6;
+    A = spec_count[1];
   }
   if (A != 0) {
     text_pos(7, 2);
-    if (26.2) {
-      sprintf(&text_buf, "%4u", x218B_w);
+    if (stored_view) {
+      sprintf(&text_buf, "%4u", view_no_w);
     } else {
       sprintf(&text_buf, "%4u", spec_count_w);
     }
@@ -1903,32 +1901,32 @@ void state_see_spectrum(R6)
   text_pos(8, 0x0C);
   memcpy(0x2402, 5);
   print(&text_buf);
-  if (!26.2) {
-    seconds_w = x2186_w;
+  if (!stored_view) {
+    seconds_w = last_seconds_w;
   }
   text_pos(0, 0x0F);
   time_text();
   print(&text_buf);
   roi_sums();
-  spectrum_fold(x21F3);
-  sub_28F4();
-  sub_2975();
+  spectrum_fold(segment);
+  cursor_place();
+  cursor_draw();
   text_pos(0, 0x0D);
   sprintf(&text_buf, "CA%5bu CC%6u", cursor_ch, x[cursor_ch * 2 + 5]_w);
   print(&text_buf);
-  sub_29DB();
+  spectrum_plot();
   t2 = draw_info_lines();
   text_pos(0x0D, 0x0C);
   print(c:(LO(y_scale * 4) + 0xD300 + {HI(y_scale * 4),0x68}));
   clock_on = 1;
-  d5E_w = 2;
+  n3_w = 2;
   R5 = 0x0C;
   R6 = HI(t2);
   while (1) {
-    if (d5E >= 1) break;
-    A = ~(x[d5E_w * 2 + 6]);
-    R6 = x[d5E_w * 2 + 5];
-    if (x[d5E_w * 2 + 6] == 0xFF) {
+    if (n3 >= 1) break;
+    A = ~(x[n3_w * 2 + 6]);
+    R6 = x[n3_w * 2 + 5];
+    if (x[n3_w * 2 + 6] == 0xFF) {
       A = ~(R6);
     }
     if (A == 0) {
@@ -1939,9 +1937,9 @@ void state_see_spectrum(R6)
       R6 = BYTE1(t3);
       break;
     }
-    d5F++;
-    if (d5F == 0) {
-      d5E++;
+    n3[1]++;
+    if (n3[1] == 0) {
+      n3++;
     }
   }
   key_flush();
@@ -1960,53 +1958,53 @@ void state_see_spectrum(R6)
     print(c:(LO(y_scale * 4) + 0xD300 + {HI(y_scale * 4),0x68}));
     R5 = 0x0C;
 L28E2:
-    if (key != 0xB2) continue;
+    if (key == 0xB2) break;
   }
   clock_on = 0;
   goto_state(&next_state);
 }
 
-/* 028F4  called from 220B 25AC 25B7 265D 27DB */
-void sub_28F4()
+/* 028F4  screen column and height of the channel cursor  called from 220B 25AC 25B7 265D 27DB */
+void cursor_place()
 {
-  x38D1 = cursor_ch / (2 - xFE07);
-  if (x21F3 != 0) {
-    x38D1 = x38D1 - LO((x21F3 - 1) * 0x0040);
+  cursor_x = cursor_ch / (2 - p_ana_zoom);
+  if (segment != 0) {
+    cursor_x = cursor_x - LO((segment - 1) * 0x0040);
   }
-  t1 = counts_to_y(x[0x247F + x38D1 * 2]_w);
-  x20CC = t1;
+  t1 = counts_to_y(x[&view_buf + cursor_x * 2]_w);
+  cursor_y = t1;
 }
 
 /* 0293D  called from 24A8 24B2 */
-void sub_293D()
+void cursor_erase()
 {
-  if (x38D1 != 0) {
-    if (x38D1 != 0x7F) {
-      d67 = x20CC - 3;
+  if (cursor_x != 0) {
+    if (cursor_x != 0x7F) {
+      py = cursor_y - 3;
       while (1) {
-        if (x20CC - 10 >= d67) break;
-        if ((d67 < 0x1C /*signed*/)) break;
-        pixel_clear(0x38D1, x38D1, d67);
-        d67--;
+        if (cursor_y - 10 >= py) break;
+        if ((py < 0x1C /*signed*/)) break;
+        pixel_clear(0x38D1, cursor_x, py);
+        py--;
       }
     }
   }
 }
 
 /* 02975  called from 220E 25AF 25BA 2660 27DE */
-void sub_2975()
+void cursor_draw()
 {
-  d67 = x20CC - 3;
+  py = cursor_y - 3;
   while (1) {
-    if (x20CC - 10 >= d67) break;
-    if ((d67 < 0x1C /*signed*/)) break;
-    pixel_set(0x38D1, x38D1, d67);
-    d67--;
+    if (cursor_y - 10 >= py) break;
+    if ((py < 0x1C /*signed*/)) break;
+    pixel_set(0x38D1, cursor_x, py);
+    py--;
   }
 }
 
 /* 029A2  called from 1E0C 26C8 */
-void sub_29A2(DPHDPL)
+void spectrum_box(DPHDPL)
 {
   i = 0;
   while (1) {
@@ -2025,41 +2023,41 @@ void sub_29A2(DPHDPL)
 }
 
 /* 029DB  called from 2262 25B2 2663 282C */
-void sub_29DB()
+void spectrum_plot()
 {
-  d28_p = 0x5AFF00;
+  k_p = 0x5AFF00;
   while (1) {
     if (i >= 0x7F) {
       break;
     }
-    d18 = d28;
+    y_prev = k;
     t1 = i * 2 + 0x2480;
-    t2 = counts_to_y(x[0x247F + i * 2]_w);
-    d28 = t2;
-    if ((d18 < d28)) {
-      d62 = d18;
+    t2 = counts_to_y(x[&view_buf + i * 2]_w);
+    k = t2;
+    if ((y_prev < k)) {
+      n4 = y_prev;
       DPHDPL = t1;
       while (1) {
-        if ((d28 < d62)) break;
-        pixel_set(DPHDPL, j, d62);
-        d62++;
+        if ((k < n4)) break;
+        pixel_set(DPHDPL, j, n4);
+        n4++;
       }
       j++;
-      pixel_set(DPHDPL, j, d28);
+      pixel_set(DPHDPL, j, k);
     } else {
-      if ((d28 < d18)) {
+      if ((k < y_prev)) {
         j++;
-        pixel_set(t1, j, d18);
-        d62 = d18;
+        pixel_set(t1, j, y_prev);
+        n4 = y_prev;
         while (1) {
-          if ((d62 < d28)) goto L2A61;
-          pixel_set(DPHDPL, j, d62);
-          d62--;
+          if ((n4 < k)) goto L2A61;
+          pixel_set(DPHDPL, j, n4);
+          n4--;
         }
       }
-      if (d28 == d18) {
+      if (k == y_prev) {
         j++;
-        pixel_set(t1, j, d28);
+        pixel_set(t1, j, k);
       }
     }
 L2A61:
@@ -2067,110 +2065,110 @@ L2A61:
   }
   if (!ana_running) {
     if (peak_count == 0) {
-      sub_2ADD();
+      roi_fill();
     } else {
-      sub_2BB7();
+      peaks_fill();
     }
   }
   gfx_pos(5, 2);
-  if (x21F3 != 2) {
-    if (x21F3 == 3) goto L2AAD;
-    if (x21F3 != 1) goto L2ABD;
-    x2130_p = c:cC335;
+  if (segment != 2) {
+    if (segment == 3) goto L2AAD;
+    if (segment != 1) goto L2ABD;
+    ptr1_p = c:cC335;
   } else {
-    x2130_p = c:cC34F;
+    ptr1_p = c:cC34F;
     goto L2ACB;
 L2AAD:
-    x2130_p = c:cC369;
+    ptr1_p = c:cC369;
     goto L2ACB;
 L2ABD:
-    x2130_p = c:cC383;
+    ptr1_p = c:cC383;
   }
 L2ACB:
-  gfx_bitmap(DPH1DPL1, x2131, x2132);
+  gfx_bitmap(DPH1DPL1, ptr1[1], ptr1[2]);
   gfx_show();
 }
 
-/* 02ADD  called from 2A6F */
-void sub_2ADD()
+/* 02ADD  hatch the three regions under the curve  called from 2A6F */
+void roi_fill()
 {
-  i = c[0xD42E + x21F3];
+  i = c[&tab_segment_from + segment];
   while (1) {
-    if (i >= c[0xD432 + x21F3]) {
+    if (i >= c[&tab_segment_to + segment]) {
       break;
     }
-    d65 = 0;
+    px = 0;
     while (1) {
-      if (d65 >= 3 /*signed*/) {
+      if (px >= 3 /*signed*/) {
         break;
       }
-      if ((x[p_range * 4 + 0xFE0A + {rlc(d65, d65 < 3 /*signed*/) - rlc(d65, d65 < 3 /*signed*/) - CY((d65 & 0x80)),d65}] - 1 < i)) {
-        if (x[p_range * 4 + 0xFE12 + {rlc(d65, d65 < 3 /*signed*/) - rlc(d65, d65 < 3 /*signed*/) - CY((d65 & 0x80)),d65}] >= i) {
-          d28 = i / (2 - xFE07);
-          if (x21F3 != 0) {
-            d28 = d28 - LO((x21F3 - 1) * 0x0040);
+      if ((x[p_range * 4 + 0xFE0A + {rlc(px, px < 3 /*signed*/) - rlc(px, px < 3 /*signed*/) - CY((px & 0x80)),px}] - 1 < i)) {
+        if (x[p_range * 4 + 0xFE12 + {rlc(px, px < 3 /*signed*/) - rlc(px, px < 3 /*signed*/) - CY((px & 0x80)),px}] >= i) {
+          k = i / (2 - p_ana_zoom);
+          if (segment != 0) {
+            k = k - LO((segment - 1) * 0x0040);
           } else {
             i++;
           }
-          t1 = d28 * 2 + 0x2480;
-          t2 = counts_to_y(x[0x247F + d28 * 2]_w);
+          t1 = k * 2 + 0x2480;
+          t2 = counts_to_y(x[&view_buf + k * 2]_w);
           j = t2;
-          d67 = t2;
+          py = t2;
           DPHDPL = t1;
           while (1) {
-            if ((0x5A < d67 /*signed*/)) break;
-            pixel_set(DPHDPL, d28, d67);
-            d67++;
+            if ((0x5A < py /*signed*/)) break;
+            pixel_set(DPHDPL, k, py);
+            py++;
           }
         }
       }
-      d65++;
+      px++;
     }
     i++;
   }
 }
 
-/* 02BB7  called from 2A74 */
-void sub_2BB7()
+/* 02BB7  hatch the found peaks above their background line  called from 2A74 */
+void peaks_fill()
 {
   i = 0;
   while (1) {
     if (i >= peak_count) {
       break;
     }
-    if (x[&peak_from + i] >= c[0xD42E + x21F3]) {
-      if (c[0xD432 + x21F3] >= x[&peak_to + i]) {
-        d28 = x[&peak_from + i] / (2 - xFE07);
+    if (x[&peak_from + i] >= c[&tab_segment_from + segment]) {
+      if (c[&tab_segment_to + segment] >= x[&peak_to + i]) {
+        k = x[&peak_from + i] / (2 - p_ana_zoom);
         R1 = x[&peak_to + i];
-        R6 = 2 - xFE07;
-        if (x21F3 != 0) {
-          d28 = d28 - LO((x21F3 - 1) * 0x0040);
+        R6 = 2 - p_ana_zoom;
+        if (segment != 0) {
+          k = k - LO((segment - 1) * 0x0040);
         }
         j = R1 / R6;
-        if (x21F3 != 0) {
-          j = j - LO((x21F3 - 1) * 0x0040);
+        if (segment != 0) {
+          j = j - LO((segment - 1) * 0x0040);
         }
-        x13FD_l = float(x[0x247F + d28 * 2]_w);
-        x1401_l = float(x[0x247F + j * 2]_w);
-        x1405_l = float(j - d28);
-        x1F77_l = x1401_l -. x13FD_l;
-        x1F77_l = x1F77_l /. x1405_l;
-        x1F71_l = x13FD_l;
-        x1F71_l = x1F71_l -. float(d28) *. x1F77_l;
-        d65 = d28;
+        line_y1_l = float(x[&view_buf + k * 2]_w);
+        line_y2_l = float(x[&view_buf + j * 2]_w);
+        line_dx_l = float(j - k);
+        line_slope_l = line_y2_l -. line_y1_l;
+        line_slope_l = line_slope_l /. line_dx_l;
+        line_offset_l = line_y1_l;
+        line_offset_l = line_offset_l -. float(k) *. line_slope_l;
+        px = k;
         while (1) {
-          if ((j < d65)) break;
-          x140D_l = float(d65) *. x1F77_l +. x1F71_l;
-          t1 = counts_to_y({BYTE1(int(x140D_l)),LO(int(x140D_l))});
-          d67 = t1;
+          if ((j < px)) break;
+          line_y_l = float(px) *. line_slope_l +. line_offset_l;
+          t1 = counts_to_y({BYTE1(int(line_y_l)),LO(int(line_y_l))});
+          py = t1;
           while (1) {
-            t2 = {rlc(d65, C) - rlc(d65, C) - CY((d65 & 0x80)),d65} * 2 + 0x2480;
-            t3 = counts_to_y(x[0x247F + {rlc(d65, C) - rlc(d65, C) - CY((d65 & 0x80)),d65} * 2]_w);
-            if ((d67 < t3)) break;
-            pixel_set(t2, d65, d67);
-            d67--;
+            t2 = {rlc(px, C) - rlc(px, C) - CY((px & 0x80)),px} * 2 + 0x2480;
+            t3 = counts_to_y(x[&view_buf + {rlc(px, C) - rlc(px, C) - CY((px & 0x80)),px} * 2]_w);
+            if ((py < t3)) break;
+            pixel_set(t2, px, py);
+            py--;
           }
-          d65++;
+          px++;
         }
       }
     }
@@ -2188,53 +2186,53 @@ void state_nuclide_ident(R6)
   far_call(0);
   lcd_clear_text();
   if (peak_count != 0) {
-    d5A_w = 0x0011;
-    d62 = 0;
+    n1_w = 0x0011;
+    n4 = 0;
     while (1) {
-      if (x[&library + d5A_w] == 0xFF) {
+      if (x[&library + n1_w] == 0xFF) {
         break;
       }
-      d5E_w = 0;
-      x1F50 = 1;
-      d28_w = 0;
+      n3_w = 0;
+      must_have_ok = 1;
+      k_w = 0;
       while (1) {
         if (j >= 5) {
           break;
         }
-        if (x[0xE002 + {HI(j * 2),LO(j * 2)} + d5A_w]_w == 0) {
+        if (x[0xE002 + {HI(j * 2),LO(j * 2)} + n1_w]_w == 0) {
           break;
         }
-        if ((x[0xE002 + {HI(j * 2),LO(j * 2)} + d5A_w] < 0 /*signed*/)) {
-          x20CD = 0xFF;
-          x1F50 = 0;
-          R4R5 = x[0xE002 + {HI(j * 2),LO(j * 2)} + d5A_w]_w;
-          C = (x[0xE002 + {HI(j * 2),LO(j * 2)} + d5A_w] < 0 /*signed*/);
+        if ((x[0xE002 + {HI(j * 2),LO(j * 2)} + n1_w] < 0 /*signed*/)) {
+          line_sign = 0xFF;
+          must_have_ok = 0;
+          R4R5 = x[0xE002 + {HI(j * 2),LO(j * 2)} + n1_w]_w;
+          C = (x[0xE002 + {HI(j * 2),LO(j * 2)} + n1_w] < 0 /*signed*/);
         } else {
-          x20CD = 1;
-          R4R5 = x[0xE002 + {HI(j * 2),LO(j * 2)} + d5A_w]_w;
-          C = (x[0xE002 + {HI(j * 2),LO(j * 2)} + d5A_w] < 0 /*signed*/);
+          line_sign = 1;
+          R4R5 = x[0xE002 + {HI(j * 2),LO(j * 2)} + n1_w]_w;
+          C = (x[0xE002 + {HI(j * 2),LO(j * 2)} + n1_w] < 0 /*signed*/);
         }
-        energy_window({rlc(x20CD, C) - rlc(x20CD, C) - CY((x20CD & 0x80)),x20CD} * R4R5);
+        energy_window({rlc(line_sign, C) - rlc(line_sign, C) - CY((line_sign & 0x80)),line_sign} * R4R5);
         i = 0;
         while (1) {
           if (i >= peak_count) {
             break;
           }
           if (x[&peak_used + i] == 0) {
-            x[0x1CCC + d5E_w] = 0;
+            x[&match_list + n3_w] = 0;
             if (x[&peak_energy + i * 4]_l >= float(win_low_w) /*float*/) {
               if (x[&peak_energy + i * 4]_l != float(win_high_w)) {
                 if (x[&peak_energy + i * 4]_l >= float(win_high_w) /*float*/) goto L2EC8;
               }
-              if (x20CD == 0xFF) {
-                x1F50 = 1;
+              if (line_sign == 0xFF) {
+                must_have_ok = 1;
               }
-              x[0x1CCC + d28] = i;
-              d28++;
-              if (j >= x[0xE001 + d5A_w]) break;
-              d5F++;
-              if (d5F == 0) {
-                d5E++;
+              x[&match_list + k] = i;
+              k++;
+              if (j >= x[0xE001 + n1_w]) break;
+              n3[1]++;
+              if (n3[1] == 0) {
+                n3++;
               }
               break;
             }
@@ -2244,65 +2242,65 @@ L2EC8:
         }
         j++;
       }
-      if (d5E_w >= x[&library + d5A_w]) {
-        if (x1F50 != 0) {
-          x[0x2134 + nuclide_count * 4]_l = 0;
+      if (n3_w >= x[&library + n1_w]) {
+        if (must_have_ok != 0) {
+          x[&nuclide_area + nuclide_count * 4]_l = 0;
           i = 0;
           while (1) {
-            if (i >= d28) break;
-            x[&peak_used + x[0x1CCC + i]] = 1;
-            x[0x2134 + nuclide_count * 4]_l = x[0x2134 + nuclide_count * 4]_l +. x[&peak_area + x[0x1CCC + i] * 4]_l;
+            if (i >= k) break;
+            x[&peak_used + x[&match_list + i]] = 1;
+            x[&nuclide_area + nuclide_count * 4]_l = x[&nuclide_area + nuclide_count * 4]_l +. x[&peak_area + x[&match_list + i] * 4]_l;
             i++;
           }
-          x[0x3DB4 + nuclide_count] = nuclide_count;
+          x[&nuclide_order + nuclide_count] = nuclide_count;
           t1 = nuclide_count;
           nuclide_count++;
-          x[0x21C6 + t1 * 2]_w = d5A_w;
+          x[&nuclide_rec + t1 * 2]_w = n1_w;
         }
       }
-      t2 = carry(0x14, d5B);
-      d5B += 0x14;
-      d5A += CY(t2);
+      t2 = carry(0x14, n1[1]);
+      n1[1] += 0x14;
+      n1 += CY(t2);
     }
   }
-  x[0x2134 + nuclide_count * 4]_l = 0;
+  x[&nuclide_area + nuclide_count * 4]_l = 0;
   i = 0;
   while (1) {
     if (i >= peak_count) break;
     if (x[&peak_used + i] == 0) {
-      x[0x2134 + nuclide_count * 4]_l = x[0x2134 + nuclide_count * 4]_l +. x[&peak_area + i * 4]_l;
+      x[&nuclide_area + nuclide_count * 4]_l = x[&nuclide_area + nuclide_count * 4]_l +. x[&peak_area + i * 4]_l;
     }
     i++;
   }
   R6 = x[0x2136 + nuclide_count * 4];
-  if ((x[0x2134 + nuclide_count * 4] | x[0x2135 + nuclide_count * 4] | x[0x2136 + nuclide_count * 4] | x[0x2137 + nuclide_count * 4]) != 0) {
-    x[0x3DB4 + nuclide_count] = nuclide_count;
+  if ((x[&nuclide_area + nuclide_count * 4] | x[0x2135 + nuclide_count * 4] | x[0x2136 + nuclide_count * 4] | x[0x2137 + nuclide_count * 4]) != 0) {
+    x[&nuclide_order + nuclide_count] = nuclide_count;
     t3 = nuclide_count;
     nuclide_count++;
-    x[0x21C6 + t3 * 2]_w = 0x00FF;
+    x[&nuclide_rec + t3 * 2]_w = 0x00FF;
     R6 = HI(t3 * 2);
   }
   while (1) {
-    d28 = 0;
+    k = 0;
     i = 1;
     while (1) {
       if (i >= nuclide_count) {
         break;
       }
       R6 = x[0x2136 + x[0x3DB3 + i] * 4];
-      if ((x[0x2134 + x[0x3DB3 + i] * 4]_l < x[0x2134 + x[0x3DB4 + i] * 4]_l /*float*/)) {
-        d28_w = x[0x3DB3 + i] + 0x0100;
-        x[0x3DB3 + i] = x[0x3DB4 + i];
-        x[0x3DB4 + i] = j;
+      if ((x[&nuclide_area + x[0x3DB3 + i] * 4]_l < x[&nuclide_area + x[&nuclide_order + i] * 4]_l /*float*/)) {
+        k_w = x[0x3DB3 + i] + 0x0100;
+        x[0x3DB3 + i] = x[&nuclide_order + i];
+        x[&nuclide_order + i] = j;
       }
       i++;
     }
-    if (d28 == 0) break;
+    if (k == 0) break;
   }
-  x21F2 = d28;
-  x20FF = d28;
+  list_next = k;
+  list_page = k;
   if ((0 < nuclide_count)) {
-    x2188_p = next_state_p;
+    list_return_p = next_state_p;
     goto_address(c:nuclide_list_page);
   }
   text_pos(0, 6);
@@ -2319,37 +2317,37 @@ void nuclide_list_page()
   i = 0;
   while (1) {
     if (i >= 0xCF) break;
-    x[0xF000 + i] = c[0xCA75 + i];
+    x[&result_menu + i] = c[&tab_result_menu + i];
     i++;
   }
-  d28 = 8;
+  k = 8;
   i = 0;
   while (1) {
-    if ((~(x[0x21C7 + x[0x3DB4 + x21F2] * 2]) | x[0x21C6 + x[0x3DB4 + x21F2] * 2]) == 0) {
-      sprintf(x:(0xF000 + d28), "N.I.   %7.0f", x[0x2134 + x[0x3DB4 + x21F2] * 4]_l);
+    if ((~(x[0x21C7 + x[&nuclide_order + list_next] * 2]) | x[&nuclide_rec + x[&nuclide_order + list_next] * 2]) == 0) {
+      sprintf(x:(&result_menu + k), "N.I.   %7.0f", x[&nuclide_area + x[&nuclide_order + list_next] * 4]_l);
     } else {
-      sprintf(x:(0xF000 + d28), "%s%7.0f", x:(0xE00C + x[0x21C6 + x[0x3DB4 + x21F2] * 2]_w), x[0x2134 + x[0x3DB4 + x21F2] * 4]_l);
+      sprintf(x:(&result_menu + k), "%s%7.0f", x:(0xE00C + x[&nuclide_rec + x[&nuclide_order + list_next] * 2]_w), x[&nuclide_area + x[&nuclide_order + list_next] * 4]_l);
     }
-    d28 += 0x1D;
+    k += 0x1D;
     i++;
-    x21F2++;
+    list_next++;
     if (i != 6) {
-      if (x21F2 != nuclide_count) {
+      if (list_next != nuclide_count) {
         continue;
       }
     }
-    xF003 = i + 1;
-    x[0xEFFF + d28] = 6;
-    if (x21F2 == nuclide_count) {
-      sprintf(x:({x21F2 ^ nuclide_count,0} + (d28 + 0xF000)), "RETURN");
-      x[0xF011 + d28]_p = x2188_p;
+    result_menu[3] = i + 1;
+    x[0xEFFF + k] = 6;
+    if (list_next == nuclide_count) {
+      sprintf(x:({list_next ^ nuclide_count,0} + (k + 0xF000)), "RETURN");
+      x[0xF011 + k]_p = list_return_p;
     } else {
-      sprintf(x:(0xF000 + d28), "-MORE-");
-      x21A9_w = 0x3165;
-      x2130_p = &x21A9;
-      x[0xF011 + d28]_p = ptr69:(x21A9_w);
+      sprintf(x:(&result_menu + k), "-MORE-");
+      word1_w = 0x3165;
+      ptr1_p = &word1;
+      x[0xF011 + k]_p = ptr69:(word1_w);
     }
-    x20FF++;
+    list_page++;
     next_state_p = 0x540105;
     x1F4B = 1;
     goto_state(&next_state);
@@ -2359,38 +2357,38 @@ void nuclide_list_page()
 /* 03383 */
 void state_library_page()
 {
-  t1 = LO((x20FF - 1) * 6) + i;
-  i = LO((x20FF - 1) * 6) + i;
-  x21AC_w = HI(x[0x21C6 + x[0x3DB4 + t1] * 2]_w + 0xE000) + 0x0200;
-  x21AE = x[0x21C7 + x[0x3DB4 + t1] * 2];
-  screen_title(c:cBC16, x[0x21C6 + x[0x3DB4 + t1] * 2]);
-  if ((~(x[0x21C7 + x[0x3DB4 + i] * 2]) | x[0x21C6 + x[0x3DB4 + i] * 2]) != 0) {
+  t1 = LO((list_page - 1) * 6) + i;
+  i = LO((list_page - 1) * 6) + i;
+  ptr2_w = HI(x[&nuclide_rec + x[&nuclide_order + t1] * 2]_w + 0xE000) + 0x0200;
+  ptr2[2] = x[0x21C7 + x[&nuclide_order + t1] * 2];
+  screen_title(c:cBC16, x[&nuclide_rec + x[&nuclide_order + t1] * 2]);
+  if ((~(x[0x21C7 + x[&nuclide_order + i] * 2]) | x[&nuclide_rec + x[&nuclide_order + i] * 2]) != 0) {
     text_pos(0, 3);
-    t2 = sprintf(&text_buf, "%s   %bu/%bu", x21AC_p + 0x000C, *[x21AC_p], *[x21AC_p + 1]);
+    t2 = sprintf(&text_buf, "%s   %bu/%bu", ptr2_p + 0x000C, *[ptr2_p], *[ptr2_p + 1]);
     print(&text_buf);
-    d28 = 5;
+    k = 5;
     i = 0;
     R6 = HI(t2);
     while (1) {
       if (i >= 5) {
         break;
       }
-      if ((*[x21AC_p + i * 2 + 2 + 1] | *[x21AC_p + i * 2 + 2]) == 0) {
+      if ((*[ptr2_p + i * 2 + 2 + 1] | *[ptr2_p + i * 2 + 2]) == 0) {
         break;
       }
-      if ((*[x21AC_p + i * 2 + 2] < 0 /*signed*/)) {
-        x20CD = 0xFF;
-        C = (*[x21AC_p + i * 2 + 2] < 0 /*signed*/);
-        R4 = *[x21AC_p + i * 2 + 2];
-        R5 = *[x21AC_p + i * 2 + 2 + 1];
+      if ((*[ptr2_p + i * 2 + 2] < 0 /*signed*/)) {
+        line_sign = 0xFF;
+        C = (*[ptr2_p + i * 2 + 2] < 0 /*signed*/);
+        R4 = *[ptr2_p + i * 2 + 2];
+        R5 = *[ptr2_p + i * 2 + 2 + 1];
       } else {
-        x20CD = 1;
-        C = (*[x21AC_p + i * 2 + 2] < 0 /*signed*/);
-        R4 = *[x21AC_p + i * 2 + 2];
-        R5 = *[x21AC_p + i * 2 + 2 + 1];
+        line_sign = 1;
+        C = (*[ptr2_p + i * 2 + 2] < 0 /*signed*/);
+        R4 = *[ptr2_p + i * 2 + 2];
+        R5 = *[ptr2_p + i * 2 + 2 + 1];
       }
-      energy_window({rlc(x20CD, C) - rlc(x20CD, C) - CY((x20CD & 0x80)),x20CD} * R4R5);
-      d62 = 0x3F;
+      energy_window({rlc(line_sign, C) - rlc(line_sign, C) - CY((line_sign & 0x80)),line_sign} * R4R5);
+      n4 = 0x3F;
       j = 0;
       while (1) {
         if (j >= peak_count) break;
@@ -2398,46 +2396,46 @@ void state_library_page()
           if (x[&peak_energy + j * 4]_l != float(win_high_w)) {
             if (x[&peak_energy + j * 4]_l >= float(win_high_w) /*float*/) goto L3502;
           }
-          d62 = 0x2A;
-          d65 = j;
+          n4 = 0x2A;
+          px = j;
           break;
         }
 L3502:
         j++;
       }
-      text_pos(0, d28);
-      t3 = sprintf(&text_buf, "%c%4d ", d62, {rlc(x20CD, C) - rlc(x20CD, C) - CY((x20CD & 0x80)),x20CD} * {*[x21AC_p + i * 2 + 2],*[x21AC_p + i * 2 + 2 + 1]});
+      text_pos(0, k);
+      t3 = sprintf(&text_buf, "%c%4d ", n4, {rlc(line_sign, C) - rlc(line_sign, C) - CY((line_sign & 0x80)),line_sign} * {*[ptr2_p + i * 2 + 2],*[ptr2_p + i * 2 + 2 + 1]});
       print(&text_buf);
       R6 = HI(t3);
-      if (d62 == 0x2A) {
-        A = d65;
+      if (n4 == 0x2A) {
+        A = px;
         R0 = 2;
-        R6 = rlc(d65, C) - rlc(d65, C) - CY((d65 & 0x80));
+        R6 = rlc(px, C) - rlc(px, C) - CY((px & 0x80));
         while (1) {
           t4 = R0 - 1 != 0;
           R0 = R0 - 1;
           R6 = HI(R6A * 2);
           A = A * 2;
-          if (t4) continue;
+          if (!t4) break;
         }
         fwhm_text(x:(A + 0x1200 + {R6,0xA9}));
         print(&text_buf);
-        A = d65;
+        A = px;
         R0 = 2;
-        R6 = rlc(d65, C) - rlc(d65, C) - CY((d65 & 0x80));
+        R6 = rlc(px, C) - rlc(px, C) - CY((px & 0x80));
         while (1) {
           t5 = R0 - 1 != 0;
           R0 = R0 - 1;
           R6 = HI(R6A * 2);
           A = A * 2;
-          if (t5) continue;
+          if (!t5) break;
         }
         t6 = area_text(x:(A + 0x1200 + {R6,0xF9}));
         print(&text_buf);
         R6 = HI(t6);
       }
-      d28++;
-      d28++;
+      k++;
+      k++;
       i++;
     }
     text_pos(0, 0x0E);
@@ -2445,7 +2443,7 @@ L3502:
     R5 = 0x0E;
     goto L35D3;
   }
-  t7 = sub_362F({x[0x21C6 + x[0x3DB4 + i] * 2],1});
+  t7 = peak_table({x[&nuclide_rec + x[&nuclide_order + i] * 2],1});
   R5 = BYTE2(t7);
   R6 = BYTE1(t7);
 L35D3:
@@ -2462,7 +2460,7 @@ void state_peak_analysis(R6)
   far_call(0);
   lcd_clear_text();
   if (peak_count != 0) {
-    t2 = sub_362F({HI(t1),0});
+    t2 = peak_table({HI(t1),0});
     R5 = BYTE2(t2);
     R6 = BYTE1(t2);
   } else {
@@ -2475,21 +2473,21 @@ void state_peak_analysis(R6)
   goto_state(&next_state);
 }
 
-/* 0362F  called from 35D0 360B */
-R5R6 sub_362F(R6R7)
+/* 0362F  R7 = 1: only peaks no nuclide has used  called from 35D0 360B */
+R5R6 peak_table(R6R7)
 {
-  x3E28 = R7;
+  only_unused = R7;
   text_pos(0, 2);
   print("PPkeV FWHM  AREA");
-  x3E29_w = 0;
+  peak_no_w = 0;
   R5 = 2;
   while (1) {
-    if (x3E28 != 0) {
-      if (x[&peak_used + x3E29] != 0) {
-      }
+    if (only_unused != 0) {
+      if (x[&peak_used + peak_no] == 0) goto L3662;
     } else {
-      if ((5 < x3E2A)) {
-        x3E2A = 0;
+L3662:
+      if ((5 < peak_line)) {
+        peak_line = 0;
         text_pos(5, 0x0F);
         print("-more-");
         wait_key({R6,0xB2}, 0x0F);
@@ -2497,69 +2495,69 @@ R5R6 sub_362F(R6R7)
         text_pos(0, 2);
         print("PPkeV FWHM  AREA");
       }
-      text_pos(0, x3E2A * 2 + 4);
-      sprintf(&text_buf, "%4.0f", x[&peak_energy + x3E29 * 4]_l);
+      text_pos(0, peak_line * 2 + 4);
+      sprintf(&text_buf, "%4.0f", x[&peak_energy + peak_no * 4]_l);
       print(&text_buf);
-      text_pos(5, x3E2A * 2 + 4);
-      fwhm_text(x:(LO(x3E29 * 4) + 0x1200 + {HI(x3E29 * 4),0xA9}));
+      text_pos(5, peak_line * 2 + 4);
+      fwhm_text(x:(LO(peak_no * 4) + 0x1200 + {HI(peak_no * 4),0xA9}));
       print(&text_buf);
-      text_pos(9, x3E2A * 2 + 4);
-      t1 = area_text(x:(LO(x3E29 * 4) + 0x1200 + {HI(x3E29 * 4),0xF9}));
+      text_pos(9, peak_line * 2 + 4);
+      t1 = area_text(x:(LO(peak_no * 4) + 0x1200 + {HI(peak_no * 4),0xF9}));
       print(&text_buf);
-      x3E2A++;
+      peak_line++;
       R5 = BYTE2(t1);
       R6 = BYTE1(t1);
     }
-    t2 = x3E29 + 1;
-    x3E29++;
+    t2 = peak_no + 1;
+    peak_no++;
     if (t2 >= peak_count) break;
   }
   return {R4,R5,R6,peak_count};
 }
 
-/* 0374E  called from 1BDE 389A */
-void sub_374E()
+/* 0374E  build and send one 230h byte record  called from 1BDE 389A */
+void spectrum_send()
 {
   com_on();
   store_times();
   header_build(0x0230, 0x41);
-  x2130_p = &x21F4;
-  t1 = checksum ^ x21F7;
-  checksum = checksum ^ x21F7;
-  checksum = x21F6 ^ t1;
-  checksum = x21F5 ^ (x21F6 ^ t1);
-  checksum = x21F4 ^ (x21F5 ^ (x21F6 ^ t1));
-  x1D34 = x21F7;
-  x1D35 = x21F6;
-  x1D36 = x21F5;
-  x1D37 = x21F4;
-  d5E_w = 0x0033;
-  d5A_w = 2;
+  ptr1_p = &real_ms;
+  t1 = checksum ^ real_ms[3];
+  checksum = checksum ^ real_ms[3];
+  checksum = real_ms[2] ^ t1;
+  checksum = real_ms[1] ^ (real_ms[2] ^ t1);
+  checksum = real_ms ^ (real_ms[1] ^ (real_ms[2] ^ t1));
+  x1D34 = real_ms[3];
+  x1D35 = real_ms[2];
+  x1D36 = real_ms[1];
+  x1D37 = real_ms;
+  n3_w = 0x0033;
+  n1_w = 2;
   while (1) {
-    if (d5A >= 1 /*signed*/) break;
-    x2130_w = HI(d5A_w * 2 + 5) + 0x0200;
-    x2132 = d5B * 2 + 5;
-    t2 = checksum ^ x[d5A_w * 2 + 6];
-    checksum = checksum ^ x[d5A_w * 2 + 6];
-    checksum = x[d5A_w * 2 + 5] ^ t2;
-    t3 = x[d5A_w * 2 + 5];
-    x[&out_buf + d5E_w] = x[d5A_w * 2 + 6];
-    d5F++;
+    if (n1 >= 1 /*signed*/) break;
+    ptr1_w = HI(n1_w * 2 + 5) + 0x0200;
+    ptr1[2] = n1[1] * 2 + 5;
+    t2 = checksum ^ x[n1_w * 2 + 6];
+    checksum = checksum ^ x[n1_w * 2 + 6];
+    checksum = x[n1_w * 2 + 5] ^ t2;
+    t3 = x[n1_w * 2 + 5];
+    x[&out_buf + n3_w] = x[n1_w * 2 + 6];
+    n3[1]++;
     R5 = t3;
-    if (d5F == 0) {
-      d5E++;
+    if (n3[1] == 0) {
+      n3++;
     }
-    x[&out_buf + d5E_w] = R5;
-    d5F++;
-    if (d5F == 0) {
-      d5E++;
+    x[&out_buf + n3_w] = R5;
+    n3[1]++;
+    if (n3[1] == 0) {
+      n3++;
     }
-    d5B++;
-    if (d5B == 0) {
-      d5A++;
+    n1[1]++;
+    if (n1[1] == 0) {
+      n1++;
     }
   }
-  x1F34 = checksum;
+  out_checksum = checksum;
   com_send(0x0230, &out_buf);
   com_wait_tx();
   com_off();
@@ -2577,45 +2575,45 @@ void state_output_spectrum(R6)
   print(" DATA TRANSFER");
   key_flush();
   wait_key({HI(t1),0x33}, 0x0A);
-  sub_374E();
+  spectrum_send();
   goto_state(&next_state);
 }
 
-/* 038A7  called from 1BBD 3AC6 */
-void sub_38A7()
+/* 038A7  write one record to the store  called from 1BBD 3AC6 */
+void spectrum_store()
 {
-  rec_end_p = x[{LO(rec_count * 3) + HI(x21B4 * 3 + 0x2583),x21B4 * 3 + 0x83}]_p;
+  rec_end_p = x[{LO(rec_count * 3) + HI(rec_count[1] * 3 + 0x2583),rec_count[1] * 3 + 0x83}]_p;
   store_times();
   header_store(0x41);
-  x21AC_p = &x21F4;
-  x2413_w = x2413_w;
-  bank0_write(*[x21AC_p + 3], ?(), ?());
-  x2413_w = x2413_w;
-  bank0_write(*[x21AC_p + 2], ?(), ?());
-  x2413_w = x2413_w;
-  bank0_write(*[x21AC_p + 1], ?(), ?());
-  x2413_w = x2413_w;
-  bank0_write(*[x21AC_p], ?(), ?());
-  x21AC_p = &x0005;
-  d5E_w = 4;
+  ptr2_p = &real_ms;
+  rec_addr_w = rec_addr_w;
+  bank0_write(*[ptr2_p + 3], ?(), ?());
+  rec_addr_w = rec_addr_w;
+  bank0_write(*[ptr2_p + 2], ?(), ?());
+  rec_addr_w = rec_addr_w;
+  bank0_write(*[ptr2_p + 1], ?(), ?());
+  rec_addr_w = rec_addr_w;
+  bank0_write(*[ptr2_p], ?(), ?());
+  ptr2_p = &spectrum;
+  n3_w = 4;
   while (1) {
-    if (d5E >= 2) break;
-    x2413_w = x2413_w;
-    bank0_write(*[x21AC_p + d5E_w + 1], ?(), ?());
-    x2413_w = x2413_w;
-    bank0_write(*[x21AC_p + d5E_w], ?(), ?());
-    t1 = carry(2, d5F);
-    d5F += 2;
-    d5E += CY(t1);
+    if (n3 >= 2) break;
+    rec_addr_w = rec_addr_w;
+    bank0_write(*[ptr2_p + n3_w + 1], ?(), ?());
+    rec_addr_w = rec_addr_w;
+    bank0_write(*[ptr2_p + n3_w], ?(), ?());
+    t1 = carry(2, n3[1]);
+    n3[1] += 2;
+    n3 += CY(t1);
   }
-  x[{LO(rec_count * 3) + HI(x21B4 * 3 + 0x2586),x21B4 * 3 + 0x86}]_p = rec_end_p;
-  t2 = x21B4 + 1;
-  x21B4++;
+  x[{LO(rec_count * 3) + HI(rec_count[1] * 3 + 0x2586),rec_count[1] * 3 + 0x86}]_p = rec_end_p;
+  t2 = rec_count[1] + 1;
+  rec_count[1]++;
   if (t2 == 0) {
     rec_count++;
   }
-  t3 = x3DE6 + 1;
-  x3DE6++;
+  t3 = spec_count[1] + 1;
+  spec_count[1]++;
   if (t3 == 0) {
     spec_count++;
   }
@@ -2626,9 +2624,9 @@ void state_store_spectrum(R6)
 {
   screen_title(c:cBEB4, R6);
   key_flush();
-  rec_end_p = x[{LO(rec_count * 3) + HI(x21B4 * 3 + 0x2583),x21B4 * 3 + 0x83}]_p;
-  if ((x[{LO(rec_count * 3) + HI(x21B4 * 3 + 0x2583),x21B4 * 3 + 0x83} + 1]_w < 0xFDE7)) {
-    sub_38A7();
+  rec_end_p = x[{LO(rec_count * 3) + HI(rec_count[1] * 3 + 0x2583),rec_count[1] * 3 + 0x83}]_p;
+  if ((x[{LO(rec_count * 3) + HI(rec_count[1] * 3 + 0x2583),rec_count[1] * 3 + 0x83} + 1]_w < 0xFDE7)) {
+    spectrum_store();
     text_pos(1, 5);
     sprintf(&text_buf, "SPECTRUM #%4u", spec_count_w);
     print(&text_buf);
@@ -2637,8 +2635,8 @@ void state_store_spectrum(R6)
     text_pos(0, 0x0A);
     print("AVAILABLE SPACE");
     text_pos(0, 0x0C);
-    d5E_w = x[{LO(rec_count * 3) + HI(x21B4 * 3 + 0x2583),x21B4 * 3 + 0x83} + 1]_w;
-    t1 = sprintf(&text_buf, "FOR%4u SPECTRA", (0xFFFF - d5E_w) / 0x0215);
+    n3_w = x[{LO(rec_count * 3) + HI(rec_count[1] * 3 + 0x2583),rec_count[1] * 3 + 0x83} + 1]_w;
+    t1 = sprintf(&text_buf, "FOR%4u SPECTRA", (0xFFFF - n3_w) / 0x0215);
     print(&text_buf);
     R6 = HI(t1);
     goto L3BBD;
@@ -2685,21 +2683,21 @@ void state_rois(R6)
   text_pos(0, 0x0D);
   print("     TO:     ch");
   i = 0;
-  d62 = LO(i * 9);
-  d65 = c[{LO(i * 9) * 2 - LO(i * 9) * 2 - CY((LO(i * 9) & 0x80)),0x32} + (LO(i * 9) + 0xD300)] - 1;
-  d67 = c[{LO(i * 9) * 2 - LO(i * 9) * 2 - CY((LO(i * 9) & 0x80)),0x33} + (LO(i * 9) + 0xD300)];
+  n4 = LO(i * 9);
+  px = c[{LO(i * 9) * 2 - LO(i * 9) * 2 - CY((LO(i * 9) & 0x80)),0x32} + (LO(i * 9) + 0xD300)] - 1;
+  py = c[{LO(i * 9) * 2 - LO(i * 9) * 2 - CY((LO(i * 9) & 0x80)),0x33} + (LO(i * 9) + 0xD300)];
   t1 = {LO(i * 9) * 2 - LO(i * 9) * 2 - CY((LO(i * 9) & 0x80)),0x33} + (LO(i * 9) + 0xD300);
-  gfx_pos(d65, c[{LO(i * 9) * 2 - LO(i * 9) * 2 - CY((LO(i * 9) & 0x80)),0x33} + (LO(i * 9) + 0xD300)]);
+  gfx_pos(px, c[{LO(i * 9) * 2 - LO(i * 9) * 2 - CY((LO(i * 9) & 0x80)),0x33} + (LO(i * 9) + 0xD300)]);
   t2 = gfx_row(t1, DPH1DPL1, 3);
   j = 1;
   R5 = BYTE2(t2);
   while (1) {
-    if ((c[{rlc(d62, C) - rlc(d62, C) - CY((d62 & 0x80)),0x34} + (d62 + 0xD300)] < j)) break;
-    t3 = gfx_row({rlc(d62, C) - rlc(d62, C) - CY((d62 & 0x80)),0x34} + (d62 + 0xD300), DPH1DPL1, 0xFF);
+    if ((c[{rlc(n4, C) - rlc(n4, C) - CY((n4 & 0x80)),0x34} + (n4 + 0xD300)] < j)) break;
+    t3 = gfx_row({rlc(n4, C) - rlc(n4, C) - CY((n4 & 0x80)),0x34} + (n4 + 0xD300), DPH1DPL1, 0xFF);
     j++;
     R5 = BYTE2(t3);
   }
-  t4 = rlc(d62, C) - rlc(d62, C) - CY((d62 & 0x80));
+  t4 = rlc(n4, C) - rlc(n4, C) - CY((n4 & 0x80));
   gfx_show();
   key = 1;
   R6 = t4;
@@ -2710,23 +2708,23 @@ void state_rois(R6)
         if (j >= 6) {
           break;
         }
-        d62 = LO(j * 9);
-        d65 = c[{LO(j * 9) * 2 - LO(j * 9) * 2 - CY((LO(j * 9) & 0x80)),0x32} + (LO(j * 9) + 0xD300)];
-        d67 = c[{LO(j * 9) * 2 - LO(j * 9) * 2 - CY((LO(j * 9) & 0x80)),0x33} + (LO(j * 9) + 0xD300)];
-        text_pos(d65, c[{LO(j * 9) * 2 - LO(j * 9) * 2 - CY((LO(j * 9) & 0x80)),0x33} + (LO(j * 9) + 0xD300)]);
-        t5 = table_ptr(0, c:(0xD335 + {rlc(d62, C) - rlc(d62, C) - CY((d62 & 0x80)),d62}));
-        x2130 = BYTE2(t5);
-        x2131 = BYTE1(t5);
-        x2132 = LO(t5);
-        x2131_w += {LO(p_range * 4),HI(p_range * 4)};
-        t6 = sprintf(&text_buf, "%3bu", *[x2130_p]);
+        n4 = LO(j * 9);
+        px = c[{LO(j * 9) * 2 - LO(j * 9) * 2 - CY((LO(j * 9) & 0x80)),0x32} + (LO(j * 9) + 0xD300)];
+        py = c[{LO(j * 9) * 2 - LO(j * 9) * 2 - CY((LO(j * 9) & 0x80)),0x33} + (LO(j * 9) + 0xD300)];
+        text_pos(px, c[{LO(j * 9) * 2 - LO(j * 9) * 2 - CY((LO(j * 9) & 0x80)),0x33} + (LO(j * 9) + 0xD300)]);
+        t5 = table_ptr(0, c:(0xD335 + {rlc(n4, C) - rlc(n4, C) - CY((n4 & 0x80)),n4}));
+        ptr1 = BYTE2(t5);
+        ptr1[1] = BYTE1(t5);
+        ptr1[2] = LO(t5);
+        ptr1[1]_w += {LO(p_range * 4),HI(p_range * 4)};
+        t6 = sprintf(&text_buf, "%3bu", *[ptr1_p]);
         print(&text_buf);
         j++;
         R5 = BYTE2(t6);
       }
-      d62 = LO(i * 9);
-      d65 = c[{LO(i * 9) * 2 - LO(i * 9) * 2 - CY((LO(i * 9) & 0x80)),0x32} + (LO(i * 9) + 0xD300)];
-      d67 = c[{LO(i * 9) * 2 - LO(i * 9) * 2 - CY((LO(i * 9) & 0x80)),0x33} + (LO(i * 9) + 0xD300)];
+      n4 = LO(i * 9);
+      px = c[{LO(i * 9) * 2 - LO(i * 9) * 2 - CY((LO(i * 9) & 0x80)),0x32} + (LO(i * 9) + 0xD300)];
+      py = c[{LO(i * 9) * 2 - LO(i * 9) * 2 - CY((LO(i * 9) & 0x80)),0x33} + (LO(i * 9) + 0xD300)];
       key = 0;
       R6 = LO(i * 9) * 2 - LO(i * 9) * 2 - CY((LO(i * 9) & 0x80));
     }
@@ -2749,17 +2747,17 @@ void state_rois(R6)
       default: goto L40A8;
     }
 L3DE6:
-    gfx_pos(d65 - 1, d67);
+    gfx_pos(px - 1, py);
     j = 0;
     while (1) {
-      if ((c[{rlc(d62, C) - rlc(d62, C) - CY((d62 & 0x80)),0x34} + (d62 + 0xD300)] < j)) break;
-      gfx_row({rlc(d62, C) - rlc(d62, C) - CY((d62 & 0x80)),0x34} + (d62 + 0xD300), DPH1DPL1, 0);
+      if ((c[{rlc(n4, C) - rlc(n4, C) - CY((n4 & 0x80)),0x34} + (n4 + 0xD300)] < j)) break;
+      gfx_row({rlc(n4, C) - rlc(n4, C) - CY((n4 & 0x80)),0x34} + (n4 + 0xD300), DPH1DPL1, 0);
       j++;
     }
     gfx_show();
     goto L40A8;
 L3E1B:
-    text_pos(d65 + 1, d67);
+    text_pos(px + 1, py);
     print("   ");
     goto L40A8;
 L3E30:
@@ -2775,20 +2773,20 @@ L3E42:
         i = 0;
         goto L40A8;
 L3E54:
-        t9 = table_ptr(0, c:(0xD335 + {rlc(d62, C) - rlc(d62, C) - CY((d62 & 0x80)),d62}));
-        x2130 = BYTE2(t9);
-        x2131 = BYTE1(t9);
-        x2132 = LO(t9);
-        x2131_w += {LO(p_range * 4),HI(p_range * 4)};
-        t10 = *[x2130_p] - c[{d62 * 2 - d62 * 2 - CY((d62 & 0x80)),0x3A} + (d62 + 0xD300)];
-        *(x2130_p) = *[x2130_p] - c[{d62 * 2 - d62 * 2 - CY((d62 & 0x80)),0x3A} + (d62 + 0xD300)];
-        R6 = c[{d62 * 2 - d62 * 2 - CY((d62 & 0x80)),0x38} + (d62 + 0xD300)];
-        if (c[{d62 * 2 - d62 * 2 - CY((d62 & 0x80)),0x38} + (d62 + 0xD300)] >= t10) {
-          if (*[x2130_p] >= c[{rlc(d62, c[{d62 * 2 - d62 * 2 - CY((d62 & 0x80)),0x38} + (d62 + 0xD300)] >= t10) - rlc(d62, c[{d62 * 2 - d62 * 2 - CY((d62 & 0x80)),0x38} + (d62 + 0xD300)] >= t10) - CY((d62 & 0x80)),0x39} + (d62 + 0xD300)]) goto L3EF9;
+        t9 = table_ptr(0, c:(0xD335 + {rlc(n4, C) - rlc(n4, C) - CY((n4 & 0x80)),n4}));
+        ptr1 = BYTE2(t9);
+        ptr1[1] = BYTE1(t9);
+        ptr1[2] = LO(t9);
+        ptr1[1]_w += {LO(p_range * 4),HI(p_range * 4)};
+        t10 = *[ptr1_p] - c[{n4 * 2 - n4 * 2 - CY((n4 & 0x80)),0x3A} + (n4 + 0xD300)];
+        *(ptr1_p) = *[ptr1_p] - c[{n4 * 2 - n4 * 2 - CY((n4 & 0x80)),0x3A} + (n4 + 0xD300)];
+        R6 = c[{n4 * 2 - n4 * 2 - CY((n4 & 0x80)),0x38} + (n4 + 0xD300)];
+        if (c[{n4 * 2 - n4 * 2 - CY((n4 & 0x80)),0x38} + (n4 + 0xD300)] >= t10) {
+          if (*[ptr1_p] >= c[{rlc(n4, c[{n4 * 2 - n4 * 2 - CY((n4 & 0x80)),0x38} + (n4 + 0xD300)] >= t10) - rlc(n4, c[{n4 * 2 - n4 * 2 - CY((n4 & 0x80)),0x38} + (n4 + 0xD300)] >= t10) - CY((n4 & 0x80)),0x39} + (n4 + 0xD300)]) goto L3EF9;
         }
-        *(x2130_p) = R6;
+        *(ptr1_p) = R6;
 L3EF9:
-        x3E2B_w = i >> 1;
+        peak_line[1]_w = i >> 1;
         roi_limit_from();
         if ((x[0xFE0C + p_range * 4] < x[0xFE13 + p_range * 4])) {
           x[0xFE13 + p_range * 4] = x[0xFE0C + p_range * 4];
@@ -2800,19 +2798,19 @@ L3EF9:
         roi_limit_from();
         goto L40A8;
 L3F86:
-        t11 = table_ptr(0, c:(0xD335 + {rlc(d62, C) - rlc(d62, C) - CY((d62 & 0x80)),d62}));
-        x2130 = BYTE2(t11);
-        x2131 = BYTE1(t11);
-        x2132 = LO(t11);
-        x2131_w += {LO(p_range * 4),HI(p_range * 4)};
-        t12 = x2130_p;
-        t13 = d62 * 2 - d62 * 2 - CY((d62 & 0x80));
-        t14 = d62;
-        sub_DF97(x2130_p, c[{d62 * 2 - d62 * 2 - CY((d62 & 0x80)),0x3A} + (d62 + 0xD300)]);
+        t11 = table_ptr(0, c:(0xD335 + {rlc(n4, C) - rlc(n4, C) - CY((n4 & 0x80)),n4}));
+        ptr1 = BYTE2(t11);
+        ptr1[1] = BYTE1(t11);
+        ptr1[2] = LO(t11);
+        ptr1[1]_w += {LO(p_range * 4),HI(p_range * 4)};
+        t12 = ptr1_p;
+        t13 = n4 * 2 - n4 * 2 - CY((n4 & 0x80));
+        t14 = n4;
+        add_byte_at(ptr1_p, c[{n4 * 2 - n4 * 2 - CY((n4 & 0x80)),0x3A} + (n4 + 0xD300)]);
         if ((c[{t13,0x38} + (t14 + 0xD300)] < *[t12])) {
-          *(t12) = c[{rlc(d62, c[{t13,0x38} + (t14 + 0xD300)] >= *[t12]) - rlc(d62, c[{t13,0x38} + (t14 + 0xD300)] >= *[t12]) - CY((d62 & 0x80)),0x39} + (d62 + 0xD300)];
+          *(t12) = c[{rlc(n4, c[{t13,0x38} + (t14 + 0xD300)] >= *[t12]) - rlc(n4, c[{t13,0x38} + (t14 + 0xD300)] >= *[t12]) - CY((n4 & 0x80)),0x39} + (n4 + 0xD300)];
         }
-        x3E2B_w = i >> 1;
+        peak_line[1]_w = i >> 1;
         roi_limit_to();
         if ((x[0xFE0B + p_range * 4] < x[&p_roi_to + p_range * 4])) {
           x[0xFE0B + p_range * 4] = x[&p_roi_to + p_range * 4];
@@ -2837,21 +2835,21 @@ L40A8:
         continue;
       }
     }
-    d62 = LO(i * 9);
-    d65 = c[{LO(i * 9) * 2 - LO(i * 9) * 2 - CY((LO(i * 9) & 0x80)),0x32} + (LO(i * 9) + 0xD300)] - 1;
-    d67 = c[{LO(i * 9) * 2 - LO(i * 9) * 2 - CY((LO(i * 9) & 0x80)),0x33} + (LO(i * 9) + 0xD300)];
+    n4 = LO(i * 9);
+    px = c[{LO(i * 9) * 2 - LO(i * 9) * 2 - CY((LO(i * 9) & 0x80)),0x32} + (LO(i * 9) + 0xD300)] - 1;
+    py = c[{LO(i * 9) * 2 - LO(i * 9) * 2 - CY((LO(i * 9) & 0x80)),0x33} + (LO(i * 9) + 0xD300)];
     t16 = {LO(i * 9) * 2 - LO(i * 9) * 2 - CY((LO(i * 9) & 0x80)),0x33} + (LO(i * 9) + 0xD300);
-    gfx_pos(d65, c[{LO(i * 9) * 2 - LO(i * 9) * 2 - CY((LO(i * 9) & 0x80)),0x33} + (LO(i * 9) + 0xD300)]);
+    gfx_pos(px, c[{LO(i * 9) * 2 - LO(i * 9) * 2 - CY((LO(i * 9) & 0x80)),0x33} + (LO(i * 9) + 0xD300)]);
     t17 = gfx_row(t16, DPH1DPL1, 3);
     j = 1;
     R5 = BYTE2(t17);
     while (1) {
-      if ((c[{rlc(d62, C) - rlc(d62, C) - CY((d62 & 0x80)),0x34} + (d62 + 0xD300)] < j)) break;
-      t18 = gfx_row({rlc(d62, C) - rlc(d62, C) - CY((d62 & 0x80)),0x34} + (d62 + 0xD300), DPH1DPL1, 0xFF);
+      if ((c[{rlc(n4, C) - rlc(n4, C) - CY((n4 & 0x80)),0x34} + (n4 + 0xD300)] < j)) break;
+      t18 = gfx_row({rlc(n4, C) - rlc(n4, C) - CY((n4 & 0x80)),0x34} + (n4 + 0xD300), DPH1DPL1, 0xFF);
       j++;
       R5 = BYTE2(t18);
     }
-    t19 = rlc(d62, C) - rlc(d62, C) - CY((d62 & 0x80));
+    t19 = rlc(n4, C) - rlc(n4, C) - CY((n4 & 0x80));
     gfx_show();
     R6 = t19;
   }
@@ -2903,16 +2901,16 @@ R6 draw_info_lines()
       i = j ^ 3;
       sprintf(&text_buf, "RI#   0 ");
       print(&text_buf);
-      if (cursor_counts_l != 0x000F423F) {
-        if (cursor_counts_l >= 0x000F423F) goto L42C9;
+      if (total_counts_l != 0x000F423F) {
+        if (total_counts_l >= 0x000F423F) goto L42C9;
       }
       goto L4348;
 L42C9:
-      t1 = sprintf(&text_buf, "CO%2lu.%02luM", cursor_counts_l / 0x000F4240, (cursor_counts_l - cursor_counts_l / 0x000F4240 * 0x000F4240) / 10000);
+      t1 = sprintf(&text_buf, "CO%2lu.%02luM", total_counts_l / 0x000F4240, (total_counts_l - total_counts_l / 0x000F4240 * 0x000F4240) / 10000);
       R6 = HI(t1);
       goto L448B;
 L4348:
-      t2 = sprintf(&text_buf, "CO%6lu", cursor_counts_l);
+      t2 = sprintf(&text_buf, "CO%6lu", total_counts_l);
       R6 = HI(t2);
       goto L448B;
     }
@@ -2937,17 +2935,17 @@ L448B:
   text_pos(7, 2);
   A = spec_count;
   if (spec_count == 0) {
-    A = x3DE6;
+    A = spec_count[1];
   }
   if (A != 0) {
-    if (26.2) {
-      sprintf(&text_buf, "%4u STOP", x218B_w);
+    if (stored_view) {
+      sprintf(&text_buf, "%4u STOP", view_no_w);
     } else {
       sprintf(&text_buf, "%4u STOP", spec_count_w);
     }
   } else {
-    if (26.2) {
-      sprintf(&text_buf, "%4u STOP", x218B_w);
+    if (stored_view) {
+      sprintf(&text_buf, "%4u STOP", view_no_w);
     } else {
       sprintf(&text_buf, "     STOP");
     }
@@ -2956,15 +2954,15 @@ L448B:
   text_pos(0, 0x0E);
   sprintf(&text_buf, "RI#   %bu ", i);
   print(&text_buf);
-  if (cursor_counts_l != 0x000F423F) {
-    if (cursor_counts_l >= 0x000F423F) goto L459C;
+  if (total_counts_l != 0x000F423F) {
+    if (total_counts_l >= 0x000F423F) goto L459C;
   }
   goto L461A;
 L459C:
-  sprintf(&text_buf, "CO%2lu.%02luM", cursor_counts_l / 0x000F4240, (cursor_counts_l - cursor_counts_l / 0x000F4240 * 0x000F4240) / 10000);
+  sprintf(&text_buf, "CO%2lu.%02luM", total_counts_l / 0x000F4240, (total_counts_l - total_counts_l / 0x000F4240 * 0x000F4240) / 10000);
   goto L463D;
 L461A:
-  sprintf(&text_buf, "CO%6lu", cursor_counts_l);
+  sprintf(&text_buf, "CO%6lu", total_counts_l);
 L463D:
   print(&text_buf);
   text_pos(0, 0x0F);
@@ -2976,8 +2974,8 @@ L463D:
     if (i >= peak_count) {
       break;
     }
-    d4C = LO(int(x[&peak_ch + i * 4]_l +. 0.5f));
-    if (cursor_ch == d4C) {
+    peak_col = LO(int(x[&peak_ch + i * 4]_l +. 0.5f));
+    if (cursor_ch == peak_col) {
       if (nuclide_count == 0) {
         text_pos(8, 2);
         sprintf(&text_buf, "%4.0f keV", x[&peak_energy + i * 4]_l);
@@ -2997,31 +2995,31 @@ L463D:
       t7 = BYTE1(int(x[&peak_ch + i * 4]_l +. 0.5f));
       text_pos(8, 2);
       print("N.I.    ");
-      d19 = 0;
+      nuc_i = 0;
       R6 = t7;
       while (1) {
-        if (d19 >= nuclide_count) {
+        if (nuc_i >= nuclide_count) {
           goto L4901;
         }
-        d1A = 0;
+        line_i = 0;
         while (1) {
-          if (d1A >= 5) {
+          if (line_i >= 5) {
             break;
           }
-          if (x[0xE002 + x[0x21C6 + d19 * 2]_w + {HI(d1A * 2),LO(d1A * 2)}]_w == 0) {
-            R6 = HI(x[0x21C6 + d19 * 2]_w + {HI(d1A * 2),LO(d1A * 2)});
+          if (x[0xE002 + x[&nuclide_rec + nuc_i * 2]_w + {HI(line_i * 2),LO(line_i * 2)}]_w == 0) {
+            R6 = HI(x[&nuclide_rec + nuc_i * 2]_w + {HI(line_i * 2),LO(line_i * 2)});
             break;
           }
-          if ((x[0xE002 + x[0x21C6 + d19 * 2]_w + {HI(d1A * 2),LO(d1A * 2)}] < 0 /*signed*/)) {
-            x20CD = 0xFF;
-            R4R5 = x[0xE002 + x[0x21C6 + d19 * 2]_w + {HI(d1A * 2),LO(d1A * 2)}]_w;
-            C = (x[0xE002 + x[0x21C6 + d19 * 2]_w + {HI(d1A * 2),LO(d1A * 2)}] < 0 /*signed*/);
+          if ((x[0xE002 + x[&nuclide_rec + nuc_i * 2]_w + {HI(line_i * 2),LO(line_i * 2)}] < 0 /*signed*/)) {
+            line_sign = 0xFF;
+            R4R5 = x[0xE002 + x[&nuclide_rec + nuc_i * 2]_w + {HI(line_i * 2),LO(line_i * 2)}]_w;
+            C = (x[0xE002 + x[&nuclide_rec + nuc_i * 2]_w + {HI(line_i * 2),LO(line_i * 2)}] < 0 /*signed*/);
           } else {
-            x20CD = 1;
-            R4R5 = x[0xE002 + x[0x21C6 + d19 * 2]_w + {HI(d1A * 2),LO(d1A * 2)}]_w;
-            C = (x[0xE002 + x[0x21C6 + d19 * 2]_w + {HI(d1A * 2),LO(d1A * 2)}] < 0 /*signed*/);
+            line_sign = 1;
+            R4R5 = x[0xE002 + x[&nuclide_rec + nuc_i * 2]_w + {HI(line_i * 2),LO(line_i * 2)}]_w;
+            C = (x[0xE002 + x[&nuclide_rec + nuc_i * 2]_w + {HI(line_i * 2),LO(line_i * 2)}] < 0 /*signed*/);
           }
-          energy_window({rlc(x20CD, C) - rlc(x20CD, C) - CY((x20CD & 0x80)),x20CD} * R4R5);
+          energy_window({rlc(line_sign, C) - rlc(line_sign, C) - CY((line_sign & 0x80)),line_sign} * R4R5);
           R6 = x[0x125B + i * 4];
           if (x[&peak_energy + i * 4]_l >= float(win_low_w) /*float*/) {
             if (x[&peak_energy + i * 4]_l != float(win_high_w)) {
@@ -3029,16 +3027,16 @@ L463D:
               if (x[&peak_energy + i * 4]_l >= float(win_high_w) /*float*/) goto L48F2;
             }
             text_pos(8, 2);
-            t8 = x[0x21C6 + d19 * 2];
-            print(x:(0xE00C + x[0x21C6 + d19 * 2]_w));
-            d19 = nuclide_count;
+            t8 = x[&nuclide_rec + nuc_i * 2];
+            print(x:(0xE00C + x[&nuclide_rec + nuc_i * 2]_w));
+            nuc_i = nuclide_count;
             R6 = t8;
             break;
           }
 L48F2:
-          d1A++;
+          line_i++;
         }
-        d19++;
+        nuc_i++;
       }
     }
     t9 = BYTE1(int(x[&peak_ch + i * 4]_l +. 0.5f));
@@ -3083,7 +3081,7 @@ void spectrum_clear()
     if (t1) continue;
     t2 = R6 - 1 != 0;
     R6 = R6 - 1;
-    if (t2) continue;
+    if (!t2) break;
   }
 }
 
@@ -3097,14 +3095,14 @@ R7 gain_adjust()
 L4A02:
   if ((this_ch_l < 256f /*float*/)) {
     if (p_range == 0) {
-      x1471_l = 110f;
+      f_target_l = 110f;
     } else {
-      x1471_l = 55f;
+      f_target_l = 55f;
     }
-    x21EE_l = x1471_l /. this_ch_l;
-    x21EE_l = (122f +. gain_f_l) *. x21EE_l;
-    x21EE_l = x21EE_l -. 122f;
-    gain_f_l = x21EE_l;
+    f4_l = f_target_l /. this_ch_l;
+    f4_l = (122f +. gain_f_l) *. f4_l;
+    f4_l = f4_l -. 122f;
+    gain_f_l = f4_l;
     if (gain_f_l >= 10f /*float*/) {
       if (gain_f_l == 250f) goto L4ACC;
       if ((gain_f_l < 250f /*float*/)) goto L4ACC;
@@ -3123,35 +3121,35 @@ L4AFE:
 /* 04B01  line energy R6:R7 to 1F6B (low) and 1F42 (high)  called from 2E0C 3498 4875 */
 void energy_window(R6R7)
 {
-  x3E2D = R6;
+  peak_line[3] = R6;
   x3E2E = R7;
-  R4R5 = x3E2D_w;
-  if ((x3E2D_w < 0x0064 /*signed*/)) {
-    x1CE3_l = 0.15f;
+  R4R5 = peak_line[3]_w;
+  if ((peak_line[3]_w < 0x0064 /*signed*/)) {
+    win_half_l = 0.15f;
   }
   if (R4R5 >= 0x0064 /*signed*/) {
     if ((R4R5 < 0x012C /*signed*/)) {
-      x1CE3_l = 0.04f;
+      win_half_l = 0.04f;
     }
   }
   if (R4R5 >= 0x012C /*signed*/) {
     if ((R4R5 < 0x07D0 /*signed*/)) {
-      x1CE3_l = 0.03f;
+      win_half_l = 0.03f;
     }
   }
   if (R4R5 >= 0x07D0 /*signed*/) {
-    x1CE3_l = 0.03f;
+    win_half_l = 0.03f;
   }
-  x13E9_l = float(R4R5);
-  x1CE3_l = x1CE3_l *. x13E9_l;
-  win_low = BYTE1(int(x13E9_l -. x1CE3_l));
-  x1F6C = LO(int(x13E9_l -. x1CE3_l));
-  win_high = BYTE1(int(x1CE3_l +. x13E9_l));
-  x1F43 = LO(int(x1CE3_l +. x13E9_l));
-  if (x3E2D_w >= 0x07D0 /*signed*/) {
-    t1 = carry(x1F43, LO(int(x1CE3_l)));
-    x1F43 += LO(int(x1CE3_l));
-    win_high += BYTE1(int(x1CE3_l)) + CY(t1);
+  f1_l = float(R4R5);
+  win_half_l = win_half_l *. f1_l;
+  win_low = BYTE1(int(f1_l -. win_half_l));
+  win_low[1] = LO(int(f1_l -. win_half_l));
+  win_high = BYTE1(int(win_half_l +. f1_l));
+  win_high[1] = LO(int(win_half_l +. f1_l));
+  if (peak_line[3]_w >= 0x07D0 /*signed*/) {
+    t1 = carry(win_high[1], LO(int(win_half_l)));
+    win_high[1] += LO(int(win_half_l));
+    win_high += BYTE1(int(win_half_l)) + CY(t1);
   }
 }
 
@@ -3159,20 +3157,20 @@ void energy_window(R6R7)
 void store_times()
 {
   if (p_ana_livetime != 0) {
-    x21F4_l = x3E06_l;
-    x1F40_w = seconds_w;
+    real_ms_l = dead_sum_l;
+    other_time_w = seconds_w;
     return;
   }
-  x21F4_l = 1000;
-  x21F4_l = x21F4_l * seconds_w;
-  d51_l = x3E06_l;
-  d51_l = x3E06_l + 500;
-  d54 = LO((x3E06_l + 500) / 1000);
-  d53 = BYTE1((x3E06_l + 500) / 1000);
-  d52 = BYTE2((x3E06_l + 500) / 1000);
-  d51 = BYTE3((x3E06_l + 500) / 1000);
-  x1F40 = BYTE1((x3E06_l + 500) / 1000);
-  x1F41 = LO((x3E06_l + 500) / 1000);
+  real_ms_l = 1000;
+  real_ms_l = real_ms_l * seconds_w;
+  long1_l = dead_sum_l;
+  long1_l = dead_sum_l + 500;
+  long1[3] = LO((dead_sum_l + 500) / 1000);
+  long1[2] = BYTE1((dead_sum_l + 500) / 1000);
+  long1[1] = BYTE2((dead_sum_l + 500) / 1000);
+  long1 = BYTE3((dead_sum_l + 500) / 1000);
+  other_time = BYTE1((dead_sum_l + 500) / 1000);
+  other_time[1] = LO((dead_sum_l + 500) / 1000);
 }
 
 /* 04C83  called from 1EBF 27C4 464D */
@@ -3219,13 +3217,13 @@ R4R5R6R7 channel_to_energy(R4R5R6R7)
   if (p_range == 0) {
     x3E35_l = x3E35_l /. 2f;
   }
-  x14AA_l = p_e0_l;
-  x14AA_l = x14AA_l +. x3E35_l *. p_e1_l;
-  x14AA_l = x14AA_l +. x3E35_l *. p_e2_l *. x3E35_l;
-  if ((x14AA_l < 0 /*float*/)) {
-    x14AA_l = 0;
+  energy_l = p_e0_l;
+  energy_l = energy_l +. x3E35_l *. p_e1_l;
+  energy_l = energy_l +. x3E35_l *. p_e2_l *. x3E35_l;
+  if ((energy_l < 0 /*float*/)) {
+    energy_l = 0;
   }
-  return x14AA_l;
+  return energy_l;
 }
 
 /* 05103 */
@@ -3267,24 +3265,24 @@ L5130:
   i = 0;
   while (1) {
     if (i >= 0x3C) break;
-    x[0x3D3C + i * 2]_w = 0;
+    x[&cps_hist + i * 2]_w = 0;
     if ((i < 0x0B)) {
-      x[0x3DC9 + i * 2]_w = 0;
+      x[&tick_ring + i * 2]_w = 0;
     }
     i++;
   }
-  x14C1 = 0;
-  x14C9 = 0;
-  x3DDF_l = 0;
-  x3DFE_l = 0;
-  x3DE7_l = 0;
-  x3DFA_w = 0x03E8;
-  x1CFC_l = 0;
-  x1F3A = 5;
-  x2184 = 1;
-  x14C0 = 9;
+  cps_pos = 0;
+  cps_draw_pos = 0;
+  counts_period_l = 0;
+  counts_second_l = 0;
+  counts_last_l = 0;
+  click_level_w = 0x03E8;
+  live_ms_sum_l = 0;
+  grid_shift = 5;
+  alarm_dash = 1;
+  scale_no = 9;
   seconds_w = 0;
-  d4C = 0;
+  peak_col = 0;
   key_flush();
   t1 = slave_hello();
   key = t1;
@@ -3312,25 +3310,25 @@ L5130:
       goto L5382;
     }
     sound_on();
-    rec_end_p = x[{LO(rec_count * 3) + HI(x21B4 * 3 + 0x2583),x21B4 * 3 + 0x83}]_p;
-    if ((x[{LO(rec_count * 3) + HI(x21B4 * 3 + 0x2583),x21B4 * 3 + 0x83} + 1]_w < 0xFDE7)) {
+    rec_end_p = x[{LO(rec_count * 3) + HI(rec_count[1] * 3 + 0x2583),rec_count[1] * 3 + 0x83}]_p;
+    if ((x[{LO(rec_count * 3) + HI(rec_count[1] * 3 + 0x2583),rec_count[1] * 3 + 0x83} + 1]_w < 0xFDE7)) {
       EX1 = 0;
       header_store(0x53);
-      x[{LO(rec_count * 3) + HI(x21B4 * 3 + 0x2586),x21B4 * 3 + 0x86}]_p = rec_end_p;
-      t6 = x21B4 + 1;
-      x21B4++;
+      x[{LO(rec_count * 3) + HI(rec_count[1] * 3 + 0x2586),rec_count[1] * 3 + 0x86}]_p = rec_end_p;
+      t6 = rec_count[1] + 1;
+      rec_count[1]++;
       R6 = rec_count;
       if (t6 == 0) {
         rec_count++;
       }
-      t7 = carry(x3D1D, 0x15);
-      x3D1D += 0x15;
+      t7 = carry(survey_bytes[1], 0x15);
+      survey_bytes[1] += 0x15;
       survey_bytes += CY(t7);
-      20.4 = 1;
+      storing = 1;
       EX1 = 1;
       goto L5385;
     }
-    20.4 = 0;
+    storing = 0;
     t8 = rec_count;
     text_pos(5, 7);
     print("MF");
@@ -3354,68 +3352,68 @@ L5385:
   beep_left = 0;
   ana_running = 0;
   clock_on = 1;
-  21.7 = 0;
-  23.7 = 0;
+  survey_ready = 0;
+  tick_counts_ready = 0;
   slave_first_done = 0;
   dose_running = 1;
-  23.0 = 1;
+  first_block = 1;
   while (1) {
-    if (21.7) {
-      x3DDF_l = x3DDF_l * 1000;
-      x3DDF_l = x3DDF_l / x1CFC_l;
-      if ((x3DDF_l < 65536)) {
-        cps_w = x3DE1_w;
-        24.4 = 0;
-        C = (x3DDF_l < 65536);
+    if (survey_ready) {
+      counts_period_l = counts_period_l * 1000;
+      counts_period_l = counts_period_l / live_ms_sum_l;
+      if ((counts_period_l < 65536)) {
+        cps_w = counts_period[2]_w;
+        overflow = 0;
+        C = (counts_period_l < 65536);
       } else {
         cps_w = 0xFFFF;
-        24.4 = 1;
-        C = (x3DDF_l < 65536);
+        overflow = 1;
+        C = (counts_period_l < 65536);
       }
-      x3DDF_l = 0;
-      x[0x3D3C + {rlc(x14C1, C) - rlc(x14C1, C) - CY((x14C1 & 0x80)),x14C1} * 2]_w = cps_w;
-      x1CFC_l = 0;
+      counts_period_l = 0;
+      x[&cps_hist + {rlc(cps_pos, C) - rlc(cps_pos, C) - CY((cps_pos & 0x80)),cps_pos} * 2]_w = cps_w;
+      live_ms_sum_l = 0;
       cps_max_w = 0;
-      d5A_w = 0;
+      n1_w = 0;
       while (1) {
-        if (d5A_w >= 0x003C /*signed*/) break;
-        if ((cps_max_w < x[0x3D3C + d5A_w * 2]_w)) {
-          cps_max_w = x[0x3D3C + d5A_w * 2]_w;
+        if (n1_w >= 0x003C /*signed*/) break;
+        if ((cps_max_w < x[&cps_hist + n1_w * 2]_w)) {
+          cps_max_w = x[&cps_hist + n1_w * 2]_w;
         }
-        d5B++;
-        if (d5B == 0) {
-          d5A++;
+        n1[1]++;
+        if (n1[1] == 0) {
+          n1++;
         }
       }
-      if (23.0) {
-        t10 = carry(x20CA, x20CA);
-        x20CA = x20CA * 2;
+      if (first_block) {
+        t10 = carry(cps_max[1], cps_max[1]);
+        cps_max[1] = cps_max[1] * 2;
         cps_max = rlc(cps_max, t10);
         if (p_survey_sound != 0) {
           if (p_survey_sound == 1) {
-            x13E9_l = float(cps_w);
-            t11 = sub_EE49(x13E9_l /. 20f, 0x13EC, R2);
-            x13E9_l = t11;
-            x3DFA = BYTE1(int(2f *. x13E9_l));
-            x3DFB = LO(int(2f *. x13E9_l));
-            t12 = carry(x3DFB, LO(cps_w / 0x0014));
-            x3DFB += LO(cps_w / 0x0014);
-            x3DFA += HI(cps_w / 0x0014) + CY(t12);
+            f1_l = float(cps_w);
+            t11 = sqrt(f1_l /. 20f, 0x13EC, R2);
+            f1_l = t11;
+            click_level = BYTE1(int(2f *. f1_l));
+            click_level[1] = LO(int(2f *. f1_l));
+            t12 = carry(click_level[1], LO(cps_w / 0x0014));
+            click_level[1] += LO(cps_w / 0x0014);
+            click_level += HI(cps_w / 0x0014) + CY(t12);
           } else {
-            x3DFA_w = p_survey_sound / 0x14;
+            click_level_w = p_survey_sound / 0x14;
           }
-          if ((x3DFA_w < 0x00FA)) {
-            x21F9_l = 1950f;
-            x21F9_l = x21F9_l /. float(0x03E8 - x3DFA_w);
-            x21FF_l = 50f;
-            x21FF_l = x21FF_l -. float(x3DFA_w) *. x21F9_l;
+          if ((click_level_w < 0x00FA)) {
+            pitch_slope_l = 1950f;
+            pitch_slope_l = pitch_slope_l /. float(0x03E8 - click_level_w);
+            pitch_offset_l = 50f;
+            pitch_offset_l = pitch_offset_l -. float(click_level_w) *. pitch_slope_l;
             sound_on();
           }
         }
       }
       A = p_survey_scale;
       if (p_survey_scale == 0) {
-        A = xFE28;
+        A = p_survey_scale[1];
       }
       if (A == 0) {
         i = A;
@@ -3423,24 +3421,24 @@ L5385:
           if (i >= 0x0A) {
             goto L56A8;
           }
-          if ((cps_max_w < c[0xCCB9 + i * 2]_w)) {
-            if ((x14C0 < i)) {
-              x38BB_w = c[0xCCB9 + i * 2]_w;
-              x14C0 = i;
+          if ((cps_max_w < c[&tab_survey_scales + i * 2]_w)) {
+            if ((scale_no < i)) {
+              scale_max_w = c[&tab_survey_scales + i * 2]_w;
+              scale_no = i;
               goto L56A8;
             }
-            if (x14C0 == i) {
-              x38BB_w = c[0xCCB9 + i * 2]_w;
+            if (scale_no == i) {
+              scale_max_w = c[&tab_survey_scales + i * 2]_w;
               goto L56A8;
             }
-            if ((i < x14C0)) {
-              if ((cps_max_w * 2 < c[0xCCB9 + i * 2]_w)) {
-                x38BB_w = c[0xCCB9 + i * 2]_w;
-                x14C0 = i;
+            if ((i < scale_no)) {
+              if ((cps_max_w * 2 < c[&tab_survey_scales + i * 2]_w)) {
+                scale_max_w = c[&tab_survey_scales + i * 2]_w;
+                scale_no = i;
                 goto L56A8;
               }
             }
-            x38BB_w = c[0xCCB9 + i * 2]_w;
+            scale_max_w = c[&tab_survey_scales + i * 2]_w;
           }
           i++;
         }
@@ -3448,14 +3446,14 @@ L5385:
       i = 0;
       while (1) {
         if (i >= 0x0A) break;
-        R6R7 = c[0xCCB9 + i * 2]_w;
-        A = p_survey_scale ^ c[0xCCB9 + i * 2];
-        if (p_survey_scale == c[0xCCB9 + i * 2]) {
-          A = xFE28 ^ R7;
+        R6R7 = c[&tab_survey_scales + i * 2]_w;
+        A = p_survey_scale ^ c[&tab_survey_scales + i * 2];
+        if (p_survey_scale == c[&tab_survey_scales + i * 2]) {
+          A = p_survey_scale[1] ^ R7;
         }
         if (A == 0) {
-          x38BB = R6;
-          x38BC = R7;
+          scale_max = R6;
+          scale_max[1] = R7;
           break;
         }
         i++;
@@ -3466,59 +3464,59 @@ L56A8:
       print(&text_buf);
       survey_frame();
       if (p_survey_alarm_w != 0) {
-        if ((p_survey_alarm_w < x38BB_w)) {
+        if ((p_survey_alarm_w < scale_max_w)) {
           if (p_survey_sound == 0) {
-            t13 = x2184 + 1;
-            x2184++;
+            t13 = alarm_dash + 1;
+            alarm_dash++;
             R6R7 = p_survey_alarm_w;
             if ((3 < t13 /*signed*/)) {
-              x2184 = 0;
+              alarm_dash = 0;
             }
-            d51_l = 0;
-            d54 = R7;
-            d51_p = R6;
-            t14 = 126 * d51_l / x38BB_w;
-            d54 = LO(126 * d51_l / x38BB_w);
-            d53 = BYTE1(t14);
-            d52 = BYTE2(t14);
-            d51 = BYTE3(t14);
-            d65 = LO(t14);
-            d5A_w = 0x0042;
+            long1_l = 0;
+            long1[3] = R7;
+            long1_p = R6;
+            t14 = 126 * long1_l / scale_max_w;
+            long1[3] = LO(126 * long1_l / scale_max_w);
+            long1[2] = BYTE1(t14);
+            long1[1] = BYTE2(t14);
+            long1 = BYTE3(t14);
+            px = LO(t14);
+            n1_w = 0x0042;
             while (1) {
-              if (d5A_w >= 0x007C /*signed*/) break;
-              pixel_set(0x2184, d65, x2184 + d5B);
-              t15 = carry(4, d5B);
-              d5B += 4;
-              d5A += CY(t15);
+              if (n1_w >= 0x007C /*signed*/) break;
+              pixel_set(0x2184, px, alarm_dash + n1[1]);
+              t15 = carry(4, n1[1]);
+              n1[1] += 4;
+              n1 += CY(t15);
             }
           }
         }
       }
-      t16 = x14C1 + 1;
-      x14C1++;
+      t16 = cps_pos + 1;
+      cps_pos++;
       if ((0x3B < t16 /*signed*/)) {
-        x14C1 = 0;
-        x14C9 = 0x3B;
+        cps_pos = 0;
+        cps_draw_pos = 0x3B;
       } else {
-        x14C9 = x14C1 - 1;
+        cps_draw_pos = cps_pos - 1;
       }
-      d51_l = cps_w;
-      t17 = BYTE3(126 * d51_l / x38BB_w);
-      t18 = BYTE2(126 * d51_l / x38BB_w);
-      t19 = BYTE1(126 * d51_l / x38BB_w);
-      d54 = LO(126 * d51_l / x38BB_w);
-      d53 = t19;
-      d52 = t18;
-      d51 = t17;
-      R6 = d53;
-      if (d51_l != 126) {
-        if (d51_l >= 126) {
-          d65 = 0x7E;
-          text_pos(9, 7);
-          print("OVF");
-        }
+      long1_l = cps_w;
+      t17 = BYTE3(126 * long1_l / scale_max_w);
+      t18 = BYTE2(126 * long1_l / scale_max_w);
+      t19 = BYTE1(126 * long1_l / scale_max_w);
+      long1[3] = LO(126 * long1_l / scale_max_w);
+      long1[2] = t19;
+      long1[1] = t18;
+      long1 = t17;
+      R6 = long1[2];
+      if (long1_l != 126) {
+        if ((long1_l < 126)) goto L580D;
+        px = 0x7E;
+        text_pos(9, 7);
+        print("OVF");
       } else {
-        d65 = d54;
+L580D:
+        px = long1[3];
         text_pos(9, 7);
         print("   ");
       }
@@ -3527,15 +3525,15 @@ L56A8:
         if ((0x43 < i)) break;
         j = 0;
         while (1) {
-          if ((d65 < j)) break;
+          if ((px < j)) break;
           pixel_set(DPHDPL, j, i);
           j++;
         }
         i++;
       }
-      d62 = 0;
-      d5C_w = 0x2710;
-      d67 = 2;
+      n4 = 0;
+      n2_w = 0x2710;
+      py = 2;
       if (slave_err != 0) {
         gfx_pos(1, 4);
         gfx_bitmap(DPH1DPL1, c:cC221);
@@ -3550,41 +3548,41 @@ L56A8:
         break;
       }
       if ((cps_w < 2)) {
-        if (!23.0) {
-          gfx_pos(1, 4);
-          gfx_bitmap(DPH1DPL1, c:cC221);
-          gfx_pos(9, 4);
-          gfx_bitmap(DPH1DPL1, c:cB0E2);
-          sprintf(&msg_buf, "*!%c%c", 0, 3);
-          t21 = remote_send4(&msg_buf);
-          R6 = HI(t21);
-        }
+        if (first_block) goto L5902;
+        gfx_pos(1, 4);
+        gfx_bitmap(DPH1DPL1, c:cC221);
+        gfx_pos(9, 4);
+        gfx_bitmap(DPH1DPL1, c:cB0E2);
+        sprintf(&msg_buf, "*!%c%c", 0, 3);
+        t21 = remote_send4(&msg_buf);
+        R6 = HI(t21);
       } else {
+L5902:
         if (p_survey_output != 2) {
           if (p_survey_output != 1) {
             goto L5A74;
           }
-          if (!20.4) {
+          if (!storing) {
             goto L5A74;
           }
-          if ((x2413_w < 0xFFFB)) {
-            x21AC_p = &cps;
-            x2413_w = x2413_w;
-            bank0_write(*[x21AC_p + 1], ?(), ?());
-            x2413_w = x2413_w;
-            bank0_write(*[x21AC_p], ?(), ?());
-            x2413_w = x2413_w;
+          if ((rec_addr_w < 0xFFFB)) {
+            ptr2_p = &cps;
+            rec_addr_w = rec_addr_w;
+            bank0_write(*[ptr2_p + 1], ?(), ?());
+            rec_addr_w = rec_addr_w;
+            bank0_write(*[ptr2_p], ?(), ?());
+            rec_addr_w = rec_addr_w;
             bank0_write(0, ?(), ?());
-            x2413_w = x2413_w;
+            rec_addr_w = rec_addr_w;
             bank0_write(0, ?(), ?());
-            x[{LO(rec_count * 3) + HI(x21B4 * 3 + 0x2583),x21B4 * 3 + 0x83}]_p = rec_end_p;
-            t22 = carry(x3D1D, 4);
-            x3D1D += 4;
+            x[{LO(rec_count * 3) + HI(rec_count[1] * 3 + 0x2583),rec_count[1] * 3 + 0x83}]_p = rec_end_p;
+            t22 = carry(survey_bytes[1], 4);
+            survey_bytes[1] += 4;
             survey_bytes += CY(t22);
             R6 = rec_count;
             goto L5A74;
           }
-          20.4 = 0;
+          storing = 0;
           text_pos(5, 7);
           print("MF");
           gfx_pos(0, 0);
@@ -3593,47 +3591,47 @@ L56A8:
           beep(0x42);
           goto L5A74;
         }
-        x21AC_p = &cps;
-        t23 = checksum ^ x218E;
-        checksum = checksum ^ x218E;
+        ptr2_p = &cps;
+        t23 = checksum ^ cps[1];
+        checksum = checksum ^ cps[1];
         checksum = cps ^ t23;
         checksum = cps ^ t23;
         checksum = cps ^ t23;
-        out_buf = x218E;
-        x1D06 = cps;
-        x1D07_w = 0;
+        out_buf = cps[1];
+        out_buf[1] = cps;
+        out_buf[2]_w = 0;
         t24 = com_send(4, &out_buf);
         com_wait_tx();
         R6 = HI(t24);
 L5A74:
         gfx_pos(0, 4);
-        if (24.4) {
+        if (overflow) {
           gfx_bitmap(DPH1DPL1, c:cB214);
         }
-        d65 = 0;
+        px = 0;
         while (1) {
-          if (d65 >= 5 /*signed*/) {
+          if (px >= 5 /*signed*/) {
             break;
           }
-          gfx_pos(d67, 4);
-          d67++;
-          d67++;
-          d5A_w = cps_w / d5C_w;
-          if (d5A_w == 0) {
-            if (d62 == 0) {
-              if (d65 != 4) goto L5ADF;
+          gfx_pos(py, 4);
+          py++;
+          py++;
+          n1_w = cps_w / n2_w;
+          if (n1_w == 0) {
+            if (n4 == 0) {
+              if (px != 4) goto L5ADF;
             }
           }
-          d62 = 1;
-          gfx_bitmap(DPH1DPL1, c:(0xB07C + d5A_w * 0x0022));
+          n4 = 1;
+          gfx_bitmap(DPH1DPL1, c:(&tab_digits + n1_w * 0x0022));
 L5ADF:
-          t25 = (x218E < d5B * d5D);
-          x218E = x218E - d5B * d5D;
-          cps = cps - HI(d5A_w * d5C_w) - CY(t25);
-          t26 = d5C_w /s 0x000A;
-          d5C = HI(d5C_w /s 0x000A);
-          d5D = LO(t26);
-          d65++;
+          t25 = (cps[1] < n1[1] * n2[1]);
+          cps[1] = cps[1] - n1[1] * n2[1];
+          cps = cps - HI(n1_w * n2_w) - CY(t25);
+          t26 = n2_w /s 0x000A;
+          n2 = HI(n2_w /s 0x000A);
+          n2[1] = LO(t26);
+          px++;
           R6 = HI(t26);
         }
       }
@@ -3642,84 +3640,84 @@ L5ADF:
         if (i >= 0x3C) {
           break;
         }
-        d51_l = 0;
-        d51_l = x[0x3D3C + {rlc(x14C9, i < 0x3C) - rlc(x14C9, i < 0x3C) - CY((x14C9 & 0x80)),x14C9} * 2]_w;
-        t27 = x14C9 - 1;
-        x14C9--;
+        long1_l = 0;
+        long1_l = x[&cps_hist + {rlc(cps_draw_pos, i < 0x3C) - rlc(cps_draw_pos, i < 0x3C) - CY((cps_draw_pos & 0x80)),cps_draw_pos} * 2]_w;
+        t27 = cps_draw_pos - 1;
+        cps_draw_pos--;
         if ((t27 < 0 /*signed*/)) {
-          x14C9 = 0x3B;
+          cps_draw_pos = 0x3B;
         }
-        t28 = BYTE3(126 * d51_l / x38BB_w);
-        t29 = BYTE2(126 * d51_l / x38BB_w);
-        t30 = BYTE1(126 * d51_l / x38BB_w);
-        d54 = LO(126 * d51_l / x38BB_w);
-        d53 = t30;
-        d52 = t29;
-        d51 = t28;
-        C = (d51_l < 126);
-        if (d51_l != 126) {
-          if (!C) {
-            d65 = 0x7E;
-          }
+        t28 = BYTE3(126 * long1_l / scale_max_w);
+        t29 = BYTE2(126 * long1_l / scale_max_w);
+        t30 = BYTE1(126 * long1_l / scale_max_w);
+        long1[3] = LO(126 * long1_l / scale_max_w);
+        long1[2] = t30;
+        long1[1] = t29;
+        long1 = t28;
+        C = (long1_l < 126);
+        if (long1_l != 126) {
+          if (C) goto L5BAC;
+          px = 0x7E;
         } else {
-          d65 = d54;
+L5BAC:
+          px = long1[3];
         }
         if (i == 0) {
-          x38CF = rlc(d65, C) - rlc(d65, C) - CY((d65 & 0x80));
-          x38D0 = d65;
-          C = borrow(rlc(d65, C), rlc(d65, C));
+          px_prev = rlc(px, C) - rlc(px, C) - CY((px & 0x80));
+          px_prev[1] = px;
+          C = borrow(rlc(px, C), rlc(px, C));
         }
-        t31 = x38CF_w >= {rlc(d65, C) - rlc(d65, C) - CY((d65 & 0x80)),d65};
-        C = x38CF_w >= {rlc(d65, C) - rlc(d65, C) - CY((d65 & 0x80)),d65};
+        t31 = px_prev_w >= {rlc(px, C) - rlc(px, C) - CY((px & 0x80)),px};
+        C = px_prev_w >= {rlc(px, C) - rlc(px, C) - CY((px & 0x80)),px};
         if (!t31) {
-          d62 = x38D0;
+          n4 = px_prev[1];
           DPHDPL = 0x38D0;
           while (1) {
-            C = d65 >= d62 /*signed*/;
-            if ((d65 < d62 /*signed*/)) break;
-            pixel_set(DPHDPL, d62, i + 0x43);
-            d62++;
+            C = px >= n4 /*signed*/;
+            if ((px < n4 /*signed*/)) break;
+            pixel_set(DPHDPL, n4, i + 0x43);
+            n4++;
           }
         }
-        t32 = {rlc(d65, C) - rlc(d65, C) - CY((d65 & 0x80)),d65} >= x38CF_w;
-        C = ({rlc(d65, C) - rlc(d65, C) - CY((d65 & 0x80)),d65} < x38CF_w);
+        t32 = {rlc(px, C) - rlc(px, C) - CY((px & 0x80)),px} >= px_prev_w;
+        C = ({rlc(px, C) - rlc(px, C) - CY((px & 0x80)),px} < px_prev_w);
         if (!t32) {
-          d62 = d65;
+          n4 = px;
           while (1) {
-            t33 = (x38CF_w < {rlc(d62, C) - rlc(d62, C) - CY((d62 & 0x80)),d62});
-            C = x38CF_w >= {rlc(d62, C) - rlc(d62, C) - CY((d62 & 0x80)),d62};
+            t33 = (px_prev_w < {rlc(n4, C) - rlc(n4, C) - CY((n4 & 0x80)),n4});
+            C = px_prev_w >= {rlc(n4, C) - rlc(n4, C) - CY((n4 & 0x80)),n4};
             if (t33) break;
-            pixel_set(0x38D0, d62, i + 0x43);
-            d62++;
+            pixel_set(0x38D0, n4, i + 0x43);
+            n4++;
           }
         }
-        R6 = rlc(d65, C) - rlc(d65, C) - CY((d65 & 0x80));
-        C = (d65 < x38D0);
-        if (d65 == x38D0) {
-          C = (R6 < x38CF);
-          if (R6 == x38CF) {
-            pixel_set(0x38D0, d65, i + 0x43);
+        R6 = rlc(px, C) - rlc(px, C) - CY((px & 0x80));
+        C = (px < px_prev[1]);
+        if (px == px_prev[1]) {
+          C = (R6 < px_prev);
+          if (R6 == px_prev) {
+            pixel_set(0x38D0, px, i + 0x43);
           }
         }
-        x38CF = rlc(d65, C) - rlc(d65, C) - CY((d65 & 0x80));
-        x38D0 = d65;
+        px_prev = rlc(px, C) - rlc(px, C) - CY((px & 0x80));
+        px_prev[1] = px;
         i++;
       }
       gfx_show();
-      21.7 = 0;
-      23.0 = 0;
+      survey_ready = 0;
+      first_block = 0;
     }
-    if (22.1) {
-      22.1 = 0;
+    if (survey_second) {
+      survey_second = 0;
       if (p_survey_sound != 0) {
         if (p_survey_output != 2) goto L5CC3;
       }
       R6 = p_survey_alarm;
       if (p_survey_alarm_w != 0) {
-        t34 = x3DE7_l == {R6,xFE2C};
-        R6 = x3DE9;
+        t34 = counts_last_l == {R6,p_survey_alarm[1]};
+        R6 = counts_last[2];
         if (!t34) {
-          if (x3DE7_l >= {R6,xFE2C}) {
+          if (counts_last_l >= {R6,p_survey_alarm[1]}) {
             text_pos(6, 2);
             print("ALARM");
             if (p_survey_output != 2) {
@@ -3727,90 +3725,90 @@ L5ADF:
                 sound_on();
                 RCAP2L = 0x00F5;
                 TR2 = 1;
-                26.0 = 1;
+                alarm_on = 1;
               }
             }
-            d61 = 0x0C;
+            alarm_ticks = 0x0C;
           }
         }
       }
     }
 L5CC3:
-    if (d61 == 0) {
-      d61 = 0x78;
+    if (alarm_ticks == 0) {
+      alarm_ticks = 0x78;
       text_pos(6, 2);
       if (p_survey_sound == 0) {
         print("     ");
-        if (26.0) {
+        if (alarm_on) {
           sound_off();
-          26.0 = 0;
+          alarm_on = 0;
         }
       }
     }
-    if (23.7) {
+    if (tick_counts_ready) {
       if (p_survey_sound != 0) {
         if (p_survey_output != 2) {
           if (!remote) {
-            if (!23.0) {
-              23.7 = 0;
-              if (x3DF7 == 0x0A) {
-                x3DF7 = 0;
+            if (!first_block) {
+              tick_counts_ready = 0;
+              if (tick_ring_pos == 0x0A) {
+                tick_ring_pos = 0;
               }
-              t35 = x3DF7;
-              x3DF7++;
-              x[0x3DC9 + t35 * 2]_w = x21A6_w;
-              d56_l = 0;
+              t35 = tick_ring_pos;
+              tick_ring_pos++;
+              x[&tick_ring + t35 * 2]_w = tick_counts_w;
+              long2_l = 0;
               i = 0;
               while (1) {
                 if (i >= 0x0B) break;
-                t36 = BYTE3(d56_l + x[0x3DC9 + i * 2]_w);
-                t37 = BYTE2(d57_p + x[0x3DC9 + i * 2]_w);
-                t38 = HI(d58_w + x[0x3DC9 + i * 2]_w);
-                d59 += x[0x3DCA + i * 2];
-                d58 = t38;
-                d57 = t37;
-                d56 = t36;
+                t36 = BYTE3(long2_l + x[&tick_ring + i * 2]_w);
+                t37 = BYTE2(long2[1]_p + x[&tick_ring + i * 2]_w);
+                t38 = HI(long2[2]_w + x[&tick_ring + i * 2]_w);
+                long2[3] += x[0x3DCA + i * 2];
+                long2[2] = t38;
+                long2[1] = t37;
+                long2 = t36;
                 i++;
               }
-              t39 = d56_l;
-              sub_EFC2(11);
-              d59 = LO(t39);
-              d58 = BYTE1(t39);
-              d57 = BYTE2(t39);
-              d56 = BYTE3(t39);
-              R6 = d58;
-              if (d56_l != x3DFA_w) {
-                if (d56_l >= x3DFA_w /*signed*/) goto L5DC4;
+              t39 = long2_l;
+              slquot(11);
+              long2[3] = LO(t39);
+              long2[2] = BYTE1(t39);
+              long2[1] = BYTE2(t39);
+              long2 = BYTE3(t39);
+              R6 = long2[2];
+              if (long2_l != click_level_w) {
+                if (long2_l >= click_level_w /*signed*/) goto L5DC4;
               }
               goto L5EB8;
 L5DC4:
               TR2 = 1;
-              if ((d56_l < 1000 /*signed*/)) {
-                x13E9_l = float(d56_l);
-                x13E9_l = x13E9_l *. x21F9_l;
-                x13E9_l = x13E9_l +. x21FF_l;
-                d54 = LO(int(x13E9_l));
-                d53 = BYTE1(int(x13E9_l));
-                d52 = BYTE2(int(x13E9_l));
-                d51 = BYTE3(int(x13E9_l));
-                R6 = d53;
-                if (d51_l != 46) {
-                  if (d51_l >= 46) {
-                    d56_l = 2.903503f;
-                    t40 = d56_l;
-                    sub_EFC2(d51_l);
-                    d59 = LO(t40);
-                    d58 = BYTE1(t40);
-                    d57 = BYTE2(t40);
-                    d56 = BYTE3(t40);
-                    d59 = LO(t40);
-                    d58 = HI({BYTE1(t40),LO(t40)});
-                    d57 = BYTE2({BYTE2(t40),BYTE1(t40),LO(t40)} + 0x010000);
-                    d56 = BYTE3(t40 + 65536);
-                    d5E = HI({BYTE1(t40),LO(t40)});
-                    d5F = LO(t40);
-                    RCAP2L = d5F;
-                    RCAP2H = d5E;
+              if ((long2_l < 1000 /*signed*/)) {
+                f1_l = float(long2_l);
+                f1_l = f1_l *. pitch_slope_l;
+                f1_l = f1_l +. pitch_offset_l;
+                long1[3] = LO(int(f1_l));
+                long1[2] = BYTE1(int(f1_l));
+                long1[1] = BYTE2(int(f1_l));
+                long1 = BYTE3(int(f1_l));
+                R6 = long1[2];
+                if (long1_l != 46) {
+                  if (long1_l >= 46) {
+                    long2_l = 2.903503f;
+                    t40 = long2_l;
+                    slquot(long1_l);
+                    long2[3] = LO(t40);
+                    long2[2] = BYTE1(t40);
+                    long2[1] = BYTE2(t40);
+                    long2 = BYTE3(t40);
+                    long2[3] = LO(t40);
+                    long2[2] = HI({BYTE1(t40),LO(t40)});
+                    long2[1] = BYTE2({BYTE2(t40),BYTE1(t40),LO(t40)} + 0x010000);
+                    long2 = BYTE3(t40 + 65536);
+                    n3 = HI({BYTE1(t40),LO(t40)});
+                    n3[1] = LO(t40);
+                    RCAP2L = n3[1];
+                    RCAP2H = n3;
                     R6 = HI({BYTE1(t40),LO(t40)});
                     goto L5EBC;
                   }
@@ -3820,7 +3818,7 @@ L5DC4:
                 goto L5EBC;
               }
               RCAP2L = timer55 - 8;
-              R6 = d58;
+              R6 = long2[2];
               if (timer55 == 0) {
                 timer55 = 7;
               }
@@ -3851,9 +3849,9 @@ L5EBC:
     R6 = HI(t42);
   }
   com_off();
-  if (26.0) {
+  if (alarm_on) {
     sound_off();
-    26.0 = 0;
+    alarm_on = 0;
   }
   dose_running = 0;
   slave_first_done = 0;
@@ -3878,7 +3876,7 @@ void state_dose_meter(R0)
   t1 = range_set(1);
   slave_reset();
   memcpy(0x1C02, 5);
-  x21BA_l = 100f;
+  dose_unit_factor_l = 100f;
   x21BE_l = 0.875f;
   x21C2_l = 1f;
   if (p_dose_output != 1) {
@@ -3898,13 +3896,13 @@ L5FC3:
   t3 = stab_timeout_check();
   if (t3 != 0xB2) {
     next_state_p = 0x540000;
-    x1F46 = 1;
+    menu_pos = 1;
     goto_state(&next_state);
   }
   gfx_pos(7, 4);
-  gfx_bitmap(DPH1DPL1, c:cB07C);
+  gfx_bitmap(DPH1DPL1, c:tab_digits);
   gfx_pos(7, 0x0C);
-  gfx_bitmap(DPH1DPL1, c:cB07C);
+  gfx_bitmap(DPH1DPL1, c:tab_digits);
   gfx_show();
   text_pos(0x0C, 2);
   print("MEAS");
@@ -3912,10 +3910,10 @@ L5FC3:
   key_flush();
   clock_read();
   text_pos(0, 9);
-  sprintf(&text_buf, "TOTAL FROM %2bx:%02bx", x210E, x210D);
+  sprintf(&text_buf, "TOTAL FROM %2bx:%02bx", t_hour, t_min);
   print(&text_buf);
-  x20F6_l = 0;
-  x1CE7 = 0;
+  dose_total_l = 0;
+  decade_prev = 0;
   t4 = slave_hello();
   key = t4;
   slave_cmd(0x4C);
@@ -3923,14 +3921,14 @@ L5FC3:
   t6 = t5 + key;
   key = t5 + key;
   if (t6 != 0) {
-    d5A_w = 0;
+    n1_w = 0;
     while (1) {
-      if (d5A_w >= 0x000A /*signed*/) break;
-      gfx_pos(d5B, 4);
+      if (n1_w >= 0x000A /*signed*/) break;
+      gfx_pos(n1[1], 4);
       gfx_bitmap(DPH1DPL1, c:cB1D0);
-      d5B++;
-      if (d5B == 0) {
-        d5A++;
+      n1[1]++;
+      if (n1[1] == 0) {
+        n1++;
       }
     }
     gfx_pos(1, 4);
@@ -3944,52 +3942,52 @@ L5FC3:
     wait_key({BYTE1(t7),0xB2}, BYTE2(t7));
     goto_state(&next_state);
   }
-  x1F8B = p_dose_period;
+  dose_period_saved = p_dose_period;
   if (p_dose_average != 0) {
     p_dose_period = 1;
-    x210B = 0;
+    dose_avg_n = 0;
     i = p_dose_samples;
     while (1) {
       i--;
-      x[0x20CE + i * 4]_l = 0;
-      if (i != 0) continue;
+      x[&dose_avg + i * 4]_l = 0;
+      if (i == 0) break;
     }
   }
   i = 0;
   while (1) {
     if (i >= 5) break;
-    x[0x1CE8 + i * 4]_l = 0;
+    x[&gm_ring + i * 4]_l = 0;
     i++;
   }
-  x1D04 = 0;
-  x1F39 = 0;
-  x21F8 = p_ana_livetime;
+  gm_ring_pos = 0;
+  gm_in_use = 0;
+  livetime_saved = p_ana_livetime;
   p_ana_livetime = 1;
   if (p_dose_output != 1) {
     if (p_dose_output != 2) {
       C = (i < 5);
       goto L6266;
     }
-    rec_end_p = x[{LO(rec_count * 3) + HI(x21B4 * 3 + 0x2583),x21B4 * 3 + 0x83}]_p;
-    if ((x[{LO(rec_count * 3) + HI(x21B4 * 3 + 0x2583),x21B4 * 3 + 0x83} + 1]_w < 0xFDE7)) {
+    rec_end_p = x[{LO(rec_count * 3) + HI(rec_count[1] * 3 + 0x2583),rec_count[1] * 3 + 0x83}]_p;
+    if ((x[{LO(rec_count * 3) + HI(rec_count[1] * 3 + 0x2583),rec_count[1] * 3 + 0x83} + 1]_w < 0xFDE7)) {
       EX1 = 0;
       header_store(0x44);
-      x[{LO(rec_count * 3) + HI(x21B4 * 3 + 0x2586),x21B4 * 3 + 0x86}]_p = rec_end_p;
-      t8 = x21B4 + 1;
-      x21B4++;
+      x[{LO(rec_count * 3) + HI(rec_count[1] * 3 + 0x2586),rec_count[1] * 3 + 0x86}]_p = rec_end_p;
+      t8 = rec_count[1] + 1;
+      rec_count[1]++;
       if (t8 == 0) {
         rec_count++;
       }
-      t9 = carry(x3DE4, 0x15);
-      x3DE4 += 0x15;
+      t9 = carry(dose_bytes[1], 0x15);
+      dose_bytes[1] += 0x15;
       t10 = carry(dose_bytes, 0);
       dose_bytes += CY(t9);
-      20.4 = 1;
+      storing = 1;
       EX1 = 1;
       C = t10;
       goto L6266;
     }
-    20.4 = 0;
+    storing = 0;
     text_pos(6, 2);
     print("MF");
     gfx_pos(0, 0);
@@ -4003,12 +4001,12 @@ L5FC3:
   com_send(0x002F, &out_buf);
   com_wait_tx();
 L6266:
-  x3DFC_w = p_ana_time_w;
+  ana_time_saved_w = p_ana_time_w;
   y_scale = 0;
   p_ana_time_w = 2;
   t11 = dac_write(0x2113, gain);
-  23.0 = 1;
-  23.4 = 0;
+  first_block = 1;
+  slave_started = 0;
   slave_first_done = 0;
   ana_running = 1;
   second_flag = 0;
@@ -4016,7 +4014,7 @@ L6266:
   while (1) {
     key = 0;
     while (1) {
-      if (!23.4) continue;
+      if (slave_started) break;
     }
     while (1) {
       if (!ana_running) {
@@ -4027,14 +4025,14 @@ L6266:
         slave_first_done = 0;
         slave_cmd(0x53);
         key_flush();
-        d5A_w = 0;
+        n1_w = 0;
         while (1) {
-          if (d5A_w >= 0x000A /*signed*/) break;
-          gfx_pos(d5B, 4);
+          if (n1_w >= 0x000A /*signed*/) break;
+          gfx_pos(n1[1], 4);
           gfx_bitmap(DPH1DPL1, c:cB1D0);
-          d5B++;
-          if (d5B == 0) {
-            d5A++;
+          n1[1]++;
+          if (n1[1] == 0) {
+            n1++;
           }
         }
         gfx_pos(1, 4);
@@ -4045,208 +4043,208 @@ L6266:
         key_flush();
         IE1 = 0;
         EX1 = 1;
-        p_ana_time_w = x3DFC_w;
-        p_dose_period = x1F8B;
+        p_ana_time_w = ana_time_saved_w;
+        p_dose_period = dose_period_saved;
         sprintf(&msg_buf, "*!%c%c", 0, 1);
         t12 = remote_send4(&msg_buf);
         com_off();
         beep(0x54);
-        p_ana_livetime = x21F8;
+        p_ana_livetime = livetime_saved;
         wait_key({BYTE1(t12),0xB2}, BYTE2(t12));
         t13 = goto_state(&next_state);
         R6 = HI(t13);
         goto L6FE4;
       }
-      if (23.0) {
-        23.0 = 0;
-        x1F67 = 0;
-        24.5 = 0;
-        x3E02_l = pulses_total_l;
-        x247B_l = 0;
-        R6 = x220F;
+      if (first_block) {
+        first_block = 0;
+        dose_n = 0;
+        overload = 0;
+        pulses_base_l = pulses_total_l;
+        dose_sum_l = 0;
+        R6 = pulses_total[2];
       } else {
-        x21AF_l = 0;
-        x1F6D_l = 0;
-        d5A_w = 2;
+        f_dose_l = 0;
+        block_counts_l = 0;
+        n1_w = 2;
         while (1) {
-          if (d5A_w >= 5 /*signed*/) break;
-          x1F6D_l += x[0x2211 + d5A_w * 2]_w;
-          d5B++;
-          if (d5B == 0) {
-            d5A++;
+          if (n1_w >= 5 /*signed*/) break;
+          block_counts_l += x[&slave_spectrum + n1_w * 2]_w;
+          n1[1]++;
+          if (n1[1] == 0) {
+            n1++;
           }
         }
-        d5A_w = 5;
+        n1_w = 5;
         while (1) {
-          if (d5A_w >= 0x00FF /*signed*/) {
+          if (n1_w >= 0x00FF /*signed*/) {
             break;
           }
-          x1F6D_l += x[0x2211 + d5A_w * 2]_w;
-          d56_l = x[0x2211 + d5A_w * 2]_w;
+          block_counts_l += x[&slave_spectrum + n1_w * 2]_w;
+          long2_l = x[&slave_spectrum + n1_w * 2]_w;
           if (p_dose_unit == 2) {
-            d59 = x[0x2212 + d5A_w * 2] * c[0xD700 + d5A_w * 2];
-            d58 = BYTE1({d56,d57,x[0x2211 + d5A_w * 2],x[0x2212 + d5A_w * 2]} * c[0xD6FF + d5A_w * 2]_w);
-            t14 = BYTE3({d56,d57,x[0x2211 + d5A_w * 2],x[0x2212 + d5A_w * 2]} * c[0xD6FF + d5A_w * 2]_w);
-            d57 = BYTE2({d56,d57,x[0x2211 + d5A_w * 2],x[0x2212 + d5A_w * 2]} * c[0xD6FF + d5A_w * 2]_w);
-            d56 = t14;
+            long2[3] = x[0x2212 + n1_w * 2] * c[0xD700 + n1_w * 2];
+            long2[2] = BYTE1({long2,long2[1],x[&slave_spectrum + n1_w * 2],x[0x2212 + n1_w * 2]} * c[0xD6FF + n1_w * 2]_w);
+            t14 = BYTE3({long2,long2[1],x[&slave_spectrum + n1_w * 2],x[0x2212 + n1_w * 2]} * c[0xD6FF + n1_w * 2]_w);
+            long2[1] = BYTE2({long2,long2[1],x[&slave_spectrum + n1_w * 2],x[0x2212 + n1_w * 2]} * c[0xD6FF + n1_w * 2]_w);
+            long2 = t14;
           } else {
-            t15 = BYTE3(d56_l * c[0xD501 + d5A_w * 2]_w);
-            t16 = BYTE2(d56_l * c[0xD501 + d5A_w * 2]_w);
-            t17 = BYTE1(d56_l * c[0xD501 + d5A_w * 2]_w);
-            d59 = d59 * c[0xD502 + d5A_w * 2];
-            d58 = t17;
-            d57 = t16;
-            d56 = t15;
+            t15 = BYTE3(long2_l * c[0xD501 + n1_w * 2]_w);
+            t16 = BYTE2(long2_l * c[0xD501 + n1_w * 2]_w);
+            t17 = BYTE1(long2_l * c[0xD501 + n1_w * 2]_w);
+            long2[3] = long2[3] * c[0xD502 + n1_w * 2];
+            long2[2] = t17;
+            long2[1] = t16;
+            long2 = t15;
           }
-          x21AF_l = x21AF_l +. float(d56_l);
-          d5B++;
-          if (d5B == 0) {
-            d5A++;
+          f_dose_l = f_dose_l +. float(long2_l);
+          n1[1]++;
+          if (n1[1] == 0) {
+            n1++;
           }
         }
         if (p_dose_unit == 2) {
-          x21AF_l = x21AF_l *. x[0x21BA + p_dose_unit * 4]_l;
-          x21AF_l = x21AF_l *. 3.6f;
+          f_dose_l = f_dose_l *. x[&dose_unit_factor + p_dose_unit * 4]_l;
+          f_dose_l = f_dose_l *. 3.6f;
         } else {
-          x21AF_l = x21AF_l *. (x[0x21BA + p_dose_unit * 4]_l *. p_nai_dose_l);
-          x21AF_l = x21AF_l /. 100f;
+          f_dose_l = f_dose_l *. (x[&dose_unit_factor + p_dose_unit * 4]_l *. p_nai_dose_l);
+          f_dose_l = f_dose_l /. 100f;
         }
-        x21AF_l = x21AF_l /. float(dead_time_w);
-        x2114_l = float(x1F6D_l);
-        x2114_l = x2114_l *. 1.5e-05f;
-        x2114_l = 1f -. x2114_l;
-        x21AF_l = x21AF_l *. x2114_l;
-        x21AF_l = x21AF_l *. float(p_dose_factor);
-        x21AF_l = x21AF_l /. 100f;
-        x21AF_l = x21AF_l *. float(cFF90_w);
-        x21AF_l = x21AF_l /. 100f;
-        x3E0C_l = x21AF_l;
+        f_dose_l = f_dose_l /. float(dead_time_w);
+        pileup_l = float(block_counts_l);
+        pileup_l = pileup_l *. 1.5e-05f;
+        pileup_l = 1f -. pileup_l;
+        f_dose_l = f_dose_l *. pileup_l;
+        f_dose_l = f_dose_l *. float(p_dose_factor);
+        f_dose_l = f_dose_l /. 100f;
+        f_dose_l = f_dose_l *. float(cFF90_w);
+        f_dose_l = f_dose_l /. 100f;
+        nai_rate_l = f_dose_l;
         text_pos(0, 7);
         print("          ");
-        x[0x1CE8 + x1D04 * 4]_l = pulses_total_l - x3E02_l;
-        x1D04++;
-        x1D04 = x1D04 & 3;
-        x3E02_l = pulses_total_l;
-        x3E10_l = 0;
+        x[&gm_ring + gm_ring_pos * 4]_l = pulses_total_l - pulses_base_l;
+        gm_ring_pos++;
+        gm_ring_pos = gm_ring_pos & 3;
+        pulses_base_l = pulses_total_l;
+        gm_cps_l = 0;
         i = 0;
         while (1) {
           if (i >= 5) break;
-          x3E10_l = x3E10_l +. float(x[0x1CE8 + i * 4]_l);
+          gm_cps_l = gm_cps_l +. float(x[&gm_ring + i * 4]_l);
           i++;
         }
-        x3E10_l = x3E10_l /. 5f;
-        x21AF_l = x3E10_l *. p_gm_c3_l *. x3E10_l *. x3E10_l;
-        x21AF_l = x21AF_l +. x3E10_l *. p_gm_c2_l *. x3E10_l;
-        x21AF_l = x21AF_l +. x3E10_l *. p_gm_c1_l;
-        x21AF_l = x21AF_l +. p_gm_c0_l;
-        if ((x21AF_l < 0 /*float*/)) {
-          x21AF_l = 0;
+        gm_cps_l = gm_cps_l /. 5f;
+        f_dose_l = gm_cps_l *. p_gm_c3_l *. gm_cps_l *. gm_cps_l;
+        f_dose_l = f_dose_l +. gm_cps_l *. p_gm_c2_l *. gm_cps_l;
+        f_dose_l = f_dose_l +. gm_cps_l *. p_gm_c1_l;
+        f_dose_l = f_dose_l +. p_gm_c0_l;
+        if ((f_dose_l < 0 /*float*/)) {
+          f_dose_l = 0;
         }
-        x21AF_l = x21AF_l *. (x[0x21BA + p_dose_unit * 4]_l *. float(p_dose_factor));
-        x21AF_l = x21AF_l /. 100f;
-        x21AF_l = x21AF_l /. 100f;
-        x21AF_l = x21AF_l *. float(cFF92_w);
-        x14C2_l = x21AF_l;
-        if (x1F39 == 0) {
+        f_dose_l = f_dose_l *. (x[&dose_unit_factor + p_dose_unit * 4]_l *. float(p_dose_factor));
+        f_dose_l = f_dose_l /. 100f;
+        f_dose_l = f_dose_l /. 100f;
+        f_dose_l = f_dose_l *. float(cFF92_w);
+        gm_rate_l = f_dose_l;
+        if (gm_in_use == 0) {
           if ((dead_time_w < 0x012C)) {
-            x1F39 = 1;
+            gm_in_use = 1;
             beep(0x57);
           }
         } else {
           if ((0x0190 < dead_time_w)) {
-            x1F39 = 0;
+            gm_in_use = 0;
             beep(0x57);
           }
         }
         text_pos(0x0C, 3);
-        if (x1F39 != 0) {
-          x21AF_l = x14C2_l;
+        if (gm_in_use != 0) {
+          f_dose_l = gm_rate_l;
           print("GM  ");
-          if (x21AF_l /. x[0x21BA + p_dose_unit * 4]_l != 1e+08f) {
-            if (x21AF_l /. x[0x21BA + p_dose_unit * 4]_l >= 1e+08f /*float*/) {
-              24.5 = 1;
+          if (f_dose_l /. x[&dose_unit_factor + p_dose_unit * 4]_l != 1e+08f) {
+            if (f_dose_l /. x[&dose_unit_factor + p_dose_unit * 4]_l >= 1e+08f /*float*/) {
+              overload = 1;
               text_pos(0, 6);
               print(" GM DETECTOR");
             }
           }
-          if (x21AF_l != 0) goto L6956;
-          24.5 = 1;
-          x21AF_l = x3E0C_l;
+          if (f_dose_l != 0) goto L6956;
+          overload = 1;
+          f_dose_l = nai_rate_l;
           text_pos(0x0C, 3);
           print("noGM");
           text_pos(0, 6);
           print("NaI DETECTOR");
           goto L6956;
         }
-        x21AF_l = x3E0C_l;
+        f_dose_l = nai_rate_l;
         print(" NaI");
 L6956:
-        t18 = BYTE1(x247B_l +. x21AF_l);
-        x247B_l = x247B_l +. x21AF_l;
-        x1F67++;
-        if (x1F67 != p_dose_period) {
+        t18 = BYTE1(dose_sum_l +. f_dose_l);
+        dose_sum_l = dose_sum_l +. f_dose_l;
+        dose_n++;
+        if (dose_n != p_dose_period) {
           R6 = t18;
         } else {
-          x20F6_l = x20F6_l +. x247B_l;
-          x247B_l = x247B_l /. float(p_dose_period);
-          x1F90_l = x247B_l;
-          x247B_l = 0;
+          dose_total_l = dose_total_l +. dose_sum_l;
+          dose_sum_l = dose_sum_l /. float(p_dose_period);
+          dose_rate_l = dose_sum_l;
+          dose_sum_l = 0;
           if (p_dose_average != 0) {
-            x[0x20CE + y_scale * 4]_l = x1F90_l;
+            x[&dose_avg + y_scale * 4]_l = dose_rate_l;
             y_scale++;
             if (y_scale == p_dose_samples) {
               y_scale = 0;
             }
-            x13F1_l = 0;
+            f3_l = 0;
             j = 0;
             while (1) {
               if (j >= p_dose_samples) break;
-              x13F1_l = x13F1_l +. x[0x20CE + j * 4]_l;
+              f3_l = f3_l +. x[&dose_avg + j * 4]_l;
               j++;
             }
-            t19 = x210B + 1;
-            x210B++;
+            t19 = dose_avg_n + 1;
+            dose_avg_n++;
             if ((p_dose_samples < t19)) {
-              x210B = p_dose_samples;
+              dose_avg_n = p_dose_samples;
             }
-            x13F1_l = x13F1_l /. float(x210B);
+            f3_l = f3_l /. float(dose_avg_n);
             goto L6A76;
           }
-          x13F1_l = x1F90_l;
+          f3_l = dose_rate_l;
 L6A76:
           j = 0;
-          x13E9_l = x13F1_l;
+          f1_l = f3_l;
           while (1) {
-            if ((x13E9_l < 0.3f /*float*/)) break;
+            if ((f1_l < 0.3f /*float*/)) break;
             j++;
-            x13E9_l = x13E9_l /. 10f;
+            f1_l = f1_l /. 10f;
           }
-          if (x13E9_l != 0.2f) {
-            if (x13E9_l >= 0.2f /*float*/) {
-              if (x1CE7 - j == 1) {
-                j = x1CE7;
+          if (f1_l != 0.2f) {
+            if (f1_l >= 0.2f /*float*/) {
+              if (decade_prev - j == 1) {
+                j = decade_prev;
               }
             }
           }
-          x1CE7 = j;
+          decade_prev = j;
           if (j != 0) {
             i = (j - 1) / 3;
-            d62 = (j - 1) % 3;
-            d62 = 0x32 - d62;
+            n4 = (j - 1) % 3;
+            n4 = 0x32 - n4;
           } else {
             i = 0;
-            d62 = 0x30;
+            n4 = 0x30;
           }
-          x13E9_l = x13F1_l;
+          f1_l = f3_l;
           j = 0;
           while (1) {
             if (j >= i) break;
-            x13E9_l = x13E9_l /. 1000f;
+            f1_l = f1_l /. 1000f;
             j++;
           }
-          x1CE0 = d62;
+          dose_fmt_digits = n4;
           text_pos(0, 7);
-          if (24.5) {
+          if (overload) {
             print("  OVERLOAD");
             text_pos(0x0B, 0x0C);
             print("OVLD");
@@ -4255,26 +4253,26 @@ L6A76:
             print("                ");
             text_pos(0, 6);
             print("                ");
-            sprintf(&text_buf, &x1CDD, x13E9, x13EA, x13EB, x13EC);
+            sprintf(&text_buf, &dose_fmt, f1, f1[1], f1[2], f1[3]);
           }
-          24.5 = 0;
-          d65 = 0;
+          overload = 0;
+          px = 0;
           while (1) {
-            if (d65 >= 4 /*signed*/) break;
-            gfx_pos(d65 * 2 + 1, 4);
-            j = x[{rlc(d65, C) - rlc(d65, C) - CY((d65 & 0x80)),0x17} + (d65 + 0x2400)];
-            d5A_w = 0x0154;
+            if (px >= 4 /*signed*/) break;
+            gfx_pos(px * 2 + 1, 4);
+            j = x[{rlc(px, C) - rlc(px, C) - CY((px & 0x80)),0x17} + (px + 0x2400)];
+            n1_w = 0x0154;
             if (j == 0x2E) {
-              d5A_w = 0x0176;
+              n1_w = 0x0176;
             }
             if ((0x2F < j)) {
               if ((j < 0x3A)) {
-                d5A_w = j - 48;
-                d5A_w = {HI(j - 48),d5B} * 0x0022;
+                n1_w = j - 48;
+                n1_w = {HI(j - 48),n1[1]} * 0x0022;
               }
             }
-            gfx_bitmap(DPH1DPL1, c:(0xB07C + d5A_w));
-            d65++;
+            gfx_bitmap(DPH1DPL1, c:(&tab_digits + n1_w));
+            px++;
           }
           text_pos(0x0B, 5);
           if (p_dose_unit != 1) {
@@ -4293,26 +4291,26 @@ L6C7B:
             if (p_dose_output != 2) {
               goto L6E41;
             }
-            if (!20.4) {
+            if (!storing) {
               goto L6E41;
             }
-            if ((x2413_w < 0xFFFB)) {
-              x21AC_p = &x1F90;
-              x2413_w = x2413_w;
-              bank0_write(*[x21AC_p], ?(), ?());
-              x2413_w = x2413_w;
-              bank0_write(*[x21AC_p + 1], ?(), ?());
-              x2413_w = x2413_w;
-              bank0_write(*[x21AC_p + 2], ?(), ?());
-              x2413_w = x2413_w;
-              bank0_write(*[x21AC_p + 3], ?(), ?());
-              x[{LO(rec_count * 3) + HI(x21B4 * 3 + 0x2583),x21B4 * 3 + 0x83}]_p = rec_end_p;
-              t20 = carry(x3DE4, 4);
-              x3DE4 += 4;
+            if ((rec_addr_w < 0xFFFB)) {
+              ptr2_p = &dose_rate;
+              rec_addr_w = rec_addr_w;
+              bank0_write(*[ptr2_p], ?(), ?());
+              rec_addr_w = rec_addr_w;
+              bank0_write(*[ptr2_p + 1], ?(), ?());
+              rec_addr_w = rec_addr_w;
+              bank0_write(*[ptr2_p + 2], ?(), ?());
+              rec_addr_w = rec_addr_w;
+              bank0_write(*[ptr2_p + 3], ?(), ?());
+              x[{LO(rec_count * 3) + HI(rec_count[1] * 3 + 0x2583),rec_count[1] * 3 + 0x83}]_p = rec_end_p;
+              t20 = carry(dose_bytes[1], 4);
+              dose_bytes[1] += 4;
               dose_bytes += CY(t20);
               goto L6E41;
             }
-            20.4 = 0;
+            storing = 0;
             text_pos(6, 2);
             print("MF");
             gfx_pos(0, 0);
@@ -4321,62 +4319,62 @@ L6C7B:
             beep(0x42);
             goto L6E41;
           }
-          x21AC_p = &x1F90;
-          t21 = checksum ^ x1F90;
-          checksum = checksum ^ x1F90;
-          checksum = x1F91 ^ t21;
-          checksum = x1F92 ^ (x1F91 ^ t21);
-          checksum = x1F93 ^ (x1F92 ^ (x1F91 ^ t21));
-          out_buf_l = x1F90_l;
+          ptr2_p = &dose_rate;
+          t21 = checksum ^ dose_rate;
+          checksum = checksum ^ dose_rate;
+          checksum = dose_rate[1] ^ t21;
+          checksum = dose_rate[2] ^ (dose_rate[1] ^ t21);
+          checksum = dose_rate[3] ^ (dose_rate[2] ^ (dose_rate[1] ^ t21));
+          out_buf_l = dose_rate_l;
           com_send(4, &out_buf);
           com_wait_tx();
 L6E41:
-          x13E9_l = x20F6_l /. 3600f;
-          x13ED_l = x13E9_l;
+          f1_l = dose_total_l /. 3600f;
+          f2_l = f1_l;
           j = 0;
           while (1) {
-            if ((x13E9_l < 0.3f /*float*/)) break;
+            if ((f1_l < 0.3f /*float*/)) break;
             j++;
-            x13E9_l = x13E9_l /. 10f;
+            f1_l = f1_l /. 10f;
           }
           if (j != 0) {
             i = (j - 1) / 3;
-            d62 = (j - 1) % 3;
-            d62 = 0x32 - d62;
+            n4 = (j - 1) % 3;
+            n4 = 0x32 - n4;
           } else {
             i = 0;
-            d62 = 0x32;
+            n4 = 0x32;
           }
           j = 0;
           while (1) {
             if (j >= i) break;
-            x13ED_l = x13ED_l /. 1000f;
+            f2_l = f2_l /. 1000f;
             j++;
           }
-          x1CE0 = d62;
-          t22 = sprintf(&text_buf, &x1CDD, x13ED, x13EE, x13EF, x13F0);
-          d65 = 0;
+          dose_fmt_digits = n4;
+          t22 = sprintf(&text_buf, &dose_fmt, f2, f2[1], f2[2], f2[3]);
+          px = 0;
           R6 = HI(t22);
           while (1) {
-            if (d65 >= 4 /*signed*/) break;
-            gfx_pos(d65 * 2 + 1, 0x0C);
-            j = x[{rlc(d65, C) - rlc(d65, C) - CY((d65 & 0x80)),0x17} + (d65 + 0x2400)];
-            d5A_w = 0x0154;
-            R6 = rlc(d65, C) - rlc(d65, C) - CY((d65 & 0x80));
+            if (px >= 4 /*signed*/) break;
+            gfx_pos(px * 2 + 1, 0x0C);
+            j = x[{rlc(px, C) - rlc(px, C) - CY((px & 0x80)),0x17} + (px + 0x2400)];
+            n1_w = 0x0154;
+            R6 = rlc(px, C) - rlc(px, C) - CY((px & 0x80));
             if (j == 0x2E) {
-              d5A_w = 0x0176;
+              n1_w = 0x0176;
             }
             if ((0x2F < j)) {
               if ((j < 0x3A)) {
-                d5A_w = j - 48;
-                d5A = HI({HI(j - 48),d5B} * 0x0022);
-                t23 = HI({HI(j - 48),d5B} * 0x0022);
-                d5B = d5B * 0x22;
+                n1_w = j - 48;
+                n1 = HI({HI(j - 48),n1[1]} * 0x0022);
+                t23 = HI({HI(j - 48),n1[1]} * 0x0022);
+                n1[1] = n1[1] * 0x22;
                 R6 = t23;
               }
             }
-            gfx_bitmap(DPH1DPL1, c:(0xB07C + d5A_w));
-            d65++;
+            gfx_bitmap(DPH1DPL1, c:(&tab_digits + n1_w));
+            px++;
           }
           gfx_show();
           text_pos(0x0B, 0x0D);
@@ -4392,33 +4390,33 @@ L6FCC:
             print(c:(LO(i * 4) + 0xD400 + {HI(i * 4),0x0E}));
           }
 L6FDF:
-          x1F67 = 0;
+          dose_n = 0;
         }
       }
 L6FE4:
       A = p_dose_alarm;
       if (p_dose_alarm == 0) {
-        A = xFE33;
+        A = p_dose_alarm[1];
       }
       if (A != 0) {
         if (p_dose_unit != 1) {
-          if (p_dose_unit != 2) {
-            if (p_dose_unit == 0) {
-              d54 = LO(int(x1F90_l /. 10000f));
-              d53 = BYTE1(int(x1F90_l /. 10000f));
-              d52 = BYTE2(int(x1F90_l /. 10000f));
-              d51 = BYTE3(int(x1F90_l /. 10000f));
-            }
+          if (p_dose_unit == 2) goto L7020;
+          if (p_dose_unit == 0) {
+            long1[3] = LO(int(dose_rate_l /. 10000f));
+            long1[2] = BYTE1(int(dose_rate_l /. 10000f));
+            long1[1] = BYTE2(int(dose_rate_l /. 10000f));
+            long1 = BYTE3(int(dose_rate_l /. 10000f));
           }
         } else {
-          d54 = LO(int(x1F90_l /. 100f));
-          d53 = BYTE1(int(x1F90_l /. 100f));
-          d52 = BYTE2(int(x1F90_l /. 100f));
-          d51 = BYTE3(int(x1F90_l /. 100f));
+L7020:
+          long1[3] = LO(int(dose_rate_l /. 100f));
+          long1[2] = BYTE1(int(dose_rate_l /. 100f));
+          long1[1] = BYTE2(int(dose_rate_l /. 100f));
+          long1 = BYTE3(int(dose_rate_l /. 100f));
         }
         R6 = p_dose_alarm;
-        if (p_dose_alarm_w != d51_l) {
-          if (p_dose_alarm_w >= d51_l) goto L7087;
+        if (p_dose_alarm_w != long1_l) {
+          if (p_dose_alarm_w >= long1_l) goto L7087;
         }
         text_pos(6, 7);
         print("ALARM");
@@ -4427,7 +4425,7 @@ L6FE4:
             sound_on();
             RCAP2L = 0x00F5;
             TR2 = 1;
-            26.0 = 1;
+            alarm_on = 1;
           }
         }
         timer55 = 0x0C;
@@ -4439,10 +4437,10 @@ L7087:
           t24 = key_get();
           key = t24;
           if (key == 0xB2) {
-            if (26.0) {
+            if (alarm_on) {
               sound_off();
             }
-            26.0 = 0;
+            alarm_on = 0;
             ana_running = 0;
             break;
           }
@@ -4452,14 +4450,14 @@ L7087:
         timer55 = 0x78;
         A = p_dose_alarm;
         if (p_dose_alarm == 0) {
-          A = xFE33;
+          A = p_dose_alarm[1];
         }
         if (A == 0) continue;
         text_pos(6, 7);
         print("     ");
-        if (!26.0) continue;
+        if (!alarm_on) continue;
         sound_off();
-        26.0 = 0;
+        alarm_on = 0;
       }
       seconds_w = 0;
       second_flag = 0;
@@ -4480,9 +4478,9 @@ L7087:
   IE1 = 0;
   EX1 = 1;
   clock_on = 0;
-  p_ana_time_w = x3DFC_w;
-  p_dose_period = x1F8B;
-  p_ana_livetime = x21F8;
+  p_ana_time_w = ana_time_saved_w;
+  p_dose_period = dose_period_saved;
+  p_ana_livetime = livetime_saved;
   wait_key({R6,0xB2}, 2);
   goto_state(&next_state);
 }
@@ -4490,8 +4488,8 @@ L7087:
 /* 071C5 */
 void state_stabilization(R6)
 {
-  x3E39_w = 0;
-  20.1 = 0;
+  stab_seconds_w = 0;
+  stab_ok = 0;
   gfx_pos(0, 0);
   screen_title(c:cB978, R6);
   text_pos(0, 4);
@@ -4504,7 +4502,7 @@ void state_stabilization(R6)
   print("LONG PRESS DOWN   TO CONTINUE    OR UP TO EXIT  ");
   sprintf(&msg_buf, "*X%c%c", 0x32, 0xB2);
   t1 = remote_send4(&msg_buf);
-  20.3 = 0;
+  stab_report = 0;
   R5 = BYTE2(t1);
   R6 = BYTE1(t1);
   while (1) {
@@ -4526,28 +4524,28 @@ void state_stabilization(R6)
         R6 = BYTE1(t5);
       }
       if (key == 0x30) {
-        20.3 = 1;
+        stab_report = 1;
         break;
       }
     }
     if (key == 0xB2) break;
-    if (key != 0x32) continue;
+    if (key == 0x32) break;
   }
   lcd_clear_text();
   range_set(p_range);
   slave_reset();
-  x21F8 = p_ana_livetime;
+  livetime_saved = p_ana_livetime;
   p_ana_livetime = 1;
-  x2133 = gain;
-  x1D00_l = gain_f_l;
+  gain_saved = gain;
+  gain_f_saved_l = gain_f_l;
   gain = 0x7F;
   gain_f_l = 127f;
   dac_write(0x1CD3, 0x7F);
-  x3DFC_w = p_ana_time_w;
+  ana_time_saved_w = p_ana_time_w;
   p_ana_time_w = 8;
-  d68 = 0xC8;
-  x2581_w = 0x00C8 / 8;
-  x2581_w = x1F97_w / (0x00C8 / 8);
+  stab_left = 0xC8;
+  stab_goal_w = 0x00C8 / 8;
+  stab_goal_w = stab_counts_w / (0x00C8 / 8);
   t6 = slave_hello();
   key = t6;
   slave_cmd(0x4C);
@@ -4565,7 +4563,7 @@ void state_stabilization(R6)
     wait_key({BYTE1(t9),0xB2}, BYTE2(t9));
     slave_cmd(0x53);
     stab_restore();
-    x1F46 = 1;
+    menu_pos = 1;
     goto_state(&next_state);
   }
   text_pos(0, 4);
@@ -4574,14 +4572,14 @@ void state_stabilization(R6)
   print("   IN PROGRESS  ");
   key = 0;
   key_flush();
-  23.0 = 1;
+  first_block = 1;
   second_flag = 0;
   seconds_w = 0;
   slave_first_done = 0;
-  23.4 = 0;
+  slave_started = 0;
   ana_running = 1;
   while (1) {
-    if (!23.4) continue;
+    if (!slave_started) continue;
     while (1) {
       if (!ana_running) {
         break;
@@ -4602,35 +4600,35 @@ void state_stabilization(R6)
         t10 = remote_send4(&msg_buf);
         wait_key({BYTE1(t10),0xB2}, BYTE2(t10));
         stab_restore();
-        x1F46 = 1;
+        menu_pos = 1;
         goto_state(&next_state);
       }
-      if (23.0) {
-        23.0 = 0;
-        d48_w = 0;
+      if (first_block) {
+        first_block = 0;
+        top_count_w = 0;
         spectrum_clear();
       } else {
-        d5A_w = 0x0014;
+        n1_w = 0x0014;
         while (1) {
-          if (d5A_w >= 0x00FF /*signed*/) break;
-          x[d5A_w * 2 + 5]_w = x[d5A_w * 2 + 5]_w + {x[0x2212 + d5A_w * 2],x[0x2211 + d5A_w * 2]};
-          if ((d48_w < x[d5A_w * 2 + 5]_w)) {
-            d48_w = x[d5A_w * 2 + 5]_w;
-            d2B_w = d5A_w;
+          if (n1_w >= 0x00FF /*signed*/) break;
+          x[n1_w * 2 + 5]_w = x[n1_w * 2 + 5]_w + {x[0x2212 + n1_w * 2],x[&slave_spectrum + n1_w * 2]};
+          if ((top_count_w < x[n1_w * 2 + 5]_w)) {
+            top_count_w = x[n1_w * 2 + 5]_w;
+            top_ch_w = n1_w;
           }
-          d5B++;
-          if (d5B == 0) {
-            d5A++;
+          n1[1]++;
+          if (n1[1] == 0) {
+            n1++;
           }
         }
       }
-      t11 = x3E3A + 1;
-      x3E3A++;
+      t11 = stab_seconds[1] + 1;
+      stab_seconds[1]++;
       if (t11 == 0) {
-        x3E39++;
+        stab_seconds++;
       }
       text_pos(2, 8);
-      sprintf(&text_buf, "TIMEOUT%4u s", x3E39_w);
+      sprintf(&text_buf, "TIMEOUT%4u s", stab_seconds_w);
       print(&text_buf);
       while (1) {
         if (second_flag) goto L757D;
@@ -4644,8 +4642,8 @@ void state_stabilization(R6)
           slave_first_done = 0;
           goto L757D;
         }
-        if ((x2581_w < d48_w)) break;
-        if (d68 != 0) continue;
+        if ((stab_goal_w < top_count_w)) break;
+        if (stab_left == 0) break;
       }
       text_pos(2, 8);
       print("COMPUTING ...");
@@ -4657,13 +4655,13 @@ L757D:
     key_flush();
     IE1 = 0;
     EX1 = 1;
-    if (d42 == xFE02) {
+    if (seconds_lo == p_ana_time[1]) {
       if (seconds == p_ana_time) {
-        if ((d48_w < x2581_w)) goto L75B4;
+        if ((top_count_w < stab_goal_w)) goto L75B4;
       }
     }
     if (key == 0) {
-      if (d68 != 0) goto L7622;
+      if (stab_left != 0) goto L7622;
     }
 L75B4:
     lcd_clear_text();
@@ -4677,20 +4675,20 @@ L75B4:
     wait_key({BYTE1(t13),0xB2}, BYTE2(t13));
     slave_cmd(0x53);
     stab_restore();
-    x1F46 = 1;
+    menu_pos = 1;
     goto_state(&next_state);
     goto L77F4;
 L7622:
     far_call(1);
-    if (20.3) {
+    if (stab_report) {
       com_on();
       sprintf(&text_buf, "%4bu", gain);
       com_send(4, &text_buf);
       com_wait_tx();
       com_off();
     }
-    x3DF3_l = gain_f_l;
-    x3DEF_l = this_ch_l;
+    stab_gain_before_l = gain_f_l;
+    stab_ch_before_l = this_ch_l;
     t14 = gain_adjust();
     if (t14 != 0) {
       lcd_clear_text();
@@ -4702,10 +4700,10 @@ L7622:
       remote_send4(&msg_buf);
       break;
     }
-    if (20.3) {
-      sprintf(&out_buf, "%6u", x[d2B_w * 2 + 3]_w);
-      sprintf(&x1D0B, "%6u", x[d2B_w * 2 + 5]_w);
-      sprintf(&x1D11, "%6u", x[d2B_w * 2 + 7]_w);
+    if (stab_report) {
+      sprintf(&out_buf, "%6u", x[top_ch_w * 2 + 3]_w);
+      sprintf(&x1D0B, "%6u", x[top_ch_w * 2 + 5]_w);
+      sprintf(&x1D11, "%6u", x[top_ch_w * 2 + 7]_w);
       sprintf(&x1D17, "%7.2f", this_ch_l);
       sprintf(&x1D1E, "%6.2f", this_fwhm_l);
       sprintf(&x1D24, "%4bu", gain);
@@ -4716,39 +4714,39 @@ L7622:
       com_off();
     }
 L77F4:
-    if (!20.3) {
-      x1CE3_l = 0.5f;
+    if (!stab_report) {
+      win_half_l = 0.5f;
       if (p_range == 0) {
-        x1CE3_l = 1f;
+        win_half_l = 1f;
       }
-      t15 = x1CE3_l;
-      t16 = fabs(x3DEF_l -. x1471_l);
+      t15 = win_half_l;
+      t16 = fabs(stab_ch_before_l -. f_target_l);
       if ((t16 < t15 /*float*/)) {
         t17 = abs_int({BYTE1(int(this_fwhm_l -. stab_fwhm_l)),LO(int(this_fwhm_l -. stab_fwhm_l))});
-        x13E1_l = float(t17);
-        if ((x13E1_l < 0.3f /*float*/)) {
-          20.1 = 1;
+        width_error_l = float(t17);
+        if ((width_error_l < 0.3f /*float*/)) {
+          stab_ok = 1;
           break;
         }
-        d68 = 0xC8;
+        stab_left = 0xC8;
         t18 = fwhm_average(this_fwhm_l);
         stab_fwhm_l = t18;
         goto L7893;
       }
-      d68 = 0xC8;
+      stab_left = 0xC8;
       goto L7893;
     }
-    d68 = 0xC8;
+    stab_left = 0xC8;
 L7893:
     p_ana_time_w = 0x00C8;
-    x2581_w = 0x00C8 / p_ana_time_w;
-    x2581_w = x1F97_w / (0x00C8 / p_ana_time_w);
-    23.4 = 0;
-    23.0 = 1;
+    stab_goal_w = 0x00C8 / p_ana_time_w;
+    stab_goal_w = stab_counts_w / (0x00C8 / p_ana_time_w);
+    slave_started = 0;
+    first_block = 1;
     ana_running = 1;
     if (key != 0) break;
   }
-  if (20.1) {
+  if (stab_ok) {
     lcd_clear_text();
     text_pos(0, 3);
     print("  STABILIZATION ");
@@ -4774,13 +4772,13 @@ L7893:
     text_pos(0, 0x0D);
     print("REMOVE Cs SOURCE");
     beep(0x57);
-    x2133 = gain;
-    x1D00_l = gain_f_l;
+    gain_saved = gain;
+    gain_f_saved_l = gain_f_l;
     t20 = clock_seconds();
     stab_time_l = t20;
     goto L7A46;
   }
-  x1F46 = 1;
+  menu_pos = 1;
 L7A46:
   slave_cmd(0x53);
   text_pos(0, 0x0E);
@@ -4819,14 +4817,14 @@ void state_remote(R6)
           com_send({t1 ^ 0x55,1}, "*");
           com_wait_tx();
           remote = 1;
-          20.5 = 1;
+          rx_commands = 1;
           break;
         }
       }
       if (key_count == 0) continue;
       t2 = key_get();
       key = t2;
-      if (key != 0x33) continue;
+      if (key == 0x33) break;
     }
     lcd_clear_text();
     if (!remote) {
@@ -4849,18 +4847,18 @@ void state_remote(R6)
 /* 07B51  called from 7D30 815C */
 R5R6 memory_page()
 {
-  d5E_w = x[{LO(rec_count * 3) + HI(x21B4 * 3 + 0x2583),x21B4 * 3 + 0x83} + 1]_w;
+  n3_w = x[{LO(rec_count * 3) + HI(rec_count[1] * 3 + 0x2583),rec_count[1] * 3 + 0x83} + 1]_w;
   text_pos(3, 3);
   print("STORED");
-  if (d5E_w == 0) {
-    text_pos(d5F | d5E, 5);
+  if (n3_w == 0) {
+    text_pos(n3[1] | n3, 5);
     print("MEMORY IS EMPTY");
   } else {
     text_pos(0, 5);
     print("SAMPLES");
     text_pos(8, 5);
-    x3E4D_p = "%5u";
-    A = x3D1D + x3DE4;
+    sprintf_dst[3]_p = "%5u";
+    A = survey_bytes[1] + dose_bytes[1];
     R0 = 2;
     R6 = HI(survey_bytes_w + dose_bytes_w);
     while (1) {
@@ -4868,7 +4866,7 @@ R5R6 memory_page()
       A = LO(R6A >> 1);
       R0 = R0 - 1;
       R6 = R6 >> 1;
-      if (t1) continue;
+      if (!t1) break;
     }
     sprintf(&text_buf, R6, A);
     print(&text_buf);
@@ -4883,19 +4881,19 @@ R5R6 memory_page()
   text_pos(0, 0x0A);
   print("SAMPLES");
   text_pos(8, 0x0A);
-  if ((0xFFF5 < d5E_w)) {
+  if ((0xFFF5 < n3_w)) {
     memcpy(0x2402, 5);
   } else {
-    x3E4D_p = "%5u or";
-    A = 0xFF - d5F;
+    sprintf_dst[3]_p = "%5u or";
+    A = 0xFF - n3[1];
     R0 = 2;
-    R6 = HI(0xFFFF - d5E_w);
+    R6 = HI(0xFFFF - n3_w);
     while (1) {
       t2 = R0 - 1 != 0;
       A = LO(R6A >> 1);
       R0 = R0 - 1;
       R6 = R6 >> 1;
-      if (t2) continue;
+      if (!t2) break;
     }
     sprintf(&text_buf, R6A - 21);
   }
@@ -4903,7 +4901,7 @@ R5R6 memory_page()
   text_pos(0, 0x0B);
   print("SPECTRA");
   text_pos(9, 0x0B);
-  t3 = sprintf(&text_buf, "%4u", (0xFFFF - d5E_w) / 0x0217);
+  t3 = sprintf(&text_buf, "%4u", (0xFFFF - n3_w) / 0x0217);
   print(&text_buf);
   text_pos(0, 0x0E);
   print("LONG PRESS DOWN   TO CONTINUE   ");
@@ -4960,29 +4958,29 @@ void state_dump(R6)
     key_flush();
     A = rec_count;
     if (rec_count == 0) {
-      A = x21B4;
+      A = rec_count[1];
     }
     if (A != 0) {
       com_on();
-      x1F68_p = 0x000000;
-      d5A_w = 1;
+      rec_read_p = 0x000000;
+      n1_w = 1;
       while (1) {
-        if ((rec_count_w < d5A_w)) {
+        if ((rec_count_w < n1_w)) {
           break;
         }
         checksum = 0;
         memcpy(0x1D02, 5);
-        x21A9_w = x[{LO(d5A * 3) + HI(d5B * 3 + 0x2583),d5B * 3 + 0x83} + 1]_w - x[{LO(d5A * 3) + HI(d5B * 3 + 0x2580),d5B * 3 + 0x80} + 1]_w;
-        t5 = carry(x21AA, 0x1B);
-        x21AA += 0x1B;
-        x21A9 += CY(t5);
-        x21AC_p = &x21A9;
-        x1D09 = x21AA;
-        t6 = checksum ^ x21AA;
-        checksum = checksum ^ x21AA;
-        x1D0A = x21A9;
-        checksum = x21A9 ^ t6;
-        x1F69_w = x1F69_w;
+        word1_w = x[{LO(n1 * 3) + HI(n1[1] * 3 + 0x2583),n1[1] * 3 + 0x83} + 1]_w - x[{LO(n1 * 3) + HI(n1[1] * 3 + 0x2580),n1[1] * 3 + 0x80} + 1]_w;
+        t5 = carry(word1[1], 0x1B);
+        word1[1] += 0x1B;
+        word1 += CY(t5);
+        ptr2_p = &word1;
+        x1D09 = word1[1];
+        t6 = checksum ^ word1[1];
+        checksum = checksum ^ word1[1];
+        x1D0A = word1;
+        checksum = word1 ^ t6;
+        rec_read_p[1]_w = rec_read_p[1]_w;
         t7 = bank0_read(?(), ?());
         key = t7;
         if (t7 != 0x44) {
@@ -4991,19 +4989,19 @@ void state_dump(R6)
               goto L8025;
             }
             header_from_store(key);
-            d5C_w = 0x002F;
+            n2_w = 0x002F;
             while (1) {
-              if (d5C_w >= 0x022F /*signed*/) break;
-              x1F69_w = x1F69_w;
+              if (n2_w >= 0x022F /*signed*/) break;
+              rec_read_p[1]_w = rec_read_p[1]_w;
               t8 = bank0_read(?(), ?());
-              x[&out_buf + d5C_w] = t8;
-              checksum = checksum ^ x[&out_buf + d5C_w];
-              d5D++;
-              if (d5D == 0) {
-                d5C++;
+              x[&out_buf + n2_w] = t8;
+              checksum = checksum ^ x[&out_buf + n2_w];
+              n2[1]++;
+              if (n2[1] == 0) {
+                n2++;
               }
             }
-            x1F34 = checksum;
+            out_checksum = checksum;
             com_send(0x0230, &out_buf);
             com_wait_tx();
             goto L8025;
@@ -5013,8 +5011,8 @@ void state_dump(R6)
         com_send(0x002F, &out_buf);
         com_wait_tx();
         while (1) {
-          if (x1F69_w >= x[{LO(d5A * 3) + HI(d5B * 3 + 0x2583),d5B * 3 + 0x83} + 1]_w) break;
-          x1F69_w = x1F69_w;
+          if (rec_read_p[1]_w >= x[{LO(n1 * 3) + HI(n1[1] * 3 + 0x2583),n1[1] * 3 + 0x83} + 1]_w) break;
+          rec_read_p[1]_w = rec_read_p[1]_w;
           t9 = bank0_read(?(), ?());
           out_buf = t9;
           checksum = checksum ^ out_buf;
@@ -5025,9 +5023,9 @@ void state_dump(R6)
         com_send(1, &out_buf);
         com_wait_tx();
 L8025:
-        d5B++;
-        if (d5B == 0) {
-          d5A++;
+        n1[1]++;
+        if (n1[1] == 0) {
+          n1++;
         }
       }
       com_off();
@@ -5077,12 +5075,12 @@ void state_erase(R6)
       R5 = 0x0E;
     }
     i++;
-    if (i != 3) continue;
+    if (i == 3) break;
   }
   rec_end = i ^ 3;
-  x2413 = i ^ 3;
-  x2414 = i ^ 3;
-  x1F68_p = 0x000000;
+  rec_addr = i ^ 3;
+  rec_addr[1] = i ^ 3;
+  rec_read_p = 0x000000;
   rec_count_w = 0;
   x[&rec_table + 3 * 0]_p = rec_end_p;
   spec_count_w = 0;
@@ -5104,19 +5102,19 @@ void state_cal_clock(R6)
   text_pos(4, 0x0A);
   print("HH:MM:SS");
   rtc_control = 0x40;
-  x2203 = rtc_sec - 1;
+  last_sec = rtc_sec - 1;
   rtc_control = 0;
   i = 5;
-  d62 = LO(i * 9);
-  d65 = c[{LO(i * 9) * 2 - LO(i * 9) * 2 - CY((LO(i * 9) & 0x80)),2} + (LO(i * 9) + 0xD300)] - 1;
-  d67 = c[{LO(i * 9) * 2 - LO(i * 9) * 2 - CY((LO(i * 9) & 0x80)),3} + (LO(i * 9) + 0xD300)];
+  n4 = LO(i * 9);
+  px = c[{LO(i * 9) * 2 - LO(i * 9) * 2 - CY((LO(i * 9) & 0x80)),2} + (LO(i * 9) + 0xD300)] - 1;
+  py = c[{LO(i * 9) * 2 - LO(i * 9) * 2 - CY((LO(i * 9) & 0x80)),3} + (LO(i * 9) + 0xD300)];
   t1 = {LO(i * 9) * 2 - LO(i * 9) * 2 - CY((LO(i * 9) & 0x80)),3} + (LO(i * 9) + 0xD300);
-  gfx_pos(d65, c[{LO(i * 9) * 2 - LO(i * 9) * 2 - CY((LO(i * 9) & 0x80)),3} + (LO(i * 9) + 0xD300)]);
+  gfx_pos(px, c[{LO(i * 9) * 2 - LO(i * 9) * 2 - CY((LO(i * 9) & 0x80)),3} + (LO(i * 9) + 0xD300)]);
   gfx_row(t1, DPH1DPL1, 3);
   j = 1;
   while (1) {
-    if ((c[{rlc(d62, C) - rlc(d62, C) - CY((d62 & 0x80)),4} + (d62 + 0xD300)] < j)) break;
-    gfx_row({rlc(d62, C) - rlc(d62, C) - CY((d62 & 0x80)),4} + (d62 + 0xD300), DPH1DPL1, 0xFF);
+    if ((c[{rlc(n4, C) - rlc(n4, C) - CY((n4 & 0x80)),4} + (n4 + 0xD300)] < j)) break;
+    gfx_row({rlc(n4, C) - rlc(n4, C) - CY((n4 & 0x80)),4} + (n4 + 0xD300), DPH1DPL1, 0xFF);
     j++;
   }
   gfx_show();
@@ -5140,27 +5138,27 @@ void state_cal_clock(R6)
         if (t2 == 0x33) {
           goto L839C;
         }
-        if (t2 != 0x10) {
-        }
+        if (t2 == 0x10) goto L8249;
       } else {
-        gfx_pos(d65, d67);
+L8249:
+        gfx_pos(px, py);
         j = 0;
         while (1) {
-          if ((c[{rlc(d62, C) - rlc(d62, C) - CY((d62 & 0x80)),4} + (d62 + 0xD300)] < j)) break;
-          gfx_row({rlc(d62, C) - rlc(d62, C) - CY((d62 & 0x80)),4} + (d62 + 0xD300), DPH1DPL1, 0);
+          if ((c[{rlc(n4, C) - rlc(n4, C) - CY((n4 & 0x80)),4} + (n4 + 0xD300)] < j)) break;
+          gfx_row({rlc(n4, C) - rlc(n4, C) - CY((n4 & 0x80)),4} + (n4 + 0xD300), DPH1DPL1, 0);
           j++;
         }
         gfx_show();
         goto L843F;
 L827C:
-        text_pos(d65 + 1, d67);
+        text_pos(px + 1, py);
         print("  ");
         if (i == 5) {
           if (key == 0x13) {
             rtc_control = 0xC0;
             if ((0x30 < rtc_sec)) {
               rtc_sec = 0x59;
-              x2203 = 0x59;
+              last_sec = 0x59;
             } else {
               rtc_sec = 0;
             }
@@ -5181,47 +5179,47 @@ L82D7:
 L82E9:
                 if (i != 5) {
                   rtc_control = 0xC0;
-                  t3 = table_ptr(0, c:(0xD305 + {rlc(d62, carry(t2 - 19, 0xE3)) - rlc(d62, carry(t2 - 19, 0xE3)) - CY((d62 & 0x80)),d62}));
-                  x2130 = BYTE2(t3);
-                  x2131 = BYTE1(t3);
-                  x2132 = LO(t3);
-                  *(t3) = *[t3] - c[{rlc(d62, C) - rlc(d62, C) - CY((d62 & 0x80)),0x0A} + (d62 + 0xD300)];
-                  d4E = *[t3] & 0x0F;
+                  t3 = table_ptr(0, c:(0xD305 + {rlc(n4, carry(t2 - 19, 0xE3)) - rlc(n4, carry(t2 - 19, 0xE3)) - CY((n4 & 0x80)),n4}));
+                  ptr1 = BYTE2(t3);
+                  ptr1[1] = BYTE1(t3);
+                  ptr1[2] = LO(t3);
+                  *(t3) = *[t3] - c[{rlc(n4, C) - rlc(n4, C) - CY((n4 & 0x80)),0x0A} + (n4 + 0xD300)];
+                  bcd_digit = *[t3] & 0x0F;
                   C = 9 >= (*[t3] & 0x0F);
                   R7 = *[t3];
                   if ((9 < (*[t3] & 0x0F))) {
-                    sub_DF97(x2130_p, 0xFA);
+                    add_byte_at(ptr1_p, 0xFA);
                   }
-                  R6 = c[{rlc(d62, C) - rlc(d62, C) - CY((d62 & 0x80)),8} + (d62 + 0xD300)];
-                  if (c[{rlc(d62, C) - rlc(d62, C) - CY((d62 & 0x80)),8} + (d62 + 0xD300)] >= R7) {
-                    if (R7 >= c[{rlc(d62, C) - rlc(d62, C) - CY((d62 & 0x80)),9} + (d62 + 0xD300)]) goto L838E;
+                  R6 = c[{rlc(n4, C) - rlc(n4, C) - CY((n4 & 0x80)),8} + (n4 + 0xD300)];
+                  if (c[{rlc(n4, C) - rlc(n4, C) - CY((n4 & 0x80)),8} + (n4 + 0xD300)] >= R7) {
+                    if (R7 >= c[{rlc(n4, C) - rlc(n4, C) - CY((n4 & 0x80)),9} + (n4 + 0xD300)]) goto L838E;
                   }
-                  *(x2130_p) = R6;
+                  *(ptr1_p) = R6;
 L838E:
                   rtc_control = 0;
                 }
-                x2203 = 0x59;
+                last_sec = 0x59;
                 goto L843F;
 L839C:
                 if (i != 5) {
                   rtc_control = 0xC0;
-                  t4 = table_ptr(0, c:(0xD305 + {rlc(d62, carry(t2 - 19, 0xE3)) - rlc(d62, carry(t2 - 19, 0xE3)) - CY((d62 & 0x80)),d62}));
-                  x2130 = BYTE2(t4);
-                  x2131 = BYTE1(t4);
-                  x2132 = LO(t4);
-                  sub_DF97(t4, c[{rlc(d62, C) - rlc(d62, C) - CY((d62 & 0x80)),0x0A} + (d62 + 0xD300)]);
-                  d4E = *[t4] & 0x0F;
+                  t4 = table_ptr(0, c:(0xD305 + {rlc(n4, carry(t2 - 19, 0xE3)) - rlc(n4, carry(t2 - 19, 0xE3)) - CY((n4 & 0x80)),n4}));
+                  ptr1 = BYTE2(t4);
+                  ptr1[1] = BYTE1(t4);
+                  ptr1[2] = LO(t4);
+                  add_byte_at(t4, c[{rlc(n4, C) - rlc(n4, C) - CY((n4 & 0x80)),0x0A} + (n4 + 0xD300)]);
+                  bcd_digit = *[t4] & 0x0F;
                   C = 9 >= (*[t4] & 0x0F);
                   R7 = *[t4];
                   if ((9 < (*[t4] & 0x0F))) {
-                    sub_DF97(x2130_p, 6);
+                    add_byte_at(ptr1_p, 6);
                   }
-                  if ((c[{rlc(d62, C) - rlc(d62, C) - CY((d62 & 0x80)),8} + (d62 + 0xD300)] < R7)) {
-                    *(x2130_p) = c[{rlc(d62, C) - rlc(d62, C) - CY((d62 & 0x80)),9} + (d62 + 0xD300)];
+                  if ((c[{rlc(n4, C) - rlc(n4, C) - CY((n4 & 0x80)),8} + (n4 + 0xD300)] < R7)) {
+                    *(ptr1_p) = c[{rlc(n4, C) - rlc(n4, C) - CY((n4 & 0x80)),9} + (n4 + 0xD300)];
                   }
                   rtc_control = 0;
                 }
-                x2203 = 0x59;
+                last_sec = 0x59;
               }
             }
           }
@@ -5231,16 +5229,16 @@ L843F:
       if (key != 0x30) {
         if (key != 0x31) goto L84A9;
       }
-      d62 = LO(i * 9);
-      d65 = c[{LO(i * 9) * 2 - LO(i * 9) * 2 - CY((LO(i * 9) & 0x80)),2} + (LO(i * 9) + 0xD300)] - 1;
-      d67 = c[{LO(i * 9) * 2 - LO(i * 9) * 2 - CY((LO(i * 9) & 0x80)),3} + (LO(i * 9) + 0xD300)];
+      n4 = LO(i * 9);
+      px = c[{LO(i * 9) * 2 - LO(i * 9) * 2 - CY((LO(i * 9) & 0x80)),2} + (LO(i * 9) + 0xD300)] - 1;
+      py = c[{LO(i * 9) * 2 - LO(i * 9) * 2 - CY((LO(i * 9) & 0x80)),3} + (LO(i * 9) + 0xD300)];
       t5 = {LO(i * 9) * 2 - LO(i * 9) * 2 - CY((LO(i * 9) & 0x80)),3} + (LO(i * 9) + 0xD300);
-      gfx_pos(d65, c[{LO(i * 9) * 2 - LO(i * 9) * 2 - CY((LO(i * 9) & 0x80)),3} + (LO(i * 9) + 0xD300)]);
+      gfx_pos(px, c[{LO(i * 9) * 2 - LO(i * 9) * 2 - CY((LO(i * 9) & 0x80)),3} + (LO(i * 9) + 0xD300)]);
       gfx_row(t5, DPH1DPL1, 3);
       j = 1;
       while (1) {
-        if ((c[{rlc(d62, C) - rlc(d62, C) - CY((d62 & 0x80)),4} + (d62 + 0xD300)] < j)) break;
-        gfx_row({rlc(d62, C) - rlc(d62, C) - CY((d62 & 0x80)),4} + (d62 + 0xD300), DPH1DPL1, 0xFF);
+        if ((c[{rlc(n4, C) - rlc(n4, C) - CY((n4 & 0x80)),4} + (n4 + 0xD300)] < j)) break;
+        gfx_row({rlc(n4, C) - rlc(n4, C) - CY((n4 & 0x80)),4} + (n4 + 0xD300), DPH1DPL1, 0xFF);
         j++;
       }
       gfx_show();
@@ -5249,14 +5247,14 @@ L84A9:
       remote_send4(&msg_buf);
     }
     rtc_control = 0x40;
-    if (x2203 != rtc_sec) {
+    if (last_sec != rtc_sec) {
       text_pos(4, 6);
       sprintf(&text_buf, "%02bx-%02bx-%02bx", rtc_date, rtc_month, rtc_year);
       print(&text_buf);
       text_pos(4, 0x0C);
       sprintf(&text_buf, "%02bx:%02bx:%02bx", rtc_hour, rtc_min, rtc_sec);
       print(&text_buf);
-      x2203 = rtc_sec;
+      last_sec = rtc_sec;
     }
     rtc_control = 0;
     if (key == 0xB2) break;
@@ -5268,14 +5266,14 @@ L84A9:
 /* 0858B  clear the screen, draw a title bitmap and the battery  called from 1E09 2696 2D65 33C2 35E8 385F 3A89 3BE2 and 12 more */
 R6 screen_title(R3R2R1, R6)
 {
-  x3E3B = R3;
-  x3E3C = R2;
+  stab_seconds[2] = R3;
+  stab_seconds[3] = R2;
   x3E3D = R1;
   gfx_clear();
   lcd_clear_text();
   gfx_show();
   gfx_pos(0, 0);
-  gfx_bitmap(DPH1DPL1, x3E3C, x3E3D);
+  gfx_bitmap(DPH1DPL1, stab_seconds[3], x3E3D);
   gfx_pos(0x0C, 0);
   t1 = gfx_bitmap(DPH1DPL1, c:cC1D8);
   t2 = battery_draw({R6,0x0C}, BYTE2(t1));
@@ -5307,7 +5305,7 @@ R5R6 wait_key(R6R7, R5, R0)
         R6 = BYTE1(t4);
       }
     }
-    if (x3E3E != key) continue;
+    if (x3E3E == key) break;
   }
   latch1_bit4(1);
   return R4R5R6R7;
@@ -5334,43 +5332,43 @@ void header_from_store(R7)
 {
   x1D0B = R7;
   checksum = checksum ^ R7;
-  d62 = 7;
+  n4 = 7;
   while (1) {
-    if (d62 >= 0x1B /*signed*/) break;
-    x1F69_w = x1F69_w;
-    t1 = (d62 < 0x1B /*signed*/);
+    if (n4 >= 0x1B /*signed*/) break;
+    rec_read_p[1]_w = rec_read_p[1]_w;
+    t1 = (n4 < 0x1B /*signed*/);
     t2 = bank0_read(?(), ?());
-    x[{rlc(d62, t1) - rlc(d62, t1) - CY((d62 & 0x80)),5} + (d62 + 0x1D00)] = t2;
-    checksum = checksum ^ x[{rlc(d62, t1) - rlc(d62, t1) - CY((d62 & 0x80)),5} + (d62 + 0x1D00)];
-    d62++;
+    x[{rlc(n4, t1) - rlc(n4, t1) - CY((n4 & 0x80)),5} + (n4 + 0x1D00)] = t2;
+    checksum = checksum ^ x[{rlc(n4, t1) - rlc(n4, t1) - CY((n4 & 0x80)),5} + (n4 + 0x1D00)];
+    n4++;
   }
-  x2130_p = &x1F8C;
-  t3 = checksum ^ x1F8D;
-  checksum = checksum ^ x1F8D;
-  x1D20 = x1F8D;
-  checksum = x1F8C ^ t3;
-  x1D21 = x1F8C;
-  x2130_p = &x1F95;
-  checksum = x1F96 ^ (x1F8C ^ t3);
-  x1D22 = x1F96;
-  checksum = x1F95 ^ (x1F96 ^ (x1F8C ^ t3));
-  x1D23 = x1F95;
+  ptr1_p = &stored_serial;
+  t3 = checksum ^ stored_serial[1];
+  checksum = checksum ^ stored_serial[1];
+  x1D20 = stored_serial[1];
+  checksum = stored_serial ^ t3;
+  x1D21 = stored_serial;
+  ptr1_p = &stored_version;
+  checksum = stored_version[1] ^ (stored_serial ^ t3);
+  x1D22 = stored_version[1];
+  checksum = stored_version ^ (stored_version[1] ^ (stored_serial ^ t3));
+  x1D23 = stored_version;
   x1D24 = 0;
-  checksum = x1F95 ^ (x1F96 ^ (x1F8C ^ t3));
-  x21AC_p = &p_e0;
-  d62 = 0x20;
+  checksum = stored_version ^ (stored_version[1] ^ (stored_serial ^ t3));
+  ptr2_p = &p_e0;
+  n4 = 0x20;
   while (1) {
-    if (d62 >= 0x2C /*signed*/) break;
-    checksum = checksum ^ *[x21AC_p + {rlc(d62, d62 < 0x2C /*signed*/) - rlc(d62, d62 < 0x2C /*signed*/) - CY((d62 & 0x80)),d62} - 32];
-    x[{rlc(d62, carry({rlc(d62, d62 < 0x2C /*signed*/) - rlc(d62, d62 < 0x2C /*signed*/) - CY((d62 & 0x80)),d62}, 0xFFE0)) - rlc(d62, carry({rlc(d62, d62 < 0x2C /*signed*/) - rlc(d62, d62 < 0x2C /*signed*/) - CY((d62 & 0x80)),d62}, 0xFFE0)) - CY((d62 & 0x80)),5} + (d62 + 0x1D00)] = *[x21AC_p + {rlc(d62, d62 < 0x2C /*signed*/) - rlc(d62, d62 < 0x2C /*signed*/) - CY((d62 & 0x80)),d62} - 32];
-    d62++;
+    if (n4 >= 0x2C /*signed*/) break;
+    checksum = checksum ^ *[ptr2_p + {rlc(n4, n4 < 0x2C /*signed*/) - rlc(n4, n4 < 0x2C /*signed*/) - CY((n4 & 0x80)),n4} - 32];
+    x[{rlc(n4, carry({rlc(n4, n4 < 0x2C /*signed*/) - rlc(n4, n4 < 0x2C /*signed*/) - CY((n4 & 0x80)),n4}, 0xFFE0)) - rlc(n4, carry({rlc(n4, n4 < 0x2C /*signed*/) - rlc(n4, n4 < 0x2C /*signed*/) - CY((n4 & 0x80)),n4}, 0xFFE0)) - CY((n4 & 0x80)),5} + (n4 + 0x1D00)] = *[ptr2_p + {rlc(n4, n4 < 0x2C /*signed*/) - rlc(n4, n4 < 0x2C /*signed*/) - CY((n4 & 0x80)),n4} - 32];
+    n4++;
   }
-  d62 = 0x2C;
+  n4 = 0x2C;
   while (1) {
-    if (d62 >= 0x2F /*signed*/) break;
+    if (n4 >= 0x2F /*signed*/) break;
     checksum = checksum;
-    x[{rlc(d62, d62 < 0x2F /*signed*/) - rlc(d62, d62 < 0x2F /*signed*/) - CY((d62 & 0x80)),5} + (d62 + 0x1D00)] = 0;
-    d62++;
+    x[{rlc(n4, n4 < 0x2F /*signed*/) - rlc(n4, n4 < 0x2F /*signed*/) - CY((n4 & 0x80)),5} + (n4 + 0x1D00)] = 0;
+    n4++;
   }
 }
 
@@ -5382,7 +5380,7 @@ void header_build(R4R5, R7)
   x3E41 = R5;
   checksum = 0;
   memcpy(0x1D02, 5);
-  x2130_p = &x3E40;
+  ptr1_p = &x3E40;
   t1 = checksum ^ x3E40;
   checksum = checksum ^ x3E40;
   checksum = x3E41 ^ t1;
@@ -5391,53 +5389,53 @@ void header_build(R4R5, R7)
   checksum = x3E3F ^ (x3E41 ^ t1);
   x1D0B = x3E3F;
   i = 7;
-  d62 = 5;
+  n4 = 5;
   while (1) {
-    if ((d62 < 0 /*signed*/)) break;
-    checksum = checksum ^ x[{rlc(d62, d62 < 0 /*signed*/) - rlc(d62, d62 < 0 /*signed*/) - CY((d62 & 0x80)),0x0C} + (d62 + 0x2100)];
-    x[&out_buf + i] = x[{rlc(d62, d62 < 0 /*signed*/) - rlc(d62, d62 < 0 /*signed*/) - CY((d62 & 0x80)),0x0C} + (d62 + 0x2100)];
+    if ((n4 < 0 /*signed*/)) break;
+    checksum = checksum ^ x[{rlc(n4, n4 < 0 /*signed*/) - rlc(n4, n4 < 0 /*signed*/) - CY((n4 & 0x80)),0x0C} + (n4 + 0x2100)];
+    x[&out_buf + i] = x[{rlc(n4, n4 < 0 /*signed*/) - rlc(n4, n4 < 0 /*signed*/) - CY((n4 & 0x80)),0x0C} + (n4 + 0x2100)];
     i++;
-    d62--;
+    n4--;
   }
   checksum = checksum ^ battery >> 1;
   x1D12 = battery >> 1;
   if (x3E3F != 0x44) {
     if (x3E3F != 0x53) {
       if (x3E3F == 0x41) {
-        x21A9_w = x1F40_w;
+        word1_w = other_time_w;
       }
     } else {
-      x21A9_w = p_survey_period;
+      word1_w = p_survey_period;
     }
   } else {
-    x21A9_w = p_dose_period;
+    word1_w = p_dose_period;
   }
-  x2130_p = &x21A9;
-  t2 = checksum ^ x21A9;
-  checksum = checksum ^ x21A9;
-  checksum = x21AA ^ t2;
-  x1D13 = x21AA;
-  x1D14 = x21A9;
-  checksum = p_range ^ (x21AA ^ t2);
+  ptr1_p = &word1;
+  t2 = checksum ^ word1;
+  checksum = checksum ^ word1;
+  checksum = word1[1] ^ t2;
+  x1D13 = word1[1];
+  x1D14 = word1;
+  checksum = p_range ^ (word1[1] ^ t2);
   x1D15 = p_range;
-  checksum = gain ^ (p_range ^ (x21AA ^ t2));
+  checksum = gain ^ (p_range ^ (word1[1] ^ t2));
   x1D16 = gain;
-  x21A9 = BYTE1(int(10f *. stab_peak_l));
-  x21AA = LO(int(10f *. stab_peak_l));
-  x2130_p = &x21A9;
-  t3 = checksum ^ x21A9;
-  checksum = checksum ^ x21A9;
-  checksum = x21AA ^ t3;
-  x1D17 = x21AA;
-  x1D18 = x21A9;
-  x21A9 = BYTE1(int(10f *. stab_fwhm_l));
-  x21AA = LO(int(10f *. stab_fwhm_l));
-  x2130_p = &x21A9;
-  t4 = checksum ^ x21A9;
-  checksum = checksum ^ x21A9;
-  checksum = x21AA ^ t4;
-  x1D19 = x21AA;
-  x1D1A = x21A9;
+  word1 = BYTE1(int(10f *. stab_peak_l));
+  word1[1] = LO(int(10f *. stab_peak_l));
+  ptr1_p = &word1;
+  t3 = checksum ^ word1;
+  checksum = checksum ^ word1;
+  checksum = word1[1] ^ t3;
+  x1D17 = word1[1];
+  x1D18 = word1;
+  word1 = BYTE1(int(10f *. stab_fwhm_l));
+  word1[1] = LO(int(10f *. stab_fwhm_l));
+  ptr1_p = &word1;
+  t4 = checksum ^ word1;
+  checksum = checksum ^ word1;
+  checksum = word1[1] ^ t4;
+  x1D19 = word1[1];
+  x1D1A = word1;
   if (p_dose_unit != 1) {
     if (p_dose_unit == 2) goto L89C6;
     if (p_dose_unit != 0) goto L89CE;
@@ -5455,41 +5453,41 @@ L89D4:
   t5 = checksum ^ x3E3F;
   checksum = checksum ^ x3E3F;
   x1D1B = x3E3F;
-  x2130_p = &x1F99;
-  checksum = x1F9C ^ t5;
-  checksum = x1F9B ^ (x1F9C ^ t5);
-  checksum = x1F9A ^ (x1F9B ^ (x1F9C ^ t5));
-  checksum = x1F99 ^ (x1F9A ^ (x1F9B ^ (x1F9C ^ t5)));
-  x1D1C = x1F9C;
-  x1D1D = x1F9B;
-  x1D1E = x1F9A;
-  x1D1F = x1F99;
-  x2130_p = &x1F8C;
-  checksum = x1F8C ^ (x1F99 ^ (x1F9A ^ (x1F9B ^ (x1F9C ^ t5))));
-  checksum = x1F8D ^ (x1F8C ^ (x1F99 ^ (x1F9A ^ (x1F9B ^ (x1F9C ^ t5)))));
-  x1D20 = x1F8D;
-  x1D21 = x1F8C;
-  x2130_p = &x1F95;
-  checksum = x1F95 ^ (x1F8D ^ (x1F8C ^ (x1F99 ^ (x1F9A ^ (x1F9B ^ (x1F9C ^ t5))))));
-  checksum = x1F96 ^ (x1F95 ^ (x1F8D ^ (x1F8C ^ (x1F99 ^ (x1F9A ^ (x1F9B ^ (x1F9C ^ t5)))))));
-  x1D22 = x1F96;
-  x1D23 = x1F95;
+  ptr1_p = &pulses_block;
+  checksum = pulses_block[3] ^ t5;
+  checksum = pulses_block[2] ^ (pulses_block[3] ^ t5);
+  checksum = pulses_block[1] ^ (pulses_block[2] ^ (pulses_block[3] ^ t5));
+  checksum = pulses_block ^ (pulses_block[1] ^ (pulses_block[2] ^ (pulses_block[3] ^ t5)));
+  x1D1C = pulses_block[3];
+  x1D1D = pulses_block[2];
+  x1D1E = pulses_block[1];
+  x1D1F = pulses_block;
+  ptr1_p = &stored_serial;
+  checksum = stored_serial ^ (pulses_block ^ (pulses_block[1] ^ (pulses_block[2] ^ (pulses_block[3] ^ t5))));
+  checksum = stored_serial[1] ^ (stored_serial ^ (pulses_block ^ (pulses_block[1] ^ (pulses_block[2] ^ (pulses_block[3] ^ t5)))));
+  x1D20 = stored_serial[1];
+  x1D21 = stored_serial;
+  ptr1_p = &stored_version;
+  checksum = stored_version ^ (stored_serial[1] ^ (stored_serial ^ (pulses_block ^ (pulses_block[1] ^ (pulses_block[2] ^ (pulses_block[3] ^ t5))))));
+  checksum = stored_version[1] ^ (stored_version ^ (stored_serial[1] ^ (stored_serial ^ (pulses_block ^ (pulses_block[1] ^ (pulses_block[2] ^ (pulses_block[3] ^ t5)))))));
+  x1D22 = stored_version[1];
+  x1D23 = stored_version;
   x1D24 = 0;
-  checksum = x1F96 ^ (x1F95 ^ (x1F8D ^ (x1F8C ^ (x1F99 ^ (x1F9A ^ (x1F9B ^ (x1F9C ^ t5)))))));
-  x21AC_p = &p_e0;
-  d62 = 0x20;
+  checksum = stored_version[1] ^ (stored_version ^ (stored_serial[1] ^ (stored_serial ^ (pulses_block ^ (pulses_block[1] ^ (pulses_block[2] ^ (pulses_block[3] ^ t5)))))));
+  ptr2_p = &p_e0;
+  n4 = 0x20;
   while (1) {
-    if (d62 >= 0x2C /*signed*/) break;
-    checksum = checksum ^ *[x21AC_p + {rlc(d62, d62 < 0x2C /*signed*/) - rlc(d62, d62 < 0x2C /*signed*/) - CY((d62 & 0x80)),d62} - 32];
-    x[{rlc(d62, carry({rlc(d62, d62 < 0x2C /*signed*/) - rlc(d62, d62 < 0x2C /*signed*/) - CY((d62 & 0x80)),d62}, 0xFFE0)) - rlc(d62, carry({rlc(d62, d62 < 0x2C /*signed*/) - rlc(d62, d62 < 0x2C /*signed*/) - CY((d62 & 0x80)),d62}, 0xFFE0)) - CY((d62 & 0x80)),5} + (d62 + 0x1D00)] = *[x21AC_p + {rlc(d62, d62 < 0x2C /*signed*/) - rlc(d62, d62 < 0x2C /*signed*/) - CY((d62 & 0x80)),d62} - 32];
-    d62++;
+    if (n4 >= 0x2C /*signed*/) break;
+    checksum = checksum ^ *[ptr2_p + {rlc(n4, n4 < 0x2C /*signed*/) - rlc(n4, n4 < 0x2C /*signed*/) - CY((n4 & 0x80)),n4} - 32];
+    x[{rlc(n4, carry({rlc(n4, n4 < 0x2C /*signed*/) - rlc(n4, n4 < 0x2C /*signed*/) - CY((n4 & 0x80)),n4}, 0xFFE0)) - rlc(n4, carry({rlc(n4, n4 < 0x2C /*signed*/) - rlc(n4, n4 < 0x2C /*signed*/) - CY((n4 & 0x80)),n4}, 0xFFE0)) - CY((n4 & 0x80)),5} + (n4 + 0x1D00)] = *[ptr2_p + {rlc(n4, n4 < 0x2C /*signed*/) - rlc(n4, n4 < 0x2C /*signed*/) - CY((n4 & 0x80)),n4} - 32];
+    n4++;
   }
-  d62 = 0x2C;
+  n4 = 0x2C;
   while (1) {
-    if (d62 >= 0x2F /*signed*/) break;
+    if (n4 >= 0x2F /*signed*/) break;
     checksum = checksum;
-    x[{rlc(d62, d62 < 0x2F /*signed*/) - rlc(d62, d62 < 0x2F /*signed*/) - CY((d62 & 0x80)),5} + (d62 + 0x1D00)] = 0;
-    d62++;
+    x[{rlc(n4, n4 < 0x2F /*signed*/) - rlc(n4, n4 < 0x2F /*signed*/) - CY((n4 & 0x80)),5} + (n4 + 0x1D00)] = 0;
+    n4++;
   }
 }
 
@@ -5497,51 +5495,51 @@ L89D4:
 void header_store(R7)
 {
   x3E42 = R7;
-  x2413_w = x2413_w;
+  rec_addr_w = rec_addr_w;
   bank0_write(x3E42, ?(), ?());
-  d62 = 5;
+  n4 = 5;
   while (1) {
-    if ((d62 < 0 /*signed*/)) break;
-    x2413_w = x2413_w;
-    bank0_write(x[{rlc(d62, d62 < 0 /*signed*/) - rlc(d62, d62 < 0 /*signed*/) - CY((d62 & 0x80)),0x0C} + (d62 + 0x2100)], ?(), ?());
-    d62--;
+    if ((n4 < 0 /*signed*/)) break;
+    rec_addr_w = rec_addr_w;
+    bank0_write(x[{rlc(n4, n4 < 0 /*signed*/) - rlc(n4, n4 < 0 /*signed*/) - CY((n4 & 0x80)),0x0C} + (n4 + 0x2100)], ?(), ?());
+    n4--;
   }
-  x2413_w = x2413_w;
+  rec_addr_w = rec_addr_w;
   bank0_write(battery >> 1, ?(), ?());
   if (x3E42 != 0x44) {
     if (x3E42 != 0x53) {
       if (x3E42 == 0x41) {
-        x21A9_w = x1F40_w;
+        word1_w = other_time_w;
       }
     } else {
-      x21A9_w = p_survey_period;
+      word1_w = p_survey_period;
     }
   } else {
-    x21A9_w = p_dose_period;
+    word1_w = p_dose_period;
   }
-  x2130_p = &x21A9;
-  x2413_w = x2413_w;
-  bank0_write(*[x2130_p + 1], ?(), ?());
-  x2413_w = x2413_w;
-  bank0_write(*[x2130_p], ?(), ?());
-  x2413_w = x2413_w;
+  ptr1_p = &word1;
+  rec_addr_w = rec_addr_w;
+  bank0_write(*[ptr1_p + 1], ?(), ?());
+  rec_addr_w = rec_addr_w;
+  bank0_write(*[ptr1_p], ?(), ?());
+  rec_addr_w = rec_addr_w;
   bank0_write(p_range, ?(), ?());
-  x2413_w = x2413_w;
+  rec_addr_w = rec_addr_w;
   bank0_write(gain, ?(), ?());
-  x21A9 = BYTE1(int(10f *. stab_peak_l));
-  x21AA = LO(int(10f *. stab_peak_l));
-  x2130_p = &x21A9;
-  x2413_w = x2413_w;
-  bank0_write(*[x2130_p + 1], ?(), ?());
-  x2413_w = x2413_w;
-  bank0_write(*[x2130_p], ?(), ?());
-  x21A9 = BYTE1(int(10f *. stab_fwhm_l));
-  x21AA = LO(int(10f *. stab_fwhm_l));
-  x2130_p = &x21A9;
-  x2413_w = x2413_w;
-  bank0_write(*[x2130_p + 1], ?(), ?());
-  x2413_w = x2413_w;
-  bank0_write(*[x2130_p], ?(), ?());
+  word1 = BYTE1(int(10f *. stab_peak_l));
+  word1[1] = LO(int(10f *. stab_peak_l));
+  ptr1_p = &word1;
+  rec_addr_w = rec_addr_w;
+  bank0_write(*[ptr1_p + 1], ?(), ?());
+  rec_addr_w = rec_addr_w;
+  bank0_write(*[ptr1_p], ?(), ?());
+  word1 = BYTE1(int(10f *. stab_fwhm_l));
+  word1[1] = LO(int(10f *. stab_fwhm_l));
+  ptr1_p = &word1;
+  rec_addr_w = rec_addr_w;
+  bank0_write(*[ptr1_p + 1], ?(), ?());
+  rec_addr_w = rec_addr_w;
+  bank0_write(*[ptr1_p], ?(), ?());
   if (p_dose_unit != 1) {
     if (p_dose_unit == 2) goto L8DA7;
     if (p_dose_unit != 0) goto L8DAF;
@@ -5556,17 +5554,17 @@ L8DAF:
     x3E42 = 0x49;
   }
 L8DB5:
-  x2413_w = x2413_w;
+  rec_addr_w = rec_addr_w;
   bank0_write(x3E42, ?(), ?());
-  x21AC_p = &x1F99;
-  x2413_w = x2413_w;
-  bank0_write(*[x21AC_p + 3], ?(), ?());
-  x2413_w = x2413_w;
-  bank0_write(*[x21AC_p + 2], ?(), ?());
-  x2413_w = x2413_w;
-  bank0_write(*[x21AC_p + 1], ?(), ?());
-  x2413_w = x2413_w;
-  bank0_write(*[x21AC_p], ?(), ?());
+  ptr2_p = &pulses_block;
+  rec_addr_w = rec_addr_w;
+  bank0_write(*[ptr2_p + 3], ?(), ?());
+  rec_addr_w = rec_addr_w;
+  bank0_write(*[ptr2_p + 2], ?(), ?());
+  rec_addr_w = rec_addr_w;
+  bank0_write(*[ptr2_p + 1], ?(), ?());
+  rec_addr_w = rec_addr_w;
+  bank0_write(*[ptr2_p], ?(), ?());
 }
 
 /* 08E9D */
@@ -5583,14 +5581,14 @@ void state_nicd_cond()
     text_pos(0, 5);
     print("NiCd DISCHARGING");
     while (1) {
-      d5A_w = 0;
+      n1_w = 0;
       while (1) {
-        if (d5A_w >= 0xC350) {
+        if (n1_w >= 0xC350) {
           break;
         }
-        A = d5B ^ 0xC8;
-        if (d5B == 0xC8) {
-          A = d5A ^ 0xAF;
+        A = n1[1] ^ 0xC8;
+        if (n1[1] == 0xC8) {
+          A = n1 ^ 0xAF;
         }
         if (A == 0) {
           battery_measure();
@@ -5612,9 +5610,9 @@ void state_nicd_cond()
             goto_state(&next_state);
           }
         }
-        d5B++;
-        if (d5B == 0) {
-          d5A++;
+        n1[1]++;
+        if (n1[1] == 0) {
+          n1++;
         }
       }
       if (0x14 >= i) break;
@@ -5661,7 +5659,7 @@ R6 range_set(R7, R0)
   slave_cmd(0x53);
   R6 = 0;
   while (1) {
-    if (!P3.4) continue;
+    if (P3.4) break;
   }
   if (x3E43 != 1) {
     if (x3E43 == 0) {
@@ -5681,14 +5679,14 @@ R4R5R6R7 clock_seconds()
 {
   rtc_control = 0x40;
   t1 = bcd_to_bin(rtc_sec);
-  d51_l = t1;
-  t2 = {d51,d52,d53,t1};
+  long1_l = t1;
+  t2 = {long1,long1[1],long1[2],t1};
   t3 = bcd_to_bin(rtc_min);
-  d51_l = t2 + t3 * 60;
+  long1_l = t2 + t3 * 60;
   t4 = bcd_to_bin(rtc_hour);
-  d51_l = t2 + t3 * 60 + t4 * 3600;
+  long1_l = t2 + t3 * 60 + t4 * 3600;
   t5 = bcd_to_bin(rtc_date);
-  d51_l = t2 + t3 * 60 + t4 * 3600 + t5 * 86400;
+  long1_l = t2 + t3 * 60 + t4 * 3600 + t5 * 86400;
   rtc_control = 0;
   return t2 + t3 * 60 + t4 * 3600 + t5 * 86400;
 }
@@ -5696,12 +5694,12 @@ R4R5R6R7 clock_seconds()
 /* 090C8  put the old gain back after a failed stabilisation  called from 7397 744C 760D 7A5B */
 R5R6 stab_restore(C)
 {
-  p_ana_livetime = x21F8;
-  gain = x2133;
-  gain_f_l = x1D00_l;
-  t1 = dac_write(0x1CD6, x2133);
-  p_ana_time_w = x3DFC_w;
-  return {BYTE3(t1),BYTE2(t1),BYTE1(t1),x3DFD};
+  p_ana_livetime = livetime_saved;
+  gain = gain_saved;
+  gain_f_l = gain_f_saved_l;
+  t1 = dac_write(0x1CD6, gain_saved);
+  p_ana_time_w = ana_time_saved_w;
+  return {BYTE3(t1),BYTE2(t1),BYTE1(t1),ana_time_saved[1]};
 }
 
 /* 090FB */
@@ -5712,12 +5710,12 @@ void state_library(R6)
   print(" LIBRARY IN USE ");
   text_pos(0, 4);
   print(&library);
-  d5A_w = 0x0011;
+  n1_w = 0x0011;
   j_w = 5;
   while (1) {
-    if (x[&library + d5A_w] == 0xFF) break;
+    if (x[&library + n1_w] == 0xFF) break;
     text_pos(j, i);
-    print(x:(0xE00C + d5A_w));
+    print(x:(0xE00C + n1_w));
     t1 = j + 8;
     j += 8;
     if ((8 < t1)) {
@@ -5731,9 +5729,9 @@ void state_library(R6)
         R6 = HI(t2);
       }
     }
-    t3 = carry(0x14, d5B);
-    d5B += 0x14;
-    d5A += CY(t3);
+    t3 = carry(0x14, n1[1]);
+    n1[1] += 0x14;
+    n1 += CY(t3);
   }
   text_pos(0, 0x0E);
   print("LONG PRESS DOWN   TO CONTINUE   ");
@@ -5747,7 +5745,7 @@ void state_spec_scan(R6)
   lcd_clear_text();
   A = spec_count;
   if (spec_count == 0) {
-    A = x3DE6;
+    A = spec_count[1];
   }
   if (A == 0) {
     text_pos(A, 6);
@@ -5761,28 +5759,28 @@ void state_spec_scan(R6)
     return;
   }
   i = 0;
-  d5A_w = 0;
+  n1_w = 0;
   while (1) {
-    if (d5A_w >= rec_count_w) {
+    if (n1_w >= rec_count_w) {
       break;
     }
-    t1 = bank0_read(x[{LO(d5A * 3) + HI(d5B * 3 + 0x2583),d5B * 3 + 0x83} + 1], x[{LO(d5A * 3) + HI(d5B * 3 + 0x2583),d5B * 3 + 0x83} + 2]);
+    t1 = bank0_read(x[{LO(n1 * 3) + HI(n1[1] * 3 + 0x2583),n1[1] * 3 + 0x83} + 1], x[{LO(n1 * 3) + HI(n1[1] * 3 + 0x2583),n1[1] * 3 + 0x83} + 2]);
     if (t1 == 0x41) {
-      t2 = x[{LO(d5A * 3) + HI(d5B * 3 + 0x2583),d5B * 3 + 0x83} + 1]_w;
-      x[0x38D2 + {HI(i * 9),LO(i * 9)}] = x[{LO(d5A * 3) + HI(d5B * 3 + 0x2583),d5B * 3 + 0x83}];
+      t2 = x[{LO(n1 * 3) + HI(n1[1] * 3 + 0x2583),n1[1] * 3 + 0x83} + 1]_w;
+      x[&scan_list + {HI(i * 9),LO(i * 9)}] = x[{LO(n1 * 3) + HI(n1[1] * 3 + 0x2583),n1[1] * 3 + 0x83}];
       x[0x38D3 + {HI(i * 9),LO(i * 9)}]_w = t2;
       j = 1;
       while (1) {
         if ((6 < j)) break;
-        t3 = bank0_read(HI(x[{LO(d5A * 3) + HI(d5B * 3 + 0x2583),d5B * 3 + 0x83} + 1]_w + j), x[{LO(d5A * 3) + HI(d5B * 3 + 0x2583),d5B * 3 + 0x83} + 2] + j);
+        t3 = bank0_read(HI(x[{LO(n1 * 3) + HI(n1[1] * 3 + 0x2583),n1[1] * 3 + 0x83} + 1]_w + j), x[{LO(n1 * 3) + HI(n1[1] * 3 + 0x2583),n1[1] * 3 + 0x83} + 2] + j);
         x[{HI(i * 9),LO(i * 9)} + 0x38D4 + j] = t3;
         j++;
       }
       i++;
     }
-    d5B++;
-    if (d5B == 0) {
-      d5A++;
+    n1[1]++;
+    if (n1[1] == 0) {
+      n1++;
     }
   }
   i = 0;
@@ -5830,15 +5828,15 @@ void state_spec_scan(R6)
             R5 = BYTE2(t7);
             R6 = BYTE1(t7);
             if (i == 0xFF) {
-              i = x3DE6 - 1;
+              i = spec_count[1] - 1;
             }
             key = 0x51;
           }
         } else {
           i++;
-          R5 = x3DE6;
+          R5 = spec_count[1];
           R6 = BYTE1(t7);
-          if (i == x3DE6) {
+          if (i == spec_count[1]) {
             if (0 == spec_count) {
               i = 0;
             }
@@ -5848,58 +5846,58 @@ void state_spec_scan(R6)
 L947E:
           goto_state(&next_state);
 L9487:
-          x1F3B = p_range;
-          x2130_p = 0x040041;
+          range_saved = p_range;
+          ptr1_p = 0x040041;
           t8 = bank0_read(HI(x[0x38D3 + {HI(i * 9),LO(i * 9)}]_w + 8), x[0x38D4 + {HI(i * 9),LO(i * 9)}] + 8);
-          *(x2130_p + 1) = t8;
+          *(ptr1_p + 1) = t8;
           t9 = bank0_read(HI(x[0x38D3 + {HI(i * 9),LO(i * 9)}]_w + 9), x[0x38D4 + {HI(i * 9),LO(i * 9)}] + 9);
-          *(x2130_p) = t9;
-          x2130_p = &p_range;
+          *(ptr1_p) = t9;
+          ptr1_p = &p_range;
           t10 = bank0_read(HI(x[0x38D3 + {HI(i * 9),LO(i * 9)}]_w + 0x000A), x[0x38D4 + {HI(i * 9),LO(i * 9)}] + 0x0A);
-          *(x2130_p) = t10;
-          d5C_l = 0x00150000;
+          *(ptr1_p) = t10;
+          n2_l = 0x00150000;
           while (1) {
-            if (d5E >= 1) {
+            if (n3 >= 1) {
               break;
             }
-            x2130_w = HI(d5E_w * 2 + 5) + 0x0200;
-            x2132 = d5F * 2 + 5;
-            d5D++;
+            ptr1_w = HI(n3_w * 2 + 5) + 0x0200;
+            ptr1[2] = n3[1] * 2 + 5;
+            n2[1]++;
             R2R1 = x[0x38D3 + {HI(i * 9),LO(i * 9)}]_w;
-            A = d5D;
-            R6 = d5C;
-            if (d5D == 0) {
-              d5C++;
+            A = n2[1];
+            R6 = n2;
+            if (n2[1] == 0) {
+              n2++;
             }
             t11 = bank0_read(HI({R2,A - 1} + R6R1), A - 1 + R1);
-            *(x2130_p + 1) = t11;
-            d5D++;
+            *(ptr1_p + 1) = t11;
+            n2[1]++;
             R2R1 = x[0x38D3 + {HI(i * 9),LO(i * 9)}]_w;
-            A = d5D;
-            R6 = d5C;
-            if (d5D == 0) {
-              d5C++;
+            A = n2[1];
+            R6 = n2;
+            if (n2[1] == 0) {
+              n2++;
             }
             t12 = bank0_read(HI({R2,A - 1} + R6R1), A - 1 + R1);
-            *(x2130_p) = t12;
-            d5F++;
-            if (d5F == 0) {
-              d5E++;
+            *(ptr1_p) = t12;
+            n3[1]++;
+            if (n3[1] == 0) {
+              n3++;
             }
           }
-          x2186_w = seconds_w;
-          x3E06_l = x0007_w;
-          x3E06_l = x3E06_l * 65536;
-          t13 = BYTE2(x3E07_p + x0005_w);
-          t14 = HI(x3E08_w + x0005_w);
-          x3E06_l += x0005_w;
-          x0005_l = 0;
-          x218C = i + 1;
-          x218B = rlc(0, carry(i, 1));
+          last_seconds_w = seconds_w;
+          dead_sum_l = spectrum[2]_w;
+          dead_sum_l = dead_sum_l * 65536;
+          t13 = BYTE2(dead_sum[1]_p + spectrum_w);
+          t14 = HI(dead_sum[2]_w + spectrum_w);
+          dead_sum_l += spectrum_w;
+          spectrum_l = 0;
+          view_no[1] = i + 1;
+          view_no = rlc(0, carry(i, 1));
           peak_count_w = 0;
-          24.1 = 1;
-          26.2 = 1;
-          x1F3D_w = 0x0206;
+          auto_scale = 1;
+          stored_view = 1;
+          next_state[1]_w = 0x0206;
           goto_address(c:state_see_spectrum);
           R5 = t13;
           R6 = t14;
@@ -5914,34 +5912,34 @@ L967A:
 /* 09687  mean of the last results  called from 7880 7921 */
 R4R5R6R7 fwhm_average(R4R5R6R7)
 {
-  A = x1F76;
+  A = fwhm_pos[1];
   R0 = 2;
-  R6 = x1F75;
+  R6 = fwhm_pos;
   while (1) {
     t1 = R0 - 1 != 0;
     R0 = R0 - 1;
     R6 = HI(R6A * 2);
     A = A * 2;
-    if (t1) continue;
+    if (!t1) break;
   }
-  x[0x3E14 + R6A]_l = pushed;
-  t2 = x1F8F + 1;
-  x1F8F++;
+  x[&fwhm_ring + R6A]_l = pushed;
+  t2 = fwhm_n[1] + 1;
+  fwhm_n[1]++;
   if (t2 == 0) {
-    x1F8E++;
+    fwhm_n++;
   }
-  t3 = x1F76 + 1;
-  x1F76++;
+  t3 = fwhm_pos[1] + 1;
+  fwhm_pos[1]++;
   if (t3 == 0) {
-    x1F75++;
+    fwhm_pos++;
   }
-  if ((4 < x1F75_w)) {
-    x1F75_w = 0;
+  if ((4 < fwhm_pos_w)) {
+    fwhm_pos_w = 0;
   }
   x3E46_l = 0;
   x3E44_w = 0;
   while (1) {
-    if (x3E44_w >= x1F8E_w) break;
+    if (x3E44_w >= fwhm_n_w) break;
     A = x3E45;
     R0 = 2;
     R6 = x3E44;
@@ -5950,18 +5948,18 @@ R4R5R6R7 fwhm_average(R4R5R6R7)
       R0 = R0 - 1;
       R6 = HI(R6A * 2);
       A = A * 2;
-      if (t4) continue;
+      if (!t4) break;
     }
-    x3E46_l = pushed +. x[0x3E14 + R6A]_l;
+    x3E46_l = pushed +. x[&fwhm_ring + R6A]_l;
     t5 = x3E45 + 1;
     x3E45++;
     if (t5 == 0) {
       x3E44++;
     }
   }
-  x3E46_l = x3E46_l /. float(x1F8E_w);
-  if ((4 < x1F8E_w)) {
-    x1F8E_w = 4;
+  x3E46_l = x3E46_l /. float(fwhm_n_w);
+  if ((4 < fwhm_n_w)) {
+    fwhm_n_w = 4;
   }
   return x3E46_l;
 }
@@ -5972,14 +5970,14 @@ void isr_serial0(DPHDPL, A)
   RS0 = 1;
   RS1 = 0;
   if (!P1.4) {
-    22.2 = 0;
+    ser_p14 = 0;
   } else {
-    22.2 = 1;
+    ser_p14 = 1;
   }
   if (!P1.5) {
-    22.3 = 0;
+    ser_p15 = 0;
   } else {
-    22.3 = 1;
+    ser_p15 = 1;
   }
   P1.4 = 1;
   P1.5 = 1;
@@ -5991,43 +5989,43 @@ L993F:
       goto L9A2D;
 L9942:
       TI_0 = 0;
-      if (!tx_busy) continue;
+      if (tx_busy) break;
     }
-    if (x20FA == 5) {
-      d50 = c[x20FB_w];
-      DPHDPL = x20FB_w;
+    if (tx_p == 5) {
+      ser_byte = c[tx_p[1]_w];
+      DPHDPL = tx_p[1]_w;
     } else {
-      if (x20FA != 2) goto L993F;
-      d50 = x[x20FB_w];
-      DPHDPL = x20FB_w;
+      if (tx_p != 2) goto L993F;
+      ser_byte = x[tx_p[1]_w];
+      DPHDPL = tx_p[1]_w;
     }
-    SBUF0 = d50;
-    x20FB_w = DPHDPL + 1;
-    if (x1F63 == d0F) {
-      if (x1F64 == d0E) {
+    SBUF0 = ser_byte;
+    tx_p[1]_w = DPHDPL + 1;
+    if (tx_end == d0F) {
+      if (tx_end[1] == d0E) {
         tx_busy = 0;
       }
     }
   } else {
-    d50 = SBUF0;
-    if (!20.5) {
-      x[x2415_w] = d50;
+    ser_byte = SBUF0;
+    if (!rx_commands) {
+      x[rx_put_w] = ser_byte;
       rx_count++;
-      R6 = x2416 + 1;
-      R7 = HI(x2415_w + 1);
-      if (x1F44 == d0F) {
-        if (x1F45 == d0E) {
+      R6 = rx_put[1] + 1;
+      R7 = HI(rx_put_w + 1);
+      if (rx_end == d0F) {
+        if (rx_end[1] == d0E) {
           R6R7 = 0x9D1F;
         }
       }
-      x2415 = R7;
-      x2416 = R6;
+      rx_put = R7;
+      rx_put[1] = R6;
     } else {
-      if (d50 == 0x55) {
+      if (ser_byte == 0x55) {
         SBUF0 = 0x2A;
       } else {
-        A = d50;
-        if (d50 == 0x4D) {
+        A = ser_byte;
+        if (ser_byte == 0x4D) {
           EA = 0;
           RS0 = 0;
           RS1 = 0;
@@ -6036,31 +6034,23 @@ L9942:
         }
         if (A == 0x52) {
           remote = 0;
-          20.5 = 0;
+          rx_commands = 0;
           com_active = 0;
         } else {
           if (A != 0x10) {
-            if (A - 0x10 != 1) {
-              if (A - 0x10 != 2) {
-                if (A - 0x10 != 3) {
-                  if (d50 != 0x30) {
-                    if (d50 - 0x30 != 1) {
-                      if (d50 - 0x30 != 2) {
-                        if (d50 - 0x30 != 3) {
-                          if (d50 != 0xB2) {
-                            if ((d50 < 0x41)) {
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
+            if (A - 0x10 == 1) goto L9A1D;
+            if (A - 0x10 == 2) goto L9A1D;
+            if (A - 0x10 == 3) goto L9A1D;
+            if (ser_byte == 0x30) goto L9A1D;
+            if (ser_byte - 0x30 == 1) goto L9A1D;
+            if (ser_byte - 0x30 == 2) goto L9A1D;
+            if (ser_byte - 0x30 == 3) goto L9A1D;
+            if (ser_byte == 0xB2) goto L9A1D;
+            if (ser_byte >= 0x41) goto L9A1D;
           } else {
+L9A1D:
             if (4 >= key_count) {
-              key_put(d50);
+              key_put(ser_byte);
               TR0 = 1;
             }
           }
@@ -6071,12 +6061,12 @@ L9942:
   }
 L9A2D:
   PSW = POP();
-  if (!22.2) {
+  if (!ser_p14) {
     P1.4 = 0;
   } else {
     P1.4 = 1;
   }
-  if (!22.3) {
+  if (!ser_p15) {
     P1.5 = 0;
   } else {
     P1.5 = 1;
@@ -6094,18 +6084,18 @@ void isr_tick(R6R7, DPHDPL, R5, A, B)
   RS1 = 1;
   RS0 = 0;
   if (!P1.4) {
-    22.6 = 0;
+    tick_p14 = 0;
   } else {
-    22.6 = 1;
+    tick_p14 = 1;
   }
   if (!P1.5) {
-    22.7 = 0;
+    tick_p15 = 0;
   } else {
-    22.7 = 1;
+    tick_p15 = 1;
   }
   P1.4 = 1;
   P1.5 = 1;
-  if (!21.0) {
+  if (!key_scan) {
     if (dose_running) {
       SBUF1 = 0x59;
       t1 = slave_read(0x000A);
@@ -6114,24 +6104,23 @@ void isr_tick(R6R7, DPHDPL, R5, A, B)
       R5 = BYTE2(t1);
       if (!slave_first_done) goto L9AB6;
       t2 = dose_add();
-      23.7 = 0;
+      tick_counts_ready = 0;
       R6R7 = t2;
       if (beep_left == 0) {
-        23.7 = 1;
+        tick_counts_ready = 1;
       }
     } else {
       if (ana_running) {
-        if (slave_first_done) {
-        }
+        if (!slave_first_done) goto L9AB6;
       } else {
 L9AB6:
         goto L9BC0;
       }
     }
-    if (d3C != 0) {
-      if (d3C == 1) goto L9B3E;
-      if (d3C != 2) {
-        if (d3C == 3) goto L9ACC;
+    if (key_state != 0) {
+      if (key_state == 1) goto L9B3E;
+      if (key_state != 2) {
+        if (key_state == 3) goto L9ACC;
         goto L9B96;
       }
       goto L9B66;
@@ -6139,16 +6128,16 @@ L9ACC:
       goto L9B7F;
     }
     if (!P3.3) {
-      d39--;
-      if (d39 == 0) {
-        d34 = (rl(P1, 2) & 3) + 0x10;
+      key_t1--;
+      if (key_t1 == 0) {
+        key_code = (rl(P1, 2) & 3) + 0x10;
         if (((rl(P1, 2) & 3) + 0x10 < 0x12)) goto L9B01;
-        if (d34 != 0x12) goto L9B21;
-        d3C = 2;
+        if (key_code != 0x12) goto L9B21;
+        key_state = 2;
         if ((4 < key_count)) goto L9AFE;
-        t3 = d34;
-        key_put(d34);
-        d39 = 0x0A;
+        t3 = key_code;
+        key_put(key_code);
+        key_t1 = 0x0A;
         R7 = t3;
       }
     }
@@ -6157,41 +6146,41 @@ L9AFE:
     goto L9BAE;
 L9B01:
     while (1) {
-      d3C = 1;
+      key_state = 1;
       if (4 >= key_count) {
-        key_put(d34);
-        t4 = d34 + 0x20;
-        key_put(d34 + 0x20);
-        d39 = 5;
+        key_put(key_code);
+        t4 = key_code + 0x20;
+        key_put(key_code + 0x20);
+        key_t1 = 5;
         R7 = t4;
         goto L9BC0;
       }
       goto L9BAE;
 L9B21:
-      d3C = 3;
+      key_state = 3;
       if (4 >= key_count) {
-        key_put(d34);
-        t5 = d34 + 0x20;
-        key_put(d34 + 0x20);
+        key_put(key_code);
+        t5 = key_code + 0x20;
+        key_put(key_code + 0x20);
         R7 = t5;
       }
-      d39 = 0x14;
+      key_t1 = 0x14;
       goto L9BC0;
 L9B3E:
       if (P3.3) goto L9B9C;
-      d39--;
-      if (d39 != 0) goto L9BC0;
-      A = d45;
-      if (d45 == 0x0F) {
+      key_t1--;
+      if (key_t1 != 0) goto L9BC0;
+      A = key_accel;
+      if (key_accel == 0x0F) {
         A = 0x0E;
       }
-      d45 = A + 1;
-      key_step = c[0x9B56 + A + 1];
+      key_accel = A + 1;
+      key_step = c[&tab_key_step + A + 1];
     }
 L9B66:
     if (!P3.3) {
-      d39--;
-      if (d39 != 0) goto L9B7C;
+      key_t1--;
+      if (key_t1 != 0) goto L9B7C;
       key_put(0xB2);
       R7 = 0xB2;
     } else {
@@ -6203,8 +6192,8 @@ L9B7C:
         goto L9BC0;
 L9B7F:
         if (P3.3) goto L9B9C;
-        d39--;
-        if (d39 != 0) continue;
+        key_t1--;
+        if (key_t1 == 0) break;
       }
       EA = 0;
       RS0 = 0;
@@ -6219,26 +6208,26 @@ L9B7F:
 L9B96:
       if (P3.3) {
 L9B9C:
-        d3C = 0;
+        key_state = 0;
         key_step = 1;
-        d34 = 0;
-        d45 = 0;
-        d39 = 1;
+        key_code = 0;
+        key_accel = 0;
+        key_t1 = 1;
         goto L9BC0;
       }
     }
 L9BAE:
-    d3C = 4;
+    key_state = 4;
     key_step = 1;
-    d34 = 0;
-    d45 = 0;
-    d39 = 1;
+    key_code = 0;
+    key_accel = 0;
+    key_t1 = 1;
 L9BC0:
-    d4A--;
-    if (d4A != 0) {
+    tick20--;
+    if (tick20 != 0) {
       if (batt_on) {
-        if (d4A == 0x0A) {
-          24.6 = 0;
+        if (tick20 == 0x0A) {
+          batt_low = 0;
           battery_measure();
           if (p_nicd != 0) {
             R1 = 0x28;
@@ -6251,15 +6240,15 @@ L9BC0:
             t8 = restart_menu();
             R7 = t8;
           }
-          24.6 = 1;
-          if (!26.1) {
-            26.1 = 1;
+          batt_low = 1;
+          if (!batt_beeped) {
+            batt_beeped = 1;
             beep(0x42);
             R7 = 0x42;
           }
         }
-        if (d4A == 0x0B) {
-          if (!23.6) {
+        if (tick20 == 0x0B) {
+          if (!lcd_busy) {
             battery_draw(R6R7, R5);
           }
         }
@@ -6267,8 +6256,8 @@ L9BC0:
 L9C05:
       goto L9CC8;
     }
-    d68--;
-    d4A_w = timer1s - 1 + 0x1400;
+    stab_left--;
+    tick20_w = timer1s - 1 + 0x1400;
     if (backlight_s != 0) {
       backlight_s--;
     }
@@ -6282,21 +6271,21 @@ L9C05:
       if (!slave_first_done) {
         seconds_w = 0;
         EX1 = 0;
-        d34 = 0;
-        d45 = 0;
-        d39 = 1;
-        d3C = 0;
-        23.4 = 1;
+        key_code = 0;
+        key_accel = 0;
+        key_t1 = 1;
+        key_state = 0;
+        slave_started = 1;
         slave_first_done = 1;
         goto L9CC8;
       }
       second_flag = 1;
       t10 = HI(seconds_w + 1);
       seconds = HI(seconds_w + 1);
-      t11 = d42 + 1;
-      d42++;
+      t11 = seconds_lo + 1;
+      seconds_lo++;
       if (p_ana_time == t10) {
-        if (xFE02 == t11) {
+        if (p_ana_time[1] == t11) {
           ana_running = 0;
           slave_first_done = 0;
           TMOD = TMOD & 0xF7;
@@ -6307,25 +6296,25 @@ L9C05:
     }
     if (dose_running) {
       if (!slave_first_done) {
-        d42 = 0;
+        seconds_lo = 0;
         slave_first_done = 1;
         EX1 = 0;
-        d34 = 0;
-        d45 = 0;
-        d39 = 1;
-        d3C = 0;
+        key_code = 0;
+        key_accel = 0;
+        key_t1 = 1;
+        key_state = 0;
         SBUF1 = 0x59;
         t12 = slave_read(0x000A);
         slave_err = t12;
       } else {
         dose_tick();
         seconds_draw();
-        22.1 = 1;
-        t13 = d42 + 1;
-        d42++;
+        survey_second = 1;
+        t13 = seconds_lo + 1;
+        seconds_lo++;
         if (t13 == p_survey_period) {
-          d42 = 0;
-          21.7 = 1;
+          seconds_lo = 0;
+          survey_ready = 1;
         }
       }
     }
@@ -6340,10 +6329,10 @@ L9CC8:
   TH0 = 0xFC;
   TL0 = 0x26;
   TR0 = 1;
-  if (d3C == 0) goto L9CEB;
-  if (d3C == 1) goto L9D55;
-  if (d3C == 2) goto L9D55;
-  if (d3C != 3) {
+  if (key_state == 0) goto L9CEB;
+  if (key_state == 1) goto L9D55;
+  if (key_state == 2) goto L9D55;
+  if (key_state != 3) {
     goto L9DCF;
   }
   goto L9DAA;
@@ -6351,108 +6340,108 @@ L9CE8:
   while (1) {
     goto L9E1D;
 L9CEB:
-    24.2 = 0;
-    d3B = 4;
+    key_all_up = 0;
+    key_t3 = 4;
     if (!P3.3) goto L9CFC;
     while (1) {
-      d39_w = d3A - 1 + 0x1E00;
-      if (d3A != 0) goto L9CE8;
+      key_t1_w = key_t2 - 1 + 0x1E00;
+      if (key_t2 != 0) goto L9CE8;
       goto L9E14;
 L9CFC:
-      d35 = d34;
-      d34 = P1 & 0xC0;
-      if ((P1 & 0xC0) != d35) continue;
+      key_code_prev = key_code;
+      key_code = P1 & 0xC0;
+      if ((P1 & 0xC0) == key_code_prev) break;
     }
-    d3A = 0x64;
-    d39--;
-    if (d39 != 0) continue;
+    key_t2 = 0x64;
+    key_t1--;
+    if (key_t1 == 0) break;
   }
   if (4 == key_count) {
-    d3A = 0x64;
-    d3C = 4;
+    key_t2 = 0x64;
+    key_state = 4;
   } else {
-    d3C = rl(d34, 2) & 3;
-    d3C++;
-    t14 = (rl(d34, 2) & 3) + 0x10;
-    key_put((rl(d34, 2) & 3) + 0x10);
+    key_state = rl(key_code, 2) & 3;
+    key_state++;
+    t14 = (rl(key_code, 2) & 3) + 0x10;
+    key_put((rl(key_code, 2) & 3) + 0x10);
     key_step = 1;
-    d45 = 0;
+    key_accel = 0;
     if (t14 != 0x12) {
-      key_put((rl(d34, 2) & 3) + 0x30);
+      key_put((rl(key_code, 2) & 3) + 0x30);
     }
-    24.2 = 0;
-    d39_p = 0xFFC804;
+    key_all_up = 0;
+    key_t1_p = 0xFFC804;
     goto L9E1D;
     while (1) {
       goto L9E1D;
 L9D55:
       if (!P3.3) {
-        if (21.1) goto L9D9E;
-        d39--;
-        if (d39 != 0) continue;
-        d39 = 0xFF;
+        if (key_hold_wait) goto L9D9E;
+        key_t1--;
+        if (key_t1 != 0) continue;
+        key_t1 = 0xFF;
         if (key_count == 4) {
-          d39 = 1;
+          key_t1 = 1;
           goto L9E1D;
         }
-        t15 = (rl(d34, 2) & 3) + 0x10;
-        key_put((rl(d34, 2) & 3) + 0x10);
+        t15 = (rl(key_code, 2) & 3) + 0x10;
+        key_put((rl(key_code, 2) & 3) + 0x10);
         key_put(t15 + 0x20);
-        A = d45;
-        if (d45 == 0x0F) {
+        A = key_accel;
+        if (key_accel == 0x0F) {
           A = 0x0E;
         }
-        d45 = A + 1;
-        key_step = c[0x9B56 + A + 1];
+        key_accel = A + 1;
+        key_step = c[&tab_key_step + A + 1];
         goto L9E1D;
       }
-      d3A = 0x64;
-      d3C = 4;
-      d45 = 0;
+      key_t2 = 0x64;
+      key_state = 4;
+      key_accel = 0;
       goto L9E1D;
 L9D9E:
-      d3A--;
-      if (d3A != 0) continue;
+      key_t2--;
+      if (key_t2 == 0) break;
     }
-    d3A = 0xC8;
+    key_t2 = 0xC8;
     goto L9E1D;
     while (1) {
       goto L9E1D;
 L9DAA:
       if (P3.3) goto L9DBE;
-      d39--;
-      if (d39 != 0) continue;
-      d39_w = d3A - 1 + 0x0100;
-      if (d3A != 0) continue;
+      key_t1--;
+      if (key_t1 != 0) continue;
+      key_t1_w = key_t2 - 1 + 0x0100;
+      if (key_t2 == 0) break;
     }
     key_put(0xB2);
     goto L9DC3;
 L9DBE:
     key_put(0x32);
 L9DC3:
-    d3A = 0x64;
-    d3C = 4;
+    key_t2 = 0x64;
+    key_state = 4;
     goto L9E1D;
     while (1) {
       goto L9E1D;
 L9DCF:
       if (!P3.3) goto L9DE5;
-      if (!24.2) {
-        24.2 = 1;
-        d3A_w = 0x6404;
+      if (!key_all_up) {
+        key_all_up = 1;
+        key_t2_w = 0x6404;
       }
-      d3A--;
-      if (d3A != 0) continue;
+      key_t2--;
+      if (key_t2 == 0) break;
     }
-    24.2 = 0;
+    key_all_up = 0;
     goto L9E14;
 L9DE5:
     if ((rl(P1, 2) & 3) == 3) {
-      d39--;
-      if (d39 == 0) {
-        d39 = 0xFF;
-        d3B--;
-        if (d3B == 0) {
+      key_t1--;
+      if (key_t1 == 0) {
+        key_t1 = 0xFF;
+        key_t3--;
+        if (key_t3 == 0) {
           EA = 0;
           RS0 = 0;
           RS1 = 0;
@@ -6463,35 +6452,35 @@ L9DE5:
         }
       }
     } else {
-      d3A_w = 0x6404;
+      key_t2_w = 0x6404;
     }
     goto L9E1D;
 L9E14:
-    21.0 = 0;
+    key_scan = 0;
     IE1 = 0;
     EX1 = 1;
   }
 L9E1D:
-  if (21.0) {
-    d60--;
-    if (d60 != 0) goto L9E35;
-    d60 = 0x32;
+  if (key_scan) {
+    ms50--;
+    if (ms50 != 0) goto L9E35;
+    ms50 = 0x32;
   }
   if (dose_running) {
-    if (d61 != 0) {
-      d61--;
+    if (alarm_ticks != 0) {
+      alarm_ticks--;
     }
   }
   if (timer55 != 0) {
     timer55--;
   }
 L9E35:
-  if (!22.6) {
+  if (!tick_p14) {
     P1.4 = 0;
   } else {
     P1.4 = 1;
   }
-  if (!22.7) {
+  if (!tick_p15) {
     P1.5 = 0;
   } else {
     P1.5 = 1;
@@ -6505,15 +6494,15 @@ void isr_key()
 {
   ET0 = 0;
   EX1 = 0;
-  d3C = 0;
-  d34_w = 0xFFFF;
-  d39_w = 0x1E64;
-  d60 = 0x32;
+  key_state = 0;
+  key_code_w = 0xFFFF;
+  key_t1_w = 0x1E64;
+  ms50 = 0x32;
   TR0 = 0;
   TH0 = 0xFC;
   TL0 = 0x26;
-  21.0 = 1;
-  21.1 = 0;
+  key_scan = 1;
+  key_hold_wait = 0;
   TF0 = 0;
   ET0 = 1;
   TR0 = 1;
@@ -6530,8 +6519,8 @@ void isr_watchdog_beep(A, C)
       TA = 0x55;
       WDIF = 0;
       EA = 1;
-      t1 = (d43 >> 0 & 1);
-      d43 = rrc(d43, C);
+      t1 = (beep_pattern >> 0 & 1);
+      beep_pattern = rrc(beep_pattern, C);
       if (!t1) {
         TR2 = 0;
       } else {
@@ -6558,8 +6547,8 @@ void hw_init()
   P1.7 = 1;
   P3.3 = 1;
   key_in_p = 0x2D2D00;
-  21.0 = 0;
-  21.1 = 0;
+  key_scan = 0;
+  key_hold_wait = 0;
   R2R1 = 0xFA00;
   R0 = 0;
   while (1) {
@@ -6569,11 +6558,11 @@ void hw_init()
     while (1) {
       t2 = R1 - 1 != 0;
       R1 = R1 - 1;
-      if (t2) continue;
+      if (!t2) break;
     }
     t3 = R2 - 1 != 0;
     R2 = R2 - 1;
-    if (t3) continue;
+    if (!t3) break;
   }
   sel_latch1();
   x[R0] = 0x10;
@@ -6583,10 +6572,10 @@ void hw_init()
   x[R0] = 0xD5;
   latch0_copy = 0xD5;
   sel_ram();
-  x0002 = SP - 2;
+  sp_saved = SP - 2;
   IT1 = 1;
   EX1 = 0;
-  d4A = 0x14;
+  tick20 = 0x14;
   TH0 = 0x3C;
   TL0 = 0xB5;
   CKCON = CKCON & 0xF7;
@@ -6598,7 +6587,7 @@ void hw_init()
   sel_latch0();
   t4 = latch0_copy | 0x20;
   latch0_copy = latch0_copy | 0x20;
-  x0002 = t4;
+  sp_saved = t4;
   sel_ram();
   R0 = 0x1E;
   while (1) {
@@ -6606,11 +6595,11 @@ void hw_init()
     while (1) {
       t5 = R1 - 1 != 0;
       R1 = R1 - 1;
-      if (t5) continue;
+      if (!t5) break;
     }
     t6 = R0 - 1 != 0;
     R0 = R0 - 1;
-    if (t6) continue;
+    if (!t6) break;
   }
   EA = 1;
   lcd_init();
@@ -6628,12 +6617,12 @@ R5R6 goto_state(R3R2R1)
       } else {
         R0 = c[R2R1];
         if (0x54 == c[R2R1]) {
-          i = x[0x1F46 + menu_no];
+          i = x[&menu_pos + menu_no];
         }
       }
       msg_buf_w = R0 + 0x2A00;
-      x2194 = menu_no;
-      x2195 = i;
+      msg_buf[2] = menu_no;
+      msg_buf[3] = i;
       com_send(4, &msg_buf);
       com_wait_tx();
     }
@@ -6644,8 +6633,8 @@ R5R6 goto_state(R3R2R1)
     DPHDPL = cC60C_w + 1;
     if (remote) {
       msg_buf_w = c[cC60C_w] + 0x2A00;
-      x2194 = menu_no;
-      x2195 = x[0x1F46 + menu_no];
+      msg_buf[2] = menu_no;
+      msg_buf[3] = x[&menu_pos + menu_no];
       com_send(4, &msg_buf);
       com_wait_tx();
     }
@@ -6681,7 +6670,7 @@ R6R7 table_value(R5, R2, R1)
 void wait_timer55(A)
 {
   while (1) {
-    if (timer55 != 0) continue;
+    if (timer55 == 0) break;
   }
 }
 
@@ -6714,11 +6703,11 @@ R7 key_get()
 void key_flush()
 {
   while (1) {
-    if (21.0) continue;
-    if (!P3.3) continue;
+    if (key_scan) continue;
+    if (P3.3) break;
   }
   key_in_p = 0x2D2D00;
-  d34 = 0;
+  key_code = 0;
 }
 
 /* 0A0F8  called from 52A9 5382 5595 5CB3 7077 */
@@ -6770,17 +6759,17 @@ void beep(R7)
       EWDI = 1;
       TR2 = 1;
       beep_left = 6;
-      d43 = 0xFF;
+      beep_pattern = 0xFF;
       if (R7 != 0x57) goto LA168;
       while (1) {
         if (beep_left != 0) continue;
         goto LA176;
 LA168:
         if (R7 != 0x54) break;
-        d43 = 0x2A;
+        beep_pattern = 0x2A;
       }
       if (R7 == 0x42) {
-        d43 = 0x2A;
+        beep_pattern = 0x2A;
       }
     }
   }
@@ -6791,10 +6780,10 @@ LA176:
 void com_on()
 {
   com_active = 1;
-  x2205_w = 0x1F9D;
-  x2415_w = 0x1F9D;
+  rx_get_w = 0x1F9D;
+  rx_put_w = 0x1F9D;
   rx_count = 0;
-  x1F44_w = 0x20C8;
+  rx_end_w = 0x20C8;
   T2CON = 0x34;
   RCAP2L = 0xD9FF;
   SCON0 = 0x70;
@@ -6806,7 +6795,7 @@ void com_off()
 {
   if (!remote) {
     while (1) {
-      if (tx_pending) continue;
+      if (!tx_pending) break;
     }
     com_active = 0;
     ES0 = 0;
@@ -6817,7 +6806,7 @@ void com_off()
 void com_wait_tx()
 {
   while (1) {
-    if (tx_pending) continue;
+    if (!tx_pending) break;
   }
 }
 
@@ -6825,27 +6814,27 @@ void com_wait_tx()
 R7 com_get()
 {
   rx_count--;
-  R5 = HI(x2205_w + 1);
-  R6 = x2206 + 1;
-  R7 = x[x2205_w];
-  if (x1F44 == HI(x2205_w + 1)) {
-    if (x1F45 == R6) {
+  R5 = HI(rx_get_w + 1);
+  R6 = rx_get[1] + 1;
+  R7 = x[rx_get_w];
+  if (rx_end == HI(rx_get_w + 1)) {
+    if (rx_end[1] == R6) {
       R5 = 0x1F;
       R6 = 0x9D;
     }
   }
-  x2205 = R5;
-  x2206 = R6;
+  rx_get = R5;
+  rx_get[1] = R6;
   return R7;
 }
 
 /* 0A1F8  called from 07C1 09C4 1689 384F 5375 5A6E 5EEC 6260 and 11 more */
 R6 com_send(R4R5, R3R2R1)
 {
-  x20FA = R3;
-  x20FB = R2;
-  x20FC = R1;
-  x1F63_w = R2R1 + R4R5;
+  tx_p = R3;
+  tx_p[1] = R2;
+  tx_p[2] = R1;
+  tx_end_w = R2R1 + R4R5;
   tx_busy = 1;
   tx_pending = 1;
   ES0 = 1;
@@ -6877,7 +6866,7 @@ R5R7 slave_read(R6R7)
       if (t1) continue;
       t2 = R3 - 1 != 0;
       R3 = R3 - 1;
-      if (t2) continue;
+      if (!t2) break;
     }
     EA = 1;
     return {R4,R5,R6,1};
@@ -6891,7 +6880,7 @@ LA243:
     R4 = R4 ^ R5;
     R5 = SBUF1;
     if (t3) continue;
-    if (R6 != DPH1) continue;
+    if (R6 == DPH1) break;
   }
   if (R5 != R4) {
     R7 = 2;
@@ -6953,17 +6942,17 @@ void nvram_clear()
   A = 0;
   R0 = x0000;
   R1 = x0001;
-  R2 = x0002;
+  R2 = sp_saved;
   while (1) {
     x[DPHDPL] = A;
     DPL = DPL - 1;
     if (DPL != 0) continue;
     DPH = DPH - 1;
-    if (DPH != 0) continue;
+    if (DPH == 0) break;
   }
   x0000 = R0;
   x0001 = R1;
-  x0002 = R2;
+  sp_saved = R2;
 }
 
 /* 0A2DA  called from 02F7 1E51 5135 5F66 72AD 8EB3 8FDA */
@@ -6980,7 +6969,7 @@ void slave_reset(R0)
     if (t1) continue;
     t2 = R1 - 1 != 0;
     R1 = R1 - 1;
-    if (t2) continue;
+    if (!t2) break;
   }
   x[R0] = latch0_copy & 0xF7;
   latch0_copy = latch0_copy & 0xF7;
@@ -6994,7 +6983,7 @@ void slave_reset(R0)
     if (t3) continue;
     t4 = R1 - 1 != 0;
     R1 = R1 - 1;
-    if (t4) continue;
+    if (!t4) break;
   }
 }
 
@@ -7015,7 +7004,7 @@ void power_bit(R7, R0)
         if (t2) continue;
         t3 = R2 - 1 != 0;
         R2 = R2 - 1;
-        if (t3) continue;
+        if (!t3) break;
       }
     }
     sel_latch1();
@@ -7041,50 +7030,50 @@ void battery_measure()
       if (!P3.5) goto LA341;
       t1 = R0 - 1 != 0;
       R0 = R0 - 1;
-      if (t1) continue;
+      if (!t1) break;
     }
     return;
 LA341:
     while (1) {
       battery++;
-      if (!P3.5) continue;
+      if (P3.5) break;
     }
     while (1) {
       battery++;
-      if (P3.5) continue;
+      if (!P3.5) break;
     }
     while (1) {
       battery++;
-      if (!P3.5) continue;
+      if (P3.5) break;
     }
     while (1) {
       battery++;
-      if (P3.5) continue;
+      if (!P3.5) break;
     }
   } else {
     while (1) {
       if (P3.5) goto LA35E;
       t2 = R0 - 1 != 0;
       R0 = R0 - 1;
-      if (t2) continue;
+      if (!t2) break;
     }
     return;
 LA35E:
     while (1) {
       battery++;
-      if (P3.5) continue;
+      if (!P3.5) break;
     }
     while (1) {
       battery++;
-      if (!P3.5) continue;
+      if (P3.5) break;
     }
     while (1) {
       battery++;
-      if (P3.5) continue;
+      if (!P3.5) break;
     }
     while (1) {
       battery++;
-      if (!P3.5) continue;
+      if (P3.5) break;
     }
   }
   if (battery >= 0x41) {
@@ -7094,7 +7083,7 @@ LA35E:
   } else {
     battery = 0x41;
   }
-  battery = c[0xA351 + battery];
+  battery = c[&tab_battery + battery];
 }
 
 /* 0A3D8  called from 0432 0AE6 1ADC 85C3 9C02 */
@@ -7107,13 +7096,13 @@ R5R6 battery_draw(R6R7, R5)
   R1 = battery;
   R3 = x0001;
   R4 = x0001;
-  if (24.6) {
-    if (!24.7) {
-      24.7 = 1;
+  if (batt_low) {
+    if (!batt_blink) {
+      batt_blink = 1;
       R1 = 0;
       goto LA413;
     }
-    24.7 = 0;
+    batt_blink = 0;
   }
   if (p_nicd != 0) {
     DPHDPL = 0xA517;
@@ -7130,8 +7119,8 @@ LA413:
   DPL1 = 0xDC;
   R2 = 9;
   while (1) {
-    if (24.6) {
-      if (24.7) {
+    if (batt_low) {
+      if (batt_blink) {
         battery_bitmap(0xC206, R1);
       }
     }
@@ -7152,7 +7141,7 @@ LA413:
     DPH1 = HI(DPH1DPL1 + 0x0010);
     DPL1 = DPL1 + 0x10;
     R2 = R2 - 1;
-    if (t1) continue;
+    if (!t1) break;
   }
   P1.5 = 0;
   x0001 = 0x46;
@@ -7183,7 +7172,7 @@ R7 restart_menu()
   TL0 = 0xB5;
   PSW = 0;
   TR0 = 1;
-  SP = x0002;
+  SP = sp_saved;
   TCON = 0;
   EX1 = 1;
   ET0 = 1;
@@ -7213,10 +7202,10 @@ void restore_settings()
   P1.5 = 1;
   d21_l = 0;
   d25_p = 0x000000;
-  p_ana_livetime = x21F8;
-  gain = x2133;
-  p_ana_time_w = x3DFC_w;
-  gain_f_l = x1D00_l;
+  p_ana_livetime = livetime_saved;
+  gain = gain_saved;
+  p_ana_time_w = ana_time_saved_w;
+  gain_f_l = gain_f_saved_l;
 }
 
 /* 0A620  called from 1F89 5295 6025 */
@@ -7232,12 +7221,12 @@ void clock_read()
       t1 = R1 - 1 != 0;
       DPHDPL = DPHDPL + 1;
       R1 = R1 - 1;
-      if (t1) continue;
+      if (!t1) break;
     }
     t2 = R2 - 1 != 0;
     DPHDPL = DPHDPL + 1;
     R2 = R2 - 1;
-    if (t2) continue;
+    if (!t2) break;
   }
   rtc_control = 0;
 }
@@ -7287,7 +7276,7 @@ R5R6 dac_write(DPHDPL, R7, C)
     R5 = rrc(R5, (R7 & 0x80));
     R7 = rlc(R7, C);
     C = t2;
-    if (t1) continue;
+    if (!t1) break;
   }
   sel_latch0();
   t3 = latch0_copy | 0x11;
@@ -7313,7 +7302,7 @@ R5R6 dac_write(DPHDPL, R7, C)
     latch0_copy = latch0_copy & 0xEF | 0x10;
     t6 = R0 - 1 != 0;
     R0 = R0 - 1;
-    if (t6) continue;
+    if (!t6) break;
   }
   t7 = latch0_copy | 0x11;
   latch0_copy = latch0_copy | 0x11;
@@ -7325,46 +7314,46 @@ R5R6 dac_write(DPHDPL, R7, C)
 /* 0A6E2  called from 9CA4 */
 void dose_tick()
 {
-  t1 = x3DFE;
-  x3DFE = 0;
-  t2 = x3DFF;
-  x3DFF = 0;
-  t3 = x3E00;
-  x3E00 = 0;
-  t4 = x3E01;
-  x3E01 = 0;
-  x3DE7 = t1;
-  x3DE8 = t2;
-  x3DE9 = t3;
-  x3DEA = t4;
-  t5 = carry(x3DE2, t4);
-  x3DE2 += t4;
-  t6 = carry(x3DE1, t3);
-  x3DE1 += t3 + CY(t5);
-  t7 = carry(x3DE0, t2);
-  x3DE0 += t2 + CY(t6);
-  x3DDF += CY(t7);
+  t1 = counts_second;
+  counts_second = 0;
+  t2 = counts_second[1];
+  counts_second[1] = 0;
+  t3 = counts_second[2];
+  counts_second[2] = 0;
+  t4 = counts_second[3];
+  counts_second[3] = 0;
+  counts_last = t1;
+  counts_last[1] = t2;
+  counts_last[2] = t3;
+  counts_last[3] = t4;
+  t5 = carry(counts_period[3], t4);
+  counts_period[3] += t4;
+  t6 = carry(counts_period[2], t3);
+  counts_period[2] += t3 + CY(t5);
+  t7 = carry(counts_period[1], t2);
+  counts_period[1] += t2 + CY(t6);
+  counts_period += CY(t7);
 }
 
 /* 0A722  called from 9A9F */
 R6R7 dose_add()
 {
-  x21A6_w = x2209_w;
-  t1 = carry(x3E01, x220A);
-  x3E01 += x220A;
-  t2 = carry(x3E00, x2209);
-  x3E00 += x2209 + CY(t1);
-  t3 = carry(x3DFF, 0);
-  x3DFF += CY(t2);
-  x3DFE += CY(t3);
-  t4 = carry(x1CFF, x220C);
-  x1CFF += x220C;
-  t5 = carry(x1CFE, dead_time);
-  x1CFE += dead_time + CY(t4);
-  t6 = carry(x1CFD, 0);
-  x1CFD += CY(t5);
-  x1CFC += CY(t6);
-  return {R4,R5,dead_time,x220C};
+  tick_counts_w = tick_word_w;
+  t1 = carry(counts_second[3], tick_word[1]);
+  counts_second[3] += tick_word[1];
+  t2 = carry(counts_second[2], tick_word);
+  counts_second[2] += tick_word + CY(t1);
+  t3 = carry(counts_second[1], 0);
+  counts_second[1] += CY(t2);
+  counts_second += CY(t3);
+  t4 = carry(live_ms_sum[3], dead_time[1]);
+  live_ms_sum[3] += dead_time[1];
+  t5 = carry(live_ms_sum[2], dead_time);
+  live_ms_sum[2] += dead_time + CY(t4);
+  t6 = carry(live_ms_sum[1], 0);
+  live_ms_sum[1] += CY(t5);
+  live_ms_sum += CY(t6);
+  return {R4,R5,dead_time,dead_time[1]};
 }
 
 /* 0A771  called from 9EE5 9F14 A2DA A6A0 A787 A7A2 A7C5 A7D7 */
@@ -7417,7 +7406,7 @@ R5 contrast_up(R5, R0, A)
     latch0_copy = latch0_copy & 0x9F | 0x20 | 0x60;
     t1 = R5 - 1 != 0;
     R5 = R5 - 1;
-    if (t1) continue;
+    if (!t1) break;
   }
   sel_ram();
   PSW = POP();
@@ -7451,7 +7440,7 @@ LA7ED:
       t4 = R1 - 1 != 0;
       R1 = R1 - 1;
       R5 = BYTE2(t3);
-      if (t4) continue;
+      if (!t4) break;
     }
     return;
   }
@@ -7461,7 +7450,7 @@ LA7ED:
     contrast_down(A);
     t5 = R1 - 1 != 0;
     R1 = R1 - 1;
-    if (t5) continue;
+    if (!t5) break;
   }
 }
 
@@ -7512,7 +7501,7 @@ void lcd_clear_text()
     x[R0] = A;
     t1 = R1 - 1 != 0;
     R1 = R1 - 1;
-    if (t1) continue;
+    if (!t1) break;
   }
   text_home();
 }
@@ -7533,7 +7522,7 @@ void gfx_clear()
     if (t1) continue;
     t2 = R2 - 1 != 0;
     R2 = R2 - 1;
-    if (t2) continue;
+    if (!t2) break;
   }
 }
 
@@ -7593,7 +7582,7 @@ R5 gfx_row(DPHDPL, R7)
     DPH1 = HI(DPH1DPL1 + 0x0010);
     DPL1 = DPL1 + 0x10;
     R5 = R5 - 1;
-    if (t1) continue;
+    if (!t1) break;
   }
 }
 
@@ -7620,7 +7609,7 @@ void gfx_bitmap_ref(R3R2R1)
     R2R1 = R2R1 + 0x0010;
     R0 = R4;
     R5 = R5 - 1;
-    if (t2) continue;
+    if (!t2) break;
   }
 }
 
@@ -7642,7 +7631,7 @@ R5 gfx_bitmap(R2, R1)
     R2R1 = R2R1 + 0x0010;
     R0 = R4;
     R5 = R5 - 1;
-    if (t2) continue;
+    if (!t2) break;
   }
 }
 
@@ -7678,12 +7667,12 @@ void print_dec3(R7)
   x0001 = 0x42;
   EA = 1;
   if (R7 / 0x64 == 0) {
-    20.2 = 0;
+    print_digit_seen = 0;
     A = 0x20;
     B = R7 % 0x64;
     R0 = 0;
   } else {
-    20.2 = 1;
+    print_digit_seen = 1;
     A = R7 / 0x64 + 0x30;
     B = R7 % 0x64;
     R0 = 0;
@@ -7691,11 +7680,11 @@ void print_dec3(R7)
   x[R0] = A;
   A = B / 0x0A;
   B = B % 0x0A;
-  if (!20.2) {
-    if (A == 0) {
-      A = 0x20;
-    }
+  if (!print_digit_seen) {
+    if (A != 0) goto LAA8F;
+    A = 0x20;
   } else {
+LAA8F:
     A = A + 0x30;
   }
   x[R0] = A;
@@ -7707,15 +7696,15 @@ void print_dec3(R7)
 void clock_draw()
 {
   rtc_control = 0x40;
-  if (!21.5) {
-    21.5 = 1;
+  if (!clock_colon) {
+    clock_colon = 1;
     R1 = swap(rtc_hour & 0xF0) + 0x30;
     R2 = (rtc_hour & 0x0F) + 0x30;
     R3 = 0x3A;
     R4 = swap(rtc_min & 0xF0) + 0x30;
     R5 = (rtc_min & 0x0F) + 0x30;
   } else {
-    21.5 = 0;
+    clock_colon = 0;
     R1 = swap(rtc_hour & 0xF0) + 0x30;
     R2 = (rtc_hour & 0x0F) + 0x30;
     R3 = 0x20;
@@ -7754,7 +7743,7 @@ void seconds_draw()
   x0000_w = 0x7046;
   x0000_w = 0x004C;
   P1.5 = 1;
-  print_dec3(d42 + 1);
+  print_dec3(seconds_lo + 1);
   P1.5 = 0;
   P1.4 = 1;
   x0001 = 0x46;
@@ -7787,7 +7776,7 @@ void gfx_show()
     if (t1) continue;
     t2 = R2 - 1 != 0;
     R2 = R2 - 1;
-    if (t2) continue;
+    if (!t2) break;
   }
   P1.5 = 1;
 }
@@ -7811,11 +7800,11 @@ void spectrum_show()
       t1 = R1 - 1 != 0;
       DPHDPL = DPHDPL + 1;
       R1 = R1 - 1;
-      if (t1) continue;
+      if (!t1) break;
     }
     t2 = R2 - 1 != 0;
     R2 = R2 - 1;
-    if (t2) continue;
+    if (!t2) break;
   }
   P1.5 = 1;
 }
@@ -7835,7 +7824,7 @@ void spectrum_frame()
     t1 = R2 - 1 != 0;
     DPHDPL = DPHDPL + 0x0010;
     R2 = R2 - 1;
-    if (t1) continue;
+    if (!t1) break;
   }
 }
 
@@ -7854,7 +7843,7 @@ void survey_frame()
     if (t1) continue;
     t2 = R1 - 1 != 0;
     R2R1 = R1 - 1 + 0x1000;
-    if (t2) continue;
+    if (!t2) break;
   }
   R2R1 = 0x0E41;
   DPHDPL = 0x18AC;
@@ -7866,17 +7855,17 @@ void survey_frame()
       t3 = R2 - 1 != 0;
       DPHDPL = DPHDPL + 1;
       R2 = R2 - 1;
-      if (t3) continue;
+      if (!t3) break;
     }
     x[DPHDPL] = 1;
     t4 = R1 - 1 != 0;
     R2R1 = R1 - 1 + 0x0E00;
     DPHDPL = DPHDPL + 1;
-    if (t4) continue;
+    if (!t4) break;
   }
   DPHDPL = 0x1F3A;
-  A = x1F3A + 1;
-  if (x1F3A + 1 == 9) {
+  A = grid_shift + 1;
+  if (grid_shift + 1 == 9) {
     A = 1;
   }
   x[DPHDPL] = A;
@@ -7886,7 +7875,7 @@ void survey_frame()
     t5 = R0 - 1 != 0;
     DPHDPL = DPL + {DPH,0x10};
     R0 = R0 - 1;
-    if (t5) continue;
+    if (!t5) break;
   }
   R2R1 = 0x0804;
   while (1) {
@@ -7899,7 +7888,7 @@ void survey_frame()
     DPHDPL = DPL + {DPH,0x70};
     R1 = 4;
     R2 = R2 - 1;
-    if (t7) continue;
+    if (!t7) break;
   }
   DPHDPL = 0x18CC;
   A = 0xFF;
@@ -7909,7 +7898,7 @@ void survey_frame()
     t8 = R2 - 1 != 0;
     DPHDPL = DPHDPL + 1;
     R2 = R2 - 1;
-    if (t8) continue;
+    if (!t8) break;
   }
   DPHDPL = 0x1CBC;
   A = 0xFF;
@@ -7919,7 +7908,7 @@ void survey_frame()
     t9 = R2 - 1 != 0;
     DPHDPL = DPHDPL + 1;
     R2 = R2 - 1;
-    if (t9) continue;
+    if (!t9) break;
   }
   x18B0 = 0x80;
   x18B4 = 0x80;
@@ -7939,7 +7928,7 @@ R7 counts_to_y(R6R7)
       R5 = R5 - 1;
       R7 = LO(R6R7 >> 1);
       R6 = R6 >> 1;
-      if (t1) continue;
+      if (!t1) break;
     }
   }
   if (0x5A >= R7) {
@@ -7976,7 +7965,7 @@ void spectrum_fold(R7)
     }
     t2 = R0 - 1 != 0;
     R0 = R0 - 1;
-    if (t2) continue;
+    if (!t2) break;
   }
   goto LC57B;
 LC544:
@@ -8001,10 +7990,10 @@ LC556:
     }
     t5 = R0 - 1 != 0;
     R0 = R0 - 1;
-    if (t5) continue;
+    if (!t5) break;
   }
 LC57B:
-  if (24.1) {
+  if (auto_scale) {
     R3 = 0;
     while (1) {
       if (R1 == 0) break;
@@ -8024,11 +8013,11 @@ LC57B:
 /* 0C59B  called from 1BEA */
 void end_time()
 {
-  x14BF = x210C;
-  R4 = LO(x210E / 0x10 * 0x000A) + x210E % 0x10;
-  R5 = LO(x210D / 0x10 * 0x000A) + x210D % 0x10;
-  R6 = xFE08 + 1;
-  R7 = xFE09;
+  next_sec = t_sec;
+  R4 = LO(t_hour / 0x10 * 0x000A) + t_hour % 0x10;
+  R5 = LO(t_min / 0x10 * 0x000A) + t_min % 0x10;
+  R6 = p_repeat_min + 1;
+  R7 = p_repeat_min[1];
   while (1) {
     t1 = R5 + 1 != 0x3C;
     R5 = R5 + 1;
@@ -8045,10 +8034,10 @@ void end_time()
     if (t3) continue;
     t4 = R6 - 1 != 0;
     R6 = R6 - 1;
-    if (t4) continue;
+    if (!t4) break;
   }
-  x1CD2 = swap(R5 / 0x0A) + R5 % 0x0A;
-  x14CB = swap(R4 / 0x0A) + R4 % 0x0A;
+  next_min = swap(R5 / 0x0A) + R5 % 0x0A;
+  next_hour = swap(R4 / 0x0A) + R4 % 0x0A;
 }
 
 /* 0C5FD  called from 9038 9052 907A 90A2 */
@@ -8057,19 +8046,19 @@ R7 bcd_to_bin(R7)
   return LO(R7 / 0x10 * 0x000A) + R7 % 0x10;
 }
 
-/* 10000 */
-void sub_10000(R0)
+/* 10000  only reached when a reset happens with bank 1 selected */
+void reset_b1(R0)
 {
   P1.4 = 0;
   P1.5 = 0;
   x[R0] = 0xD5;
   P1.4 = 1;
   P1.5 = 1;
-  sub_10004();
+  idle_b1();
 }
 
 /* 10004 */
-void sub_10004()
+void idle_b1()
 {
   while (1) {
     return;
@@ -8079,7 +8068,7 @@ void sub_10004()
       d[R0] = A;
       t1 = R0 - 1 != 0;
       R0 = R0 - 1;
-      if (t1) continue;
+      if (!t1) break;
     }
     SP = 0x3B;
   }
@@ -8091,51 +8080,51 @@ void cs_peak_find()
   i = 2;
   while (1) {
     if (i >= 0xFD) break;
-    x[0x0605 + {HI(i * 4),LO(i * 4)}]_l = float(x[i * 2 + 5]_w);
+    x[&raw_buf + {HI(i * 4),LO(i * 4)}]_l = float(x[i * 2 + 5]_w);
     i++;
   }
-  x1543_p = &x0205;
-  smooth(&x0605);
-  x1543_l = 0x020A0505;
-  x1547_w = 0x174F;
-  derivative(&x0205);
-  x1543_l = 0x020E0505;
-  x1547_w = 0x17DB;
-  derivative(&x0205);
-  x13F1_l = 0;
+  filt_dst_p = &smooth_buf;
+  smooth(&raw_buf);
+  filt_dst_l = 0x020A0505;
+  filt_coef[1]_w = 0x174F;
+  derivative(&smooth_buf);
+  filt_dst_l = 0x020E0505;
+  filt_coef[1]_w = 0x17DB;
+  derivative(&smooth_buf);
+  f3_l = 0;
   i = 0x14;
   while (1) {
     if (i >= 0xFA) break;
-    if (x[0x0205 + {HI(i * 4),LO(i * 4)}]_l != x13F1_l) {
-      if (x[0x0205 + {HI(i * 4),LO(i * 4)}]_l >= x13F1_l /*float*/) {
-        x13F1_l = x[0x0205 + {HI(i * 4),LO(i * 4)}]_l;
-        d2B_w = i;
+    if (x[&smooth_buf + {HI(i * 4),LO(i * 4)}]_l != f3_l) {
+      if (x[&smooth_buf + {HI(i * 4),LO(i * 4)}]_l >= f3_l /*float*/) {
+        f3_l = x[&smooth_buf + {HI(i * 4),LO(i * 4)}]_l;
+        top_ch_w = i;
       }
     }
     i++;
   }
-  peak_measure(d2B_w);
+  peak_measure(top_ch_w);
 }
 
 /* 101D6  seven or more point filter from the table at 1:190F  called from 1014E 10171 111C3 111E6 */
 void derivative(R3R2R1)
 {
-  x1540 = R3;
-  x1541 = R2;
-  x1542 = R1;
-  x14AE = 0;
+  filt_src = R3;
+  filt_src[1] = R2;
+  filt_src[2] = R1;
+  filt_i = 0;
   while (1) {
-    if (x14AE >= 3) break;
-    *(x1543_p + {HI(x14AE * 4),LO(x14AE * 4)})_l = 0;
-    x14AE++;
+    if (filt_i >= 3) break;
+    *(filt_dst_p + {HI(filt_i * 4),LO(filt_i * 4)})_l = 0;
+    filt_i++;
   }
-  x14AE = 3;
+  filt_i = 3;
   while (1) {
-    if (x14AE >= 0xF8) {
+    if (filt_i >= 0xF8) {
       break;
     }
-    *(x1543_p + {HI(x14AE * 4),LO(x14AE * 4)})_l = 0;
-    A = x14AE;
+    *(filt_dst_p + {HI(filt_i * 4),LO(filt_i * 4)})_l = 0;
+    A = filt_i;
     R0 = p_range + 1;
     goto L10252;
     while (1) {
@@ -8143,51 +8132,51 @@ void derivative(R3R2R1)
 L10252:
       t1 = R0 - 1 != 0;
       R0 = R0 - 1;
-      if (t1) continue;
+      if (!t1) break;
     }
-    x14B1 = c[0x18AD + A] * 2 + 5;
-    x14AF_w = c[0x18AD + A];
+    filt_end = c[0x18AD + A] * 2 + 5;
+    filt_j_w = c[0x18AD + A];
     while (1) {
-      if (x14AF >= x14B1) {
+      if (filt_j >= filt_end) {
         break;
       }
-      t2 = {*[x1543_p + {HI(x14AE * 4),LO(x14AE * 4)}],*[x1543_p + {HI(x14AE * 4),LO(x14AE * 4)} + 1]_p};
-      sub_11E43(x1546_p, {HI(x14B0 * 0x001C),LO(x14B0 * 0x001C)} + x14AF * 2);
-      A = x14AF + (x14AE - 2 - x14B0);
+      t2 = {*[filt_dst_p + {HI(filt_i * 4),LO(filt_i * 4)}],*[filt_dst_p + {HI(filt_i * 4),LO(filt_i * 4)} + 1]_p};
+      sub_11E43(filt_coef_p, {HI(filt_width * 0x001C),LO(filt_width * 0x001C)} + filt_j * 2);
+      A = filt_j + (filt_i - 2 - filt_width);
       R0 = 2;
-      R6 = HI(x14AF + (x14AE - 2 - x14B0));
+      R6 = HI(filt_j + (filt_i - 2 - filt_width));
       while (1) {
         t3 = R0 - 1 != 0;
         R0 = R0 - 1;
         R6 = HI(R6A * 2);
         A = A * 2;
-        if (t3) continue;
+        if (!t3) break;
       }
-      *({POP(),POP(),POP()})_l = pushed +. pushed *. {*[x1540_p + R6A],*[x1540_p + R6A + 1]_p};
-      x14AF++;
+      *({POP(),POP(),POP()})_l = pushed +. pushed *. {*[filt_src_p + R6A],*[filt_src_p + R6A + 1]_p};
+      filt_j++;
     }
-    t4 = {*[x1543_p + {HI(x14AE * 4),LO(x14AE * 4)}],*[x1543_p + {HI(x14AE * 4),LO(x14AE * 4)} + 1]_p};
-    sub_11E43(x1546_p, {HI(x14B0 * 0x001C),LO(x14B0 * 0x001C)} + x14B1 * 2);
-    *(x1543_p + {HI(x14AE * 4),LO(x14AE * 4)})_l = t4 /. float(BA);
-    x14AE++;
+    t4 = {*[filt_dst_p + {HI(filt_i * 4),LO(filt_i * 4)}],*[filt_dst_p + {HI(filt_i * 4),LO(filt_i * 4)} + 1]_p};
+    sub_11E43(filt_coef_p, {HI(filt_width * 0x001C),LO(filt_width * 0x001C)} + filt_end * 2);
+    *(filt_dst_p + {HI(filt_i * 4),LO(filt_i * 4)})_l = t4 /. float(BA);
+    filt_i++;
   }
 }
 
 /* 103B0  called from 1012B 111A0 */
 void smooth(R3R2R1)
 {
-  x1540 = R3;
-  x1541 = R2;
-  x1542 = R1;
-  x14AE = 2;
+  filt_src = R3;
+  filt_src[1] = R2;
+  filt_src[2] = R1;
+  filt_i = 2;
   while (1) {
-    if (x14AE >= 0xFA) {
+    if (filt_i >= 0xFA) {
       break;
     }
-    if ((x14AE < 7)) {
-      *(x1543_p + {HI(x14AE * 4),LO(x14AE * 4)})_l = {*[x1540_p + {HI(x14AE * 4),LO(x14AE * 4)}],*[x1540_p + {HI(x14AE * 4),LO(x14AE * 4)} + 1]_p};
+    if ((filt_i < 7)) {
+      *(filt_dst_p + {HI(filt_i * 4),LO(filt_i * 4)})_l = {*[filt_src_p + {HI(filt_i * 4),LO(filt_i * 4)}],*[filt_src_p + {HI(filt_i * 4),LO(filt_i * 4)} + 1]_p};
     } else {
-      A = x14AE;
+      A = filt_i;
       R0 = p_range + 1;
       goto L10423;
       while (1) {
@@ -8195,75 +8184,75 @@ void smooth(R3R2R1)
 L10423:
         t1 = R0 - 1 != 0;
         R0 = R0 - 1;
-        if (t1) continue;
+        if (!t1) break;
       }
-      *(x1543_p + {HI(x14AE * 4),LO(x14AE * 4)})_l = float(c[0x1867 + LO(c[0x18AD + A] * 0x000E)]_w) *. {*[x1540_p + {HI(x14AE * 4),LO(x14AE * 4)}],*[x1540_p + {HI(x14AE * 4),LO(x14AE * 4)} + 1]_p};
-      x14AF_w = c[0x18AD + A] + 0x0100;
+      *(filt_dst_p + {HI(filt_i * 4),LO(filt_i * 4)})_l = float(c[0x1867 + LO(c[0x18AD + A] * 0x000E)]_w) *. {*[filt_src_p + {HI(filt_i * 4),LO(filt_i * 4)}],*[filt_src_p + {HI(filt_i * 4),LO(filt_i * 4)} + 1]_p};
+      filt_j_w = c[0x18AD + A] + 0x0100;
       while (1) {
-        if ((x14B0 + 1 < x14AF)) {
+        if ((filt_width + 1 < filt_j)) {
           break;
         }
-        A = x14AE + x14AF;
+        A = filt_i + filt_j;
         R0 = 2;
-        R6 = rlc(0, carry(x14AE, x14AF));
+        R6 = rlc(0, carry(filt_i, filt_j));
         while (1) {
           t2 = R0 - 1 != 0;
           R0 = R0 - 1;
           R6 = HI(R6A * 2);
           A = A * 2;
-          if (t2) continue;
+          if (!t2) break;
         }
-        R2R1 = x1541_w;
-        A = x14AE - x14AF;
+        R2R1 = filt_src[1]_w;
+        A = filt_i - filt_j;
         R0 = 2;
-        R3 = x1540;
-        R6 = HI(x14AE - x14AF);
+        R3 = filt_src;
+        R6 = HI(filt_i - filt_j);
         while (1) {
           t3 = R0 - 1 != 0;
           R0 = R0 - 1;
           R6 = HI(R6A * 2);
           A = A * 2;
-          if (t3) continue;
+          if (!t3) break;
         }
-        *({POP(),POP(),POP()})_l = pushed +. (pushed +. {*[{R3,R2R1 + R6A}],*[{R3,R2R1 + R6A} + 1]_p}) *. float(c[x14AF * 2 + (LO(x14B0 * 0x000E) + 0x1867)]_w);
-        x14AF++;
+        *({POP(),POP(),POP()})_l = pushed +. (pushed +. {*[{R3,R2R1 + R6A}],*[{R3,R2R1 + R6A} + 1]_p}) *. float(c[filt_j * 2 + (LO(filt_width * 0x000E) + 0x1867)]_w);
+        filt_j++;
       }
-      *(x1543_p + {HI(x14AE * 4),LO(x14AE * 4)})_l = {*[x1543_p + {HI(x14AE * 4),LO(x14AE * 4)}],*[x1543_p + {HI(x14AE * 4),LO(x14AE * 4)} + 1]_p} /. 10000f;
+      *(filt_dst_p + {HI(filt_i * 4),LO(filt_i * 4)})_l = {*[filt_dst_p + {HI(filt_i * 4),LO(filt_i * 4)}],*[filt_dst_p + {HI(filt_i * 4),LO(filt_i * 4)} + 1]_p} /. 10000f;
     }
-    x14AE++;
+    filt_i++;
   }
 }
 
 /* 105A3  called from 1084F 11266 */
 R4R5R6R7 channel_to_energy_b1(R4R5R6R7)
 {
-  x1542_l = R4R5R6R7;
+  filt_src[2]_l = R4R5R6R7;
   if (p_range == 0) {
-    x1542_l = x1542_l /. 2f;
+    filt_src[2]_l = filt_src[2]_l /. 2f;
   }
-  x14AA_l = p_e0_l;
-  x14AA_l = x14AA_l +. x1542_l *. p_e1_l;
-  x14AA_l = x14AA_l +. x1542_l *. p_e2_l *. x1542_l;
-  if ((x14AA_l < 0 /*float*/)) {
-    x14AA_l = 0;
+  energy_l = p_e0_l;
+  energy_l = energy_l +. filt_src[2]_l *. p_e1_l;
+  energy_l = energy_l +. filt_src[2]_l *. p_e2_l *. filt_src[2]_l;
+  if ((energy_l < 0 /*float*/)) {
+    energy_l = 0;
   }
-  return x14AA_l;
+  return energy_l;
 }
 
 /* 10650  centre, width and limits of one peak; 1 = rejected  called from 101D2 11246 */
 R7 peak_measure(R6R7)
 {
-  x1540 = R6;
-  x1541 = R7;
-  i = x1541 - 3;
+  filt_src = R6;
+  filt_src[1] = R7;
+  i = filt_src[1] - 3;
   while (1) {
-    if ((x1540_w + 2 < i)) {
+    if ((filt_src_w + 2 < i)) {
       break;
     }
-    if (x[0x0A05 + {HI(i * 4),LO(i * 4)}]_l >= 0 /*float*/) {
-      if (0 == x[0x0A05 + {HI(i * 4),LO(i * 4)}]_l) {
-        if (x[0x0A09 + {HI(i * 4),LO(i * 4)}]_l == {0 - x[0x0A05 + {HI(i * 4),LO(i * 4)}]_l,0 - x[0x0A05 + {HI(i * 4),LO(i * 4)}]_l,0 - x[0x0A05 + {HI(i * 4),LO(i * 4)}]_l,0 - x[0x0A05 + {HI(i * 4),LO(i * 4)}]_l}) goto L1071B;
-        if ((x[0x0A09 + {HI(i * 4),LO(i * 4)}]_l < {0 - x[0x0A05 + {HI(i * 4),LO(i * 4)}]_l,0 - x[0x0A05 + {HI(i * 4),LO(i * 4)}]_l,0 - x[0x0A05 + {HI(i * 4),LO(i * 4)}]_l,0 - x[0x0A05 + {HI(i * 4),LO(i * 4)}]_l} /*float*/)) goto L1071B;
+    if (x[&deriv1 + {HI(i * 4),LO(i * 4)}]_l >= 0 /*float*/) {
+      if (0 == x[&deriv1 + {HI(i * 4),LO(i * 4)}]_l) {
+        if (x[0x0A09 + {HI(i * 4),LO(i * 4)}]_l == {0 - x[&deriv1 + {HI(i * 4),LO(i * 4)}]_l,0 - x[&deriv1 + {HI(i * 4),LO(i * 4)}]_l,0 - x[&deriv1 + {HI(i * 4),LO(i * 4)}]_l,0 - x[&deriv1 + {HI(i * 4),LO(i * 4)}]_l}) goto L1071B;
+        if ((x[0x0A09 + {HI(i * 4),LO(i * 4)}]_l < {0 - x[&deriv1 + {HI(i * 4),LO(i * 4)}]_l,0 - x[&deriv1 + {HI(i * 4),LO(i * 4)}]_l,0 - x[&deriv1 + {HI(i * 4),LO(i * 4)}]_l,0 - x[&deriv1 + {HI(i * 4),LO(i * 4)}]_l} /*float*/)) goto L1071B;
       } else {
         if ((x[0x0A09 + {HI(i * 4),LO(i * 4)}]_l *. x[{HI(i * 4),5} + (LO(i * 4) + 0x0A00)]_l < 0 /*float*/)) {
 L1071B:
@@ -8277,15 +8266,15 @@ L1071B:
     }
     i++;
   }
-  if ((x1540_w + 2 < i)) {
+  if ((filt_src_w + 2 < i)) {
     return 1;
   }
-  x1540_w = i;
+  filt_src_w = i;
   this_ch_l = float(i);
   if (x[{HI(i * 4),5} + (LO(i * 4) + 0x0A00)]_l == x[0x0A09 + {HI(i * 4),LO(i * 4)}]_l) {
     return 1;
   }
-  this_ch_l = this_ch_l +. x[0x0A05 + {HI(i * 4),LO(i * 4)}]_l /. (x[0x0A05 + {HI(i * 4),LO(i * 4)}]_l -. x[{HI(i * 4),9} + (LO(i * 4) + 0x0A00)]_l);
+  this_ch_l = this_ch_l +. x[&deriv1 + {HI(i * 4),LO(i * 4)}]_l /. (x[&deriv1 + {HI(i * 4),LO(i * 4)}]_l -. x[{HI(i * 4),9} + (LO(i * 4) + 0x0A00)]_l);
   if ((this_ch_l < 2f /*float*/)) {
     if (this_ch_l != 253f) {
       if (this_ch_l >= 253f /*float*/) {
@@ -8294,8 +8283,8 @@ L1071B:
     }
   }
   t1 = channel_to_energy_b1(this_ch_l);
-  x1471_l = t1;
-  x1471_l = x[&res_const + p_range * 4]_l /. sqrt(x1471_l) *. x1471_l;
+  f_target_l = t1;
+  f_target_l = x[&res_const + p_range * 4]_l /. sqrt(f_target_l) *. f_target_l;
   A = 6;
   R0 = p_range + 1;
   R6 = 0;
@@ -8306,221 +8295,221 @@ L1071B:
 L108A9:
     t2 = R0 - 1 != 0;
     R0 = R0 - 1;
-    if (t2) continue;
+    if (!t2) break;
   }
-  x1471_l = pushed /. float(R6A);
-  x1471_l = x1471_l *. 0.015f;
-  x1471_l = x1471_l +. 0.5f;
-  x1475 = LO(int(x1471_l));
-  if ((0x00FC < x1540_w + LO(int(x1471_l)))) {
+  f_target_l = pushed /. float(R6A);
+  f_target_l = f_target_l *. 0.015f;
+  f_target_l = f_target_l +. 0.5f;
+  search_width = LO(int(f_target_l));
+  if ((0x00FC < filt_src_w + LO(int(f_target_l)))) {
     return 1;
   }
-  i = x1541 + 2;
+  i = filt_src[1] + 2;
   while (1) {
-    if ((x1540_w + x1475 < i)) break;
-    if (x[0x0A05 + {HI(i * 4),LO(i * 4)}]_l != 0) {
-      if (x[0x0A05 + {HI(i * 4),LO(i * 4)}]_l >= 0 /*float*/) break;
+    if ((filt_src_w + search_width < i)) break;
+    if (x[&deriv1 + {HI(i * 4),LO(i * 4)}]_l != 0) {
+      if (x[&deriv1 + {HI(i * 4),LO(i * 4)}]_l >= 0 /*float*/) break;
     }
     i++;
   }
-  x13F6 = i;
-  x1476_l = x[0x0205 + {HI(x13F6 * 4),LO(x13F6 * 4)}]_l;
-  if (x1475 >= x1540_w) {
+  pk_right = i;
+  bg_right_l = x[&smooth_buf + {HI(pk_right * 4),LO(pk_right * 4)}]_l;
+  if (search_width >= filt_src_w) {
     return 1;
   }
-  i = x1541 - 2;
+  i = filt_src[1] - 2;
   while (1) {
-    if ((i < x1540_w - x1475)) break;
-    if ((x[0x0A05 + {HI(i * 4),LO(i * 4)}]_l < 0 /*float*/)) break;
+    if ((i < filt_src_w - search_width)) break;
+    if ((x[&deriv1 + {HI(i * 4),LO(i * 4)}]_l < 0 /*float*/)) break;
     i--;
   }
-  x13F5 = i;
-  x147A_l = x[0x0205 + {HI(x13F5 * 4),LO(x13F5 * 4)}]_l;
-  if (x13F5 == x13F6) {
+  pk_left = i;
+  bg_left_l = x[&smooth_buf + {HI(pk_left * 4),LO(pk_left * 4)}]_l;
+  if (pk_left == pk_right) {
     return 1;
   }
-  x141D_l = (x1476_l -. x147A_l) /. float(x13F6 - x13F5);
-  x1419_l = x147A_l -. float(x13F5) *. x141D_l;
-  A = x1541;
+  bg_slope_l = (bg_right_l -. bg_left_l) /. float(pk_right - pk_left);
+  bg_offset_l = bg_left_l -. float(pk_left) *. bg_slope_l;
+  A = filt_src[1];
   R0 = 2;
-  R6 = x1540;
+  R6 = filt_src;
   while (1) {
     t3 = R0 - 1 != 0;
     R0 = R0 - 1;
     R6 = HI(R6A * 2);
     A = A * 2;
-    if (t3) continue;
+    if (!t3) break;
   }
-  x147E_l = x[0x0A05 + R6A]_l *. -1f;
-  A = x1541;
+  step_a_l = x[&deriv1 + R6A]_l *. -1f;
+  A = filt_src[1];
   R0 = 2;
-  R6 = x1540;
+  R6 = filt_src;
   while (1) {
     t4 = R0 - 1 != 0;
     R0 = R0 - 1;
     R6 = HI(R6A * 2);
     A = A * 2;
-    if (t4) continue;
+    if (!t4) break;
   }
-  if ((x[0x0E05 + R6A] | x[0x0E06 + R6A] | x[0x0E07 + R6A] | x[0x0E08 + R6A]) == 0) {
+  if ((x[&deriv2 + R6A] | x[0x0E06 + R6A] | x[0x0E07 + R6A] | x[0x0E08 + R6A]) == 0) {
     return 1;
   }
-  A = x1541;
+  A = filt_src[1];
   R0 = 2;
-  R6 = x1540;
+  R6 = filt_src;
   while (1) {
     t5 = R0 - 1 != 0;
     R0 = R0 - 1;
     R6 = HI(R6A * 2);
     A = A * 2;
-    if (t5) continue;
+    if (!t5) break;
   }
-  x147E_l = pushed /. x[0x0E05 + R6A]_l;
-  A = x1541;
+  step_a_l = pushed /. x[&deriv2 + R6A]_l;
+  A = filt_src[1];
   R0 = 2;
-  R6 = x1540;
+  R6 = filt_src;
   while (1) {
     t6 = R0 - 1 != 0;
     R0 = R0 - 1;
     R6 = HI(R6A * 2);
     A = A * 2;
-    if (t6) continue;
+    if (!t6) break;
   }
-  A = x1541;
+  A = filt_src[1];
   R0 = 2;
-  R6 = x1540;
+  R6 = filt_src;
   while (1) {
     t7 = R0 - 1 != 0;
     R0 = R0 - 1;
     R6 = HI(R6A * 2);
     A = A * 2;
-    if (t7) continue;
+    if (!t7) break;
   }
-  A = x1541;
+  A = filt_src[1];
   R0 = 2;
-  R6 = x1540;
+  R6 = filt_src;
   while (1) {
     t8 = R0 - 1 != 0;
     R0 = R0 - 1;
     R6 = HI(R6A * 2);
     A = A * 2;
-    if (t8) continue;
+    if (!t8) break;
   }
-  x1486_l = pushed +. x[0x0205 + R6A]_l;
-  A = x1541;
+  top_a_l = pushed +. x[&smooth_buf + R6A]_l;
+  A = filt_src[1];
   R0 = 2;
-  R6 = x1540;
+  R6 = filt_src;
   while (1) {
     t9 = R0 - 1 != 0;
     R0 = R0 - 1;
     R6 = HI(R6A * 2);
     A = A * 2;
-    if (t9) continue;
+    if (!t9) break;
   }
-  x1482_l = x[0x0A09 + R6A]_l *. -1f;
-  A = x1541;
+  step_b_l = x[0x0A09 + R6A]_l *. -1f;
+  A = filt_src[1];
   R0 = 2;
-  R6 = x1540;
+  R6 = filt_src;
   while (1) {
     t10 = R0 - 1 != 0;
     R0 = R0 - 1;
     R6 = HI(R6A * 2);
     A = A * 2;
-    if (t10) continue;
+    if (!t10) break;
   }
   if ((x[0x0E09 + R6A] | x[0x0E0A + R6A] | x[0x0E0B + R6A] | x[0x0E0C + R6A]) == 0) {
     return 1;
   }
-  A = x1541;
+  A = filt_src[1];
   R0 = 2;
-  R6 = x1540;
+  R6 = filt_src;
   while (1) {
     t11 = R0 - 1 != 0;
     R0 = R0 - 1;
     R6 = HI(R6A * 2);
     A = A * 2;
-    if (t11) continue;
+    if (!t11) break;
   }
-  x1482_l = pushed /. x[0x0E09 + R6A]_l;
-  A = x1541;
+  step_b_l = pushed /. x[0x0E09 + R6A]_l;
+  A = filt_src[1];
   R0 = 2;
-  R6 = x1540;
+  R6 = filt_src;
   while (1) {
     t12 = R0 - 1 != 0;
     R0 = R0 - 1;
     R6 = HI(R6A * 2);
     A = A * 2;
-    if (t12) continue;
+    if (!t12) break;
   }
-  x148A_l = x[0x0209 + R6A]_l;
-  A = x1541;
+  top_b_l = x[0x0209 + R6A]_l;
+  A = filt_src[1];
   R0 = 2;
-  R6 = x1540;
+  R6 = filt_src;
   while (1) {
     t13 = R0 - 1 != 0;
     R0 = R0 - 1;
     R6 = HI(R6A * 2);
     A = A * 2;
-    if (t13) continue;
+    if (!t13) break;
   }
-  x148A_l = pushed +. (pushed +. x[0x0A09 + R6A]_l) *. x1482_l;
-  t14 = fabs_b1(x147E_l);
-  t15 = fabs_b1(x1482_l);
+  top_b_l = pushed +. (pushed +. x[0x0A09 + R6A]_l) *. step_b_l;
+  t14 = fabs_b1(step_a_l);
+  t15 = fabs_b1(step_b_l);
   if ((t15 < t14 /*float*/)) {
-    x1415_l = 1f +. this_ch_l;
-    x1411_l = x148A_l -. x1419_l -. x1415_l *. x141D_l;
+    pk_centre_l = 1f +. this_ch_l;
+    pk_height_l = top_b_l -. bg_offset_l -. pk_centre_l *. bg_slope_l;
   } else {
-    x1415_l = this_ch_l;
-    x1411_l = x1486_l -. x1419_l -. x1415_l *. x141D_l;
+    pk_centre_l = this_ch_l;
+    pk_height_l = top_a_l -. bg_offset_l -. pk_centre_l *. bg_slope_l;
   }
-  i = x1541 - 1;
+  i = filt_src[1] - 1;
   while (1) {
-    if ((i < x13F5)) {
+    if ((i < pk_left)) {
       break;
     }
-    x148E_l = float(i) *. x141D_l +. x1419_l +. x1411_l /. 2f;
-    if (x[0x0205 + {HI(i * 4),LO(i * 4)}]_l != x148E_l) {
-      if (x[0x0205 + {HI(i * 4),LO(i * 4)}]_l >= x148E_l /*float*/) goto L10DB6;
+    half_level_l = float(i) *. bg_slope_l +. bg_offset_l +. pk_height_l /. 2f;
+    if (x[&smooth_buf + {HI(i * 4),LO(i * 4)}]_l != half_level_l) {
+      if (x[&smooth_buf + {HI(i * 4),LO(i * 4)}]_l >= half_level_l /*float*/) goto L10DB6;
     }
-    x13F7 = i + 1;
-    x1492_l = x[0x0205 + {HI((i + 1) * 4),LO((i + 1) * 4)}]_l;
+    half_left = i + 1;
+    half_left_y_l = x[&smooth_buf + {HI((i + 1) * 4),LO((i + 1) * 4)}]_l;
     break;
 L10DB6:
     i--;
   }
-  i = x1541 + 1;
+  i = filt_src[1] + 1;
   while (1) {
-    if ((x13F6 < i)) {
+    if ((pk_right < i)) {
       break;
     }
-    x148E_l = float(i) *. x141D_l +. x1419_l +. x1411_l /. 2f;
-    if (x[0x0205 + {HI(i * 4),LO(i * 4)}]_l != x148E_l) {
-      if (x[0x0205 + {HI(i * 4),LO(i * 4)}]_l >= x148E_l /*float*/) goto L10E51;
+    half_level_l = float(i) *. bg_slope_l +. bg_offset_l +. pk_height_l /. 2f;
+    if (x[&smooth_buf + {HI(i * 4),LO(i * 4)}]_l != half_level_l) {
+      if (x[&smooth_buf + {HI(i * 4),LO(i * 4)}]_l >= half_level_l /*float*/) goto L10E51;
     }
-    x13F8 = i - 1;
-    x1496_l = x[0x0205 + {HI((i - 1) * 4),LO((i - 1) * 4)}]_l;
+    half_right = i - 1;
+    half_right_y_l = x[&smooth_buf + {HI((i - 1) * 4),LO((i - 1) * 4)}]_l;
     break;
 L10E51:
     i++;
   }
-  i = x13F7;
-  x149A_l = x1492_l -. (float(i) *. x141D_l +. x1419_l +. x1411_l /. 2f);
-  x13E9_l = x1492_l -. x[0x0201 + {HI(x13F7 * 4),LO(x13F7 * 4)}]_l -. x141D_l;
-  if ((x13E9 | x13EA | x13EB | x13EC) == 0) {
+  i = half_left;
+  frac_left_l = half_left_y_l -. (float(i) *. bg_slope_l +. bg_offset_l +. pk_height_l /. 2f);
+  f1_l = half_left_y_l -. x[0x0201 + {HI(half_left * 4),LO(half_left * 4)}]_l -. bg_slope_l;
+  if ((f1 | f1[1] | f1[2] | f1[3]) == 0) {
     return 1;
   }
-  x149A_l = x149A_l /. x13E9_l;
-  i = x13F8;
-  x149E_l = x1496_l -. (float(i) *. x141D_l +. x1419_l +. x1411_l /. 2f);
-  x13E9_l = x1496_l -. x[0x0209 + {HI(x13F8 * 4),LO(x13F8 * 4)}]_l +. x141D_l;
-  if ((x13E9 | x13EA | x13EB | x13EC) == 0) {
+  frac_left_l = frac_left_l /. f1_l;
+  i = half_right;
+  frac_right_l = half_right_y_l -. (float(i) *. bg_slope_l +. bg_offset_l +. pk_height_l /. 2f);
+  f1_l = half_right_y_l -. x[0x0209 + {HI(half_right * 4),LO(half_right * 4)}]_l +. bg_slope_l;
+  if ((f1 | f1[1] | f1[2] | f1[3]) == 0) {
     return 1;
   }
-  x149E_l = x149E_l /. x13E9_l;
-  x13F9_l = float(x13F8 - x13F7) +. x149A_l +. x149E_l;
-  A = x1541;
+  frac_right_l = frac_right_l /. f1_l;
+  width_raw_l = float(half_right - half_left) +. frac_left_l +. frac_right_l;
+  A = filt_src[1];
   R0 = p_range + 1;
-  R6 = x1540;
+  R6 = filt_src;
   goto L10FEE;
   while (1) {
     A = LO(R6A >> 1);
@@ -8528,12 +8517,12 @@ L10E51:
 L10FEE:
     t16 = R0 - 1 != 0;
     R0 = R0 - 1;
-    if (t16) continue;
+    if (!t16) break;
   }
-  this_fwhm_l = c[c[0x18AD + R6A] * 0x000C + 0x0010]_l *. x13F9_l *. x13F9_l;
-  A = x1541;
+  this_fwhm_l = c[c[0x18AD + R6A] * 0x000C + 0x0010]_l *. width_raw_l *. width_raw_l;
+  A = filt_src[1];
   R0 = p_range + 1;
-  R6 = x1540;
+  R6 = filt_src;
   goto L11048;
   while (1) {
     A = LO(R6A >> 1);
@@ -8541,12 +8530,12 @@ L10FEE:
 L11048:
     t17 = R0 - 1 != 0;
     R0 = R0 - 1;
-    if (t17) continue;
+    if (!t17) break;
   }
-  this_fwhm_l = pushed +. c[c[0x18AD + R6A] * 0x000C + 0x0014]_l *. x13F9_l;
-  A = x1541;
+  this_fwhm_l = pushed +. c[c[0x18AD + R6A] * 0x000C + 0x0014]_l *. width_raw_l;
+  A = filt_src[1];
   R0 = p_range + 1;
-  R6 = x1540;
+  R6 = filt_src;
   goto L11099;
   while (1) {
     A = LO(R6A >> 1);
@@ -8554,7 +8543,7 @@ L11048:
 L11099:
     t18 = R0 - 1 != 0;
     R0 = R0 - 1;
-    if (t18) continue;
+    if (!t18) break;
   }
   this_fwhm_l = pushed +. c[c[0x18AD + R6A] * 0x000C + 0x0018]_l;
   this_fwhm_l = this_fwhm_l /. this_ch_l;
@@ -8571,7 +8560,7 @@ L1110C:
 void peak_search()
 {
   peak_count_w = 0;
-  x0605_l = 0;
+  raw_buf_l = 0;
   x0609_l = 0;
   x09F9_l = 0;
   x09FD_l = 0;
@@ -8579,29 +8568,29 @@ void peak_search()
   i = 2;
   while (1) {
     if (i >= 0xFD) break;
-    x[0x0605 + {HI(i * 4),LO(i * 4)}]_l = float(x[i * 2 + 5]_w);
+    x[&raw_buf + {HI(i * 4),LO(i * 4)}]_l = float(x[i * 2 + 5]_w);
     i++;
   }
-  x1543_p = &x0205;
-  smooth(&x0605);
-  x1543_l = 0x020A0505;
-  x1547_w = 0x174F;
-  derivative(&x0205);
-  x1543_l = 0x020E0505;
-  x1547_w = 0x17DB;
-  derivative(&x0205);
-  d28 = 4;
+  filt_dst_p = &smooth_buf;
+  smooth(&raw_buf);
+  filt_dst_l = 0x020A0505;
+  filt_coef[1]_w = 0x174F;
+  derivative(&smooth_buf);
+  filt_dst_l = 0x020E0505;
+  filt_coef[1]_w = 0x17DB;
+  derivative(&smooth_buf);
+  k = 4;
   while (1) {
-    d28++;
-    if (d28 >= 0xF8) {
+    k++;
+    if (k >= 0xF8) {
       break;
     }
-    if (x[0x0A01 + {HI(d28 * 4),LO(d28 * 4)}]_l == 0) continue;
-    if ((x[0x0A01 + {HI(d28 * 4),LO(d28 * 4)}]_l < 0 /*float*/)) continue;
-    if (x[0x0A09 + {HI(d28 * 4),LO(d28 * 4)}]_l != 0) {
-      if (x[0x0A09 + {HI(d28 * 4),LO(d28 * 4)}]_l >= 0 /*float*/) continue;
+    if (x[0x0A01 + {HI(k * 4),LO(k * 4)}]_l == 0) continue;
+    if ((x[0x0A01 + {HI(k * 4),LO(k * 4)}]_l < 0 /*float*/)) continue;
+    if (x[0x0A09 + {HI(k * 4),LO(k * 4)}]_l != 0) {
+      if (x[0x0A09 + {HI(k * 4),LO(k * 4)}]_l >= 0 /*float*/) continue;
     }
-    t1 = peak_measure(d28);
+    t1 = peak_measure(k);
     if (t1 != 0) continue;
     x[&peak_ch + peak_count * 4]_l = this_ch_l;
     t2 = channel_to_energy_b1(this_ch_l);
@@ -8611,24 +8600,24 @@ void peak_search()
     }
     continue;
 L112A4:
-    x13D5_l = x[&res_const + p_range * 4]_l;
-    x13D5_l = x13D5_l /. sqrt(x[&peak_energy + peak_count * 4]_l);
-    x13E1_l = x13D5_l -. this_fwhm_l;
-    x13E1_l = x13E1_l /. x13D5_l;
+    width_expected_l = x[&res_const + p_range * 4]_l;
+    width_expected_l = width_expected_l /. sqrt(x[&peak_energy + peak_count * 4]_l);
+    width_error_l = width_expected_l -. this_fwhm_l;
+    width_error_l = width_error_l /. width_expected_l;
     if ((x[&peak_energy + peak_count * 4]_l < 144f /*float*/)) {
-      x13E1_l = 0;
+      width_error_l = 0;
     }
     if ((x[&peak_energy + peak_count * 4]_l < 90f /*float*/)) {
-      x13E1_l = 0;
+      width_error_l = 0;
     }
-    t3 = fabs_b1(x13E1_l);
-    x13E1_l = t3;
+    t3 = fabs_b1(width_error_l);
+    width_error_l = t3;
     if ((x[&peak_energy + peak_count * 4]_l < 300f /*float*/)) {
-      x13F1_l = 0.35f;
+      f3_l = 0.35f;
     } else {
-      x13F1_l = 0.25f;
+      f3_l = 0.25f;
     }
-    if (x13E1_l >= x13F1_l /*float*/) {
+    if (width_error_l >= f3_l /*float*/) {
       continue;
     }
     if (peak_count >= 0x14) {
@@ -8637,17 +8626,17 @@ L112A4:
     x[&peak_fwhm + peak_count * 4]_l = this_fwhm_l;
     x[&peak_area + peak_count * 4]_l = 0;
     x[&peak_gross + peak_count * 4]_l = 0;
-    j = x13F5;
+    j = pk_left;
     while (1) {
-      if ((x13F6 < j)) {
+      if ((pk_right < j)) {
         break;
       }
-      x[0x0605 + {HI(j * 4),LO(j * 4)}]_l = float(x[j * 2 + 5]_w);
-      x140D_l = float(j) *. x141D_l +. x1419_l;
-      x[0x0605 + {HI(j * 4),LO(j * 4)}]_l = x[0x0605 + {HI(j * 4),LO(j * 4)}]_l -. x140D_l;
-      if (x[0x0605 + {HI(j * 4),LO(j * 4)}]_l != 0) {
-        if (x[0x0605 + {HI(j * 4),LO(j * 4)}]_l >= 0 /*float*/) {
-          x[&peak_area + peak_count * 4]_l = x[&peak_area + peak_count * 4]_l +. x[0x0605 + {HI(j * 4),LO(j * 4)}]_l;
+      x[&raw_buf + {HI(j * 4),LO(j * 4)}]_l = float(x[j * 2 + 5]_w);
+      line_y_l = float(j) *. bg_slope_l +. bg_offset_l;
+      x[&raw_buf + {HI(j * 4),LO(j * 4)}]_l = x[&raw_buf + {HI(j * 4),LO(j * 4)}]_l -. line_y_l;
+      if (x[&raw_buf + {HI(j * 4),LO(j * 4)}]_l != 0) {
+        if (x[&raw_buf + {HI(j * 4),LO(j * 4)}]_l >= 0 /*float*/) {
+          x[&peak_area + peak_count * 4]_l = x[&peak_area + peak_count * 4]_l +. x[&raw_buf + {HI(j * 4),LO(j * 4)}]_l;
         }
       }
       x[&peak_gross + peak_count * 4]_l = x[&peak_gross + peak_count * 4]_l +. float(x[j * 2 + 5]_w);
@@ -8665,23 +8654,23 @@ L112A4:
     x[&peak_error + peak_count * 4]_l = 99999f;
 L1165D:
     if ((x[&peak_error + peak_count * 4]_l < 0.2f /*float*/)) {
-      x[&peak_from + peak_count] = x13F5;
-      x[&peak_to + peak_count] = x13F6;
+      x[&peak_from + peak_count] = pk_left;
+      x[&peak_to + peak_count] = pk_right;
       x[&peak_used + peak_count] = 0;
       peak_count++;
     }
-    d28 += 3;
+    k += 3;
   }
 }
 
-/* 1FE00 */
-void sub_1FE00()
+/* 1FE00  jump table of bank 1 */
+void entry_peak_search()
 {
   peak_search();
 }
 
 /* 1FE03 */
-void sub_1FE03()
+void entry_cs_peak_find()
 {
   cs_peak_find();
 }
